@@ -17,18 +17,35 @@
   a{color:inherit}
 
   /* ── 헤더: 로고(왼쪽·세로 가운데) + 메뉴(오른쪽) ── */
-  header{position:sticky;top:0;z-index:20;background:var(--bg);
-    border-bottom:2px solid rgba(10,80,140,.10)}
-  .bar{max-width:1200px;margin:0 auto;padding:0 28px;height:110px;
-    display:flex;align-items:center;justify-content:space-between;gap:24px}
-  .logo{display:flex;align-items:center;text-decoration:none;background:#fff;padding:10px 20px;border-radius:18px;box-shadow:0 4px 14px rgba(10,80,140,.15)}
-  .logo img{height:60px;width:auto;display:block}
-  nav ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;align-items:center}
-  nav a{display:block;padding:10px 16px;border-radius:999px;text-decoration:none;
-    font-weight:700;font-size:16px;transition:background .15s,color .15s}
-  nav a:hover,nav a.on{background:var(--navy);color:#fff}
-  .menu-btn{display:none;border:0;background:var(--navy);color:#fff;
-    width:46px;height:46px;border-radius:12px;font-size:22px;cursor:pointer}
+  header{position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid rgba(11,58,91,.08);transition:box-shadow .25s}
+  header::before{content:"";display:block;height:4px;
+    background:linear-gradient(90deg,#0b3a5b,#0a6fa8 35%,#0a8fd8 65%,#7fd0ff)}
+  header.scrolled{box-shadow:0 8px 30px rgba(11,58,91,.10)}
+  .bar{max-width:1200px;margin:0 auto;padding:0 28px;height:96px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;transition:height .25s}
+  header.scrolled .bar{height:74px}
+  .logo{display:flex;align-items:center;gap:16px;text-decoration:none}
+  .logo img{height:56px;width:auto;display:block;transition:height .25s}
+  header.scrolled .logo img{height:44px}
+  .logo .sub{padding-left:16px;border-left:1px solid rgba(11,58,91,.18);
+    font-size:11px;font-weight:800;letter-spacing:.22em;color:#0a6fa8;line-height:1.5}
+  .logo .sub b{display:block;font-size:13px;letter-spacing:.04em;color:var(--navy)}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;align-items:center}
+  nav a{position:relative;display:block;padding:10px 14px;text-decoration:none;
+    font-weight:600;font-size:15.5px;color:#3a4556;letter-spacing:-.01em;transition:color .2s}
+  nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;
+    background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .25s ease}
+  nav a:hover,nav a.on{color:var(--navy)}
+  nav a:hover::after,nav a.on::after{transform:scaleX(1)}
+  nav a.cta{margin-left:10px;padding:11px 22px;border-radius:999px;color:#fff;font-weight:700;
+    background:linear-gradient(135deg,#0b3a5b,#0a8fd8);box-shadow:0 6px 16px rgba(10,111,168,.28);
+    transition:transform .2s,box-shadow .2s}
+  nav a.cta::after{display:none}
+  nav a.cta:hover,nav a.cta.on{color:#fff;transform:translateY(-1px);box-shadow:0 10px 22px rgba(10,111,168,.36)}
+  .menu-btn{display:none;border:1px solid rgba(11,58,91,.15);background:#fff;color:var(--navy);
+    width:44px;height:44px;border-radius:12px;font-size:20px;cursor:pointer}
 
   /* ── 히어로 ── */
   .hero{max-width:1200px;margin:0 auto;padding:56px 28px 36px;
@@ -73,14 +90,18 @@
   footer b{color:#7fd0ff}
 
   @media (max-width:900px){
-    .bar{height:80px}
-    .logo img{height:44px}
-    .logo{padding:8px 14px}
+    .bar,header.scrolled .bar{height:72px}
+    .logo img,header.scrolled .logo img{height:40px}
+    .logo .sub{display:none}
     .menu-btn{display:block}
-    nav{position:absolute;left:0;right:0;top:80px;background:var(--bg);
-      border-bottom:2px solid rgba(29,36,51,.1);display:none}
+    nav{position:absolute;left:12px;right:12px;top:calc(100% + 8px);background:#fff;border-radius:18px;
+      box-shadow:0 16px 40px rgba(11,58,91,.18);display:none}
     nav.open{display:block}
-    nav ul{flex-direction:column;align-items:stretch;padding:10px 16px 16px}
+    nav ul{flex-direction:column;align-items:stretch;padding:10px}
+    nav a{padding:13px 14px;border-radius:12px}
+    nav a::after{display:none}
+    nav a:hover,nav a.on{background:#eef7fd}
+    nav a.cta{margin:6px 0 0;text-align:center}
     .hero h1{font-size:32px}
     section.cat{padding:20px;border-radius:22px}
   }
@@ -90,7 +111,7 @@
 
 <header>
   <div class="bar">
-    <a class="logo" href="#top" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"></a>
+    <a class="logo" href="#top" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"><span class="sub">EDU PORTAL<b>교육포털</b></span></a>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
@@ -98,7 +119,7 @@
         <li><a href="#coding">코딩·메이커</a></li>
         <li><a href="#class">수업 활동</a></li>
         <li><a href="#campaign">예방 캠페인</a></li>
-        <li><a href="#work">강사 모집</a></li>
+        <li><a class="cta" href="#work">강사 모집</a></li>
       </ul>
     </nav>
   </div>
@@ -247,7 +268,9 @@
     document.querySelectorAll('section.cat:not(.hide)').forEach(s => { if (s.getBoundingClientRect().top < 160) cur = s.id; });
     links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
   };
-  addEventListener('scroll', spy, { passive: true }); spy();
+  const hdr = document.querySelector('header');
+  const onScroll = () => { spy(); hdr.classList.toggle('scrolled', scrollY > 10); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>
 </body>
 </html>
