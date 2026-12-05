@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 글판 - 우리 반 문서 편집기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Nanum+Brush+Script&family=Black+Han+Sans&family=Jua&family=Do+Hyeon&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Sunflower:wght@500;700&family=Yeon+Sung&family=Dongle:wght@400;700&family=Gowun+Dodum&family=Hi+Melody&family=Poor+Story&family=Single+Day&display=swap">
+<style>
+:root{--blue:#2b6fd6;--blue-d:#1d4fa0;--bg:#e6ebf2;--line:#d3dbe6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg);display:flex;flex-direction:column;color:#222;font-size:15px}
+button,select,input{font-family:inherit}
+
+/* 제목 줄 */
+.titlebar{background:linear-gradient(90deg,var(--blue-d),var(--blue));color:#fff;display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap}
+.titlebar .logo{font-size:22px;font-weight:800;letter-spacing:-1px}
+.titlebar .logo small{font-size:13px;font-weight:400;opacity:.85;margin-left:6px}
+.titlebar label{font-size:14px;opacity:.9}
+.titlebar input{font-size:16px;border:none;border-radius:8px;padding:6px 12px;width:260px}
+.titlebar .spacer{flex:1}
+.titlebar .tbtn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 14px;font-size:15px;cursor:pointer}
+.titlebar .tbtn:hover{background:rgba(255,255,255,.3)}
+
+/* 도구 상자 */
+.ribbon{background:#f8fafc;border-bottom:1px solid #c9d3e0;display:flex;flex-wrap:wrap;padding:6px 6px 2px}
+.group{display:flex;flex-direction:column;align-items:center;padding:0 8px;border-right:1px solid var(--line);margin-bottom:4px}
+.group:last-child{border-right:none}
+.group .items{display:flex;gap:3px;align-items:center;min-height:62px}
+.group .label{font-size:12px;color:#5d6b80;margin-top:1px}
+.btn{border:1px solid transparent;background:transparent;border-radius:9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:50px;height:60px;padding:2px 5px;font-size:12.5px;color:#333;gap:2px}
+.btn .ic{font-size:24px;line-height:1}
+.btn:hover{background:#e3ecfa;border-color:#b8cbea}
+.btn.on{background:#cfe0fb;border-color:#7ea6e6}
+.btn.hot{background:#fff4d6;border-color:#f1c75b}
+.btn.hot:hover{background:#ffe9ad}
+.stack{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;gap:3px;align-items:center}
+.sbtn{width:36px;height:34px;border:1px solid #c5cfdd;background:#fff;border-radius:7px;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;color:#222;padding:0}
+.sbtn:hover{background:#e3ecfa;border-color:#8fb0e3}
+.sbtn.on{background:#cfe0fb;border-color:#5f8fdc}
+.sbtn .bar{display:block;width:20px;height:4px;margin-top:1px;border-radius:2px}
+.colorbtn{flex-direction:column;line-height:1;font-weight:bold}
+select{font-size:15px;height:34px;border:1px solid #b8c4d6;border-radius:7px;padding:0 6px;background:#fff;cursor:pointer}
+#fontSel{width:170px}
+#sizeSel{width:70px;font-weight:bold}
+
+/* 상황 도구 줄 */
+#ctxbar{background:#fffdf3;border-bottom:1px solid #eadfb8;min-height:44px;display:flex;align-items:center;gap:6px;padding:4px 14px;font-size:15px;flex-wrap:wrap}
+#ctxbar .tip{color:#6b5a1e}
+#ctxbar .ttl{font-weight:bold;color:var(--blue-d);margin-right:4px}
+.cbtn{border:1px solid #c5cfdd;background:#fff;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer}
+.cbtn:hover{background:#e3ecfa;border-color:#8fb0e3}
+.cbtn.red{color:#c62828}
+[hidden]{display:none!important}
+
+/* 작업 공간 */
+.workspace{flex:1;display:flex;overflow:hidden}
+.scroll{flex:1;overflow:auto;padding:28px 20px 60px}
+.page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(30,50,90,.18);padding:22mm 20mm;position:relative}
+#editor{outline:none;min-height:250mm;font-size:18px;line-height:1.6;font-family:'Malgun Gothic','맑은 고딕',sans-serif;word-break:keep-all;overflow-wrap:break-word}
+#editor p{margin:0 0 6px}
+#editor ul,#editor ol{margin:4px 0 8px;padding-left:32px}
+#editor table td:hover{box-shadow:inset 0 0 0 2px rgba(43,111,214,.25)}
+#editor img{max-width:100%;cursor:pointer}
+#editor img.sel,#editor .wordart.sel{outline:3px dashed #2b6fd6;outline-offset:3px}
+#editor hr{border:none;border-top:2px solid #888;margin:12px 0}
+.wordart{cursor:pointer;user-select:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* 미션 판 */
+.side{width:270px;background:#fff;border-left:1px solid #cfd8e4;overflow:auto;padding:16px;flex-shrink:0}
+.side h3{margin:0 0 4px;font-size:19px}
+.side .sub{color:#667;font-size:13px;margin-bottom:10px}
+.prog{height:16px;background:#e8edf4;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.prog div{height:100%;background:linear-gradient(90deg,#ffb300,#ff6f00);width:0;transition:width .4s}
+.mission{display:flex;gap:8px;align-items:flex-start;padding:8px 6px;border-radius:8px;font-size:14.5px;line-height:1.4}
+.mission .ck{font-size:19px;line-height:1}
+.mission.done{background:#eaf7ea;color:#2e7d32}
+.mission.done .txt{text-decoration:line-through;text-decoration-color:rgba(46,125,50,.4)}
+.side .reset{margin-top:10px;width:100%}
+
+/* 상태 줄 */
+.statusbar{background:#2d3a4f;color:#dfe6f0;font-size:13.5px;display:flex;gap:18px;padding:5px 16px;align-items:center}
+.statusbar .spacer{flex:1}
+.statusbar select{height:24px;font-size:13px;padding:0 4px}
+
+/* 팝업 */
+#popup{position:fixed;z-index:50;background:#fff;border:1px solid #b9c6d8;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px}
+.swatches{display:grid;grid-template-columns:repeat(6,32px);gap:6px}
+.swatch{width:32px;height:32px;border-radius:7px;border:1px solid #aaa;cursor:pointer}
+.swatch:hover{transform:scale(1.12)}
+.pop-title{font-weight:bold;margin-bottom:8px;font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(10,24px);gap:3px}
+.tgrid div{width:24px;height:24px;border:1px solid #b5c1d3;border-radius:3px;background:#fff;cursor:pointer}
+.tgrid div.hl{background:#9cc0f5;border-color:#2b6fd6}
+.tinfo{text-align:center;font-size:17px;font-weight:bold;margin-top:8px;color:var(--blue-d)}
+.symgrid{display:grid;grid-template-columns:repeat(10,36px);gap:4px}
+.symgrid button{width:36px;height:36px;font-size:20px;border:1px solid #d0d8e4;background:#fff;border-radius:6px;cursor:pointer;padding:0}
+.symgrid button:hover{background:#e3ecfa}
+.exlist button{display:block;width:100%;text-align:left;border:none;background:#fff;padding:10px 14px;font-size:16px;border-radius:8px;cursor:pointer}
+.exlist button:hover{background:#e3ecfa}
+.exlist small{display:block;color:#778;font-size:12.5px}
+
+/* 대화 상자 */
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,50,.45);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:16px;padding:22px 26px;width:min(760px,95vw);max-height:94vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 14px;font-size:22px}
+.modal .field{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;font-size:15px}
+.modal .field>b{width:56px}
+.modal input[type=text]{flex:1;font-size:20px;padding:8px 12px;border:2px solid #b8c4d6;border-radius:9px;min-width:200px}
+.modal input[type=color]{width:44px;height:34px;border:1px solid #aaa;border-radius:6px;padding:2px;cursor:pointer}
+.wa-styles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.wa-card{border:2px solid #dbe2ec;border-radius:12px;padding:8px 4px 6px;cursor:pointer;text-align:center;background:#fafbfd;overflow:hidden}
+.wa-card:hover{border-color:#8fb0e3}
+.wa-card.on{border-color:#2b6fd6;background:#eef4ff;box-shadow:0 0 0 2px #2b6fd6 inset}
+.wa-card .nm{font-size:13px;color:#445;margin-top:2px}
+.wa-preview{min-height:140px;border:2px dashed #c6d2e2;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:14px;margin-bottom:14px;background:#fff;overflow:hidden;text-align:center}
+.actions{display:flex;justify-content:flex-end;gap:10px}
+.bigbtn{font-size:17px;padding:10px 22px;border-radius:10px;border:1px solid #b8c4d6;background:#fff;cursor:pointer}
+.bigbtn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bigbtn.primary:hover{background:var(--blue-d)}
+
+/* 알림 */
+#toast{position:fixed;left:50%;bottom:50px;transform:translateX(-50%) translateY(30px);background:#263248;color:#fff;padding:12px 22px;border-radius:30px;font-size:17px;opacity:0;transition:.35s;z-index:200;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-40px;font-size:30px;z-index:300;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media print{
+  @page{size:A4;margin:18mm}
+  body{display:block;background:#fff;height:auto}
+  .titlebar,.ribbon,#ctxbar,.side,.statusbar,#popup,#toast,.modal-bg{display:none!important}
+  .workspace{display:block;overflow:visible}
+  .scroll{padding:0;overflow:visible}
+  .page{box-shadow:none;margin:0;width:auto;min-height:0;padding:0;zoom:1!important}
+  #editor{min-height:0}
+  #editor img.sel,#editor .wordart.sel{outline:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="logo">📝 꿈틀 글판<small>우리 반 문서 편집기</small></div>
+  <label>문서 이름</label><input id="docTitle" value="제목 없음">
+  <div class="spacer"></div>
+  <button class="tbtn" id="exampleBtn">📂 예제 불러오기</button>
+  <button class="tbtn" id="missionToggle">🎯 미션 보기/숨기기</button>
+</div>
+
+<div class="ribbon" id="ribbon">
+  <div class="group">
+    <div class="items">
+      <button class="btn" data-act="new" title="새 문서 만들기"><span class="ic">📄</span>새 문서</button>
+      <button class="btn" data-act="open" title="저장한 문서 열기"><span class="ic">📂</span>열기</button>
+      <button class="btn" data-act="save" title="내 컴퓨터에 저장 (Ctrl+S)"><span class="ic">💾</span>저장</button>
+      <button class="btn" data-act="savedoc" title="한글/워드에서 열 수 있는 .doc 파일로 저장"><span class="ic">📘</span>한글용 저장</button>
+      <button class="btn" data-act="print" title="인쇄하기"><span class="ic">🖨️</span>인쇄</button>
+    </div><div class="label">파일</div>
+  </div>
+  <div class="group">
+    <div class="items">
+      <button class="btn" data-act="undo" title="되돌리기 (Ctrl+Z)"><span class="ic">↩️</span>되돌리기</button>
+      <button class="btn" data-act="redo" title="다시 하기 (Ctrl+Y)"><span class="ic">↪️</span>다시 하기</button>
+    </div><div class="label">편집</div>
+  </div>
+  <div class="group">
+    <div class="items">
+      <div class="stack">
+        <select id="fontSel" title="글꼴 고르기"></select>
+        <div class="row">
+          <select id="sizeSel" title="글자 크기"></select>
+          <button class="sbtn" data-act="sizeUp" title="글자 크게">가<sup style="font-size:10px">+</sup></button>
+          <button class="sbtn" data-act="sizeDown" title="글자 작게" style="font-size:13px">가<sup style="font-size:9px">−</sup></button>
+        </div>
+      </div>
+    </div><div class="label">글꼴 · 크기</div>
+  </div>
+  <div class="group">
+    <div class="items">
+      <div class="stack">
+        <div class="row">
+          <button class="sbtn" data-cmd="bold" title="굵게 (Ctrl+B)"><b>가</b></button>
+          <button class="sbtn" data-cmd="italic" title="기울임 (Ctrl+I)"><i>가</i></button>
+          <button class="sbtn" data-cmd="underline" title="밑줄 (Ctrl+U)"><u>가</u></button>
+          <button class="sbtn" data-cmd="strikeThrough" title="가운데 줄"><s>가</s></button>
+        </div>
+        <div class="row">
+          <button class="sbtn colorbtn" data-act="color" title="글자 색">가<span class="bar" id="colorBar" style="background:#e53935"></span></button>
+          <button class="sbtn colorbtn" data-act="hilite" title="형광펜">🖍️</button>
+          <button class="sbtn" data-cmd="removeFormat" title="꾸민 모양 지우기" style="font-size:14px">🧽</button>
+          <button class="sbtn" data-act="symbol" title="특수 문자 · 이모지">★</button>
+        </div>
+      </div>
+    </div><div class="label">글자 모양</div>
+  </div>
+  <div class="group">
+    <div class="items">
+      <div class="stack">
+        <div class="row">
+          <button class="sbtn" data-cmd="justifyLeft" title="왼쪽 정렬">⯇</button>
+          <button class="sbtn" data-cmd="justifyCenter" title="가운데 정렬">≡</button>
+          <button class="sbtn" data-cmd="justifyRight" title="오른쪽 정렬">⯈</button>
+          <button class="sbtn" data-cmd="justifyFull" title="양쪽 정렬">☰</button>
+        </div>
+        <div class="row">
+          <button class="sbtn" data-cmd="insertUnorderedList" title="글머리표 목록">•</button>
+          <button class="sbtn" data-cmd="insertOrderedList" title="번호 목록" style="font-size:13px">1.</button>
+          <select id="lineSel" title="줄 간격" style="width:72px;height:34px;font-size:13px">
+            <option value="">줄간격</option><option value="1.2">좁게</option><option value="1.6">보통</option><option value="2">넓게</option><option value="2.6">아주 넓게</option>
+          </select>
+        </div>
+      </div>
+    </div><div class="label">문단</div>
+  </div>
+  <div class="group">
+    <div class="items">
+      <button class="btn hot" data-act="wordart" title="글맵시 넣기"><span class="ic">✨</span>글맵시</button>
+      <button class="btn hot" data-act="table" title="표 만들기"><span class="ic">▦</span>표</button>
+      <button class="btn" data-act="image" title="그림 넣기"><span class="ic">🖼️</span>그림</button>
+      <button class="btn" data-cmd="insertHorizontalRule" title="가로 줄 넣기"><span class="ic">➖</span>가로줄</button>
+    </div><div class="label">넣기</div>
+  </div>
+</div>
+
+<div id="ctxbar">
+  <span class="tip" id="tipArea">💡 <span id="tip"></span></span>
+  <span id="tableTools" hidden>
+    <span class="ttl">▦ 표 고치기:</span>
+    <button class="cbtn" data-tbl="rowAbove">⬆ 위에 줄 추가</button>
+    <button class="cbtn" data-tbl="rowBelow">⬇ 아래에 줄 추가</button>
+    <button class="cbtn" data-tbl="colLeft">⬅ 왼쪽에 칸 추가</button>
+    <button class="cbtn" data-tbl="colRight">➡ 오른쪽에 칸 추가</button>
+    <button class="cbtn" data-tbl="merge">🔗 오른쪽 칸과 합치기</button>
+    <button class="cbtn" data-tbl="color">🎨 칸 색칠</button>
+    <button class="cbtn red" data-tbl="delRow">줄 지우기</button>
+    <button class="cbtn red" data-tbl="delCol">칸 지우기</button>
+    <button class="cbtn red" data-tbl="delTable">🗑 표 지우기</button>
+  </span>
+  <span id="objTools" hidden>
+    <span class="ttl" id="objTitle"></span>
+    <span id="imgOnly">
+      <button class="cbtn" data-obj="s25">작게</button>
+      <button class="cbtn" data-obj="s50">보통</button>
+      <button class="cbtn" data-obj="s100">크게</button>
+    </span>
+    <span id="waOnly"><button class="cbtn" data-obj="edit">✏️ 고치기 (두 번 눌러도 돼요)</button></span>
+    <button class="cbtn" data-obj="left">왼쪽으로</button>
+    <button class="cbtn" data-obj="center">가운데로</button>
+    <button class="cbtn" data-obj="right">오른쪽으로</button>
+    <button class="cbtn red" data-obj="del">🗑 지우기</button>
+  </span>
+</div>
+
+<div class="workspace">
+  <div class="scroll" id="scroll">
+    <div class="page" id="page">
+      <div id="editor" contenteditable="true" spellcheck="false"></div>
+    </div>
+  </div>
+  <aside class="side" id="side">
+    <h3>🎯 오늘의 미션</h3>
+    <div class="sub">하나씩 해 보면 저절로 체크돼요!</div>
+    <div class="prog"><div id="progBar"></div></div>
+    <div id="missionList"></div>
+    <button class="cbtn reset" id="missionReset">🔄 미션 처음부터 다시 하기</button>
+  </aside>
+</div>
+
+<div class="statusbar">
+  <span id="countInfo">글자 수: 0자</span>
+  <span id="saveInfo">자동 저장 켜짐</span>
+  <span class="spacer"></span>
+  <span>화면 크기
+    <select id="zoomSel">
+      <option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option>
+    </select>
+  </span>
+</div>
+
+<div id="popup" hidden></div>
+<div id="toast"></div>
+<input type="file" id="openFile" accept=".html,.htm,.txt" hidden>
+<input type="file" id="imgFile" accept="image/*" hidden>
+
+<!-- 글맵시 대화 상자 -->
+<div class="modal-bg" id="waModal" hidden>
+  <div class="modal">
+    <h2>✨ 글맵시 만들기</h2>
+    <div class="field"><b>글자</b><input type="text" id="waText" value="우리 반 최고!" maxlength="40"></div>
+    <div class="wa-styles" id="waStyles"></div>
+    <div class="field">
+      <b>글꼴</b><select id="waFont" style="width:160px"></select>
+      <b style="width:auto;margin-left:8px">크기</b><input type="range" id="waSize" min="24" max="110" value="56"><span id="waSizeVal" style="width:44px">56</span>
+      <span id="waColors"><b style="width:auto">색</b> <input type="color" id="waC1" value="#e53935"> <input type="color" id="waC2" value="#1e88e5"></span>
+    </div>
+    <div class="wa-preview" id="waPreview"></div>
+    <div class="actions">
+      <button class="bigbtn" id="waCancel">취소</button>
+      <button class="bigbtn primary" id="waOk">넣기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 축하 대화 상자 -->
+<div class="modal-bg" id="winModal" hidden>
+  <div class="modal" style="text-align:center;width:min(520px,92vw)">
+    <div style="font-size:72px">🏆</div>
+    <h2 style="font-size:28px">모든 미션 성공!</h2>
+    <p style="font-size:18px;line-height:1.6">축하해요! 이제 당신은<br><b style="font-size:24px;color:#e65100">문서 편집 박사</b>예요! 🎉</p>
+    <button class="bigbtn primary" onclick="document.getElementById('winModal').hidden=true">고마워요!</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ed = $('#editor');
+const FONT_URL = $('#fontLink').href;
+
+const FONTS = [
+  ['맑은 고딕','Malgun Gothic'],['굴림','Gulim'],['바탕','Batang'],['궁서','Gungsuh'],
+  ['나눔고딕','Nanum Gothic'],['나눔명조','Nanum Myeongjo'],['나눔 펜글씨','Nanum Pen Script'],['나눔 붓글씨','Nanum Brush Script'],
+  ['검은고딕 (굵은 제목)','Black Han Sans'],['주아 (동글동글)','Jua'],['도현 (반듯반듯)','Do Hyeon'],['개구 (손글씨)','Gaegu'],
+  ['감자꽃 (귀여운)','Gamja Flower'],['해바라기','Sunflower'],['연성 (붓글씨)','Yeon Sung'],['동글','Dongle'],
+  ['고운돋움','Gowun Dodum'],['하이멜로디','Hi Melody'],['푸어스토리','Poor Story'],['싱글데이','Single Day']
+];
+const SIZES = [10,12,14,16,18,20,24,28,32,36,40,48,56,64,72,96];
+const COLORS = ['#000000','#555555','#9e9e9e','#ffffff','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#3949ab','#8e24aa','#d81b60','#6d4c41','#00acc1','#7cb342','#f06292','#ff7043','#26a69a'];
+const HILITES = ['transparent','#fff59d','#ffe0b2','#ffcdd2','#c8e6c9','#bbdefb','#e1bee7','#b2ebf2','#f8bbd0','#dcedc8','#e0e0e0','#ffecb3'];
+const SYMBOLS = '★☆♥♡●○◆◇■□▲△▶◀※○◎♪♬☀☁☂☃☎✔✖✿❀♣♠→←↑↓①②③④⑤⑥⑦⑧⑨⑩😀😄😆😍🥰😎🤔😢😡👍👏🙌💪✌️🎉🎂🎁🎈🏆⭐🌈🌸🍀🍎🍕🐶🐱🐰🦁🐼📚✏️📝🏫⚽🏀🎵💖'.match(/\p{Extended_Pictographic}️?|./gu);
+const TIPS = [
+  '글자를 마우스로 쭉 끌어서 고른 다음, 위의 단추를 누르면 모양이 바뀌어요.',
+  '✨ 글맵시 단추로 무지개, 그림자, 물결 글자를 만들 수 있어요.',
+  '▦ 표 단추를 누르고 칸을 마우스로 골라 보세요. 표 안에서 Tab 키를 누르면 다음 칸으로 가요!',
+  '실수했다면 ↩️ 되돌리기 (Ctrl+Z)를 눌러요.',
+  '💾 저장을 누르면 내 컴퓨터에 문서가 저장돼요. 나중에 📂 열기로 다시 불러올 수 있어요.',
+  '★ 단추를 누르면 특수 문자와 이모지를 넣을 수 있어요.',
+  '글맵시를 두 번 누르면 글자와 모양을 다시 고칠 수 있어요.',
+  '📂 예제 불러오기를 눌러 시간표, 초대장, 신문 예제를 구경해 보세요.'
+];
+const MISSIONS = [
+  ['big','글자 크기를 24 이상으로 키우기'],
+  ['font','글꼴 바꾸기'],
+  ['color','글자 색 바꾸기'],
+  ['bold','굵게 · 기울임 · 밑줄 해 보기'],
+  ['hilite','형광펜 칠하기'],
+  ['align','가운데 정렬하기'],
+  ['wordart','글맵시 넣기'],
+  ['table','표 만들기'],
+  ['cellcolor','표 칸에 색칠하기'],
+  ['tableedit','표에 줄이나 칸 추가하기'],
+  ['save','문서 저장하기']
+];
+const TABLE_STYLE = 'border-collapse:collapse;width:100%;margin:8px 0;';
+const TD_STYLE = 'border:1px solid #555;padding:6px 10px;min-width:40px;height:34px;vertical-align:middle;';
+
+/* ---------- 공통 도구 ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let savedRange = null;
+document.addEventListener('selectionchange', () => {
+  const s = getSelection();
+  if (s.rangeCount && ed.contains(s.anchorNode)) { savedRange = s.getRangeAt(0).cloneRange(); updateState(); }
+});
+function restore(){
+  ed.focus();
+  if (savedRange && ed.contains(savedRange.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange); }
+  else { placeCaret(ed.lastElementChild || ed, false); }
+}
+function placeCaret(el, atStart = true){
+  const r = document.createRange(); r.selectNodeContents(el); r.collapse(atStart);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r); savedRange = r.cloneRange();
+}
+function anchorEl(){
+  let n = savedRange ? savedRange.startContainer : null;
+  if (!n || !ed.contains(n)) return null;
+  if (n.nodeType === 3) n = n.parentElement;
+  else if (n.childNodes[savedRange.startOffset] && n.childNodes[savedRange.startOffset].nodeType === 1 && savedRange.collapsed===false) n = n.childNodes[savedRange.startOffset];
+  return n;
+}
+function cmd(c, v = null){
+  restore();
+  document.execCommand('styleWithCSS', false, true);
+  document.execCommand(c, false, v);
+  changed(true); updateState();
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- 되돌리기 ---------- */
+let hist = [], hi = -1, recT = null;
+function record(){
+  clearTimeout(recT);
+  const h = ed.innerHTML;
+  if (hist[hi] === h) return;
+  hist = hist.slice(0, hi + 1); hist.push(h);
+  if (hist.length > 150) hist.shift();
+  hi = hist.length - 1;
+}
+function undo(){ record(); if (hi > 0){ hi--; ed.innerHTML = hist[hi]; afterSet(); } else toast('더 되돌릴 것이 없어요'); }
+function redo(){ if (hi < hist.length - 1){ hi++; ed.innerHTML = hist[hi]; afterSet(); } }
+function afterSet(){ savedRange = null; selObj = null; placeCaret(ed.lastElementChild || ed, false); scheduleSave(); updateState(); }
+
+let saveT = null;
+function changed(now){
+  if (now) record(); else { clearTimeout(recT); recT = setTimeout(record, 450); }
+  scheduleSave();
+}
+function scheduleSave(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try {
+      localStorage.setItem('kkumteul-doc', JSON.stringify({ title: $('#docTitle').value, html: ed.innerHTML }));
+      const d = new Date(); $('#saveInfo').textContent = `✔ 자동 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    } catch(e) { $('#saveInfo').textContent = '⚠ 자동 저장 공간이 꽉 찼어요. 💾 저장을 눌러 주세요'; }
+    updateCount();
+  }, 300);
+}
+function updateCount(){
+  const t = ed.innerText.replace(/​/g, '');
+  $('#countInfo').textContent = `글자 수: ${t.replace(/\s/g,'').length}자 (띄어쓰기 포함 ${t.replace(/\n/g,'').length}자)`;
+}
+
+/* ---------- 미션 ---------- */
+let done = {};
+try { done = JSON.parse(localStorage.getItem('kkumteul-missions') || '{}'); } catch(e) {}
+function renderMissions(){
+  const n = MISSIONS.filter(m => done[m[0]]).length;
+  $('#missionList').innerHTML = MISSIONS.map(([id, txt], i) =>
+    `<div class="mission ${done[id]?'done':''}"><span class="ck">${done[id]?'✅':'⬜'}</span><span class="txt">${i+1}. ${txt}</span></div>`).join('') +
+    `<div style="text-align:center;margin-top:8px;font-weight:bold;color:#e65100">${n} / ${MISSIONS.length} 성공!</div>`;
+  $('#progBar').style.width = (n / MISSIONS.length * 100) + '%';
+}
+function mission(id){
+  if (done[id]) return;
+  done[id] = true; try { localStorage.setItem('kkumteul-missions', JSON.stringify(done)); } catch(e) {}
+  const m = MISSIONS.find(x => x[0] === id);
+  toast(`⭐ 미션 성공: ${m[1]}!`);
+  renderMissions();
+  if (MISSIONS.every(x => done[x[0]])) setTimeout(celebrate, 700);
+}
+function celebrate(){
+  $('#winModal').hidden = false;
+  const em = ['🎉','⭐','🎊','💖','🌈','🏆','✨'];
+  for (let i = 0; i < 40; i++){
+    const c = document.createElement('div'); c.className = 'confetti';
+    c.textContent = em[i % em.length];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    c.style.animationDelay = Math.random() * 1.2 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+$('#missionReset').onclick = () => { if (confirm('미션을 처음부터 다시 할까요?')) { done = {}; try { localStorage.removeItem('kkumteul-missions'); } catch(e) {} renderMissions(); } };
+$('#missionToggle').onclick = () => { $('#side').hidden = !$('#side').hidden; };
+
+/* ---------- 글꼴 · 크기 ---------- */
+const fontSel = $('#fontSel'), sizeSel = $('#sizeSel');
+fontSel.innerHTML = '<option value="">글꼴 고르기</option>' + FONTS.map(([n, v]) => `<option value="${v}" style="font-family:'${v}';font-size:17px">${n}</option>`).join('');
+sizeSel.innerHTML = '<option value="" id="sizeCur"></option>' + SIZES.map(s => `<option value="${s}">${s}</option>`).join('');
+$('#waFont').innerHTML = FONTS.map(([n, v]) => `<option value="${v}" style="font-family:'${v}'">${n}</option>`).join('');
+
+fontSel.onchange = () => {
+  if (!fontSel.value) return;
+  cmd('fontName', fontSel.value); mission('font');
+};
+sizeSel.onchange = () => { if (sizeSel.value) applyFontSize(+sizeSel.value); };
+
+function applyFontSize(px){
+  restore();
+  const sel = getSelection();
+  if (sel.isCollapsed){
+    // 커서만 있을 때: 지금부터 쓰는 글자의 크기를 바꿔요
+    const span = document.createElement('span');
+    span.style.fontSize = px + 'px'; span.textContent = '​';
+    const r = sel.getRangeAt(0); r.insertNode(span);
+    const nr = document.createRange(); nr.setStart(span.firstChild, 1); nr.collapse(true);
+    sel.removeAllRanges(); sel.addRange(nr); savedRange = nr.cloneRange();
+  } else {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand('fontSize', false, '7');
+    document.execCommand('styleWithCSS', false, true);
+    const made = [];
+    ed.querySelectorAll('font[size="7"]').forEach(f => {
+      const s = document.createElement('span'); s.style.fontSize = px + 'px';
+      if (f.getAttribute('color')) s.style.color = f.getAttribute('color');
+      if (f.getAttribute('face')) s.style.fontFamily = f.getAttribute('face');
+      while (f.firstChild) s.appendChild(f.firstChild);
+      s.querySelectorAll('[style*="font-size"]').forEach(e => e.style.fontSize = '');
+      f.replaceWith(s); made.push(s);
+    });
+    ed.querySelectorAll('span[style*="xxx-large"]').forEach(s => { s.style.fontSize = px + 'px'; made.push(s); });
+    if (made.length){
+      const r = document.createRange(); r.setStartBefore(made[0]); r.setEndAfter(made[made.length - 1]);
+      sel.removeAllRanges(); sel.addRange(r); savedRange = r.cloneRange();
+    }
+  }
+  if (px >= 24) mission('big');
+  changed(true); updateState();
+}
+function stepSize(dir){
+  const el = anchorEl(); if (!el) return;
+  const cur = Math.round(parseFloat(getComputedStyle(el).fontSize));
+  let next = dir > 0 ? SIZES.find(s => s > cur) : [...SIZES].reverse().find(s => s < cur);
+  if (next) applyFontSize(next);
+}
+
+/* ---------- 상태 표시 ---------- */
+let selObj = null;
+function updateState(){
+  ['bold','italic','underline','strikeThrough','justifyLeft','justifyCenter','justifyRight','justifyFull','insertUnorderedList','insertOrderedList'].forEach(c => {
+    const b = document.querySelector(`[data-cmd="${c}"]`);
+    try { b.classList.toggle('on', document.queryCommandState(c)); } catch(e) {}
+  });
+  const el = anchorEl();
+  if (el){
+    const cs = getComputedStyle(el);
+    const px = Math.round(parseFloat(cs.fontSize));
+    if (SIZES.includes(px)) sizeSel.value = px; else { $('#sizeCur').textContent = px; sizeSel.value = ''; }
+    const fam = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim();
+    fontSel.value = FONTS.some(f => f[1] === fam) ? fam : (fam === '맑은 고딕' ? 'Malgun Gothic' : '');
+  }
+  const inTable = !!curCell();
+  $('#tableTools').hidden = !inTable || !!selObj;
+  $('#objTools').hidden = !selObj;
+  $('#tipArea').hidden = inTable || !!selObj;
+  if (selObj){
+    const isWA = selObj.classList.contains('wordart');
+    $('#objTitle').textContent = isWA ? '✨ 글맵시:' : '🖼️ 그림:';
+    $('#imgOnly').hidden = isWA; $('#waOnly').hidden = !isWA;
+  }
+}
+let tipI = 0;
+function nextTip(){ $('#tip').textContent = TIPS[tipI++ % TIPS.length]; }
+nextTip(); setInterval(nextTip, 9000);
+
+/* ---------- 단추 연결 ---------- */
+document.querySelectorAll('.btn, .sbtn, .cbtn').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
+document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => {
+  const c = b.dataset.cmd;
+  cmd(c);
+  if (['bold','italic','underline','strikeThrough'].includes(c)) mission('bold');
+  if (c === 'justifyCenter') mission('align');
+}));
+const ACTS = {
+  new(){ if (confirm('새 문서를 만들까요? 지금 문서는 지워져요.\n(필요하면 먼저 💾 저장하세요)')) { setDoc('제목 없음', '<p><br></p>'); } },
+  open(){ $('#openFile').click(); },
+  save(){ saveFile(false); },
+  savedoc(){ saveFile(true); },
+  print(){ window.print(); },
+  undo, redo,
+  sizeUp(){ stepSize(1); }, sizeDown(){ stepSize(-1); },
+  color(b){ colorPopup(b, COLORS, '🎨 글자 색', c => { cmd('foreColor', c); $('#colorBar').style.background = c; mission('color'); }); },
+  hilite(b){ colorPopup(b, HILITES, '🖍️ 형광펜', c => { cmd('hiliteColor', c); if (c !== 'transparent') mission('hilite'); }); },
+  symbol(b){ symbolPopup(b); },
+  wordart(){ openWordart(null); },
+  table(b){ tablePopup(b); },
+  image(){ $('#imgFile').click(); }
+};
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => ACTS[b.dataset.act](b)));
+$('#lineSel').onchange = () => { const v = $('#lineSel').value; $('#lineSel').value = ''; if (v) applyLineHeight(v); };
+$('#zoomSel').onchange = () => { $('#page').style.zoom = $('#zoomSel').value; };
+$('#docTitle').oninput = scheduleSave;
+
+function applyLineHeight(v){
+  restore();
+  const r = savedRange; if (!r) return;
+  let blocks = [...ed.querySelectorAll('p,div,li,td,th')].filter(b => r.intersectsNode(b) && !b.querySelector('p,div,li,td'));
+  if (!blocks.length){ document.execCommand('formatBlock', false, 'p'); blocks = [...ed.querySelectorAll('p')].filter(b => savedRange && getSelection().getRangeAt(0).intersectsNode(b)); }
+  blocks.forEach(b => b.style.lineHeight = v);
+  changed(true);
+}
+
+/* ---------- 팝업 ---------- */
+const pop = $('#popup');
+function openPopup(anchor, html){
+  pop.innerHTML = html; pop.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.min(r.left, innerWidth - pop.offsetWidth - 10) + 'px';
+  pop.style.top = (r.bottom + 6) + 'px';
+  pop.querySelectorAll('*').forEach(x => x.addEventListener('mousedown', e => e.preventDefault()));
+}
+document.addEventListener('mousedown', e => {
+  if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-act],[data-tbl],#exampleBtn')) pop.hidden = true;
+});
+function colorPopup(anchor, list, title, fn){
+  openPopup(anchor, `<div class="pop-title">${title}</div><div class="swatches">` +
+    list.map(c => c === 'transparent'
+      ? `<div class="swatch" data-c="transparent" title="없애기" style="background:#fff;display:flex;align-items:center;justify-content:center;color:#c62828;font-size:18px">✕</div>`
+      : `<div class="swatch" data-c="${c}" style="background:${c}"></div>`).join('') + '</div>');
+  pop.querySelectorAll('.swatch').forEach(s => s.onclick = () => { pop.hidden = true; fn(s.dataset.c); });
+}
+function symbolPopup(anchor){
+  openPopup(anchor, `<div class="pop-title">★ 특수 문자 · 이모지 (눌러서 넣기)</div><div class="symgrid">${SYMBOLS.map(s => `<button>${s}</button>`).join('')}</div>`);
+  pop.querySelectorAll('.symgrid button').forEach(b => b.onclick = () => { restore(); document.execCommand('insertText', false, b.textContent); changed(true); });
+}
+function tablePopup(anchor){
+  let cells = '';
+  for (let r = 1; r <= 8; r++) for (let c = 1; c <= 10; c++) cells += `<div data-r="${r}" data-c="${c}"></div>`;
+  openPopup(anchor, `<div class="pop-title">▦ 몇 줄, 몇 칸짜리 표를 만들까요?</div><div class="tgrid">${cells}</div>
+    <div class="tinfo" id="tinfo">마우스를 올려 보세요</div>
+    <label style="display:block;margin-top:8px;font-size:14px"><input type="checkbox" id="thead" checked> 첫 줄은 제목 줄로 (색칠하기)</label>`);
+  const grid = pop.querySelectorAll('.tgrid div');
+  grid.forEach(d => {
+    d.onmouseover = () => {
+      const R = +d.dataset.r, C = +d.dataset.c;
+      grid.forEach(x => x.classList.toggle('hl', +x.dataset.r <= R && +x.dataset.c <= C));
+      $('#tinfo').textContent = `${R}줄 × ${C}칸`;
+    };
+    d.onclick = () => { const head = $('#thead').checked; pop.hidden = true; insertTable(+d.dataset.r, +d.dataset.c, head); };
+  });
+  $('#thead').onclick = e => e.stopPropagation();
+}
+
+/* ---------- 표 ---------- */
+function makeTable(rows, cols, head, headColor = '#d6e8ff'){
+  let h = `<table style="${TABLE_STYLE}"><tbody>`;
+  for (let r = 0; r < rows; r++){
+    h += '<tr>';
+    for (let c = 0; c < cols; c++) h += `<td style="${TD_STYLE}${head && r === 0 ? 'background:' + headColor + ';font-weight:bold;text-align:center;' : ''}"><br></td>`;
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+function insertTable(r, c, head){
+  const t = insertBlock(makeTable(r, c, head));
+  placeCaret(t.querySelector('td'));
+  mission('table'); updateState();
+}
+function insertBlock(html){
+  restore();
+  const tpl = document.createElement('template'); tpl.innerHTML = html + '<p><br></p>';
+  const first = tpl.content.firstElementChild;
+  let node = savedRange ? savedRange.startContainer : null;
+  if (node === ed){
+    ed.insertBefore(tpl.content, ed.childNodes[savedRange.startOffset] || null);
+  } else if (node && ed.contains(node)){
+    while (node.parentNode !== ed) node = node.parentNode;
+    const empty = node.nodeType === 1 && node.textContent.replace(/​/g,'').trim() === '' && !node.querySelector('img,table,.wordart');
+    node.after(tpl.content); if (empty) node.remove();
+  } else ed.append(tpl.content);
+  changed(true);
+  return first;
+}
+function curCell(){
+  let n = savedRange ? savedRange.startContainer : null;
+  while (n && n !== ed){ if (n.nodeName === 'TD' || n.nodeName === 'TH') return n; n = n.parentNode; }
+  return null;
+}
+function newCellFrom(ref){
+  const n = ref.cloneNode(false); n.innerHTML = '<br>'; n.removeAttribute('colspan');
+  n.style.fontWeight = ''; return n;
+}
+const TBL = {
+  rowAbove(cell){ const row = cell.parentNode, nr = row.cloneNode(false); [...row.cells].forEach(c => { const n = newCellFrom(c); n.colSpan = c.colSpan; nr.appendChild(n); }); row.before(nr); mission('tableedit'); return nr.cells[0]; },
+  rowBelow(cell){ const row = cell.parentNode, nr = row.cloneNode(false); [...row.cells].forEach(c => { const n = newCellFrom(c); n.colSpan = c.colSpan; if (row.parentNode.rows[0] === row){ n.style.background=''; n.style.textAlign=''; } nr.appendChild(n); }); row.after(nr); mission('tableedit'); return nr.cells[Math.min(cell.cellIndex, nr.cells.length-1)]; },
+  colLeft(cell){ return addCol(cell, false); },
+  colRight(cell){ return addCol(cell, true); },
+  delRow(cell){ const t = cell.closest('table'); if (t.rows.length === 1) return TBL.delTable(cell); const row = cell.parentNode; const other = row.nextElementSibling || row.previousElementSibling; row.remove(); return other.cells[0]; },
+  delCol(cell){ const t = cell.closest('table'), i = cell.cellIndex; [...t.rows].forEach(r => { if (r.cells[i]) r.cells[i].remove(); else if (r.cells.length) r.cells[r.cells.length-1].remove(); }); if (![...t.rows].some(r => r.cells.length)) return TBL.delTable(cell); [...t.rows].forEach(r => { if (!r.cells.length) r.remove(); }); return t.rows[0].cells[Math.max(0, i-1)]; },
+  merge(cell){ const nx = cell.nextElementSibling; if (!nx){ toast('오른쪽에 합칠 칸이 없어요'); return cell; } const txt = nx.innerHTML.replace(/<br>/g,'').trim(); if (txt) cell.innerHTML = (cell.innerHTML.replace(/<br>$/,'').trim() ? cell.innerHTML + ' ' : '') + nx.innerHTML; cell.colSpan += nx.colSpan; nx.remove(); return cell; },
+  delTable(cell){ const t = cell.closest('table'); const p = document.createElement('p'); p.innerHTML = '<br>'; t.replaceWith(p); return p; }
+};
+function addCol(cell, right){
+  const t = cell.closest('table'), i = cell.cellIndex;
+  [...t.rows].forEach(r => {
+    const ref = r.cells[Math.min(i, r.cells.length - 1)]; const n = newCellFrom(ref);
+    if (r !== t.rows[0]) { n.style.background = ref.style.background; }
+    right ? ref.after(n) : ref.before(n);
+  });
+  mission('tableedit');
+  return cell.parentNode.cells[right ? i + 1 : i];
+}
+document.querySelectorAll('[data-tbl]').forEach(b => b.addEventListener('click', () => {
+  const cell = curCell(); if (!cell) return;
+  const act = b.dataset.tbl;
+  if (act === 'color'){
+    colorPopup(b, ['transparent','#d6e8ff','#ffe0e0','#fff3c4','#d9f5d9','#efe0ff','#ffe4cc','#cdeff5','#ffd6ec','#e8e8e8','#90caf9','#fff176'], '🎨 칸 색칠하기', c => {
+      const tgtCells = selectedCells(cell); tgtCells.forEach(td => td.style.background = c === 'transparent' ? '' : c);
+      if (c !== 'transparent') mission('cellcolor'); changed(true);
+    });
+    return;
+  }
+  if (act === 'delTable' && !confirm('표를 통째로 지울까요?')) return;
+  const target = TBL[act](cell);
+  if (target) placeCaret(target);
+  changed(true); updateState();
+}));
+function selectedCells(cell){
+  const r = savedRange; const t = cell.closest('table');
+  if (r && !r.collapsed){ const list = [...t.querySelectorAll('td,th')].filter(td => r.intersectsNode(td)); if (list.length) return list; }
+  return [cell];
+}
+
+/* ---------- 그림 ---------- */
+$('#imgFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // 너무 큰 그림은 줄여서 저장 공간 아끼기
+      const max = 1200, k = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas'); cv.width = img.width * k; cv.height = img.height * k;
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      const url = f.type === 'image/png' || f.type === 'image/gif' ? (k < 1 ? cv.toDataURL('image/png') : rd.result) : cv.toDataURL('image/jpeg', 0.85);
+      insertInline(`<img src="${url}" style="width:50%;">`);
+    };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+};
+function insertInline(html){
+  restore();
+  const sel = getSelection(); const r = sel.getRangeAt(0); r.deleteContents();
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const last = tpl.content.lastChild; r.insertNode(tpl.content);
+  const nr = document.createRange(); nr.setStartAfter(last); nr.collapse(true);
+  sel.removeAllRanges(); sel.addRange(nr); savedRange = nr.cloneRange();
+  changed(true); return last;
+}
+
+/* ---------- 그림 · 글맵시 고르기 ---------- */
+ed.addEventListener('click', e => {
+  const o = e.target.closest('img, .wordart');
+  ed.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+  selObj = o && ed.contains(o) ? o : null;
+  if (selObj){
+    selObj.classList.add('sel');
+    const r = document.createRange(); r.setStartAfter(selObj); r.collapse(true);
+    getSelection().removeAllRanges(); getSelection().addRange(r); savedRange = r.cloneRange();
+  }
+  updateState();
+});
+ed.addEventListener('dblclick', e => { const w = e.target.closest('.wordart'); if (w) openWordart(w); });
+document.querySelectorAll('[data-obj]').forEach(b => b.addEventListener('click', () => {
+  if (!selObj) return;
+  const a = b.dataset.obj, o = selObj;
+  if (a === 'edit') return openWordart(o);
+  if (a === 'del'){ o.remove(); selObj = null; }
+  else if (a.startsWith('s')) o.style.width = a.slice(1) + '%';
+  else {
+    let blk = o.parentNode;
+    if (blk === ed || blk.nodeName === 'TD'){ const p = document.createElement('p'); o.before(p); p.appendChild(o); blk = p; }
+    blk.style.textAlign = a;
+    if (a === 'center') mission('align');
+  }
+  o.classList.remove('sel'); if (selObj) o.classList.add('sel');
+  changed(true); updateState();
+}));
+document.addEventListener('mousedown', e => {
+  if (selObj && !e.target.closest('#objTools') && e.target !== selObj){ selObj.classList.remove('sel'); selObj = null; setTimeout(updateState); }
+});
+
+/* ---------- 글맵시 ---------- */
+const WA_STYLES = [
+  ['rainbow','🌈 무지개'],['gradient','🎨 두 색 섞기'],['shadow','🌑 그림자'],['outline','⭕ 테두리'],
+  ['3d','🧱 입체'],['neon','💡 네온사인'],['wave','🌊 물결'],['stamp','📮 도장']
+];
+function wordartHTML(o){
+  const { text, style, font, size, c1, c2 } = o;
+  let css = `display:inline-block;font-family:'${font}';font-size:${size}px;font-weight:bold;line-height:1.25;padding:${Math.round(size*0.1)}px ${Math.round(size*0.18)}px;white-space:nowrap;vertical-align:middle;`;
+  let inner = esc(text);
+  switch (style){
+    case 'rainbow': css += 'background:linear-gradient(90deg,#ff3b3b,#ff9f1a,#f7d51d,#3bd16f,#2f8cff,#8a4dff);-webkit-background-clip:text;background-clip:text;color:transparent;'; break;
+    case 'gradient': css += `background:linear-gradient(180deg,${c1},${c2});-webkit-background-clip:text;background-clip:text;color:transparent;`; break;
+    case 'shadow': { const d = Math.max(2, Math.round(size/16)); css += `color:${c1};text-shadow:${d}px ${d}px 0 ${c2}, ${d*2}px ${d*2}px ${d*2}px rgba(0,0,0,.25);`; break; }
+    case 'outline': { const w = Math.max(2, Math.round(size/22)); const sh = []; for (let a = 0; a < 16; a++){ const x = (Math.cos(a/16*Math.PI*2)*w).toFixed(1), y = (Math.sin(a/16*Math.PI*2)*w).toFixed(1); sh.push(`${x}px ${y}px 0 ${c2}`);} css += `color:${c1};text-shadow:${sh.join(',')};`; break; }
+    case '3d': { const n = Math.max(4, Math.round(size/9)); const sh = []; for (let i = 1; i <= n; i++) sh.push(`${i}px ${i}px 0 ${c2}`); sh.push(`${n+2}px ${n+4}px 6px rgba(0,0,0,.3)`); css += `color:${c1};text-shadow:${sh.join(',')};`; break; }
+    case 'neon': css += `color:#fff;background:#14142b;border-radius:${Math.round(size/4)}px;text-shadow:0 0 4px #fff,0 0 10px ${c1},0 0 20px ${c1},0 0 36px ${c1};`; break;
+    case 'wave': {
+      const pal = [c1, '#fb8c00', '#43a047', c2, '#8e24aa', '#e53935'];
+      inner = [...text].map((ch, i) => ch === ' ' ? '&nbsp;' :
+        `<span style="display:inline-block;transform:translateY(${(Math.sin(i*0.9)*size*0.16).toFixed(1)}px) rotate(${(Math.cos(i*0.9)*8).toFixed(0)}deg);color:${pal[i%pal.length]};text-shadow:2px 2px 0 rgba(0,0,0,.15)">${esc(ch)}</span>`).join('');
+      css += `padding-top:${Math.round(size*0.25)}px;padding-bottom:${Math.round(size*0.25)}px;`; break;
+    }
+    case 'stamp': css += `color:${c1};border:${Math.max(3,Math.round(size/14))}px double ${c1};border-radius:${Math.round(size/5)}px;transform:rotate(-4deg);`; break;
+  }
+  const data = esc(JSON.stringify(o));
+  return `<span class="wordart" contenteditable="false" data-wa="${data}" style="${css}">${inner}</span>`;
+}
+let waState = { text:'우리 반 최고!', style:'rainbow', font:'Jua', size:56, c1:'#e53935', c2:'#1e88e5' };
+let waEditing = null;
+$('#waStyles').innerHTML = WA_STYLES.map(([id, nm]) =>
+  `<div class="wa-card" data-s="${id}"><div style="height:52px;display:flex;align-items:center;justify-content:center">${wordartHTML({text:'가나다', style:id, font:'Jua', size:30, c1:'#e53935', c2:'#1e88e5'})}</div><div class="nm">${nm}</div></div>`).join('');
+document.querySelectorAll('.wa-card').forEach(c => c.onclick = () => { waState.style = c.dataset.s; syncWA(); });
+['waText','waFont','waSize','waC1','waC2'].forEach(id => $('#' + id).addEventListener('input', readWA));
+function readWA(){
+  waState.text = $('#waText').value || ' ';
+  waState.font = $('#waFont').value; waState.size = +$('#waSize').value;
+  waState.c1 = $('#waC1').value; waState.c2 = $('#waC2').value;
+  syncWA(false);
+}
+function syncWA(fill = true){
+  if (fill){
+    $('#waText').value = waState.text; $('#waFont').value = waState.font; $('#waSize').value = waState.size;
+    $('#waC1').value = waState.c1; $('#waC2').value = waState.c2;
+  }
+  $('#waSizeVal').textContent = waState.size;
+  document.querySelectorAll('.wa-card').forEach(c => c.classList.toggle('on', c.dataset.s === waState.style));
+  $('#waColors').style.visibility = waState.style === 'rainbow' ? 'hidden' : 'visible';
+  $('#waPreview').innerHTML = wordartHTML(waState);
+}
+function openWordart(el){
+  waEditing = el;
+  if (el){ try { waState = JSON.parse(el.dataset.wa); } catch(e) {} }
+  else {
+    const s = getSelection(); const t = s.rangeCount && ed.contains(s.anchorNode) ? s.toString().trim() : '';
+    if (t) waState.text = t.slice(0, 40);
+  }
+  $('#waOk').textContent = el ? '고치기' : '넣기';
+  syncWA(); $('#waModal').hidden = false;
+  setTimeout(() => $('#waText').select(), 50);
+}
+$('#waCancel').onclick = () => { $('#waModal').hidden = true; };
+$('#waOk').onclick = () => {
+  $('#waModal').hidden = true;
+  const html = wordartHTML(waState);
+  if (waEditing && ed.contains(waEditing)){
+    const tpl = document.createElement('template'); tpl.innerHTML = html;
+    const n = tpl.content.firstChild; waEditing.replaceWith(n); selObj = null;
+  } else {
+    insertInline(html + '&nbsp;');
+  }
+  waEditing = null; mission('wordart'); changed(true); updateState();
+};
+$('#waText').addEventListener('keydown', e => { if (e.key === 'Enter') $('#waOk').click(); });
+
+/* ---------- 키보드 ---------- */
+ed.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey){
+    if (k === 'z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
+    if (k === 'y' || (k === 'z' && e.shiftKey)){ e.preventDefault(); redo(); return; }
+    if (k === 'b' || k === 'i' || k === 'u'){ e.preventDefault(); cmd({b:'bold',i:'italic',u:'underline'}[k]); mission('bold'); return; }
+  }
+  if (e.key === 'Tab'){
+    e.preventDefault();
+    const cell = curCell();
+    if (cell){
+      const cells = [...cell.closest('table').querySelectorAll('td,th')];
+      let i = cells.indexOf(cell) + (e.shiftKey ? -1 : 1);
+      if (i >= cells.length){ placeCaret(TBL.rowBelow(cells[cells.length-1])); changed(true); }
+      else if (i >= 0) { const r = document.createRange(); r.selectNodeContents(cells[i]); getSelection().removeAllRanges(); getSelection().addRange(r); }
+    } else document.execCommand('insertText', false, '    ');
+  }
+  if ((e.key === 'Backspace' || e.key === 'Delete') && selObj){ e.preventDefault(); selObj.remove(); selObj = null; changed(true); updateState(); }
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); saveFile(false); }
+  if (e.key === 'Escape'){ $('#waModal').hidden = true; pop.hidden = true; }
+});
+ed.addEventListener('input', () => { changed(false); });
+ed.addEventListener('paste', e => {
+  // 다른 곳에서 붙여 넣을 때 복잡한 모양은 빼고 글자만
+  const html = e.clipboardData.getData('text/html');
+  if (html){ e.preventDefault(); const t = e.clipboardData.getData('text/plain'); document.execCommand('insertText', false, t); }
+});
+
+/* ---------- 저장 · 열기 ---------- */
+function cleanHTML(){
+  const c = ed.cloneNode(true);
+  c.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+  return c.innerHTML.replace(/​/g, '');
+}
+function fullDoc(word){
+  const title = esc($('#docTitle').value || '문서');
+  return `<!DOCTYPE html>
+<html lang="ko"${word ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"' : ''}>
+<head><meta charset="UTF-8"><title>${title}</title>
+${word ? '' : `<link rel="stylesheet" href="${FONT_URL}">`}
+<style>body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;font-size:18px;line-height:1.6;max-width:800px;margin:40px auto;padding:0 20px;word-break:keep-all}p{margin:0 0 6px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
+</head><body><div id="kkumteul-doc">${cleanHTML()}</div></body></html>`;
+}
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function saveFile(word){
+  const name = ($('#docTitle').value || '문서').replace(/[\\/:*?"<>|]/g, '_');
+  if (word) download(name + '.doc', fullDoc(true), 'application/msword');
+  else download(name + '.html', fullDoc(false), 'text/html');
+  mission('save');
+  toast(word ? '📘 한글·워드에서 열 수 있게 저장했어요 (다운로드 폴더)' : '💾 저장했어요! (다운로드 폴더를 확인하세요)');
+}
+$('#openFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const text = rd.result.replace(/^﻿/, '');
+    const title = f.name.replace(/\.[^.]+$/, '');
+    if (/\.txt$/i.test(f.name)) return setDoc(title, text.split(/\r?\n/).map(l => `<p>${esc(l) || '<br>'}</p>`).join(''));
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    const root = doc.getElementById('kkumteul-doc') || doc.body;
+    root.querySelectorAll('script,iframe,object,embed,link,meta,style').forEach(n => n.remove());
+    root.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => {
+      if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+    }));
+    setDoc(title, root.innerHTML);
+    toast('📂 문서를 열었어요!');
+  };
+  rd.readAsText(f, 'utf-8');
+};
+function setDoc(title, html){
+  $('#docTitle').value = title;
+  ed.innerHTML = html || '<p><br></p>';
+  hist = []; hi = -1; record();
+  selObj = null; savedRange = null;
+  $('#scroll').scrollTop = 0;
+  placeCaret(ed.firstElementChild || ed, true);
+  scheduleSave(); updateState();
+}
+
+/* ---------- 예제 ---------- */
+const W = (text, style, font, size, c1 = '#e53935', c2 = '#1e88e5') => wordartHTML({ text, style, font, size, c1, c2 });
+const C = 'text-align:center;';
+const td = (txt, extra = '') => `<td style="${TD_STYLE}${extra}">${txt}</td>`;
+const T = (rows, opt = {}) => `<table style="${TABLE_STYLE}"><tbody>` + rows.map((r, i) => '<tr>' + r.map((c, j) => {
+  let ex = opt.center ? C : '';
+  if (opt.head && i === 0) ex += `background:${opt.head};font-weight:bold;text-align:center;`;
+  if (opt.firstCol && j === 0 && i > 0) ex += `background:${opt.firstCol};font-weight:bold;text-align:center;width:${opt.firstW||'22%'};`;
+  return td(c, ex);
+}).join('') + '</tr>').join('') + '</tbody></table>';
+
+const EXAMPLES = {
+  welcome: { name:'👋 처음 시작하기', desc:'꿈틀 글판 사용 설명서', title:'처음 시작하기', html: () => `
+<p style="${C}">${W('꿈틀 글판에 온 걸 환영해요!','rainbow','Jua',46)}</p>
+<p style="${C}"><span style="font-size:20px">한글 프로그램처럼 <b>글을 쓰고</b>, <span style="color:#e53935"><b>예쁘게 꾸미고</b></span>, <span style="background-color:#fff59d">표도 만들 수 있는</span> 문서 편집기예요.</span></p>
+<p><br></p>
+<p><span style="font-size:26px;font-family:'Black Han Sans'">🧭 위에 있는 단추들</span></p>
+${T([['단추','이렇게 써요'],
+ ['<b>글꼴 · 크기</b>','글자를 고른 다음 글꼴과 크기를 바꿔요. <span style="font-family:\'Nanum Pen Script\';font-size:28px">손글씨 글꼴</span>도 있어요!'],
+ ['<b>가 / <i>가</i> / <u>가</u></b>','굵게, 기울임, 밑줄을 해요.'],
+ ['<span style="color:#e53935"><b>가</b></span> · 🖍️','글자 색과 형광펜을 칠해요.'],
+ ['✨ 글맵시','무지개 · 그림자 · 물결 같은 멋진 글자를 만들어요.'],
+ ['▦ 표','줄과 칸을 골라 표를 만들어요. 표 안을 누르면 <b>표 고치기</b> 단추가 나와요.'],
+ ['🖼️ 그림','내 컴퓨터에 있는 사진을 넣어요.'],
+ ['💾 저장','문서를 내 컴퓨터에 저장해요. <b>📘 한글용 저장</b>을 하면 한글 프로그램에서도 열려요.']],
+ { head:'#d6e8ff', firstCol:'#f3f7ff', firstW:'26%' })}
+<p><br></p>
+<p><span style="font-size:26px;font-family:'Black Han Sans'">🎯 미션에 도전해요</span></p>
+<p>오른쪽의 <b>오늘의 미션</b>을 하나씩 해 보세요. 모두 성공하면 <span style="color:#e65100"><b>깜짝 선물</b></span>이 있어요! 🎁</p>
+<p>위쪽 <b>📂 예제 불러오기</b>를 누르면 시간표, 생일 초대장, 독서 감상문, 학급 신문 예제를 볼 수 있어요.</p>
+<p><br></p>
+<p style="${C}"><span style="font-size:22px">👇 여기부터 마음껏 써 보세요! 👇</span></p>
+<p><br></p>` },
+
+  timetable: { name:'📅 우리 반 시간표', desc:'표 만들기 · 칸 색칠 · 칸 합치기', title:'우리 반 시간표', html: () => {
+    const S = { '국어':'#ffe0e0','수학':'#d6e8ff','사회':'#fff3c4','과학':'#d9f5d9','영어':'#efe0ff','체육':'#ffe4cc','음악':'#ffd6ec','미술':'#cdeff5','실과':'#e8f5c8','도덕':'#eeeeee','창체':'#f5e6d3' };
+    const days = [
+      ['국어','수학','영어','국어','과학'],['수학','국어','사회','체육','수학'],['사회','과학','국어','수학','미술'],
+      ['체육','음악','수학','사회','미술'],['과학','실과','체육','영어','국어'],['도덕','실과','창체','음악','창체']];
+    const times = ['9:00~9:40','9:50~10:30','10:40~11:20','11:30~12:10','13:00~13:40','13:50~14:30'];
+    const H = `background:#3f6fd1;color:#fff;font-weight:bold;text-align:center;`;
+    let rows = `<tr>${td('교시',H)}${['월','화','수','목','금'].map(d => td(d,H)).join('')}</tr>`;
+    days.forEach((r, i) => {
+      rows += `<tr>${td(`<b>${i+1}교시</b><br><span style="font-size:13px;color:#666">${times[i]}</span>`, C + 'background:#f3f7ff;width:18%;')}${r.map(s => td(s, C + 'background:' + S[s] + ';font-size:20px;')).join('')}</tr>`;
+      if (i === 3) rows += `<tr><td colspan="6" style="${TD_STYLE}${C}background:#fff8e1;font-size:18px">🍚 점심시간 (12:10 ~ 13:00) 🍚</td></tr>`;
+    });
+    return `
+<p style="${C}">${W('6학년 1반 시간표','3d','Jua',52,'#ffca28','#e65100')}</p>
+<p style="${C}"><span style="font-size:18px;color:#555">2026학년도 2학기 · 담임 선생님: 김OO</span></p>
+<table style="${TABLE_STYLE}"><tbody>${rows}</tbody></table>
+<p><br></p>
+<p><span style="font-size:22px;font-family:'Jua'">📌 준비물 알림</span></p>
+<ul><li><b>화요일</b> 음악 시간: 리코더</li><li><b>목요일</b> 체육 시간: 운동화, 물통</li><li><b>금요일</b> 미술 시간: 물감, 붓, 팔레트</li></ul>
+<p style="background-color:#fff59d"><span style="font-size:16px">✏️ 해 보기: 표 안의 과목을 눌러 내 시간표로 바꿔 보고, <b>🎨 칸 색칠</b>로 좋아하는 과목에 색을 칠해 보세요.</span></p>`; } },
+
+  invite: { name:'🎂 생일 초대장', desc:'글맵시 · 손글씨 글꼴 · 이모지', title:'생일 초대장', html: () => `
+<p style="${C}"><span style="font-size:44px">🎈🎂🎈</span></p>
+<p style="${C}">${W('생일 파티에 초대해요!','wave','Jua',54,'#e53935','#1e88e5')}</p>
+<p><br></p>
+<p style="${C}"><span style="font-family:'Gamja Flower';font-size:28px">안녕, 친구야! 😊</span></p>
+<p style="${C}"><span style="font-family:'Gamja Flower';font-size:26px">이번 주 토요일은 내 <span style="color:#d81b60"><b>열세 번째 생일</b></span>이야.<br>맛있는 케이크도 먹고 재미있는 게임도 하자!</span></p>
+<p><br></p>
+${T([['📅 언제','12월 19일 토요일 오후 2시'],['📍 어디서','우리 집 (행복아파트 101동)'],['🎮 무엇을','케이크 먹기, 보드게임, 노래방'],['🎁 준비물','웃는 얼굴과 즐거운 마음만 가져와!']], { firstCol:'#ffe0ec', firstW:'28%' }).replace(/font-weight:bold;text-align:center;/g,'font-weight:bold;text-align:center;font-size:20px;')}
+<p><br></p>
+<p style="${C}">${W('꼭 와 줘~','stamp','Do Hyeon',40,'#d81b60','#d81b60')}</p>
+<p style="text-align:right"><span style="font-family:'Nanum Pen Script';font-size:34px">- 너의 친구 하늘이가 -</span></p>` },
+
+  book: { name:'📚 독서 감상문', desc:'제목 꾸미기 · 정보 표 · 형광펜', title:'독서 감상문', html: () => `
+<p style="${C}">${W('독서 감상문','shadow','Black Han Sans',58,'#2e7d32','#a5d6a7')}</p>
+<p style="text-align:right"><span style="font-size:17px">6학년 1반 이름: ______________</span></p>
+${T([['책 제목','어린 왕자','지은이','생텍쥐페리'],['읽은 날','2026년 11월 20일','나의 별점','<span style="color:#f9a825;font-size:22px">★★★★☆</span>']], { center:true }).replace(/<tr><td style="([^"]*)">책 제목/,'<tr><td style="$1background:#e8f5e9;font-weight:bold;">책 제목').replace(/<td style="([^"]*)">지은이/,'<td style="$1background:#e8f5e9;font-weight:bold;">지은이').replace(/<td style="([^"]*)">읽은 날/,'<td style="$1background:#e8f5e9;font-weight:bold;">읽은 날').replace(/<td style="([^"]*)">나의 별점/,'<td style="$1background:#e8f5e9;font-weight:bold;">나의 별점')}
+<p><br></p>
+<p><span style="font-size:24px;font-family:'Jua';color:#2e7d32">1. 이 책을 고른 까닭</span></p>
+<p>도서관에서 표지에 그려진 작은 왕자가 너무 귀여워서 골랐다. 선생님께서도 어른이 되어서 다시 읽으면 또 다른 느낌이 드는 책이라고 하셔서 궁금했다.</p>
+<p><br></p>
+<p><span style="font-size:24px;font-family:'Jua';color:#2e7d32">2. 가장 기억에 남는 장면</span></p>
+<p>여우가 어린 왕자에게 비밀을 알려 주는 장면이 기억에 남는다. <span style="background-color:#fff59d"><b>"가장 중요한 것은 눈에 보이지 않는다"</b></span>는 말을 듣고, 친구와의 우정도 눈에는 보이지 않지만 정말 소중하다는 생각이 들었다.</p>
+<p><br></p>
+<p><span style="font-size:24px;font-family:'Jua';color:#2e7d32">3. 느낀 점</span></p>
+<p>어린 왕자가 장미꽃을 위해 시간을 쓴 것처럼, 나도 가족과 친구에게 <span style="color:#e53935"><b>더 많은 시간과 마음</b></span>을 써야겠다고 다짐했다. 중학생이 되어도 이 책을 다시 읽어 보고 싶다.</p>
+<p><br></p>
+<p style="background-color:#e3f2fd"><span style="font-size:16px">✏️ 해 보기: 내가 읽은 책으로 내용을 바꿔 써 보세요. 제목 글맵시를 두 번 누르면 색과 모양을 바꿀 수 있어요.</span></p>` },
+
+  news: { name:'📰 학급 신문', desc:'표로 칸 나누기 · 목록 · 가로줄', title:'꿈나무 학급 신문', html: () => {
+    const NB = 'border:none;padding:10px 14px;vertical-align:top;width:50%;';
+    return `
+<p style="${C}">${W('꿈나무 학급 신문','gradient','Black Han Sans',60,'#1e88e5','#8e24aa')}</p>
+<p style="${C}"><span style="font-size:16px;color:#555">제12호 · 2026년 11월 · 6학년 1반 기자단</span></p>
+<hr>
+<table style="${TABLE_STYLE}"><tbody>
+<tr><td style="${NB}border-right:2px dashed #bbb;">
+<p><span style="font-size:24px;font-family:'Do Hyeon';color:#c62828">🏆 우리 반, 피구 대회 우승!</span></p>
+<p>지난 금요일 열린 학년 피구 대회에서 우리 반이 우승을 차지했습니다. 마지막까지 살아남은 지우 선수는 <b>"친구들이 응원해 줘서 힘이 났다"</b>고 소감을 밝혔습니다.</p>
+</td><td style="${NB}">
+<p><span style="font-size:24px;font-family:'Do Hyeon';color:#ef6c00">🍂 가을 현장 체험 학습</span></p>
+<p>11월 14일, 우리 반은 과학관으로 체험 학습을 다녀왔습니다. 가장 인기 있었던 곳은 <span style="background-color:#ffe0b2">우주 체험관</span>이었습니다.</p>
+</td></tr>
+<tr><td style="${NB}border-right:2px dashed #bbb;border-top:2px dashed #bbb;">
+<p><span style="font-size:24px;font-family:'Do Hyeon';color:#1565c0">📢 알려 드려요</span></p>
+<ul><li>12월 5일: 학예회 연습 시작</li><li>12월 12일: 학급 도서 바꾸는 날</li><li>12월 24일: 겨울 방학식 🎄</li></ul>
+</td><td style="${NB}border-top:2px dashed #bbb;">
+<p><span style="font-size:24px;font-family:'Do Hyeon';color:#6a1b9a">😆 오늘의 수수께끼</span></p>
+<p>Q. 세상에서 가장 뜨거운 과일은?</p>
+<p style="color:#888">A. 천도복숭아 (천 도!) 🍑</p>
+</td></tr>
+</tbody></table>
+<hr>
+<p style="${C}"><span style="font-size:16px;color:#555">✏️ 해 보기: 우리 반 소식으로 기사를 바꿔 써 보세요!</span></p>`; } },
+
+  practice: { name:'✏️ 따라하기 연습장', desc:'미션을 하나씩 따라 해 봐요', title:'따라하기 연습장', html: () => `
+<p style="${C}">${W('따라하기 연습장','stamp','Jua',48,'#1e88e5','#1e88e5')}</p>
+<p style="${C}"><span style="font-size:17px;color:#666">파란 글씨의 설명을 읽고 아래 글자를 바꿔 보세요!</span></p>
+<p><br></p>
+<p style="color:#1565c0"><b>1단계 · 글자를 마우스로 끌어서 고른 다음, 크기를 36으로 바꿔 보세요.</b></p>
+<p>나는 이제 6학년이다!</p>
+<p><br></p>
+<p style="color:#1565c0"><b>2단계 · 글꼴을 '주아'로 바꾸고, 빨간색으로 칠해 보세요.</b></p>
+<p>우리 반 친구들 사랑해요</p>
+<p><br></p>
+<p style="color:#1565c0"><b>3단계 · 굵게 하고 형광펜을 칠해 보세요.</b></p>
+<p>오늘 숙제는 꼭 해야 해요</p>
+<p><br></p>
+<p style="color:#1565c0"><b>4단계 · 이 줄을 눌러 가운데 정렬해 보세요.</b></p>
+<p>가운데로 와라, 얍!</p>
+<p><br></p>
+<p style="color:#1565c0"><b>5단계 · 아래 빈 줄에 3줄 × 3칸 표를 만들고, 좋아하는 음식 · 동물 · 과목을 적어 보세요.</b></p>
+<p><br></p>
+<p><br></p>
+<p style="color:#1565c0"><b>6단계 · ✨ 글맵시로 내 이름을 멋지게 넣어 보세요.</b></p>
+<p><br></p>
+<p><br></p>` }
+};
+$('#exampleBtn').onclick = () => {
+  openPopup($('#exampleBtn'), `<div class="pop-title">📂 어떤 예제를 볼까요?</div><div class="exlist">` +
+    Object.entries(EXAMPLES).map(([k, x]) => `<button data-ex="${k}">${x.name}<small>${x.desc}</small></button>`).join('') + '</div>');
+  const r = $('#exampleBtn').getBoundingClientRect();
+  pop.style.left = (r.right - pop.offsetWidth) + 'px';
+  pop.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => {
+    pop.hidden = true;
+    const hasText = ed.innerText.trim().length > 0;
+    if (hasText && !confirm('지금 문서 대신 예제를 불러올까요?\n(지금 쓴 글은 사라져요. 필요하면 먼저 💾 저장하세요)')) return;
+    const x = EXAMPLES[b.dataset.ex]; setDoc(x.title, x.html());
+  });
+};
+
+/* ---------- 시작 ---------- */
+document.execCommand('defaultParagraphSeparator', false, 'p');
+renderMissions();
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem('kkumteul-doc') || 'null'); } catch(e) {}
+if (saved && saved.html) { setDoc(saved.title || '제목 없음', saved.html); $('#saveInfo').textContent = '✔ 지난번 쓰던 문서를 불러왔어요'; }
+else setDoc(EXAMPLES.welcome.title, EXAMPLES.welcome.html());
+</script>
+</body>
+</html>

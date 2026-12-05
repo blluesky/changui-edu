@@ -1,0 +1,488 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>일본어 가족 호칭</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* Layout: a playground for kids. Guide bubble on top, two houses explain the rule, family cards, then a quiz and a memory game. */
+:root {
+  --bg: #eef6ff;
+  --surface: #ffffff;
+  --ink: #1f2a44;
+  --muted: #5b6680;
+  --line: #d6e2f2;
+  --blue: #2f6fd6;      /* 우리 가족 */
+  --blue-soft: #dde9fb;
+  --orange: #d9601a;    /* 친구 가족 */
+  --orange-soft: #fde5d4;
+  --green: #23874d;     /* 집에서 부를 때 */
+  --green-soft: #daf2e3;
+  --sun: #f5b301;
+  --wrong: #d64545;
+  --card-back: #2f6fd6;
+  --font-fun: "Jua", "Gowun Dodum", "Malgun Gothic", system-ui, sans-serif;
+  --font-ko: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-jp: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --mode: var(--blue);
+  --mode-soft: var(--blue-soft);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121a2a; --surface: #1b2538; --ink: #eef2fa; --muted: #a3aec4; --line: #2c3a55;
+    --blue: #7fb0ff; --blue-soft: #1f3150; --orange: #ffa36b; --orange-soft: #3b2618;
+    --green: #6fd69a; --green-soft: #183625; --sun: #ffcc3d; --wrong: #ff8080; --card-back: #3a5f9e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121a2a; --surface: #1b2538; --ink: #eef2fa; --muted: #a3aec4; --line: #2c3a55;
+  --blue: #7fb0ff; --blue-soft: #1f3150; --orange: #ffa36b; --orange-soft: #3b2618;
+  --green: #6fd69a; --green-soft: #183625; --sun: #ffcc3d; --wrong: #ff8080; --card-back: #3a5f9e;
+  color-scheme: dark;
+}
+[data-mode="other"] { --mode: var(--orange); --mode-soft: var(--orange-soft); }
+[data-mode="call"]  { --mode: var(--green); --mode-soft: var(--green-soft); }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-ko); font-size: 17px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--font-fun); font-weight: 400; margin: 0; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: 1.9rem; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--mode); outline-offset: 3px; border-radius: 12px; }
+.jp { font-family: var(--font-jp); }
+.step { font-family: var(--font-fun); color: var(--muted); font-size: 1rem; letter-spacing: .04em; }
+.section-head { display: grid; gap: .3rem; margin-bottom: 1.25rem; }
+.section-head p { color: var(--muted); max-width: 60ch; }
+
+/* Hero */
+header { padding-top: 2.5rem; display: grid; gap: 1.5rem; }
+header h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+header h1 .hl { color: var(--blue); }
+.guide { display: flex; gap: 1rem; align-items: flex-end; }
+.guide .avatar { width: 92px; flex: none; }
+.bubble { background: var(--surface); border: 2px solid var(--line); border-radius: 22px 22px 22px 6px; padding: 1rem 1.25rem; font-size: 1.05rem; max-width: 34rem; min-width: 0; }
+.bubble .jp { color: var(--orange); font-weight: 800; }
+.parade { display: flex; flex-wrap: wrap; gap: .25rem; }
+.parade svg { width: 52px; height: 52px; }
+
+/* Rule: two houses */
+.houses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.house { position: relative; background: var(--surface); border: 3px solid var(--c); border-radius: 0 0 20px 20px; padding: 2.2rem 1.25rem 1.25rem; margin-top: 46px; display: grid; gap: .6rem; justify-items: center; text-align: center; }
+.house::before { content: ""; position: absolute; left: -3px; right: -3px; top: -46px; height: 46px; background: var(--c); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.house .roof-label { position: absolute; top: -32px; left: 0; right: 0; text-align: center; font-family: var(--font-fun); font-size: 1.15rem; color: var(--surface); }
+.house.mine { --c: var(--blue); }
+.house.friend { --c: var(--orange); }
+.house .face { width: 80px; }
+.house .word { font-family: var(--font-jp); font-weight: 800; font-size: 2.4rem; line-height: 1.1; color: var(--c); }
+.house .kanji { font-family: var(--font-jp); color: var(--muted); font-size: .95rem; }
+.house p { font-size: .98rem; }
+.tip { margin-top: 1rem; background: var(--green-soft); border-radius: 16px; padding: 1rem 1.25rem; display: grid; gap: .25rem; }
+.tip b { font-family: var(--font-fun); font-weight: 400; color: var(--green); font-size: 1.15rem; }
+
+/* Mode switch */
+.modes { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.25rem; }
+.mode-btn { border: 3px solid var(--line); background: var(--surface); border-radius: 999px; padding: .5rem 1.1rem; font-family: var(--font-fun); font-size: 1.1rem; }
+.mode-btn[data-mode="own"] { --c: var(--blue); --cs: var(--blue-soft); }
+.mode-btn[data-mode="other"] { --c: var(--orange); --cs: var(--orange-soft); }
+.mode-btn[data-mode="call"] { --c: var(--green); --cs: var(--green-soft); }
+.mode-btn:hover { border-color: var(--c); }
+.mode-btn[aria-selected="true"] { border-color: var(--c); background: var(--cs); color: var(--c); }
+
+/* Family cards */
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; }
+.fcard { background: var(--surface); border: 3px solid var(--line); border-radius: 20px; padding: .9rem .5rem 1rem; display: grid; justify-items: center; gap: .1rem; text-align: center; transition: border-color .15s, transform .15s; }
+.fcard:hover { border-color: var(--mode); transform: translateY(-3px); }
+.fcard svg { width: 76px; height: 76px; }
+.fcard .ko { font-family: var(--font-fun); font-size: 1.15rem; }
+.fcard .kana { font-family: var(--font-jp); font-weight: 800; font-size: 1.35rem; line-height: 1.3; color: var(--mode); word-break: keep-all; }
+.fcard .kanji { font-family: var(--font-jp); font-size: .85rem; color: var(--muted); min-height: 1.4em; }
+.fcard .tap { font-size: .78rem; color: var(--muted); }
+.fcard.wiggle svg { animation: wiggle .5s ease; }
+@keyframes wiggle { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-10deg) } 75% { transform: rotate(10deg) } }
+.cards-note { margin-top: .9rem; color: var(--muted); font-size: .95rem; }
+
+/* Quiz */
+.panel { background: var(--surface); border: 3px solid var(--line); border-radius: 24px; padding: 1.5rem; display: grid; gap: 1.1rem; }
+.stars { display: flex; gap: .3rem; flex-wrap: wrap; }
+.stars svg { width: 30px; height: 30px; }
+.scene { display: flex; gap: 1rem; align-items: center; }
+.scene svg { width: 84px; height: 84px; flex: none; }
+.scene-text { display: grid; gap: .3rem; min-width: 0; }
+.scene .situation { font-family: var(--font-fun); color: var(--mode); font-size: 1.15rem; }
+.scene .sentence { font-family: var(--font-jp); font-weight: 800; font-size: 1.6rem; line-height: 1.4; }
+.scene .blank { display: inline-block; min-width: 4.5em; border-bottom: 4px solid var(--mode); text-align: center; color: var(--mode); }
+.scene .meaning { color: var(--muted); font-size: .95rem; }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.opt { border: 3px solid var(--line); background: var(--bg); border-radius: 18px; padding: .8rem 1rem; font-family: var(--font-jp); font-weight: 800; font-size: 1.5rem; transition: border-color .15s, transform .1s; }
+.opt:hover:not(:disabled) { border-color: var(--mode); transform: scale(1.03); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.opt.wrong { border-color: var(--wrong); color: var(--wrong); }
+.feedback { font-size: 1.05rem; min-height: 1.7em; }
+.feedback .yay { font-family: var(--font-fun); color: var(--green); font-size: 1.25rem; margin-right: .3rem; }
+.feedback .oops { font-family: var(--font-fun); color: var(--wrong); font-size: 1.25rem; margin-right: .3rem; }
+.big-btn { justify-self: start; border: 0; background: var(--mode); color: var(--surface); border-radius: 999px; padding: .65rem 1.5rem; font-family: var(--font-fun); font-size: 1.2rem; }
+.big-btn:disabled { opacity: .3; cursor: default; }
+.result { text-align: center; display: grid; gap: .6rem; justify-items: center; padding-block: 1rem; }
+.result .trophy { font-family: var(--font-fun); font-size: 2.2rem; color: var(--sun); }
+.result p { font-size: 1.1rem; }
+
+/* Memory game */
+.mem-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.counter { font-family: var(--font-fun); font-size: 1.1rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.mcard { aspect-ratio: 1 / 1; max-width: 100%; border: 0; padding: 0; background: none; perspective: 600px; }
+.mcard .inner { position: relative; width: 100%; height: 100%; transition: transform .4s; transform-style: preserve-3d; }
+.mcard.open .inner, .mcard.done .inner { transform: rotateY(180deg); }
+.mcard .side { position: absolute; inset: 0; border-radius: 18px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.mcard .back { background: var(--card-back); color: var(--surface); font-family: var(--font-fun); font-size: 2.4rem;
+  background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,.18) 0 12%, transparent 13%), radial-gradient(circle at 75% 75%, rgba(255,255,255,.18) 0 12%, transparent 13%); }
+.mcard .front { background: var(--surface); border: 3px solid var(--line); transform: rotateY(180deg); padding: .3rem; align-content: center; gap: 0; }
+.mcard .front svg { width: 62%; height: auto; }
+.mcard .front .ko { font-family: var(--font-fun); font-size: .95rem; }
+.mcard .front .kana { font-family: var(--font-jp); font-weight: 800; font-size: clamp(1rem, 3.4vw, 1.6rem); color: var(--blue); text-align: center; line-height: 1.2; }
+.mcard.done .front { border-color: var(--green); background: var(--green-soft); }
+
+footer { color: var(--muted); font-size: .9rem; }
+
+@media (max-width: 720px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .houses { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .options { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene svg { width: 64px; height: 64px; }
+  .scene .sentence { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="wrap" id="app" data-mode="own">
+  <header>
+    <h1>일본어로 <span class="hl">우리 가족</span>을 불러 봐요!</h1>
+    <div class="guide">
+      <div class="avatar" id="haru"></div>
+      <div class="bubble"><span class="jp">こんにちは!</span> 나는 일본 친구 <b>하루</b>야. 일본어에는 재미있는 비밀이 있어. 같은 아빠라도 <b>우리 아빠</b>랑 <b>친구 아빠</b>를 부르는 말이 달라! 같이 알아보자.</div>
+    </div>
+    <div class="parade" id="parade" aria-hidden="true"></div>
+  </header>
+
+  <section aria-labelledby="rule-h">
+    <div class="section-head">
+      <span class="step">첫 번째 · 비밀 알아보기</span>
+      <h2 id="rule-h">우리 집 아빠, 친구네 아빠</h2>
+      <p>내 가족을 남에게 말할 때는 짧고 소박하게, 친구 가족을 말할 때는 <span class="jp">お〜さん</span>을 붙여서 높여 줘요.</p>
+    </div>
+    <div class="houses">
+      <div class="house mine">
+        <span class="roof-label">우리 집</span>
+        <div class="face" id="face-mine"></div>
+        <span class="word">ちち</span>
+        <span class="kanji">父</span>
+        <p>선생님께 "우리 아빠예요" 하고 소개할 때</p>
+      </div>
+      <div class="house friend">
+        <span class="roof-label">친구네 집</span>
+        <div class="face" id="face-friend"></div>
+        <span class="word">おとうさん</span>
+        <span class="kanji">お父さん</span>
+        <p>"하루네 아빠는 어디 계셔?" 하고 물을 때</p>
+      </div>
+    </div>
+    <div class="tip">
+      <b>하나 더! 집에서 부를 때는?</b>
+      <p>집에서 아빠를 부를 때는 <span class="jp">「おとうさん!」</span>이라고 불러요. 형·누나는 <span class="jp">おにいちゃん</span>, <span class="jp">おねえちゃん</span>. 동생은 그냥 이름으로 불러요.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cards-h">
+    <div class="section-head">
+      <span class="step">두 번째 · 가족 카드</span>
+      <h2 id="cards-h">카드를 눌러서 소리 내어 따라 해 봐요</h2>
+    </div>
+    <div class="modes" role="tablist" aria-label="어떤 상황인가요?">
+      <button class="mode-btn" role="tab" id="mode-own" data-mode="own" aria-selected="true">우리 가족을 말할 때</button>
+      <button class="mode-btn" role="tab" id="mode-other" data-mode="other" aria-selected="false">친구 가족을 말할 때</button>
+      <button class="mode-btn" role="tab" id="mode-call" data-mode="call" aria-selected="false">집에서 부를 때</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="cards-note" id="cards-note"></p>
+  </section>
+
+  <section aria-labelledby="quiz-h">
+    <div class="section-head">
+      <span class="step">세 번째 · 퀴즈</span>
+      <h2 id="quiz-h">하루의 퀴즈! 별 8개를 모아 봐요</h2>
+      <p>빈칸에 들어갈 말을 골라요. 우리 가족 이야기인지, 친구 가족 이야기인지 잘 보세요.</p>
+    </div>
+    <div class="panel" id="quiz" data-mode="own"></div>
+  </section>
+
+  <section aria-labelledby="mem-h">
+    <div class="section-head">
+      <span class="step">네 번째 · 게임</span>
+      <h2 id="mem-h">짝꿍 카드 찾기</h2>
+      <p>카드 두 장을 뒤집어서 가족 얼굴과 일본어 이름(우리 가족을 말할 때 쓰는 말)의 짝을 찾아요.</p>
+    </div>
+    <div class="panel" data-mode="own">
+      <div class="mem-top">
+        <span class="counter" id="mem-count">뒤집은 횟수 0번</span>
+        <button class="big-btn" id="mem-reset">새 게임</button>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="feedback" id="mem-msg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>소리 버튼은 기기에 있는 일본어 목소리로 읽어 줘요. 소리가 안 나면 기기에 일본어 음성이 없는 거예요.</footer>
+</div>
+
+<script>
+(function () {
+  /* ---------- faces ---------- */
+  var SKIN = '#f6cfa8', DARK = '#3a2a22', GREY = '#c8c8cc', BROWN = '#7a4a2a';
+  function face(o) {
+    var s = '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+    var h = o.hair || DARK;
+    if (o.style === 'long') s += '<rect x="17" y="36" width="66" height="56" rx="22" fill="' + h + '"/>';
+    if (o.style === 'bob') s += '<rect x="17" y="36" width="66" height="40" rx="18" fill="' + h + '"/>';
+    if (o.style === 'ponytail') s += '<ellipse cx="84" cy="52" rx="9" ry="18" fill="' + h + '"/>';
+    if (o.style === 'pigtails') s += '<circle cx="16" cy="60" r="10" fill="' + h + '"/><circle cx="84" cy="60" r="10" fill="' + h + '"/>';
+    if (o.style === 'bun') s += '<circle cx="50" cy="18" r="11" fill="' + h + '"/>';
+    s += '<circle cx="20" cy="58" r="7" fill="' + SKIN + '"/><circle cx="80" cy="58" r="7" fill="' + SKIN + '"/>';
+    s += '<circle cx="50" cy="57" r="30" fill="' + SKIN + '"/>';
+    if (o.style === 'bald') s += '<path d="M20 52 Q20 40 28 36 L30 50Z M80 52 Q80 40 72 36 L70 50Z" fill="' + h + '"/>';
+    else if (o.style === 'spiky') s += '<path d="M19 56 L22 30 L32 36 L38 20 L46 32 L54 18 L60 32 L70 22 L72 36 L81 32 L81 56 Q72 40 50 38 Q28 40 19 56Z" fill="' + h + '"/>';
+    else if (o.style === 'cap') s += '<path d="M20 50 Q20 22 50 22 Q80 22 80 50Z" fill="' + o.cap + '"/><rect x="44" y="44" width="46" height="8" rx="4" fill="' + o.cap + '"/>';
+    else s += '<path d="M19 58 Q18 24 50 24 Q82 24 81 58 Q74 38 50 37 Q26 38 19 58Z" fill="' + h + '"/>';
+    s += '<circle cx="39" cy="57" r="3.8" fill="#2b2b2b"/><circle cx="61" cy="57" r="3.8" fill="#2b2b2b"/>';
+    s += '<circle cx="31" cy="67" r="5" fill="#f59a9a" opacity=".6"/><circle cx="69" cy="67" r="5" fill="#f59a9a" opacity=".6"/>';
+    if (o.glasses) s += '<circle cx="39" cy="57" r="8" fill="none" stroke="#444" stroke-width="2.5"/><circle cx="61" cy="57" r="8" fill="none" stroke="#444" stroke-width="2.5"/><path d="M47 57 H53" stroke="#444" stroke-width="2.5"/>';
+    if (o.beard) s += '<path d="M24 62 Q26 94 50 92 Q74 94 76 62 Q68 80 50 80 Q32 80 24 62Z" fill="' + h + '"/>';
+    if (o.mustache) s += '<path d="M38 72 Q44 66 50 70 Q56 66 62 72 Q56 71 50 73 Q44 71 38 72Z" fill="' + h + '"/>';
+    s += '<path d="M42 74 Q50 81 58 74" fill="none" stroke="#8a3b2a" stroke-width="3" stroke-linecap="round"/>';
+    return s + '</svg>';
+  }
+
+  /* ---------- data ---------- */
+  var NAME = { name: true };
+  function W(k, j) { return { k: k, j: j }; }
+  var FAM = [
+    { id: 'sofu', ko: '할아버지', own: W('そふ','祖父'), other: W('おじいさん','お祖父さん'), call: W('おじいちゃん',''), f: { style: 'bald', hair: GREY, glasses: true, mustache: true } },
+    { id: 'sobo', ko: '할머니', own: W('そぼ','祖母'), other: W('おばあさん','お祖母さん'), call: W('おばあちゃん',''), f: { style: 'bun', hair: GREY, glasses: true } },
+    { id: 'chichi', ko: '아빠', own: W('ちち','父'), other: W('おとうさん','お父さん'), call: W('おとうさん','お父さん'), f: { style: 'short', hair: DARK } },
+    { id: 'haha', ko: '엄마', own: W('はは','母'), other: W('おかあさん','お母さん'), call: W('おかあさん','お母さん'), f: { style: 'long', hair: BROWN } },
+    { id: 'oji', ko: '삼촌', own: W('おじ','叔父'), other: W('おじさん',''), call: W('おじさん',''), f: { style: 'short', hair: DARK, beard: true } },
+    { id: 'oba', ko: '이모·고모', own: W('おば','叔母'), other: W('おばさん',''), call: W('おばさん',''), f: { style: 'bob', hair: '#5a3a5a' } },
+    { id: 'ani', ko: '형·오빠', own: W('あに','兄'), other: W('おにいさん','お兄さん'), call: W('おにいちゃん','お兄ちゃん'), f: { style: 'spiky', hair: DARK } },
+    { id: 'ane', ko: '누나·언니', own: W('あね','姉'), other: W('おねえさん','お姉さん'), call: W('おねえちゃん','お姉ちゃん'), f: { style: 'ponytail', hair: BROWN } },
+    { id: 'otouto', ko: '남동생', own: W('おとうと','弟'), other: W('おとうとさん','弟さん'), call: NAME, f: { style: 'short', hair: '#4a3020' } },
+    { id: 'imouto', ko: '여동생', own: W('いもうと','妹'), other: W('いもうとさん','妹さん'), call: NAME, f: { style: 'pigtails', hair: DARK } }
+  ];
+  var byId = {}; FAM.forEach(function (m) { byId[m.id] = m; });
+  var NOTES = {
+    own: '선생님이나 친구에게 "우리 ○○" 이야기를 할 때 써요. 짧고 소박한 말이에요.',
+    other: '친구나 다른 사람의 가족을 말할 때 써요. お〜さん이 붙어서 높여 주는 말이에요.',
+    call: '집에서 가족을 직접 부를 때 써요. 동생은 호칭 대신 이름으로 불러요.'
+  };
+
+  var canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+  function speak(text) {
+    if (!canSpeak || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 0.8;
+      var v = window.speechSynthesis.getVoices().filter(function (x) { return /^ja/i.test(x.lang); })[0];
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function $(id) { return document.getElementById(id); }
+  /* Korean particle by final consonant: josa('삼촌','을','를') -> '삼촌을' */
+  function josa(w, withB, noB) {
+    var c = w.charCodeAt(w.length - 1) - 0xAC00;
+    return w + ((c >= 0 && c <= 11171 && c % 28) ? withB : noB);
+  }
+
+  /* ---------- hero ---------- */
+  $('haru').innerHTML = face({ style: 'cap', cap: '#d9601a' });
+  $('parade').innerHTML = FAM.map(function (m) { return face(m.f); }).join('');
+  $('face-mine').innerHTML = face(byId.chichi.f);
+  $('face-friend').innerHTML = face({ style: 'short', hair: BROWN, glasses: true });
+
+  /* ---------- cards ---------- */
+  var mode = 'own';
+  function renderCards() {
+    $('cards').innerHTML = FAM.map(function (m) {
+      var w = m[mode];
+      return '<button class="fcard" data-id="' + m.id + '" aria-label="' + m.ko + (w.name ? ', 이름으로 불러요' : ', ' + w.k + ' 듣기') + '">' + face(m.f) +
+        '<span class="ko">' + m.ko + '</span>' +
+        (w.name ? '<span class="kana" style="font-family:var(--font-fun);font-weight:400">이름으로!</span><span class="kanji">예: ゆうき</span>'
+                : '<span class="kana">' + w.k + '</span><span class="kanji">' + (w.j || '&nbsp;') + '</span>') +
+        '</button>';
+    }).join('');
+    $('cards-note').textContent = NOTES[mode];
+  }
+  document.querySelector('.modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode-btn'); if (!b) return;
+    mode = b.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+    b.closest('section').setAttribute('data-mode', mode);
+    renderCards();
+  });
+  $('cards').addEventListener('click', function (e) {
+    var c = e.target.closest('.fcard'); if (!c) return;
+    var w = byId[c.dataset.id][mode];
+    c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
+    if (!w.name) speak(w.k);
+  });
+  $('cards').closest('section').setAttribute('data-mode', 'own');
+
+  /* ---------- quiz ---------- */
+  var SCENES = {
+    own:   { sit: function (m) { return '선생님께 우리 ' + m.ko + ' 사진을 보여 드려요'; }, pre: 'これは わたしの ', post: ' です。', mean: function (m) { return '"이 사람은 우리 ' + josa(m.ko, '이에요', '예요') + '."'; } },
+    other: { sit: function (m) { return '하루에게 하루네 ' + m.ko + ' 이야기를 물어봐요'; }, pre: 'ハルくんの ', post: ' は どこ?', mean: function (m) { return '"하루네 ' + josa(m.ko, '은', '는') + ' 어디 계셔?"'; } },
+    call:  { sit: function (m) { return '집에서 ' + josa(m.ko, '을', '를') + ' 큰 소리로 불러요'; }, pre: '', post: ' ー!', mean: function () { return '"(집에서 직접 부르기)"'; } }
+  };
+  var MODE_NAME = { own: '우리 가족을 말할 때', other: '친구 가족을 말할 때', call: '집에서 부를 때' };
+  var STAR = function (st) {
+    var fill = st === 'ok' ? 'var(--sun)' : (st === 'no' ? 'var(--line)' : 'none');
+    var stroke = st === 'ok' ? 'var(--sun)' : 'var(--line)';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2" stroke-linejoin="round"/></svg>';
+  };
+  var ROUND = 8, Q;
+  function buildRound() {
+    var list = [];
+    var modes = shuffle(['own', 'own', 'own', 'other', 'other', 'other', 'call', 'call']);
+    var people = shuffle(FAM.slice());
+    var used = {};
+    modes.forEach(function (m) {
+      for (var i = 0; i < people.length; i++) {
+        var p = people[(i + list.length * 3) % people.length];
+        if (!p[m].name && !used[p.id + m]) { used[p.id + m] = 1; list.push({ p: p, m: m }); return; }
+      }
+    });
+    return list;
+  }
+  function startQuiz() { Q = { list: buildRound(), i: 0, res: [] }; showQ(); }
+  function showQ() {
+    var quiz = $('quiz');
+    var cur = Q.list[Q.i], p = cur.p, m = cur.m, sc = SCENES[m];
+    quiz.setAttribute('data-mode', m);
+    var ans = p[m].k, opts = [ans];
+    ['own', 'other', 'call'].forEach(function (k) { if (!p[k].name && opts.indexOf(p[k].k) < 0) opts.push(p[k].k); });
+    shuffle(FAM.filter(function (x) { return x !== p; })).forEach(function (x) {
+      if (opts.length < 4 && !x[m].name && opts.indexOf(x[m].k) < 0) opts.push(x[m].k);
+    });
+    cur.ans = ans;
+    var stars = ''; for (var i = 0; i < ROUND; i++) stars += STAR(Q.res[i]);
+    quiz.innerHTML =
+      '<div class="stars" aria-label="' + Q.res.filter(function (r) { return r === 'ok'; }).length + '개 맞힘">' + stars + '</div>' +
+      '<div class="scene">' + face(p.f) + '<div class="scene-text"><span class="situation">' + (Q.i + 1) + '번. ' + sc.sit(p) + '</span>' +
+      '<span class="sentence">' + sc.pre + '<span class="blank" id="blank">?</span>' + sc.post + '</span>' +
+      '<span class="meaning">' + sc.mean(p) + '</span></div></div>' +
+      '<div class="options">' + shuffle(opts).map(function (o) { return '<button class="opt" data-k="' + o + '">' + o + '</button>'; }).join('') + '</div>' +
+      '<div class="feedback" id="fb" aria-live="polite"></div>' +
+      '<button class="big-btn" id="qnext" disabled>' + (Q.i + 1 < ROUND ? '다음 문제' : '결과 보기') + '</button>';
+  }
+  function kindOf(p, k) { return ['own', 'other', 'call'].filter(function (x) { return !p[x].name && p[x].k === k; })[0]; }
+  $('quiz').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (b && !b.disabled) {
+      var cur = Q.list[Q.i], ok = b.dataset.k === cur.ans;
+      Q.res.push(ok ? 'ok' : 'no');
+      document.querySelectorAll('#quiz .opt').forEach(function (o) {
+        o.disabled = true;
+        if (o.dataset.k === cur.ans) o.classList.add('right'); else if (o === b) o.classList.add('wrong');
+      });
+      $('blank').textContent = cur.ans;
+      var msg;
+      if (ok) msg = '<span class="yay">딩동댕!</span> ' + MODE_NAME[cur.m] + '는 <span class="jp">「' + cur.ans + '」</span>!';
+      else {
+        var pk = kindOf(cur.p, b.dataset.k);
+        msg = '<span class="oops">앗, 아까워요!</span> 정답은 <span class="jp">「' + cur.ans + '」</span>예요.' +
+          (pk ? ' <span class="jp">「' + b.dataset.k + '」</span>는 ' + MODE_NAME[pk] + ' 쓰는 말이에요.' : '');
+      }
+      $('fb').innerHTML = msg;
+      $('qnext').disabled = false;
+      document.querySelector('#quiz .stars').innerHTML = (function () { var s = ''; for (var i = 0; i < ROUND; i++) s += STAR(Q.res[i]); return s; })();
+      speak(cur.ans);
+      return;
+    }
+    if (e.target.closest('#qnext')) {
+      Q.i++;
+      if (Q.i < ROUND) showQ(); else showResult();
+      return;
+    }
+    if (e.target.closest('#qagain')) startQuiz();
+  });
+  function showResult() {
+    var n = Q.res.filter(function (r) { return r === 'ok'; }).length;
+    var stars = ''; for (var i = 0; i < ROUND; i++) stars += STAR(Q.res[i]);
+    var msg = n === ROUND ? '완벽해요! 일본어 가족 박사님이에요!' : n >= 6 ? '정말 잘했어요! 조금만 더 하면 만점!' : n >= 4 ? '좋아요! 가족 카드를 한 번 더 보고 다시 도전해 봐요.' : '괜찮아요! 위의 우리 집·친구네 집을 다시 보고 도전해 봐요.';
+    var quiz = $('quiz'); quiz.setAttribute('data-mode', 'own');
+    quiz.innerHTML = '<div class="result"><div class="stars">' + stars + '</div><span class="trophy">별 ' + n + '개!</span><p>' + ROUND + '문제 중 ' + n + '문제를 맞혔어요. ' + msg + '</p><button class="big-btn" id="qagain">다시 도전하기</button></div>';
+    speak(n >= 6 ? 'すごい!' : 'がんばって!');
+  }
+
+  /* ---------- memory ---------- */
+  var M;
+  function newGame() {
+    var picks = shuffle(FAM.slice()).slice(0, 6);
+    var deck = [];
+    picks.forEach(function (p) { deck.push({ id: p.id, t: 'face' }); deck.push({ id: p.id, t: 'word' }); });
+    M = { deck: shuffle(deck), open: [], done: 0, flips: 0, lock: false };
+    $('board').innerHTML = M.deck.map(function (c, i) {
+      var p = byId[c.id];
+      var front = c.t === 'face' ? face(p.f) + '<span class="ko">' + p.ko + '</span>' : '<span class="kana">' + p.own.k + '</span>';
+      return '<button class="mcard" data-i="' + i + '" aria-label="' + (i + 1) + '번 카드"><span class="inner"><span class="side back">?</span><span class="side front">' + front + '</span></span></button>';
+    }).join('');
+    $('mem-count').textContent = '뒤집은 횟수 0번';
+    $('mem-msg').innerHTML = '';
+  }
+  $('board').addEventListener('click', function (e) {
+    var b = e.target.closest('.mcard'); if (!b || M.lock) return;
+    if (b.classList.contains('open') || b.classList.contains('done')) return;
+    var c = M.deck[+b.dataset.i];
+    b.classList.add('open');
+    b.setAttribute('aria-label', c.t === 'face' ? byId[c.id].ko + ' 얼굴' : byId[c.id].own.k);
+    if (c.t === 'word') speak(byId[c.id].own.k);
+    M.open.push(b);
+    if (M.open.length < 2) return;
+    M.flips++; $('mem-count').textContent = '뒤집은 횟수 ' + M.flips + '번';
+    var a = M.deck[+M.open[0].dataset.i], d = M.deck[+M.open[1].dataset.i];
+    if (a.id === d.id && a.t !== d.t) {
+      M.open.forEach(function (x) { x.classList.remove('open'); x.classList.add('done'); });
+      M.open = []; M.done++;
+      var p = byId[a.id];
+      $('mem-msg').innerHTML = '<span class="yay">찾았다!</span> ' + josa(p.ko, '은', '는') + ' <span class="jp">「' + p.own.k + '」</span>';
+      if (M.done === 6) $('mem-msg').innerHTML = '<span class="yay">다 찾았어요!</span> ' + M.flips + '번 만에 모든 짝을 찾았어요. 「새 게임」으로 다시 해 봐요.';
+    } else {
+      M.lock = true;
+      setTimeout(function () {
+        M.open.forEach(function (x) { x.classList.remove('open'); x.setAttribute('aria-label', '뒤집힌 카드'); });
+        M.open = []; M.lock = false;
+      }, 900);
+    }
+  });
+  $('mem-reset').addEventListener('click', newGame);
+
+  renderCards(); startQuiz(); newGame();
+})();
+</script>
+
+</body></html>

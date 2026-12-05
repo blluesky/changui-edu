@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>창의미래교육 교육포털</title>
+<style>
+  :root{
+    --bg:#e3f2fc; --soft:#f4faff; --accent:#0a8fd8;
+    --ink:#1d2433; --muted:#5b5f6b; --card:#ffffff; --line:rgba(29,36,51,.10);
+    --navy:#0b3a5b; --blue:#0a8fd8;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:110px}
+  body{margin:0;color:var(--ink);background:var(--bg);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;}
+  a{color:inherit}
+
+  /* ── 헤더: 로고(왼쪽·세로 가운데) + 메뉴(오른쪽) ── */
+  header{position:sticky;top:0;z-index:20;background:var(--bg);
+    border-bottom:2px solid rgba(10,80,140,.10)}
+  .bar{max-width:1200px;margin:0 auto;padding:0 28px;height:110px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .logo{display:flex;align-items:center;text-decoration:none;background:#fff;padding:10px 20px;border-radius:18px;box-shadow:0 4px 14px rgba(10,80,140,.15)}
+  .logo img{height:60px;width:auto;display:block}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;align-items:center}
+  nav a{display:block;padding:10px 16px;border-radius:999px;text-decoration:none;
+    font-weight:700;font-size:16px;transition:background .15s,color .15s}
+  nav a:hover,nav a.on{background:var(--navy);color:#fff}
+  .menu-btn{display:none;border:0;background:var(--navy);color:#fff;
+    width:46px;height:46px;border-radius:12px;font-size:22px;cursor:pointer}
+
+  /* ── 히어로 ── */
+  .hero{max-width:1200px;margin:0 auto;padding:56px 28px 36px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+  .hero h1{margin:0;font-size:44px;line-height:1.2;letter-spacing:-.03em}
+  .hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,#b8e2fb 60%)}
+  .hero p{margin:12px 0 0;color:var(--muted);font-size:17px}
+  .search{position:relative}
+  .search input{width:300px;max-width:100%;padding:14px 18px;border-radius:999px;
+    border:2px solid var(--navy);background:#fff;font-size:15px;outline:none}
+  .search input:focus{box-shadow:0 0 0 4px rgba(29,36,51,.15)}
+
+  /* ── 카테고리 ── */
+  main{max-width:1200px;margin:0 auto;padding:0 28px 40px}
+  section.cat{background:var(--soft);border-radius:28px;padding:28px;margin-bottom:24px}
+  .cat-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .cat-ic{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--navy),var(--accent));color:#fff;
+    display:grid;place-items:center;font-size:26px;flex:none}
+  .cat-head h2{margin:0;font-size:23px;letter-spacing:-.02em}
+  .cat-head p{margin:3px 0 0;color:var(--muted);font-size:14px}
+  .count{margin-left:auto;font-size:13px;font-weight:700;background:#fff;
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  a.card{position:relative;display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:20px;
+    background:var(--card);border:1px solid var(--line);text-decoration:none;
+    transition:transform .15s,box-shadow .15s}
+  a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(10,80,140,.18)}
+  .card .em{font-size:30px;line-height:1}
+  .card .t{font-weight:800;font-size:17px;letter-spacing:-.01em}
+  .card .d{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .tag{position:absolute;top:16px;right:16px;font-size:11px;font-weight:700;
+    padding:3px 8px;border-radius:999px}
+  .tag.web{background:#e3f4ff;color:var(--blue)}
+  .tag.pc{background:#eee;color:#666}
+  .tag.ext{background:#ffe9d6;color:#c2560b}
+  .hide{display:none!important}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;font-weight:600}
+
+  footer{background:var(--navy);color:#cfd3dc;margin-top:20px}
+  footer .in{max-width:1200px;margin:0 auto;padding:32px 28px;display:flex;
+    justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px}
+  footer b{color:#7fd0ff}
+
+  @media (max-width:900px){
+    .bar{height:80px}
+    .logo img{height:44px}
+    .logo{padding:8px 14px}
+    .menu-btn{display:block}
+    nav{position:absolute;left:0;right:0;top:80px;background:var(--bg);
+      border-bottom:2px solid rgba(29,36,51,.1);display:none}
+    nav.open{display:block}
+    nav ul{flex-direction:column;align-items:stretch;padding:10px 16px 16px}
+    .hero h1{font-size:32px}
+    section.cat{padding:20px;border-radius:22px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"></a>
+    <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+    <nav>
+      <ul>
+        <li><a href="#media">미디어 창작</a></li>
+        <li><a href="#coding">코딩·메이커</a></li>
+        <li><a href="#class">수업 활동</a></li>
+        <li><a href="#campaign">예방 캠페인</a></li>
+        <li><a href="#work">강사 모집</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <h1>배우고, 만들고, <em>함께 자라는</em><br>창의미래교육 교육포털</h1>
+    <p>지금까지 만든 수업 도구와 체험 프로그램을 한곳에서 만나보세요.</p>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="🔍 프로그램 검색 ( / 키)" autocomplete="off"></div>
+</div>
+
+<main>
+  <!-- 1. 미디어 창작 -->
+  <section class="cat" id="media">
+    <div class="cat-head">
+      <div class="cat-ic">🎬</div>
+      <div><h2>미디어 창작</h2><p>영상·만화·애니메이션·음성으로 표현하는 미디어 교육</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/changui-media/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🏠</div><div class="t">창의미래교육 미디어</div><div class="d">미디어 창작 도구 모음 메인</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/editor.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎞️</div><div class="t">영상 편집기</div><div class="d">브라우저에서 바로 쓰는 영상 편집</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/kids.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🧒</div><div class="t">꼬마 미디어 작가</div><div class="d">저학년용 쉬운 미디어 만들기</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/comic.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🗯️</div><div class="t">4컷 만화 만들기</div><div class="d">이야기를 4컷 만화로 표현하기</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/flip.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">📒</div><div class="t">플립북 애니메이션</div><div class="d">한 장씩 그려 움직이는 그림 만들기</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/bg.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✂️</div><div class="t">AI 배경 지우기</div><div class="d">사진 속 배경을 AI로 깔끔하게 제거</div></a>
+    </div>
+  </section>
+
+  <!-- 2. 코딩·메이커 -->
+  <section class="cat" id="coding">
+    <div class="cat-head">
+      <div class="cat-ic">🤖</div>
+      <div><h2>코딩 · 메이커</h2><p>블록코딩, 게임 만들기, 로블록스로 배우는 컴퓨팅 사고</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/halocode-blocks/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🧩</div><div class="t">할로코드 블록코딩</div><div class="d">할로코드 보드를 블록으로 코딩</div></a>
+      <a class="card" href="apps/block-game-studio.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🕹️</div><div class="t">블록 게임 공방</div><div class="d">블록을 조립해 나만의 게임 만들기</div></a>
+      <a class="card" href="apps/roblox-examples.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🧱</div><div class="t">로블록스 스튜디오 예제 노트</div><div class="d">수업용 로블록스 스크립트 예제</div></a>
+    </div>
+  </section>
+
+  <!-- 3. 수업 활동 -->
+  <section class="cat" id="class">
+    <div class="cat-head">
+      <div class="cat-ic">🏫</div>
+      <div><h2>수업 활동</h2><p>교실에서 바로 쓰는 참여형 활동 도구</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/banggu-car/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">💨</div><div class="t">방구차 뿡뿡 (학생)</div><div class="d">학생 참여용 레이스 활동</div></a>
+      <a class="card" href="https://blluesky.github.io/banggu-car/watch.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">📺</div><div class="t">방구차 뿡뿡 (선생님 화면)</div><div class="d">전체 진행 상황을 화면에 띄우기</div></a>
+      <a class="card" href="apps/kkumteul.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✏️</div><div class="t">꿈틀 글판</div><div class="d">우리 반 문서 편집기</div></a>
+      <a class="card" href="apps/japanese-family.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🇯🇵</div><div class="t">일본어 가족 호칭</div><div class="d">가족 호칭 학습 자료</div></a>
+    </div>
+  </section>
+
+  <!-- 4. 예방 캠페인 -->
+  <section class="cat" id="campaign">
+    <div class="cat-head">
+      <div class="cat-ic">🛡️</div>
+      <div><h2>예방 캠페인 · 체험</h2><p>도박예방단 — 게임으로 체험하는 예방 교육</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🏠</div><div class="t">도박예방단 홈페이지</div><div class="d">캠페인 소개와 체험 모음</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/allin.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🃏</div><div class="t">ALL-IN : 5초의 딜러를 털어라</div><div class="d">딜러는 반드시 이긴다는 걸 체험</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/prob.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎲</div><div class="t">확률 체험 놀이터</div><div class="d">확률로 이해하는 도박의 함정</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/stop.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✋</div><div class="t">멈춤 — 도박 예방 캠페인</div><div class="d">멈추는 용기를 배우는 캠페인</div></a>
+    </div>
+  </section>
+
+  <!-- 5. 강사 모집 -->
+  <section class="cat" id="work">
+    <div class="cat-head">
+      <div class="cat-ic">🙋</div>
+      <div><h2>강사 모집</h2><p>창의미래교육과 함께할 강사를 모집해요</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/changui-recruit/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🙋</div><div class="t">강사 구인 신청</div><div class="d">창의미래교육과 함께할 강사 모집</div></a>
+    </div>
+  </section>
+
+  <div class="empty hide" id="empty">검색 결과가 없어요 😅</div>
+</main>
+
+<footer>
+  <div class="in">
+    <div><b>창의미래교육</b></div>
+  </div>
+</footer>
+
+<script>
+  // 카테고리별 개수 표시
+  const updateCounts = () => document.querySelectorAll('section.cat').forEach(s => {
+    s.querySelector('.count').textContent = s.querySelectorAll('a.card:not(.hide)').length + '개';
+  });
+  updateCounts();
+
+  // 검색
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase(); let total = 0;
+    document.querySelectorAll('section.cat').forEach(s => {
+      let any = 0;
+      s.querySelectorAll('a.card').forEach(a => {
+        const hit = !v || a.textContent.toLowerCase().includes(v);
+        a.classList.toggle('hide', !hit); if (hit) any++;
+      });
+      s.classList.toggle('hide', !any); total += any;
+    });
+    document.getElementById('empty').classList.toggle('hide', total > 0);
+    updateCounts();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+  });
+
+  // 메뉴: 클릭 시 모바일 메뉴 닫기 + 현재 카테고리 강조
+  const links = [...document.querySelectorAll('nav a')];
+  links.forEach(a => a.addEventListener('click', () => document.querySelector('nav').classList.remove('open')));
+  const spy = () => {
+    let cur = '';
+    document.querySelectorAll('section.cat:not(.hide)').forEach(s => { if (s.getBoundingClientRect().top < 160) cur = s.id; });
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  };
+  addEventListener('scroll', spy, { passive: true }); spy();
+</script>
+</body>
+</html>
