@@ -1268,10 +1268,19 @@ function parseCSV(t) {
   if (f !== '' || row.length) { row.push(f); rows.push(row); }
   return rows;
 }
+/* 한글 깨짐 방지: UTF-8 / UTF-16 / 엑셀 한글(EUC-KR·CP949) 자동 판별 */
+function decodeText(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b.subarray(2));
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b.subarray(2));
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+  catch (_) { return new TextDecoder('euc-kr').decode(b); }
+}
 $('#fileIn').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
-  const text = await file.text();
+  if (/\.(xlsx|xls)$/i.test(file.name)) { toast('엑셀 파일은 엑셀에서 "CSV"로 저장한 뒤 열어 주세요'); return; }
+  const text = decodeText(await file.arrayBuffer());
   try {
     if (/\.json$/i.test(file.name)) {
       const d = JSON.parse(text);
