@@ -13,6 +13,31 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 .c-sup{--c:#0a7fc4;--cs:#e3f3fd;--cg:linear-gradient(135deg,#0b5f99,#0a8fd8)}
 .c-uns{--c:#6b4de6;--cs:#efeaff;--cg:linear-gradient(135deg,#4c2fc9,#8b6cff)}
 .c-nn{--c:#d9480f;--cs:#fff0e6;--cg:linear-gradient(135deg,#c2410c,#f97316)}
+.c-game{--c:#15803d;--cs:#e7f8ec;--cg:linear-gradient(135deg,#15803d,#22c55e)}
+.c-game .levels{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.c-game .levels{grid-template-columns:repeat(2,1fr)}}
+.gstage{display:flex;align-items:center;justify-content:center;gap:18px;font-size:64px;min-height:110px}
+.gstage .vs{font-size:20px;font-weight:900;color:var(--muted)}
+.gstage .hand{display:inline-block;transition:transform .2s}
+.gstage .hand.pop{animation:gpop .35s}
+@keyframes gpop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.gbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gbtns button{font-size:40px;width:96px;height:96px;border-radius:22px;border:2px solid var(--line);background:#fff;cursor:pointer;transition:transform .1s}
+.gbtns button:hover{transform:translateY(-3px);border-color:var(--c)}
+.gbtns button small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.score{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.score div{background:var(--cs);border-radius:14px;padding:8px 16px;text-align:center;min-width:86px}
+.score b{display:block;font-size:26px;color:var(--c)}
+.score span{font-size:12.5px;color:var(--muted);font-weight:700}
+.ask{background:var(--cg);color:#fff;border-radius:18px;padding:22px;text-align:center}
+.ask .q{font-size:24px;font-weight:900;margin:6px 0 16px}
+.ask .btn{font-size:17px;padding:11px 24px}
+.tree{font-size:14px;line-height:1.5}
+.tree .nd{border-left:2px solid var(--line);margin-left:10px;padding-left:12px}
+.tree .t{display:inline-block;margin:2px 0;padding:2px 9px;border-radius:8px;background:#f3f6f9}
+.tree .t.q{background:var(--cs);color:var(--c);font-weight:800}
+.tree .t.on{outline:2px solid var(--c);background:#fff7cc}
+.tree .yn{font-size:12px;color:var(--muted);font-weight:800;margin-right:4px}
 /* 첫 화면 */
 .hero{background:linear-gradient(135deg,#0b3a5b,#1b5fa0 55%,#6b4de6);color:#fff;padding:36px 0 32px;position:relative;overflow:hidden}
 .hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,34px)}
@@ -1761,6 +1786,437 @@ function mountNn3(ctx) {
 P.sup1.mount = mountSup1; P.sup2.mount = mountSup2; P.sup3.mount = mountSup3;
 P.uns1.mount = mountUns1; P.uns2.mount = mountUns2; P.uns3.mount = mountUns3;
 P.nn1.mount = mountNn1; P.nn2.mount = mountNn2; P.nn3.mount = mountNn3;
+
+/* ═════════ 🎮 AI 놀이터 (게임으로 배우는 AI) ═════════ */
+COURSES.unshift({ id: 'game', cls: 'c-game', ic: '🎮', name: 'AI 놀이터', desc: '게임을 하면서 AI가 배우는 모습을 눈으로 봐요' });
+saved.trees = saved.trees || {};
+
+reg('g1', { course: 'game', lv: 0, em: '✊', title: '가위바위보 마음 읽기', desc: 'AI가 내가 낸 손의 패턴을 배워서 다음 손을 예측해요. AI를 이길 수 있을까요?', ex: '아기 AI · 기억 AI · 패턴 AI',
+  grade: '초2~중', time: '20~40분',
+  intro: '<p>사람은 "무작위로" 낸다고 생각하지만, 사실 <b>습관(패턴)</b>이 있어요. 예를 들어 바위를 두 번 내면 다음엔 보를 내는 식이에요.</p><p><b>패턴 AI</b>는 여러분이 앞에 낸 두 손을 보고, 그다음에 무엇을 냈었는지 기억해 <b>다음 손을 예측</b>해요. 그리고 그걸 이기는 손을 내요.</p>',
+  goals: ['AI가 과거 데이터에서 패턴을 찾아 미래를 예측한다는 것을 경험한다.', '데이터(기록)가 쌓일수록 AI 예측이 정확해짐을 확인한다.', '예측을 피하려면 어떻게 해야 하는지 전략을 세워 본다.'],
+  steps: ['패턴 AI와 10판 이상 겨뤄 보기', 'AI가 찾은 "나의 습관" 살펴보기', 'AI의 예측을 피하는 전략으로 이겨 보기', '패턴 AI와 30판을 채우고 AI 승률 그래프 확인하기'],
+  flow: [['도입', '5분', '짝과 가위바위보 10판을 하고 "나는 무엇을 자주 냈을까?" 기록 보기'], ['전개', '25분', '아기 AI → 기억 AI → 패턴 AI 순서로 겨루고 승률 비교'], ['정리', '10분', '패턴 AI를 이긴 친구의 전략을 발표하고, AI 예측이 쓰이는 곳 이야기하기']],
+  ask: ['아기 AI와 패턴 AI 중 누가 더 이기기 어려웠나요? 왜일까요?', 'AI가 내 습관을 알아내는 데 몇 판쯤 걸렸나요?', '쇼핑몰이나 동영상 앱은 우리의 어떤 "패턴"을 배워서 무엇을 예측할까요?'],
+  tips: ['숫자 키 1·2·3으로도 낼 수 있어요. 빨리 내면 습관이 더 잘 드러나요.', '승률 그래프의 점선(33%)은 무작위로 낼 때의 승률이에요. 그보다 높으면 AI가 패턴을 찾은 거예요.'],
+  quiz: [Q('패턴 AI가 다음 손을 예측할 때 사용한 것은?', ['내 얼굴 표정', '내가 앞에서 낸 손의 기록', '오늘 날씨', '주사위'], 1, '지난 기록(데이터)에서 "이 다음엔 이걸 냈었다"는 패턴을 찾아요.'),
+    Q('완전히 무작위로 내면 AI의 승률은 어떻게 될까요?', ['100%', '약 33%', '0%', '50% 이상'], 1, '패턴이 없으면 AI도 예측할 수 없어서 운에 맡기게 돼요.'),
+    Q('AI의 예측이 점점 정확해지는 이유는?', ['컴퓨터가 뜨거워져서', '데이터(기록)가 쌓여서', '화면이 커져서', '소리를 들어서'], 1, '판이 쌓일수록 배울 데이터가 많아져요.')],
+  reflect: '내 습관을 AI가 알아맞혔을 때 어떤 기분이 들었나요? AI가 사람의 습관을 예측하는 것의 좋은 점과 걱정되는 점을 써 보세요.' });
+
+reg('g2', { course: 'game', lv: 0, em: '🐾', title: 'AI 스무고개', desc: 'AI가 질문을 해서 내가 생각한 것을 맞혀요. 틀리면 내가 AI를 가르쳐서 더 똑똑하게 만들어요!', ex: '동물 · 음식 · 직업',
+  grade: '초1~중', time: '20~40분',
+  intro: '<p>AI는 <b>"네/아니요" 질문</b>을 차례로 던져서 답을 좁혀 가요. 이런 질문 나무를 <b>결정 트리</b>라고 해요.</p><p>AI가 틀리면 여러분이 <b>정답과 구별하는 질문</b>을 알려 주세요. AI의 질문 나무가 한 가지 자라서, 다음에는 맞힐 수 있어요!</p>',
+  goals: ['질문으로 범위를 좁혀 가는 결정 트리의 원리를 이해한다.', '사람이 알려 준 지식으로 AI가 성장하는 과정을 경험한다.', '좋은 질문(잘 구별하는 질문)이 무엇인지 생각해 본다.'],
+  steps: ['생각한 것을 AI가 맞히는지 한 판 해 보기', 'AI가 틀리면 정답과 구별 질문을 가르쳐 주기', '가르쳐 준 것을 다시 생각해서 AI가 맞히는지 확인하기', 'AI의 질문 나무가 어떻게 자랐는지 보기 (2가지 이상 가르치기)'],
+  flow: [['도입', '5분', '선생님과 스무고개 놀이를 하며 "좋은 질문"은 무엇인지 이야기하기'], ['전개', '25분', '모둠별로 AI와 게임 → 틀리면 가르치기 → 질문 나무 키우기'], ['정리', '10분', '모둠별 질문 나무를 비교하고, 가장 좋은 질문을 뽑아 보기']],
+  ask: ['"살아 있나요?"와 "강아지인가요?" 중 처음 묻기에 더 좋은 질문은?', '잘못된 답을 가르쳐 주면 AI는 어떻게 될까요?', 'AI의 질문 나무를 보고 AI가 "아는 것"과 "모르는 것"을 말해 보세요.'],
+  tips: ['가르친 내용은 이 기기에 저장돼요. 반 전체가 한 컴퓨터로 AI를 키워 보면 재미있어요.', '"↺ 처음 지식으로" 버튼으로 언제든 처음 상태로 돌릴 수 있어요.'],
+  quiz: [Q('AI가 질문을 차례로 던져 답을 좁혀 가는 구조를 무엇이라 할까요?', ['결정 트리', '물결 그래프', '모자이크', '피아노 건반'], 0, '질문마다 네/아니요로 가지가 갈라지는 나무 모양이라 결정 트리라고 해요.'),
+    Q('AI가 틀렸을 때 AI를 성장시키려면?', ['컴퓨터를 끈다', '정답과 구별 질문을 가르쳐 준다', '화면을 두드린다', '아무것도 안 한다'], 1, '사람이 준 새 지식(데이터)으로 AI가 성장해요.'),
+    Q('좋은 질문은 어떤 질문일까요?', ['답이 항상 "네"인 질문', '후보를 반쯤으로 나누는 질문', '아주 긴 질문', '정답을 바로 묻는 질문'], 1, '후보를 절반씩 나누면 적은 질문으로 빨리 맞힐 수 있어요.')],
+  reflect: '내가 가르친 지식으로 AI가 똑똑해졌어요. 만약 누군가 AI에게 틀린 지식을 가르친다면 어떤 일이 생길까요?' });
+
+reg('g3', { course: 'game', lv: 1, em: '🤖', title: '보물찾기 로봇 (강화학습)', desc: '로봇이 상과 벌을 받으며 스스로 보물 가는 길을 배워요. 함정과 벽으로 맵을 꾸며 보세요.', ex: '쉬운 길 · 함정 골목 · 미로',
+  grade: '초5~고', time: '40분',
+  intro: '<p><b>강화학습</b>은 정답을 알려 주지 않고, 행동의 결과로 <b>보상(상 💎)</b>과 <b>벌(🔥)</b>만 줘서 AI가 스스로 배우게 하는 방법이에요.</p><p>로봇은 처음엔 아무렇게나 돌아다니다가, 보물을 찾을 때마다 "이 칸에서 이쪽으로 가면 좋았다"는 <b>점수표(Q 값)</b>를 고쳐요. 수백 번 연습하면 화살표가 보물 쪽을 가리키게 돼요.</p>',
+  goals: ['보상과 벌을 통해 배우는 강화학습의 원리를 설명할 수 있다.', '시행착오가 쌓이면서 AI의 행동이 좋아지는 과정을 관찰한다.', '탐험(새로운 시도)과 활용(아는 길)의 균형이 왜 필요한지 이해한다.'],
+  steps: ['맵을 살펴보고 벽·함정·보물 위치 바꿔 보기', '학습을 시작하고 칸마다 화살표가 생기는 모습 보기', '"🏃 실력 보기"로 로봇이 보물까지 가는지 확인하기', '맵을 바꾼 뒤 다시 학습시켜 보기'],
+  flow: [['도입', '5분', '강아지 훈련(간식 = 보상) 이야기로 "상과 벌로 배운다"는 생각 열기'], ['전개', '28분', '기본 맵 학습 → 실력 보기 → 모둠별 나만의 맵 만들고 학습시키기'], ['정리', '7분', '가장 어려운 맵과 학습 횟수를 비교하고, 탐험 비율을 바꾼 결과 발표하기']],
+  ask: ['처음 로봇은 왜 이상한 곳만 돌아다닐까요?', '탐험 비율을 0으로 하면 어떤 일이 생길까요? 너무 크면요?', '게임 AI, 로봇 청소기 말고 강화학습이 쓰일 수 있는 곳은?'],
+  tips: ['"⚡ 번개" 속도로 수백 번을 빠르게 학습시킨 뒤, "🏃 실력 보기"로 결과를 확인하면 효과적이에요.', '칸의 색은 그 칸의 가치예요. 초록일수록 보물에 가까운 좋은 칸이에요.'],
+  quiz: [Q('강화학습에서 AI가 배우는 방법은?', ['정답 라벨을 받는다', '보상과 벌을 받으며 시행착오로 배운다', '사진을 외운다', '사람이 길을 그려 준다'], 1, '행동 → 결과(보상/벌) → 고치기를 반복해요.'),
+    Q('"탐험"이 필요한 이유는?', ['배터리를 아끼려고', '아직 모르는 더 좋은 길을 찾으려고', '벽을 부수려고', '보상을 줄이려고'], 1, '아는 길만 가면 더 좋은 길을 영영 못 찾을 수 있어요.'),
+    Q('함정(🔥)에 빠지면 로봇의 점수표는?', ['그쪽으로 가는 점수가 낮아진다', '점수가 높아진다', '변화 없다', '맵이 사라진다'], 0, '벌을 받은 행동은 점수가 낮아져서 다음엔 피하게 돼요.')],
+  reflect: '나도 시행착오를 통해 배운 경험이 있나요? 로봇이 배우는 방법과 비교해서 써 보세요.' });
+
+reg('g4', { course: 'game', lv: 2, em: '🐤', title: '점프 병아리 진화', desc: '작은 신경망 뇌를 가진 병아리 40마리가 바위를 넘으며 세대를 거듭해 진화해요.', ex: '처음부터 · 바위가 많은 길 · 빠른 길',
+  grade: '중~고', time: '40분',
+  intro: '<p>병아리마다 <b>작은 신경망 뇌</b>가 있어요. 뇌는 "바위까지 거리, 바위 크기, 빠르기"를 보고 <b>점프할지</b> 정해요. 처음 뇌는 무작위라 대부분 바로 부딪혀요.</p><p>한 세대가 끝나면 <b>가장 멀리 간 병아리</b>의 뇌를 골라 조금씩 바꾼(돌연변이) 새끼들을 만들어요. 이것을 반복하는 방법이 <b>유전 알고리즘(신경 진화)</b>이에요.</p>',
+  goals: ['선택과 돌연변이를 반복하는 유전 알고리즘의 원리를 설명할 수 있다.', '신경망이 입력(거리·크기)을 보고 행동(점프)을 결정한다는 것을 이해한다.', '세대가 지날수록 점수가 올라가는 진화 과정을 그래프로 해석한다.'],
+  steps: ['1세대 병아리들이 달리는 모습 보기', '여러 세대를 진화시키며 최고 점수 그래프 보기', '최고 병아리의 뇌(신경망) 살펴보기', '2000점 넘는 병아리 만들기 (나도 같이 달려 보기!)'],
+  flow: [['도입', '5분', '기린의 목, 품종 개량 이야기로 "잘 적응한 것이 살아남는다" 생각 열기'], ['전개', '28분', '진화 관찰 → 돌연변이 비율 바꾸기 → 사람 vs AI 병아리 대결'], ['정리', '7분', '몇 세대 만에 2000점을 넘었는지 비교하고, 유전 알고리즘이 쓰이는 곳 이야기하기']],
+  ask: ['1세대 병아리들은 왜 대부분 바로 부딪힐까요?', '돌연변이가 전혀 없으면 어떻게 될까요? 너무 많으면요?', '최고 병아리의 뇌는 어떤 입력을 가장 중요하게 볼까요?'],
+  tips: ['속도를 ×10으로 올리면 몇 분 안에 진화 결과를 볼 수 있어요.', '"🙋 나도 같이 달리기"를 켜면 스페이스바(또는 화면 터치)로 점프해서 AI 병아리와 겨룰 수 있어요.'],
+  quiz: [Q('다음 세대 병아리의 뇌는 어떻게 만들까요?', ['완전히 새로 무작위로', '가장 잘한 병아리의 뇌를 조금 바꿔서', '가장 못한 병아리를 복사해서', '사람이 직접 그려서'], 1, '잘한 뇌를 고르고(선택) 조금 바꿔서(돌연변이) 새 세대를 만들어요.'),
+    Q('병아리의 신경망이 결정하는 것은?', ['색깔', '점프할지 말지', '이름', '배경 음악'], 1, '입력(거리·크기·빠르기)을 보고 점프할지 정해요.'),
+    Q('세대가 지나면 최고 점수는 대체로?', ['올라간다', '항상 0이다', '내려간다', '변하지 않는다'], 0, '잘한 뇌가 다음 세대로 전해지면서 점점 나아져요.')],
+  reflect: '진화로 배우는 AI와, 정답을 보고 배우는 AI(지도학습)는 무엇이 다를까요?' });
+
+/* ── 게임 1: 가위바위보 마음 읽기 ── */
+const RPS = ['✊', '✋', '✌️'], RPS_N = ['바위', '보', '가위'];
+function mountG1(ctx) {
+  const { body, q } = ctx;
+  let lv = 2, hist = [], res = [], sc = [0, 0, 0];   // 나 / AI / 비김
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><div class="score"><div><b id="r1Me">0</b><span>🙋 나</span></div><div><b id="r1Dr">0</b><span>🤝 비김</span></div><div><b id="r1Ai">0</b><span>🤖 AI</span></div><div><b id="r1N">0</b><span>판</span></div></div>
+      <div class="gstage"><span class="hand" id="r1H1">❔</span><span class="vs">VS</span><span class="hand" id="r1H2">🤖</span></div>
+      <p class="big" id="r1Msg" style="text-align:center;margin:0 0 12px">무엇을 낼까요?</p>
+      <div class="gbtns">${RPS.map((e, i) => `<button type="button" data-p="${i}" aria-label="${RPS_N[i]}">${e}<small>${RPS_N[i]} (${i + 1})</small></button>`).join('')}</div>
+      <p class="muted" style="text-align:center;margin:10px 0 0">키보드 숫자 1 · 2 · 3 으로도 낼 수 있어요. AI는 내가 내기 <b>전에</b> 이미 손을 정해 둬요!</p></div>
+    <div class="side">
+      <div class="box"><h3>🔮 AI의 예측 (방금 판)</h3><div class="bars" id="r1Pred"><p class="muted">한 판 하면 AI가 무엇을 예측했는지 보여 줘요.</p></div></div>
+      <div class="box"><h3>🕵️ AI가 찾은 나의 습관</h3><div id="r1Hab" class="muted">기록이 쌓이면 나타나요.</div></div>
+    </div>
+  </div>
+  <div class="box end"><h3>📈 AI 승률 변화</h3><canvas class="cv" id="r1Cv" aria-label="AI 승률 그래프"></canvas><p class="muted" style="margin:6px 0 0">점선(33%)은 아무렇게나 낼 때의 승률이에요. AI 선이 점선보다 위에 있으면 AI가 내 패턴을 읽고 있는 거예요!</p></div>`;
+  function predict() {
+    const c = [1, 1, 1];
+    if (lv === 0) return [1 / 3, 1 / 3, 1 / 3];
+    if (lv === 2 && hist.length >= 2) {
+      const k = hist.slice(-2).join(''), c2 = [0, 0, 0];
+      for (let i = 2; i < hist.length; i++) if (hist[i - 2] + '' + hist[i - 1] === k) c2[hist[i]]++;
+      const n2 = c2[0] + c2[1] + c2[2];
+      if (n2 >= 1) { const c1 = [0, 0, 0]; for (let i = 1; i < hist.length; i++) if (hist[i - 1] === hist[hist.length - 1]) c1[hist[i]]++; return c2.map((v, i) => (v * 3 + c1[i] + .5)).map((v, _, a) => v / a.reduce((s, x) => s + x, 0)); }
+      const c1 = [.5, .5, .5]; for (let i = 1; i < hist.length; i++) if (hist[i - 1] === hist[hist.length - 1]) c1[hist[i]]++; const s = c1[0] + c1[1] + c1[2]; return c1.map(v => v / s);
+    }
+    hist.forEach(m => c[m]++); const s = c[0] + c[1] + c[2]; return c.map(v => v / s);
+  }
+  function chooseAI(p) {
+    if (lv === 0) return rndi(0, 2);
+    const mx = Math.max(...p), cand = [0, 1, 2].filter(i => p[i] >= mx - 1e-9); return (pick(cand) + 1) % 3;
+  }
+  function habits() {
+    if (hist.length < 6) return '<p class="muted">6판 이상 하면 나타나요.</p>';
+    const f = [0, 0, 0]; hist.forEach(m => f[m]++);
+    let h = `<p style="margin:0 0 8px">가장 많이 낸 손: <b>${RPS[f.indexOf(Math.max(...f))]} ${RPS_N[f.indexOf(Math.max(...f))]}</b> (${Math.round(Math.max(...f) / hist.length * 100)}%)</p>`;
+    const t = {}; for (let i = 2; i < hist.length; i++) { const k = hist[i - 2] + '' + hist[i - 1]; (t[k] = t[k] || [0, 0, 0])[hist[i]]++; }
+    const rows = Object.entries(t).map(([k, c]) => { const n = c[0] + c[1] + c[2], b = c.indexOf(Math.max(...c)); return { k, n, b, p: c[b] / n }; }).filter(r => r.n >= 2 && r.p >= .5).sort((a, b) => b.p * b.n - a.p * a.n).slice(0, 4);
+    h += rows.length ? rows.map(r => `<div class="row" style="margin:4px 0"><span class="pill">${RPS[+r.k[0]]}${RPS[+r.k[1]]} 다음엔</span> <b>${RPS[r.b]} ${RPS_N[r.b]}</b> <span class="muted">${Math.round(r.p * 100)}% (${r.n}번 중)</span></div>`).join('') : '<p class="muted">아직 뚜렷한 습관이 없어요. 잘하고 있어요! 🙂</p>';
+    return h;
+  }
+  function drawChart() {
+    const W = 760, H = 200, g = setupCanvas(q('#r1Cv'), W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const L = 40, B = 24, ph = H - B - 12, Y = v => 12 + (1 - v) * ph;
+    g.font = '11px ' + FF; g.fillStyle = '#98a2b3'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    [0, .33, .5, 1].forEach(v => { g.fillText(Math.round(v * 100) + '%', L - 6, Y(v)); g.strokeStyle = '#eef2f6'; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - 8, Y(v)); g.stroke(); });
+    g.setLineDash([6, 5]); g.strokeStyle = '#98a2b3'; g.beginPath(); g.moveTo(L, Y(1 / 3)); g.lineTo(W - 8, Y(1 / 3)); g.stroke(); g.setLineDash([]);
+    if (res.length < 2) { g.textAlign = 'center'; g.fillText('게임을 하면 그래프가 그려져요', W / 2, H / 2); return; }
+    const n = Math.max(res.length, 20), X = i => L + i / (n - 1) * (W - L - 12);
+    const line = (f, col) => { let w = 0; g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); res.forEach((r, i) => { w += f(r); const y = Y(w / (i + 1)); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke(); g.lineWidth = 1; };
+    line(r => r === 1 ? 1 : 0, '#e5484d'); line(r => r === 0 ? 1 : 0, '#0a8fd8');
+    g.textAlign = 'left'; g.fillStyle = '#e5484d'; g.fillText('● AI 승률', L + 6, 8); g.fillStyle = '#0a8fd8'; g.fillText('● 내 승률', L + 80, 8);
+  }
+  function play(m) {
+    const p = predict(), ai = chooseAI(p), r = m === ai ? 2 : (m === (ai + 1) % 3 ? 0 : 1);
+    hist.push(m); res.push(r); sc[r]++;
+    const h1 = q('#r1H1'), h2 = q('#r1H2'); h1.textContent = RPS[m]; h2.textContent = RPS[ai];
+    [h1, h2].forEach(h => { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); });
+    q('#r1Msg').innerHTML = r === 0 ? '🎉 내가 이겼어요!' : r === 1 ? '🤖 AI가 이겼어요!' : '🤝 비겼어요';
+    blip(r === 0 ? 72 : r === 1 ? 55 : 64);
+    q('#r1Me').textContent = sc[0]; q('#r1Ai').textContent = sc[1]; q('#r1Dr').textContent = sc[2]; q('#r1N').textContent = hist.length;
+    const guess = p.indexOf(Math.max(...p));
+    q('#r1Pred').innerHTML = (lv === 0 ? '<p class="muted" style="margin:0">아기 AI는 예측하지 않고 아무거나 내요.</p>' : `<p style="margin:0">AI는 내가 <b>${RPS[guess]} ${RPS_N[guess]}</b>를 낼 거라고 예측해서 <b>${RPS[ai]}</b>를 냈어요. ${m === guess ? '<b style="color:#e5484d">예측 성공!</b>' : '예측 실패!'}</p>`) +
+      p.map((v, i) => `<div class="bar"><span>${RPS[i]} ${RPS_N[i]}${i === m ? ' 👈 실제' : ''}</span><span class="tr"><i style="width:${Math.round(v * 100)}%"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('');
+    q('#r1Hab').innerHTML = habits(); drawChart();
+    if (lv === 2) {
+      if (hist.length >= 10) ctx.step(0);
+      if (hist.length >= 15) ctx.step(1);
+      if (hist.length >= 10 && sc[0] > sc[1]) ctx.step(2);
+      if (hist.length >= 30) { ctx.step(3); ctx.done(); }
+    }
+  }
+  q('.gbtns').onclick = e => { const b = e.target.closest('[data-p]'); if (b) play(+b.dataset.p); };
+  const onKey = e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const k = '123'.indexOf(e.key); if (k >= 0) { e.preventDefault(); play(k); } };
+  window.addEventListener('keydown', onKey);
+  ctx.examples(['🐣 아기 AI (아무거나)', '🧒 기억 AI (자주 낸 것)', '🧠 패턴 AI (앞의 두 손)'], i => {
+    lv = i; hist = []; res = []; sc = [0, 0, 0];
+    ['#r1Me', '#r1Ai', '#r1Dr', '#r1N'].forEach(s => q(s).textContent = 0); q('#r1H1').textContent = '❔'; q('#r1H2').textContent = '🤖';
+    q('#r1Msg').textContent = ['아기 AI는 아무거나 내요. 몸풀기!', '기억 AI는 내가 자주 낸 손을 노려요.', '패턴 AI는 내 습관을 읽어요. 이길 수 있을까요?'][i];
+    q('#r1Pred').innerHTML = '<p class="muted">한 판 하면 AI가 무엇을 예측했는지 보여 줘요.</p>'; q('#r1Hab').innerHTML = habits(); drawChart();
+  }, 2);
+  return () => window.removeEventListener('keydown', onKey);
+}
+
+/* ── 게임 2: AI 스무고개 (결정 트리) ── */
+const TREE0 = [
+  { name: '🐶 동물', t: { q: '털이 있나요?', y: { q: '멍멍 짖나요?', y: { a: '🐶 강아지' }, n: { q: '야옹 하고 우나요?', y: { a: '🐱 고양이' }, n: { a: '🐰 토끼' } } }, n: { q: '물속에 사나요?', y: { a: '🐟 물고기' }, n: { q: '날 수 있나요?', y: { a: '🐦 참새' }, n: { a: '🐍 뱀' } } } } },
+  { name: '🍎 음식', t: { q: '단맛이 나나요?', y: { q: '나무에서 열리나요?', y: { a: '🍎 사과' }, n: { a: '🍫 초콜릿' } }, n: { q: '면으로 만들었나요?', y: { a: '🍜 라면' }, n: { q: '밥으로 만들었나요?', y: { a: '🍙 김밥' }, n: { a: '🍕 피자' } } } } },
+  { name: '👩‍🚒 직업', t: { q: '사람을 치료하나요?', y: { a: '👩‍⚕️ 의사' }, n: { q: '학교에서 일하나요?', y: { a: '👩‍🏫 선생님' }, n: { q: '불을 끄나요?', y: { a: '🧑‍🚒 소방관' }, n: { a: '👮 경찰관' } } } } }
+];
+function mountG2(ctx) {
+  const { body, q } = ctx;
+  let k = 0, tree, node, path = [], learned = 0, testing = new Set();
+  body.innerHTML = `
+  <div class="lab">
+    <div class="side"><div class="ask" id="t2Ask"></div><div class="box" id="t2Teach" hidden></div></div>
+    <div class="side"><div class="box"><h3>🌳 AI의 질문 나무 (결정 트리)</h3><div class="row" style="margin-bottom:8px"><span class="pill" id="t2Stat"></span><span class="grow"></span><button type="button" class="btn sm" id="t2Reset">↺ 처음 지식으로</button></div><div class="tree" id="t2Tree"></div></div></div>
+  </div><div class="end"></div>`;
+  const leaves = n => n.a ? [n.a] : [...leaves(n.y), ...leaves(n.n)], depth = n => n.a ? 0 : 1 + Math.max(depth(n.y), depth(n.n));
+  function save() { saved.trees[k] = tree; persist(); }
+  function drawTree() {
+    const on = new Set(path.concat(node ? [node] : []));
+    const rec = n => n.a ? `<span class="t ${on.has(n) ? 'on' : ''}">${esc(n.a)}${n.learned ? ' ✨' : ''}</span>` :
+      `<span class="t q ${on.has(n) ? 'on' : ''}">❓ ${esc(n.q)}</span><div class="nd"><div><span class="yn">네 →</span>${rec(n.y)}</div><div><span class="yn">아니요 →</span>${rec(n.n)}</div></div>`;
+    q('#t2Tree').innerHTML = rec(tree);
+    q('#t2Stat').textContent = `아는 것 ${leaves(tree).length}가지 · 최대 질문 ${depth(tree)}개`;
+  }
+  function start() {
+    node = tree; path = []; q('#t2Teach').hidden = true;
+    q('#t2Ask').innerHTML = `<div style="font-size:42px">🤔</div><div class="q">${TREE0[k].name.split(' ')[1]} 하나를 마음속으로 생각하세요!</div><p style="margin:0 0 14px;opacity:.9">AI가 아는 것: ${leaves(tree).map(esc).join(', ')}<br>AI가 모르는 것을 생각해도 좋아요. 그러면 가르쳐 주세요!</p><button type="button" class="btn" data-g="go">생각했어요! 시작 ▶</button>`;
+    drawTree();
+  }
+  function askNode() {
+    drawTree();
+    if (node.a) q('#t2Ask').innerHTML = `<div style="font-size:42px">💡</div><div class="q">혹시… <b>${esc(node.a)}</b> 인가요?</div><div class="row" style="justify-content:center"><button type="button" class="btn" data-g="right">⭕ 맞아요!</button><button type="button" class="btn" data-g="wrong">❌ 아니에요</button></div>`;
+    else q('#t2Ask').innerHTML = `<div style="font-size:42px">🤖</div><div class="muted" style="color:#fff;opacity:.85">질문 ${path.length + 1}</div><div class="q">${esc(node.q)}</div><div class="row" style="justify-content:center"><button type="button" class="btn" data-g="y">👍 네</button><button type="button" class="btn" data-g="n">👎 아니요</button></div>`;
+  }
+  function teachForm() {
+    const old = node.a;
+    q('#t2Ask').innerHTML = `<div style="font-size:42px">😅</div><div class="q">제가 졌어요! 가르쳐 주세요</div>`;
+    const tb = q('#t2Teach'); tb.hidden = false;
+    tb.innerHTML = `<h3>🧑‍🏫 AI 가르치기</h3>
+      <label class="sl"><span>① 생각한 것은 무엇이었나요?</span><input class="inp" id="t2Ans" placeholder="예: 🐧 펭귄" maxlength="20"></label>
+      <label class="sl" style="margin-top:10px"><span>② 그것과 <b>${esc(old)}</b>을(를) 구별하는 네/아니요 질문은?</span><input class="inp" id="t2Q" placeholder="예: 추운 곳에 사나요?" maxlength="40"></label>
+      <div class="row" style="margin-top:10px"><span class="muted">③ 내가 생각한 것은 이 질문에</span><div class="seg" id="t2YN"><button type="button" data-yn="y" class="on">네</button><button type="button" data-yn="n">아니요</button></div></div>
+      <button type="button" class="btn pri" id="t2Save" style="margin-top:12px">🌱 AI에게 가르치기</button>`;
+    let yn = 'y';
+    q('#t2YN').onclick = e => { const b = e.target.closest('[data-yn]'); if (!b) return; yn = b.dataset.yn; $$('[data-yn]', q('#t2YN')).forEach(x => x.classList.toggle('on', x === b)); };
+    q('#t2Ans').focus();
+    q('#t2Save').onclick = () => {
+      const a = q('#t2Ans').value.trim(), qq = q('#t2Q').value.trim();
+      if (!a || !qq) { toast('정답과 질문을 모두 써 주세요'); return; }
+      if (leaves(tree).some(x => x.replace(/^\S+\s/, '') === a.replace(/^\S+\s/, '') || x === a)) { toast('AI가 이미 아는 것이에요. 다른 답을 생각했나요?'); return; }
+      const nw = { a, learned: true }, ol = { a: old, learned: node.learned };
+      delete node.a; delete node.learned; node.q = /[?？]$/.test(qq) ? qq : qq + '?';
+      node.y = yn === 'y' ? nw : ol; node.n = yn === 'y' ? ol : nw;
+      learned++; testing.add(a); save(); ctx.step(1); if (learned >= 2) { ctx.step(3); ctx.done(); }
+      blip(72); toast(`✨ AI가 "${a}"를 배웠어요! 다시 생각해서 시험해 보세요`); start();
+    };
+  }
+  q('#t2Ask').addEventListener('click', e => {
+    const g = e.target.closest('[data-g]')?.dataset.g; if (!g) return;
+    if (g === 'go') { askNode(); return; }
+    if (g === 'y' || g === 'n') { path.push(node); node = node[g]; blip(g === 'y' ? 67 : 60); askNode(); return; }
+    ctx.step(0);
+    if (g === 'right') {
+      if (testing.has(node.a)) { ctx.step(2); testing.delete(node.a); }
+      q('#t2Ask').innerHTML = `<div style="font-size:42px">🎉</div><div class="q">맞혔다! ${esc(node.a)}</div><p style="margin:0 0 14px">질문 ${path.length}개 만에 맞혔어요.</p><button type="button" class="btn" data-g="again">한 판 더 ▶</button>`;
+      blip(76); drawTree(); return;
+    }
+    if (g === 'wrong') { teachForm(); return; }
+    if (g === 'again') start();
+  });
+  q('#t2Reset').onclick = () => { tree = JSON.parse(JSON.stringify(TREE0[k].t)); delete saved.trees[k]; persist(); start(); toast('처음 지식으로 돌아갔어요'); };
+  ctx.examples(TREE0.map(t => t.name), i => {
+    k = i; tree = saved.trees[k] ? JSON.parse(JSON.stringify(saved.trees[k])) : JSON.parse(JSON.stringify(TREE0[k].t));
+    saved.trees[k] = tree; start();
+  });
+}
+
+/* ── 게임 3: 보물찾기 로봇 (Q-러닝) ── */
+const QMAPS = [
+  { name: '🌱 쉬운 길', m: ['S........', '.........', '...##....', '......F..', '.F.......', '........T'] },
+  { name: '🔥 함정 골목', m: ['S..F.....', '.#.F.FFF.', '.#.......', '.#FFFF.#.', '.......#T', 'FFF.F....'] },
+  { name: '🌀 미로', m: ['S.#......', '..#.####.', '..#.#..#.', '....#F.#.', '####..##.', 'T........'] }
+];
+function mountG3(ctx) {
+  const { body, q } = ctx;
+  const C = 9, R = 6, S = 64, W = C * S, H = R * S, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], ARW = ['↑', '→', '↓', '←'];
+  let grid, start, Qt, pos, eps = .2, speed = 1, run = false, anim = 0, ep = 0, epR = 0, epS = 0, hist = [], demo = false, tool = '#', trained = false, last = 0;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>🗺️ 보물섬 맵 <span class="pill" id="q3Ep">연습 0번</span></h3><canvas class="cv" id="q3Cv" aria-label="보물찾기 맵"></canvas>
+      <div class="row" style="margin-top:8px"><span class="muted">맵 꾸미기 (칸 클릭)</span><div class="seg" id="q3Tool">${[['#', '🧱 벽'], ['F', '🔥 함정'], ['T', '💎 보물'], ['S', '🤖 출발'], ['.', '🧽 지우기']].map(([v, t]) => `<button type="button" data-t="${v}" class="${v === '#' ? 'on' : ''}">${t}</button>`).join('')}</div></div></div>
+    <div class="side">
+      <div class="box"><h3>🎓 학습시키기</h3>
+        <div class="row"><span class="muted">속도</span><div class="seg" id="q3Sp">${[[1, '🐢 천천히'], [2, '🐇 빠르게'], [3, '⚡ 번개']].map(([v, t]) => `<button type="button" data-s="${v}" class="${v === 1 ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <label class="sl" style="margin-top:10px"><span>🎲 탐험 비율 (새 길 시도) <b id="q3Ev">20%</b></span><input type="range" id="q3E" min="0" max="0.6" step="0.05" value="0.2"></label>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="q3Run">▶ 학습 시작</button><button type="button" class="btn" id="q3Demo">🏃 실력 보기</button><button type="button" class="btn sm" id="q3Clr">↺ 기억 지우기</button></div>
+        <p class="note" id="q3Msg" style="margin:10px 0 0">💎 보물 +10점 · 🔥 함정 −10점 · 한 걸음마다 −0.1점. 로봇은 점수를 많이 받는 길을 스스로 찾아요.</p></div>
+      <div class="box"><h3>📈 연습마다 받은 점수</h3><canvas class="cv" id="q3Ch" aria-label="점수 그래프"></canvas></div>
+    </div>
+  </div><div class="end"></div>`;
+  const cv = q('#q3Cv'), idx = (x, y) => y * C + x;
+  function load(i) {
+    grid = QMAPS[i].m.map(r => r.split('')); grid.forEach((r, y) => r.forEach((c, x) => { if (c === 'S') { start = [x, y]; r[x] = '.'; } }));
+    clearQ();
+  }
+  function clearQ() { Qt = [...Array(C * R)].map(() => [0, 0, 0, 0]); ep = 0; hist = []; pos = start.slice(); epR = 0; epS = 0; trained = false; draw(); drawCh(); }
+  function stepOnce(e) {
+    const [x, y] = pos, s = idx(x, y), qs = Qt[s];
+    const a = Math.random() < e ? rndi(0, 3) : (() => { const m = Math.max(...qs); return pick([0, 1, 2, 3].filter(i => qs[i] === m)); })();
+    let nx = x + DX[a], ny = y + DY[a], r = -.1, done = false;
+    if (nx < 0 || ny < 0 || nx >= C || ny >= R || grid[ny][nx] === '#') { nx = x; ny = y; r = -.5; }
+    const c = grid[ny][nx]; if (c === 'T') { r = 10; done = true; } else if (c === 'F') { r = -10; done = true; }
+    const ns = idx(nx, ny), target = done ? r : r + .95 * Math.max(...Qt[ns]);
+    if (!demo) qs[a] += .5 * (target - qs[a]);
+    pos = [nx, ny]; epR += r; epS++;
+    if (done || epS >= 200) { const res = { r: epR, ok: c === 'T' }; pos = start.slice(); epR = 0; epS = 0; return res; }
+    return null;
+  }
+  function endEp(res) { ep++; hist.push(res.r); if (hist.length > 400) hist.shift(); q('#q3Ep').textContent = `연습 ${ep}번`; if (ep >= 30) { trained = true; ctx.step(1); } }
+  function draw(trail) {
+    const g = setupCanvas(cv, W, H);
+    let mx = .01; Qt.forEach(v => mx = Math.max(mx, ...v.map(Math.abs)));
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+      const c = grid[y][x], v = Math.max(...Qt[idx(x, y)]), t = clamp(v / mx, -1, 1);
+      g.fillStyle = c === '#' ? '#5b6472' : t >= 0 ? `rgb(${Math.round(255 - 130 * t)},${Math.round(255 - 40 * t)},${Math.round(255 - 120 * t)})` : `rgb(255,${Math.round(255 + 120 * t)},${Math.round(255 + 120 * t)})`;
+      g.fillRect(x * S, y * S, S, S); g.strokeStyle = '#e3e8ee'; g.strokeRect(x * S + .5, y * S + .5, S - 1, S - 1);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (c === '#') { g.font = '30px ' + FF; g.fillText('🧱', x * S + S / 2, y * S + S / 2 + 2); continue; }
+      if (c === 'T' || c === 'F') { g.font = '34px ' + FF; g.fillText(c === 'T' ? '💎' : '🔥', x * S + S / 2, y * S + S / 2 + 2); continue; }
+      const qs = Qt[idx(x, y)]; if (qs.some(v => v !== 0)) { const m = Math.max(...qs), a = qs.indexOf(m); g.fillStyle = m > 0 ? 'rgba(21,128,61,.8)' : 'rgba(120,120,120,.55)'; g.font = 'bold 26px ' + FF; g.fillText(ARW[a], x * S + S / 2, y * S + S / 2 + 1); }
+    }
+    if (trail) { g.strokeStyle = 'rgba(37,99,235,.7)'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); trail.forEach(([x, y], i) => i ? g.lineTo(x * S + S / 2, y * S + S / 2) : g.moveTo(x * S + S / 2, y * S + S / 2)); g.stroke(); g.lineWidth = 1; }
+    g.font = '13px ' + FF; g.fillStyle = '#1d2433'; g.fillText('출발', start[0] * S + S / 2, start[1] * S + 10);
+    g.font = '36px ' + FF; g.fillText('🤖', pos[0] * S + S / 2, pos[1] * S + S / 2 + 3);
+  }
+  function drawCh() {
+    const Wc = 360, Hc = 150, g = setupCanvas(q('#q3Ch'), Wc, Hc); g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, Hc);
+    const Y = v => 10 + (12 - clamp(v, -24, 12)) / 36 * (Hc - 20);
+    g.strokeStyle = '#e3e8ee'; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(Wc, Y(0)); g.stroke(); g.fillStyle = '#98a2b3'; g.font = '11px ' + FF; g.fillText('0점', 4, Y(0) - 6);
+    if (hist.length < 2) { g.textAlign = 'center'; g.fillText('학습을 시작하면 그래프가 그려져요', Wc / 2, Hc / 2 + 16); return; }
+    g.fillStyle = 'rgba(21,128,61,.25)'; hist.forEach((v, i) => g.fillRect(i / hist.length * Wc, Y(v) - 1, Math.max(1, Wc / hist.length), 2));
+    g.strokeStyle = '#15803d'; g.lineWidth = 2.5; g.beginPath(); let s = 0; const k = 15;
+    hist.forEach((v, i) => { s += v; if (i >= k) s -= hist[i - k]; const y = Y(s / Math.min(i + 1, k)), x = i / (hist.length - 1) * Wc; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+  }
+  function stop() { run = false; cancelAnimationFrame(anim); q('#q3Run').textContent = '▶ 학습 시작'; }
+  q('#q3Run').onclick = () => {
+    if (run) { stop(); return; } demo = false; run = true; q('#q3Run').textContent = '⏸ 멈춤';
+    const tick = t => {
+      if (!run) return;
+      if (speed === 1) { if (t - last > 70) { last = t; const r = stepOnce(eps); if (r) endEp(r); draw(); } }
+      else { const n = speed === 2 ? 1 : 25; for (let i = 0; i < n; i++) { let r; do { r = stepOnce(eps); } while (!r); endEp(r); } draw(); drawCh(); }
+      if (speed === 1 && hist.length) drawCh();
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  };
+  q('#q3Demo').onclick = () => {
+    stop(); demo = true; pos = start.slice(); epR = 0; epS = 0; const trail = [pos.slice()]; let n = 0;
+    const tick = t => {
+      if (t - last < 140) { anim = requestAnimationFrame(tick); return; } last = t;
+      const r = stepOnce(0); n++;
+      if (r) { demo = false; draw(trail); q('#q3Msg').innerHTML = r.ok ? `🎉 <b>${n}걸음 만에 보물을 찾았어요!</b> 파란 선이 로봇이 배운 길이에요.` : (n >= 200 ? '😵 길을 못 찾고 헤맸어요. 더 연습시켜 보세요 (⚡ 번개 추천).' : '🔥 함정에 빠졌어요! 더 연습시켜 보세요.'); if (r.ok) { ctx.step(2); ctx.done(); } return; }
+      trail.push(pos.slice()); draw(trail); anim = requestAnimationFrame(tick);
+    };
+    q('#q3Msg').textContent = '🏃 로봇이 배운 대로만(탐험 없이) 움직여요…'; anim = requestAnimationFrame(tick);
+  };
+  q('#q3Clr').onclick = () => { stop(); clearQ(); };
+  q('#q3E').oninput = e => { eps = +e.target.value; q('#q3Ev').textContent = Math.round(eps * 100) + '%'; };
+  q('#q3Sp').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; speed = +b.dataset.s; $$('[data-s]', q('#q3Sp')).forEach(x => x.classList.toggle('on', x === b)); };
+  q('#q3Tool').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tool = b.dataset.t; $$('[data-t]', q('#q3Tool')).forEach(x => x.classList.toggle('on', x === b)); };
+  cv.addEventListener('click', e => {
+    const [px, py] = ptr(cv, e, W, H), x = Math.floor(px / S), y = Math.floor(py / S); if (x < 0 || y < 0 || x >= C || y >= R) return;
+    if (tool === 'S') { if (grid[y][x] !== '.') { toast('빈 칸에만 출발점을 놓을 수 있어요'); return; } start = [x, y]; }
+    else { if (x === start[0] && y === start[1]) { toast('출발점에는 놓을 수 없어요'); return; } if (tool === 'T') grid.forEach(r => r.forEach((c, i) => { if (c === 'T') r[i] = '.'; })); grid[y][x] = tool; }
+    if (!grid.some(r => r.includes('T'))) toast('💎 보물이 하나는 있어야 해요');
+    pos = start.slice(); epR = 0; epS = 0; ctx.step(0); if (trained) ctx.step(3); draw();
+  });
+  ctx.examples(QMAPS.map(m => m.name), i => { stop(); load(i); q('#q3Msg').innerHTML = '💎 보물 +10점 · 🔥 함정 −10점 · 한 걸음마다 −0.1점. 로봇은 점수를 많이 받는 길을 스스로 찾아요.'; });
+  return stop;
+}
+
+/* ── 게임 4: 점프 병아리 진화 (신경 진화) ── */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mountG4(ctx) {
+  const { body, q } = ctx;
+  const W = 760, H = 260, GY = 214, CX = 90, N = 40, NI = 5, NH = 6;
+  let course = 0, gen = 1, pop = [], obs = [], frame = 0, speedV, rng, mult = 1, run = false, anim = 0, best = 0, bestBrain = null, genBest = [], me = null, withMe = false, mut = .25;
+  body.innerHTML = `
+  <div class="box mb"><div class="row" style="margin-bottom:8px"><span class="pill" id="j4Gen">1세대</span><span class="pill" id="j4Alive">살아 있는 병아리 40</span><span class="pill" id="j4Sc">점수 0</span><span class="pill" id="j4Best">최고 0</span><span class="grow"></span>
+      <div class="seg" id="j4Sp">${[1, 3, 10].map(v => `<button type="button" data-x="${v}" class="${v === 1 ? 'on' : ''}">×${v}</button>`).join('')}</div>
+      <button type="button" class="btn pri" id="j4Run">▶ 시작</button></div>
+    <canvas class="cv" id="j4Cv" aria-label="병아리 달리기"></canvas>
+    <div class="row" style="margin-top:8px"><label class="row"><input type="checkbox" id="j4Me"> 🙋 나도 같이 달리기 (스페이스바 / 화면 터치로 점프)</label><span class="grow"></span>
+      <label class="sl" style="min-width:220px"><span>🧬 돌연변이 크기 <b id="j4Mv">25%</b></span><input type="range" id="j4M" min="0" max="1" step="0.05" value="0.25"></label></div></div>
+  <div class="lab end" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="box"><h3>📈 세대별 최고 점수</h3><canvas class="cv" id="j4Ch" aria-label="세대별 점수 그래프"></canvas></div>
+    <div class="box"><h3>🧠 최고 병아리의 뇌</h3><canvas class="cv" id="j4Br" aria-label="최고 병아리 신경망"></canvas><p class="muted" style="margin:6px 0 0">왼쪽 입력을 보고 오른쪽 출력이 0.5보다 크면 점프해요. 파랑 +, 빨강 −, 굵을수록 강해요.</p></div>
+  </div>`;
+  const cv = q('#j4Cv');
+  const newBrain = () => ({ w1: [...Array(NH)].map(() => [...Array(NI + 1)].map(() => gauss())), w2: [...Array(NH + 1)].map(() => gauss()) });
+  const clone = b => ({ w1: b.w1.map(r => r.slice()), w2: b.w2.slice() });
+  const mutate = b => { const c = clone(b); const m = v => Math.random() < .3 ? v + gauss() * mut * 2 : v; c.w1 = c.w1.map(r => r.map(m)); c.w2 = c.w2.map(m); return c; };
+  function think(b, inp) { const h = b.w1.map(r => Math.tanh(r.reduce((s, w, i) => s + w * (i < NI ? inp[i] : 1), 0))); const o = b.w2.reduce((s, w, i) => s + w * (i < NH ? h[i] : 1), 0); return { h, o: 1 / (1 + Math.exp(-o)) }; }
+  const chick = (brain, human) => ({ brain, human, y: 0, vy: 0, alive: true, score: 0 });
+  function newGen(brains) {
+    pop = brains.map(b => chick(b)); if (withMe) me = chick(null, true); else me = null;
+    obs = []; frame = 0; speedV = [6, 6, 8.5][course]; rng = mulberry(gen * 7919 + course);
+    q('#j4Gen').textContent = gen + '세대';
+  }
+  function spawn() {
+    const last = obs[obs.length - 1], gapMin = [260, 190, 280][course];
+    if (!last || last.x < W - gapMin - rng() * 260) obs.push({ x: W + 20, w: 18 + rng() * (course === 1 ? 34 : 26), h: 24 + rng() * 30 });
+  }
+  function inputs() {
+    const ahead = obs.filter(o => o.x + o.w > CX - 14), o = ahead[0], o2 = ahead[1];
+    return o ? [(o.x - CX) / 400, o.w / 50, o.h / 50, speedV / 12, o2 ? (o2.x - CX) / 600 : 1] : [1, 0, 0, speedV / 12, 1];
+  }
+  function physics(c) { if (c.y < 0 || c.vy) { c.vy += .62; c.y += c.vy; if (c.y >= 0) { c.y = 0; c.vy = 0; } } }
+  const hit = c => obs.some(o => CX + 13 > o.x && CX - 13 < o.x + o.w && GY + c.y > GY - o.h + 2);
+  function step() {
+    frame++; speedV += .0015; spawn(); obs.forEach(o => o.x -= speedV); obs = obs.filter(o => o.x + o.w > -10);
+    const inp = inputs();
+    pop.forEach(c => { if (!c.alive) return; if (c.y === 0 && c.vy === 0 && think(c.brain, inp).o > .5) c.vy = -11.5; physics(c); if (hit(c)) c.alive = false; else c.score = frame; });
+    if (me && me.alive) { physics(me); if (hit(me)) { me.alive = false; toast(`🙋 내 점수: ${me.score}점`); } else me.score = frame; }
+    if (!pop.some(c => c.alive) && !(me && me.alive)) evolve();
+  }
+  function evolve() {
+    const sorted = pop.slice().sort((a, b) => b.score - a.score), top = sorted[0];
+    genBest.push(top.score); if (top.score >= best) { best = top.score; bestBrain = clone(top.brain); }
+    if (gen >= 2) ctx.step(1); if (best >= 2000) { ctx.step(3); ctx.done(); }
+    const elite = sorted.slice(0, 8), brains = [clone(top.brain), clone(sorted[1].brain)];
+    while (brains.length < N) brains.push(brains.length < N - 4 ? mutate(pick(elite).brain) : newBrain());
+    gen++; newGen(brains); drawCh(); drawBrain();
+  }
+  function draw() {
+    const g = setupCanvas(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#dff3ff'); sky.addColorStop(1, '#fffbe8'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#9bd17a'; g.fillRect(0, GY, W, H - GY); g.fillStyle = '#7dbb5b'; for (let x = -(frame * speedV) % 40; x < W; x += 40) g.fillRect(x, GY + 6, 18, 4);
+    obs.forEach(o => { g.fillStyle = '#8b8f98'; rr(g, o.x, GY - o.h, o.w, o.h, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; rr(g, o.x + 3, GY - o.h + 3, o.w * .4, o.h * .35, 4); g.fill(); });
+    g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = '30px ' + FF;
+    const alive = pop.filter(c => c.alive);
+    alive.slice(1).forEach(c => { g.globalAlpha = .35; g.fillText('🐤', CX, GY + c.y + 4); });
+    g.globalAlpha = 1; if (alive[0]) g.fillText('🐤', CX, GY + alive[0].y + 4);
+    if (me) { g.globalAlpha = me.alive ? 1 : .3; g.font = '34px ' + FF; g.fillText('🐔', CX - 34, GY + me.y + 4); g.font = 'bold 12px ' + FF; g.fillStyle = '#e5484d'; g.fillText('나', CX - 34, GY + me.y - 32); g.globalAlpha = 1; }
+    q('#j4Alive').textContent = `살아 있는 병아리 ${alive.length}`; q('#j4Sc').textContent = `점수 ${frame}`; q('#j4Best').textContent = `최고 ${Math.max(best, frame * (alive.length ? 1 : 0))}`;
+  }
+  function drawCh() {
+    const Wc = 380, Hc = 170, g = setupCanvas(q('#j4Ch'), Wc, Hc); g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, Hc);
+    g.font = '11px ' + FF; g.fillStyle = '#98a2b3';
+    if (!genBest.length) { g.textAlign = 'center'; g.fillText('한 세대가 끝나면 그래프가 그려져요', Wc / 2, Hc / 2); return; }
+    const mx = Math.max(2000, ...genBest), n = genBest.length, bw = Math.min(30, (Wc - 40) / n);
+    const Y = v => Hc - 18 - v / mx * (Hc - 34);
+    g.setLineDash([5, 4]); g.strokeStyle = '#f59e0b'; g.beginPath(); g.moveTo(36, Y(2000)); g.lineTo(Wc, Y(2000)); g.stroke(); g.setLineDash([]); g.fillStyle = '#f59e0b'; g.textAlign = 'right'; g.fillText('2000', 32, Y(2000));
+    genBest.forEach((v, i) => { g.fillStyle = v >= 2000 ? '#f59e0b' : '#22c55e'; rr(g, 40 + i * bw + 1, Y(v), bw - 2, Hc - 18 - Y(v), 3); g.fill(); });
+    g.fillStyle = '#667085'; g.textAlign = 'center'; g.fillText('세대 →', Wc / 2, Hc - 3);
+  }
+  function drawBrain() {
+    const Wb = 380, Hb = 200, g = setupCanvas(q('#j4Br'), Wb, Hb); g.fillStyle = '#fff'; g.fillRect(0, 0, Wb, Hb);
+    if (!bestBrain) { g.fillStyle = '#98a2b3'; g.font = '12px ' + FF; g.textAlign = 'center'; g.fillText('한 세대가 끝나면 최고 병아리의 뇌가 나와요', Wb / 2, Hb / 2); return; }
+    const lab = ['바위 거리', '바위 너비', '바위 높이', '빠르기', '다음 바위'], X = [92, 230, 330], Y = (n, i) => Hb / 2 + (i - (n - 1) / 2) * (Hb - 24) / Math.max(n - 1, 1) * .95;
+    bestBrain.w1.forEach((r, j) => r.slice(0, NI).forEach((w, i) => { g.strokeStyle = w >= 0 ? 'rgba(10,143,216,.7)' : 'rgba(229,72,77,.7)'; g.lineWidth = Math.min(5, Math.abs(w) * 1.3 + .2); g.beginPath(); g.moveTo(X[0], Y(NI, i)); g.lineTo(X[1], Y(NH, j)); g.stroke(); }));
+    bestBrain.w2.slice(0, NH).forEach((w, j) => { g.strokeStyle = w >= 0 ? 'rgba(10,143,216,.7)' : 'rgba(229,72,77,.7)'; g.lineWidth = Math.min(5, Math.abs(w) * 1.3 + .2); g.beginPath(); g.moveTo(X[1], Y(NH, j)); g.lineTo(X[2], Hb / 2); g.stroke(); });
+    g.lineWidth = 1; g.font = '12px ' + FF; g.textBaseline = 'middle';
+    lab.forEach((t, i) => { g.fillStyle = '#eef2f6'; g.beginPath(); g.arc(X[0], Y(NI, i), 9, 0, 7); g.fill(); g.fillStyle = '#3a4556'; g.textAlign = 'right'; g.fillText(t, X[0] - 14, Y(NI, i)); });
+    for (let j = 0; j < NH; j++) { g.fillStyle = '#dcfce7'; g.beginPath(); g.arc(X[1], Y(NH, j), 9, 0, 7); g.fill(); g.strokeStyle = '#15803d'; g.stroke(); }
+    g.fillStyle = '#fde68a'; g.beginPath(); g.arc(X[2], Hb / 2, 14, 0, 7); g.fill(); g.strokeStyle = '#1d2433'; g.stroke(); g.fillStyle = '#1d2433'; g.textAlign = 'left'; g.fillText('점프?', X[2] + 20, Hb / 2);
+    ctx.step(2);
+  }
+  function stop() { run = false; cancelAnimationFrame(anim); q('#j4Run').textContent = '▶ 시작'; }
+  q('#j4Run').onclick = () => {
+    if (run) { stop(); return; } run = true; q('#j4Run').textContent = '⏸ 멈춤'; ctx.step(0);
+    const tick = () => { if (!run) return; const n = me && me.alive ? 1 : mult; for (let i = 0; i < n; i++) step(); draw(); anim = requestAnimationFrame(tick); };
+    anim = requestAnimationFrame(tick);
+  };
+  const jump = () => { if (me && me.alive && me.y === 0 && me.vy === 0) { me.vy = -11.5; blip(72); } };
+  const onKey = e => { if (e.code === 'Space' && withMe && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); jump(); } };
+  window.addEventListener('keydown', onKey);
+  cv.addEventListener('pointerdown', jump);
+  q('#j4Me').onchange = e => { withMe = e.target.checked; if (withMe) toast('다음 세대부터 🐔 내가 같이 달려요! (스페이스바)'); else me = null; };
+  q('#j4M').oninput = e => { mut = +e.target.value; q('#j4Mv').textContent = Math.round(mut * 100) + '%'; };
+  q('#j4Sp').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; mult = +b.dataset.x; $$('[data-x]', q('#j4Sp')).forEach(x => x.classList.toggle('on', x === b)); };
+  ctx.examples(['🐣 처음부터 (무작위 뇌)', '🪨 바위가 많은 길', '⚡ 빠른 길'], i => {
+    stop(); course = i; gen = 1; best = 0; bestBrain = null; genBest = [];
+    newGen([...Array(N)].map(newBrain)); draw(); drawCh(); drawBrain();
+  });
+  return () => { stop(); window.removeEventListener('keydown', onKey); };
+}
+
+/* ═════════ 시작 ═════════ */
+P.g1.mount = mountG1; P.g2.mount = mountG2; P.g3.mount = mountG3; P.g4.mount = mountG4;
 route();
 
 </script>
