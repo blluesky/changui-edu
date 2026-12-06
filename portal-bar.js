@@ -2,10 +2,12 @@
  * 사용법: <script src="https://blluesky.github.io/changui-edu/portal-bar.js" defer></script>
  *  - 기본: 페이지 맨 위에 얇은 메뉴 바
  *  - data-mode="float": 게임·전체화면 페이지용 작은 떠 있는 버튼 (왼쪽 아래)
+ *  - data-mode="none": 메뉴 없이 '위로' 버튼만
+ *  - 모든 모드: 아래로 내리면 오른쪽 아래에 '▲ 위로' 버튼
  */
 (function () {
   if (window.top !== window.self) return;            // iframe 안에서는 표시 안 함
-  if (document.getElementById('cmp-portal')) return;
+  if (document.getElementById('cmp-portal') || document.getElementById('cmp-top')) return;
 
   var me = document.currentScript || document.querySelector('script[src*="portal-bar.js"]');
   var base = me ? me.src.replace(/portal-bar\.js.*$/, '') : 'https://blluesky.github.io/changui-edu/';
@@ -37,13 +39,37 @@
     '#cmp-portal.cmp-float:hover{opacity:1;transform:translateY(-2px)}',
     '#cmp-portal.cmp-float img{height:22px;width:auto;display:block}',
     '#cmp-portal.cmp-float .cmp-home{margin-left:0;padding:7px 13px;font-size:13px}',
-    '@media print{#cmp-portal{display:none!important}}'
+    /* 위로 가기 버튼 */
+    '#cmp-top{position:fixed;right:18px;bottom:18px;z-index:2147483000;width:52px;height:52px;border:0;border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;font:800 11px/1 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:linear-gradient(135deg,#0b3a5b,#0a8fd8);box-shadow:0 6px 20px rgba(11,58,91,.3);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,filter .15s}',
+    '#cmp-top .cmp-arr{font-size:17px;line-height:1}',
+    '#cmp-top.show{opacity:.92;visibility:visible;transform:none}',
+    '#cmp-top:hover{opacity:1;filter:brightness(1.1);transform:translateY(-2px)}',
+    '#cmp-top:focus-visible{outline:3px solid #7fd0ff;outline-offset:3px}',
+    '@media (max-width:600px){#cmp-top{right:12px;bottom:12px;width:46px;height:46px}}',
+    '@media print{#cmp-portal,#cmp-top{display:none!important}}'
   ].join('\n');
 
   function build() {
     var st = document.createElement('style');
     st.textContent = css;
     document.head.appendChild(st);
+
+    var top = document.createElement('button');
+    top.id = 'cmp-top';
+    top.type = 'button';
+    top.title = '맨 위로 가기';
+    top.setAttribute('aria-label', '맨 위로 가기');
+    top.innerHTML = '<span class="cmp-arr">▲</span>위로';
+    top.addEventListener('click', function () {
+      var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(top);
+    var tick = false;
+    function check() { tick = false; top.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop) > 300); }
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(check); } }, { passive: true });
+    check();
+    if (mode === 'none') return;
 
     var el = document.createElement('div');
     el.id = 'cmp-portal';

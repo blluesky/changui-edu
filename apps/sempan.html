@@ -86,6 +86,15 @@ aside table{user-select:text}
 .mbtn.pri{background:var(--green);border-color:var(--green);color:#fff}
 #chart{display:block;width:100%;border:1px solid var(--line);border-radius:10px}
 
+.mbox.keys{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.mbox.keys h3{margin:0;flex:1;font-size:19px;color:var(--navy)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:6px 24px}
+.kgroup h4{margin:10px 0 6px;font-size:14px;color:var(--green)}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.krow b{font-weight:500;color:var(--muted);text-align:right}
+.krow span{white-space:nowrap}
+kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid #cfd6de;border-bottom-width:2px;border-radius:6px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;text-align:center;color:var(--ink)}
+.krow em{font-style:normal;color:var(--muted);margin:0 2px}
 .toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
 .toast.show{opacity:.95}
 
@@ -132,6 +141,7 @@ aside table{user-select:text}
   <span class="sep"></span>
   <button class="tb" id="bBtn" title="굵게 (Ctrl+B)"><b>가</b></button>
   <button class="tb" id="iBtn" title="기울임 (Ctrl+I)"><i>가</i></button>
+  <button class="tb" id="uBtn" title="밑줄 (Ctrl+U)"><u>가</u></button>
   <label class="tb color" title="글자 색">가<i id="fcBar" style="background:#d32f2f"></i><input type="color" id="fc" value="#d32f2f"></label>
   <label class="tb color" title="칸 채우기 색">🎨<i id="bcBar" style="background:#fff3b0"></i><input type="color" id="bc" value="#fff3b0"></label>
   <span class="sep"></span>
@@ -153,6 +163,8 @@ aside table{user-select:text}
   <span class="sep"></span>
   <button class="tb" id="clrBtn" title="고른 칸의 내용 지우기 (Delete)">🧽 <small>내용 지우기</small></button>
   <button class="tb" id="clrFmtBtn" title="고른 칸의 서식 지우기">✨ <small>서식 지우기</small></button>
+  <span class="sep"></span>
+  <button class="tb big" id="keysBtn" title="단축키 모아 보기 (F1)">⌨️ <small>단축키</small></button>
 </div>
 
 <div class="fxbar">
@@ -201,6 +213,8 @@ aside table{user-select:text}
       <li><code>Ctrl+C</code> / <code>Ctrl+V</code> 복사·붙여넣기 (엑셀과도 돼요)</li>
       <li><code>Ctrl+Z</code> 되돌리기, <code>Ctrl+Y</code> 다시 하기</li>
       <li><code>Ctrl+B</code> 굵게, <code>Delete</code> 지우기, <code>F2</code> 고치기</li>
+      <li><code>Ctrl+D</code> 아래로 채우기, <code>Alt+=</code> 자동 합계</li>
+      <li>전체 목록은 <b>⌨️ 단축키</b> 버튼이나 <code>F1</code></li>
       <li>열 이름(A, B…) 오른쪽 끝을 끌면 칸 너비가 바뀌어요.</li>
     </ul>
     <h4>📊 차트 만들기</h4>
@@ -221,6 +235,12 @@ aside table{user-select:text}
       <button class="mbtn" id="chClose">닫기</button>
     </div>
     <canvas id="chart"></canvas>
+  </div>
+</div>
+<div class="modal" id="keysModal">
+  <div class="mbox keys">
+    <div class="mhead"><h3>⌨️ 꿈틀 셈판 단축키</h3><button class="mbtn" id="keysClose">닫기</button></div>
+    <div class="kgrid"><div class="kgroup"><h4>칸 이동·고르기</h4><div class="krow"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></span><b>한 칸씩 이동</b></div><div class="krow"><span><kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>여러 칸 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Home</kbd> <em>/</em> <kbd>End</kbd></span><b>맨 처음 칸 / 마지막 내용 칸</b></div><div class="krow"><span><kbd>Home</kbd></span><b>줄의 맨 앞 칸</b></div><div class="krow"><span><kbd>PgUp</kbd> <em>/</em> <kbd>PgDn</kbd></span><b>20줄씩 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>A</kbd></span><b>모두 고르기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>고르기 풀기</b></div></div><div class="kgroup"><h4>입력·고치기</h4><div class="krow"><span><kbd>Enter</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 아래 / 위로</b></div><div class="krow"><span><kbd>Tab</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Tab</kbd></span><b>저장하고 오른쪽 / 왼쪽으로</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 그 칸에 머물기</b></div><div class="krow"><span><kbd>F2</kbd> <em>·</em> <kbd>두</kbd> <kbd>번</kbd> <kbd>클릭</kbd></span><b>칸 내용 고치기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>입력 취소</b></div><div class="krow"><span><kbd>Delete</kbd> <em>·</em> <kbd>Backspace</kbd></span><b>고른 칸 지우기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>;</kbd></span><b>오늘 날짜 넣기</b></div></div><div class="kgroup"><h4>복사·채우기</h4><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>C</kbd> <em>/</em> <kbd>X</kbd> <em>/</em> <kbd>V</kbd></span><b>복사 / 잘라내기 / 붙여넣기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>D</kbd></span><b>위 칸을 아래로 채우기 (수식 자동 맞춤)</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>R</kbd></span><b>왼쪽 칸을 오른쪽으로 채우기</b></div><div class="krow"><span><kbd>Alt</kbd> <em>+</em> <kbd>=</kbd></span><b>자동 합계</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Z</kbd> <em>/</em> <kbd>Y</kbd></span><b>되돌리기 / 다시 하기</b></div></div><div class="kgroup"><h4>서식·파일</h4><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>B</kbd> <em>/</em> <kbd>I</kbd> <em>/</em> <kbd>U</kbd></span><b>굵게 / 기울임 / 밑줄</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>S</kbd></span><b>엑셀용(CSV)으로 저장</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>O</kbd></span><b>파일 열기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>P</kbd></span><b>인쇄</b></div><div class="krow"><span><kbd>F1</kbd> <em>·</em> <kbd>Ctrl</kbd> <em>+</em> <em>/</em></span><b>이 단축키 창 열기</b></div></div></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -574,6 +594,7 @@ function refresh(noSave) {
     td.className = (typeof v === 'number' ? 'num' : '') + (v instanceof FErr ? ' err' : '');
     td.style.fontWeight = s.b ? '700' : '';
     td.style.fontStyle = s.i ? 'italic' : '';
+    td.style.textDecoration = s.u ? 'underline' : '';
     td.style.color = s.color || '';
     td.style.backgroundColor = s.bg || '';
     td.style.textAlign = s.al || '';
@@ -692,7 +713,7 @@ editor.addEventListener('input', () => {
 editor.addEventListener('compositionstart', () => { if (!editing) beginEditing('enter'); });
 
 editor.addEventListener('keydown', e => {
-  if ($('#chartModal').classList.contains('open')) { e.preventDefault(); return; }
+  if (modalOpen()) { e.preventDefault(); return; }
   if (e.isComposing || e.keyCode === 229) {
     if (e.key === 'Enter' || e.key === 'Tab') {
       const sh = e.shiftKey, key = e.key;
@@ -702,9 +723,11 @@ editor.addEventListener('keydown', e => {
   }
   const ctrl = e.ctrlKey || e.metaKey;
   if (editing) {
-    if (e.key === 'Enter') { e.preventDefault(); commit(); select(act.r + (e.shiftKey ? -1 : 1), act.c); }
+    if (e.key === 'Enter' && ctrl) { e.preventDefault(); commit(); }
+    else if (e.key === 'Enter') { e.preventDefault(); commit(); select(act.r + (e.shiftKey ? -1 : 1), act.c); }
     else if (e.key === 'Tab') { e.preventDefault(); commit(); select(act.r, act.c + (e.shiftKey ? -1 : 1)); }
     else if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+    else if (ctrl && e.key === ';') { e.preventDefault(); insertAtCaret(today()); }
     else if (editMode === 'enter' && e.key.startsWith('Arrow') && !e.shiftKey) { e.preventDefault(); commit(); arrow(e.key, false); }
     return;
   }
@@ -716,8 +739,20 @@ editor.addEventListener('keydown', e => {
     else if (k === 'i') { e.preventDefault(); toggleStyle('i'); }
     else if (k === 'a') { e.preventDefault(); act = { r: 0, c: 0 }; end = { r: ROWS - 1, c: COLS - 1 }; drawSel(); }
     else if (k === 's') { e.preventDefault(); exportCSV(); }
+    else if (k === 'u') { e.preventDefault(); toggleStyle('u'); }
+    else if (k === 'd') { e.preventDefault(); fill('down'); }
+    else if (k === 'r') { e.preventDefault(); fill('right'); }
+    else if (k === 'o') { e.preventDefault(); $('#fileIn').click(); }
+    else if (k === 'p') { e.preventDefault(); print(); }
+    else if (k === '/') { e.preventDefault(); openKeys(); }
+    else if (e.key === ';') { e.preventDefault(); beginEditing('enter'); setEditText(today()); }
+    else if (e.key === 'Home') { e.preventDefault(); select(0, 0, e.shiftKey); }
+    else if (e.key === 'End') { e.preventDefault(); const b = usedBounds(); select(Math.max(0, b.mr), Math.max(0, b.mc), e.shiftKey); }
+    else if (e.key.startsWith('Arrow')) { e.preventDefault(); const from = e.shiftKey ? end : act, d = DIRS[e.key], t = jump(from, d[0], d[1]); select(t.r, t.c, e.shiftKey); }
     return;
   }
+  if (e.altKey && (e.key === '=' || e.code === 'Equal')) { e.preventDefault(); autoFn('SUM'); return; }
+  if (e.key === 'Escape') { e.preventDefault(); end = { r: act.r, c: act.c }; drawSel(); return; }
   if (e.key.startsWith('Arrow')) { e.preventDefault(); arrow(e.key, e.shiftKey); }
   else if (e.key === 'Enter') { e.preventDefault(); select(act.r + (e.shiftKey ? -1 : 1), act.c); }
   else if (e.key === 'Tab') { e.preventDefault(); select(act.r, act.c + (e.shiftKey ? -1 : 1)); }
@@ -727,8 +762,65 @@ editor.addEventListener('keydown', e => {
   else if (e.key === 'PageDown') { e.preventDefault(); select(act.r + 20, act.c); }
   else if (e.key === 'PageUp') { e.preventDefault(); select(act.r - 20, act.c); }
 });
+const DIRS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+function jump(from, dr, dc) {
+  const inb = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS;
+  const filled = (r, c) => rawOf(keyOf(r, c)) !== '';
+  let r = from.r + dr, c = from.c + dc;
+  if (!inb(r, c)) return from;
+  if (filled(from.r, from.c) && filled(r, c)) {
+    while (inb(r + dr, c + dc) && filled(r + dr, c + dc)) { r += dr; c += dc; }
+    return { r, c };
+  }
+  while (!filled(r, c) && inb(r + dr, c + dc)) { r += dr; c += dc; }
+  return { r, c };
+}
+function today() {
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
+}
+function insertAtCaret(t) {
+  const a = editor.selectionStart ?? editor.value.length, b = editor.selectionEnd ?? a;
+  setEditText(editor.value.slice(0, a) + t + editor.value.slice(b));
+  editor.setSelectionRange(a + t.length, a + t.length);
+}
+/* 수식 안의 칸 이름을 옮긴 만큼 바꾸기 ($가 붙은 부분은 고정) */
+function shiftRefs(raw, dr, dc) {
+  if (!raw || raw[0] !== '=' || (!dr && !dc)) return raw;
+  return raw.replace(/("(?:[^"]|"")*")|(?<![A-Za-z0-9_$.])(\$?)([A-Za-z])(\$?)(\d+)(?![A-Za-z0-9_(])/g, (m, str, d1, col, d2, row) => {
+    if (str) return str;
+    let c = col.toUpperCase().charCodeAt(0) - 65, r = +row - 1;
+    if (!d1) c += dc;
+    if (!d2) r += dr;
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return '#참조';
+    return d1 + colName(c) + d2 + (r + 1);
+  });
+}
+function fill(dir) {
+  const R = rng(), down = dir === 'down';
+  const src = down ? (R.r1 > R.r0 ? R.r0 : R.r0 - 1) : (R.c1 > R.c0 ? R.c0 : R.c0 - 1);
+  if (src < 0) return toast(down ? '맨 위 줄이라 채울 수 없어요' : '맨 왼쪽 칸이라 채울 수 없어요');
+  snapshot();
+  if (down) {
+    for (let c = R.c0; c <= R.c1; c++) {
+      const s0 = cells[keyOf(src, c)];
+      for (let r = src + 1; r <= R.r1; r++) copyCell(s0, keyOf(r, c), r - src, 0);
+    }
+  } else {
+    for (let r = R.r0; r <= R.r1; r++) {
+      const s0 = cells[keyOf(r, src)];
+      for (let c = src + 1; c <= R.c1; c++) copyCell(s0, keyOf(r, c), 0, c - src);
+    }
+  }
+  refresh();
+}
+function copyCell(from, k, dr, dc) {
+  if (!from) { delete cells[k]; return; }
+  cells[k] = { v: shiftRefs(from.v, dr, dc), s: Object.assign({}, from.s || {}) };
+  tidy(k);
+}
 function arrow(key, shift) {
-  const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[key];
+  const d = DIRS[key];
   if (shift) select(end.r + d[0], end.c + d[1], true);
   else select(act.r + d[0], act.c + d[1]);
 }
@@ -832,14 +924,18 @@ function selectionTSV() {
   }
   return lines.join('\n');
 }
+let lastCopy = null;
 document.addEventListener('copy', e => {
   if (editing || document.activeElement !== editor) return;
-  e.clipboardData.setData('text/plain', selectionTSV());
+  const R = rng();
+  lastCopy = { text: selectionTSV(), r: R.r0, c: R.c0 };
+  e.clipboardData.setData('text/plain', lastCopy.text);
   e.preventDefault();
   toast('복사했어요');
 });
 document.addEventListener('cut', e => {
   if (editing || document.activeElement !== editor) return;
+  lastCopy = null;
   e.clipboardData.setData('text/plain', selectionTSV());
   e.preventDefault();
   clearValues();
@@ -850,11 +946,17 @@ document.addEventListener('paste', e => {
   e.preventDefault();
   if (!text) return;
   snapshot();
+  const same = lastCopy && lastCopy.text === text.replace(/\r/g, '').replace(/\n$/, '');
   const rows = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
   let maxC = 0;
   rows.forEach((row, i) => {
     maxC = Math.max(maxC, row.length);
-    row.forEach((v, j) => { const r = act.r + i, c = act.c + j; if (r < ROWS && c < COLS) setRaw(keyOf(r, c), v); });
+    row.forEach((v, j) => {
+      const r = act.r + i, c = act.c + j;
+      if (r >= ROWS || c >= COLS) return;
+      if (same) v = shiftRefs(v, act.r - lastCopy.r, act.c - lastCopy.c);
+      setRaw(keyOf(r, c), v);
+    });
   });
   end = { r: Math.min(ROWS - 1, act.r + rows.length - 1), c: Math.min(COLS - 1, act.c + maxC - 1) };
   refresh();
@@ -907,6 +1009,7 @@ function clearFormats() {
 function updateTools() {
   $('#bBtn').classList.toggle('on', !!actStyle('b'));
   $('#iBtn').classList.toggle('on', !!actStyle('i'));
+  $('#uBtn').classList.toggle('on', !!actStyle('u'));
   const al = actStyle('al');
   document.querySelectorAll('[data-al]').forEach(b => b.classList.toggle('on', b.dataset.al === al));
   $('#fmtSel').value = actStyle('fmt') || '';
@@ -1040,7 +1143,14 @@ $('#chType').addEventListener('change', drawChart);
 $('#chTitle').addEventListener('input', drawChart);
 $('#chClose').addEventListener('click', closeChart);
 $('#chartModal').addEventListener('mousedown', e => { if (e.target.id === 'chartModal') closeChart(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#chartModal').classList.contains('open')) { e.preventDefault(); e.stopPropagation(); closeChart(); } }, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#chartModal').classList.contains('open')) { e.preventDefault(); e.stopPropagation(); closeChart(); }
+  else if ((e.key === 'Escape' || e.key === 'F1') && $('#keysModal').classList.contains('open')) { e.preventDefault(); e.stopPropagation(); closeKeys(); }
+  else if (e.key === 'F1') { e.preventDefault(); openKeys(); }
+}, true);
+function modalOpen() { return !!document.querySelector('.modal.open'); }
+function openKeys() { if (editing) commit(); $('#keysModal').classList.add('open'); $('#keysClose').focus(); }
+function closeKeys() { $('#keysModal').classList.remove('open'); focusGrid(); }
 $('#chSave').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = $('#chart').toDataURL('image/png');
@@ -1200,6 +1310,10 @@ $('#undoBtn').onclick = undo;
 $('#redoBtn').onclick = redo;
 $('#bBtn').onclick = () => toggleStyle('b');
 $('#iBtn').onclick = () => toggleStyle('i');
+$('#uBtn').onclick = () => toggleStyle('u');
+$('#keysBtn').onclick = openKeys;
+$('#keysClose').onclick = closeKeys;
+$('#keysModal').addEventListener('mousedown', e => { if (e.target.id === 'keysModal') closeKeys(); });
 document.querySelectorAll('[data-al]').forEach(b => b.onclick = () => setStyle('al', actStyle('al') === b.dataset.al ? '' : b.dataset.al));
 $('#fc').addEventListener('change', e => { $('#fcBar').style.background = e.target.value; setStyle('color', e.target.value); focusGrid(); });
 $('#bc').addEventListener('change', e => { $('#bcBar').style.background = e.target.value; setStyle('bg', e.target.value); focusGrid(); });
