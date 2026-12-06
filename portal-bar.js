@@ -15,7 +15,7 @@
   var HOME = base;
   var LOGO = base + 'img/logo.png';
   var MENU = [
-    ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['예방 캠페인', '#campaigns'], ['강사 모집', '#work']
+    ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['예방 캠페인', '#campaigns'], ['강사 모집(마감)', '#work']
   ];
 
   var css = [
@@ -90,7 +90,8 @@
       document.body.appendChild(el);
     } else {
       el.className = 'cmp-bar';
-      var links = MENU.map(function (m) { return '<a href="' + HOME + m[1] + '">' + m[0] + '</a>'; }).join('');
+      var hideClosed = true; try { hideClosed = localStorage.getItem('portal-hide-closed') !== '0'; } catch (e) { }
+      var links = MENU.filter(function (m) { return !(hideClosed && /마감/.test(m[0])); }).map(function (m) { return '<a href="' + HOME + m[1] + '">' + m[0] + '</a>'; }).join('');
       el.innerHTML = '<div class="cmp-in">' +
         '<a class="cmp-logo" href="' + HOME + '" title="창의미래교육 교육포털"><img src="' + LOGO + '" alt="창의미래교육"><span class="cmp-sub">EDU PORTAL</span></a>' +
         '<nav>' + links + '<button type="button" class="cmp-menu" aria-expanded="false">☰ 메뉴</button><a class="cmp-home" href="' + HOME + '">🏠 포털 홈</a></nav></div>' +

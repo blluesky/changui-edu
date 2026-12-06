@@ -127,7 +127,7 @@
   .hero h1{margin:0;font-size:44px;line-height:1.2;letter-spacing:-.03em}
   .hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,#b8e2fb 60%)}
   .hero p{margin:12px 0 0;color:var(--muted);font-size:17px}
-  .search{position:relative}
+  .search{position:relative;display:flex;flex-direction:column;align-items:flex-end}
   .search input{width:300px;max-width:100%;padding:14px 18px;border-radius:999px;
     border:2px solid var(--navy);background:#fff;font-size:15px;outline:none}
   .search input:focus{box-shadow:0 0 0 4px rgba(29,36,51,.15)}
@@ -238,6 +238,22 @@
   .g-ic .ico{width:46px;height:46px}
   nav .ni{display:none;width:22px;height:22px;flex:none}
   @media (min-width:1500px){nav a.top{display:flex;align-items:center;gap:6px}nav .ni{display:block}}
+
+  /* 강사 모집 마감 */
+  .cl-badge{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 8px;border-radius:999px;background:#64748b;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:0}
+  nav a.cta.closed{background:#e2e8f0;color:#475569;box-shadow:none}
+  nav a.cta.closed:hover{background:#cbd5e1;color:#334155;transform:none;box-shadow:none}
+  nav a.cta.closed .cl-badge{background:#94a3b8}
+  .qm:has(.cl-badge){opacity:.78;filter:grayscale(.55)}
+  a.card.closed{cursor:default;filter:grayscale(1);opacity:.7}
+  a.card.closed:hover{transform:none;box-shadow:none}
+  .tag.done{background:#e2e8f0;color:#475569}
+
+  body.hide-closed [data-closed]{display:none!important}
+  .hc-btn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(11,58,91,.18);background:#fff;color:#334155;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .hc-btn b{padding:1px 8px;border-radius:999px;background:#0b3a5b;color:#fff;font-size:12px}
+  .hc-btn[aria-pressed="false"] b{background:#cbd5e1;color:#334155}
+  .hc-btn:hover{border-color:#0b3a5b}
 </style>
 </head>
 <body>
@@ -315,7 +331,7 @@
         <li class="dd"><a class="top" href="#media"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-media"/></svg>누구나 미디어 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a></div></li>
         <li class="dd"><a class="top" href="#office"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg>누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#sheet">📊 표 · 계산</a><a href="#docs">📝 문서 · 학습 자료</a></div></li>
         <li><a class="top" href="#campaigns"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg>예방 캠페인</a></li>
-        <li><a class="cta" href="#work">강사 모집</a></li>
+        <li data-closed><a class="cta closed" href="#work" title="현재 강사 모집은 마감되었어요">강사 모집 <span class="cl-badge">마감</span></a></li>
       </ul>
     </nav>
   </div>
@@ -373,7 +389,7 @@
     <h1>배우고, 만들고, <em>함께 자라는</em><br>창의미래교육 교육포털</h1>
     <p>지금까지 만든 수업 도구와 체험 프로그램을 한곳에서 만나보세요.</p>
   </div>
-  <div class="search"><input id="q" type="search" placeholder="🔍 프로그램 검색 ( / 키)" autocomplete="off"></div>
+  <div class="search"><input id="q" type="search" placeholder="🔍 프로그램 검색 ( / 키)" autocomplete="off"><button type="button" id="hideClosed" class="hc-btn" aria-pressed="true">🙈 마감 숨기기 <b>켜짐</b></button></div>
 </div>
 
 <section class="qmenu" aria-label="메뉴 한눈에 고르기">
@@ -397,9 +413,9 @@
     <a class="qh" href="#campaigns"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg><span><b>예방 캠페인</b><small>게임으로 체험하는 예방 교육</small></span><span class="go">›</span></a>
     <div class="qc"><a href="#campaign">캠페인 게임</a></div>
   </div>
-  <div class="qm" style="--qc:#c2410c;--qb:#fff1e6">
-    <a class="qh" href="#work"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-teach"/></svg><span><b>강사 모집</b><small>창의미래교육과 함께해요</small></span><span class="go">›</span></a>
-    <div class="qc"><a href="#work">모집 안내</a></div>
+  <div class="qm" data-closed style="--qc:#c2410c;--qb:#fff1e6">
+    <a class="qh" href="#work"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-teach"/></svg><span><b>강사 모집 <span class="cl-badge">마감</span></b><small>지금은 모집 기간이 아니에요</small></span><span class="go">›</span></a>
+    <div class="qc"><a href="#work">마감 안내</a></div>
   </div>
 </section>
 
@@ -649,15 +665,15 @@
   </section>
 </div>
 
-  <section class="cat" id="work">
+  <section class="cat" id="work" data-closed>
     <div class="cat-head">
       <div class="cat-ic">🙋</div>
-      <div><h2>강사 모집</h2><p>창의미래교육과 함께할 강사를 모집해요</p></div>
+      <div><h2>강사 모집 <span class="cl-badge">마감</span></h2><p>현재 강사 모집은 마감되었어요. 다음 모집 때 다시 열려요</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
-      <a class="card" href="https://blluesky.github.io/changui-recruit/" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🙋</div><div class="t">강사 구인 신청</div><div class="d">창의미래교육과 함께할 강사 모집</div></a>
+      <a class="card closed" aria-disabled="true" tabindex="-1"><span class="tag done">마감</span>
+        <div class="em">🙋</div><div class="t">강사 구인 신청</div><div class="d">모집이 마감되었어요 · 다음 모집을 기다려 주세요</div></a>
     </div>
   </section>
 
@@ -672,6 +688,18 @@
 </footer>
 
 <script>
+
+  // 마감 숨기기 (기본: 켜짐, 이 기기에 기억)
+  const hcBtn = document.getElementById('hideClosed');
+  const setHC = on => {
+    document.body.classList.toggle('hide-closed', on);
+    hcBtn.setAttribute('aria-pressed', on);
+    hcBtn.querySelector('b').textContent = on ? '켜짐' : '꺼짐';
+    try { localStorage.setItem('portal-hide-closed', on ? '1' : '0'); } catch (e) { }
+  };
+  let hcOn = true; try { hcOn = localStorage.getItem('portal-hide-closed') !== '0'; } catch (e) { }
+  setHC(hcOn);
+  hcBtn.addEventListener('click', () => setHC(!document.body.classList.contains('hide-closed')));
   // 카테고리별 개수 표시
   const updateCounts = () => document.querySelectorAll('section.cat').forEach(s => {
     s.querySelector('.count').textContent = s.querySelectorAll('a.card:not(.hide)').length + '개';
@@ -766,6 +794,6 @@
     go(0);
   })();
 </script>
-<script src="portal-bar.js?v=5" data-mode="none" defer></script>
+<script src="portal-bar.js?v=6" data-mode="none" defer></script>
 </body>
 </html>
