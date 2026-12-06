@@ -2200,7 +2200,7 @@ function mountG4(ctx) {
   const chick = (brain, human) => ({ brain, human, y: 0, vy: 0, alive: true, score: 0 });
   function newGen(brains) {
     pop = brains.map(b => chick(b)); if (withMe) me = chick(null, true); else me = null;
-    obs = []; frame = 0; speedV = [3.6, 3.6, 4.8][course]; rng = mulberry(gen * 7919 + course);
+    obs = []; frame = 0; speedV = [2.6, 2.6, 3.5][course]; rng = mulberry(gen * 7919 + course);
     q('#j4Gen').textContent = gen + '세대';
   }
   function spawn() {
@@ -2211,12 +2211,12 @@ function mountG4(ctx) {
     const ahead = obs.filter(o => o.x + o.w > CX - 14), o = ahead[0], o2 = ahead[1];
     return o ? [(o.x - CX) / 400, o.w / 50, o.h / 50, speedV / 12, o2 ? (o2.x - CX) / 600 : 1] : [1, 0, 0, speedV / 12, 1];
   }
-  function physics(c) { if (c.y < 0 || c.vy) { c.vy += .62; c.y += c.vy; if (c.y >= 0) { c.y = 0; c.vy = 0; } } }
+  function physics(c) { if (c.y < 0 || c.vy) { c.vy += .45; c.y += c.vy; if (c.y >= 0) { c.y = 0; c.vy = 0; } } }
   const hit = (c, x = CX) => obs.some(o => x + 13 > o.x && x - 13 < o.x + o.w && GY + c.y > GY - o.h + 2);
   function step() {
-    frame++; speedV += .0006; spawn(); obs.forEach(o => o.x -= speedV); obs = obs.filter(o => o.x + o.w > -10);
+    frame++; speedV += .0004; spawn(); obs.forEach(o => o.x -= speedV); obs = obs.filter(o => o.x + o.w > -10);
     const inp = inputs();
-    pop.forEach(c => { if (!c.alive) return; if (c.y === 0 && c.vy === 0 && think(c.brain, inp).o > .5) c.vy = -11.5; physics(c); if (hit(c)) c.alive = false; else c.score = frame; });
+    pop.forEach(c => { if (!c.alive) return; if (c.y === 0 && c.vy === 0 && think(c.brain, inp).o > .5) c.vy = -9.8; physics(c); if (hit(c)) c.alive = false; else c.score = frame; });
     if (me && me.alive) { physics(me); if (hit(me, CX - 40)) { me.alive = false; toast(`🙋 내 점수: ${me.score}점`); } else me.score = frame; }
     if (!pop.some(c => c.alive) && !(me && me.alive)) evolve();
   }
@@ -2286,7 +2286,7 @@ function mountG4(ctx) {
       draw(); anim = requestAnimationFrame(tick); };
     anim = requestAnimationFrame(tick);
   };
-  const jump = () => { if (me && me.alive && me.y === 0 && me.vy === 0) { me.vy = -11.5; blip(72); } };
+  const jump = () => { if (me && me.alive && me.y === 0 && me.vy === 0) { me.vy = -9.8; blip(72); } };
   const onKey = e => { if (e.code === 'Space' && withMe && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); jump(); } };
   window.addEventListener('keydown', onKey);
   cv.addEventListener('pointerdown', jump);
