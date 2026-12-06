@@ -182,15 +182,16 @@
   .wx>*{position:relative;z-index:1}
   .wx-loc{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wx-date{margin-top:10px;font-size:15px;font-weight:700;opacity:.95}
-  .wx-time{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .wx-time{margin-top:12px;font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
   .wx-time small{font-size:16px;font-weight:700;margin-right:6px;opacity:.9}
   .wx-time .sec{font-size:20px;opacity:.7;margin-left:2px}
   .wx-now{display:flex;align-items:center;gap:12px}
-  .wx-ic{font-size:54px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
+  .wx-ic{font-size:60px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
   .wx-temp{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
-  .wx-desc{font-size:14px;font-weight:700;opacity:.95;margin-top:3px}
-  .wx-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .wx-desc{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .wx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .wx-grid div{background:rgba(255,255,255,.17);border-radius:12px;padding:6px 10px;font-size:11.5px;line-height:1.35;opacity:.98}
+  .wx-grid div{padding:7px 8px;text-align:center}
   .wx-grid b{display:block;font-size:14.5px}
   .wx-air{display:flex;gap:6px}
   .wx-air span{flex:1;background:rgba(255,255,255,.94);color:#1d2433;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:700;text-align:center;line-height:1.3}
@@ -200,14 +201,30 @@
     .top-row{grid-template-columns:1fr}
     .wx{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 20px 14px}
     .wx-head{flex:1 1 220px}
-    .wx-date{margin-top:6px}
     .wx-now{flex:0 0 auto}
-    .wx-grid{flex:1 1 100%;grid-template-columns:repeat(4,1fr)}
+    .wx-time{margin-top:8px}
+    .wx-grid{flex:1 1 260px}
     .wx-air{flex:1 1 100%}
     .wx-src{flex:1 1 100%}
   }
   @media (max-width:900px){.top-row{padding:0 16px;margin-top:16px;gap:14px}}
-  @media (max-width:560px){.wx-grid{grid-template-columns:1fr 1fr}.wx-time{font-size:34px}.wx-temp{font-size:38px}.wx-ic{font-size:44px}}
+  /* 휴대폰: 작게 한 줄 */
+  @media (max-width:700px){
+    .wx{flex-wrap:nowrap;align-items:center;gap:8px;padding:9px 12px;border-radius:16px;white-space:nowrap;box-shadow:0 6px 16px rgba(11,58,91,.14)}
+    .wx::before,.wx::after,.wx-grid,.wx-src{display:none}
+    .wx-head{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-width:0}
+    .wx-loc{padding:3px 8px;font-size:12px;max-width:96px;background:rgba(255,255,255,.2)}
+    .wx-time{margin:0;font-size:17px}
+    .wx-time small{font-size:11px;margin-right:3px}
+    .wx-time .sec{display:none}
+    .wx-now{gap:4px;flex:0 0 auto}
+    .wx-ic{font-size:20px;filter:none}
+    .wx-desc{font-size:13px;font-weight:700}
+    .wx-air{flex:0 0 auto;margin-left:auto;gap:4px}
+    .wx-air span{display:flex;align-items:center;gap:3px;padding:3px 7px;font-size:10.5px;border-radius:999px}
+    .wx-air span i{font-size:11px}
+  }
+  @media (max-width:420px){.wx-air span+span{display:none}.wx-loc{max-width:70px}}
 
   footer{background:var(--navy);color:#cfd3dc;margin-top:20px}
   footer .in{max-width:1200px;margin:0 auto;padding:32px 28px;display:flex;
@@ -278,10 +295,9 @@
 <aside class="wx" id="wx" aria-label="접속한 곳의 날씨와 현재 시간">
   <div class="wx-head">
     <div class="wx-loc">📍 <span id="wxLoc">위치 확인 중…</span></div>
-    <div class="wx-date" id="wxDate"></div>
     <div class="wx-time" id="wxTime" aria-live="off"></div>
   </div>
-  <div class="wx-now"><div class="wx-ic" id="wxIc" aria-hidden="true">⏳</div><div><div class="wx-temp" id="wxTemp">--°</div><div class="wx-desc" id="wxDesc">날씨 불러오는 중</div></div></div>
+  <div class="wx-now"><div class="wx-ic" id="wxIc" aria-hidden="true">⏳</div><div class="wx-desc" id="wxDesc">날씨 불러오는 중</div></div>
   <div class="wx-grid" id="wxGrid"></div>
   <div class="wx-air" id="wxAir"></div>
   <div class="wx-src">접속 위치(IP) 기준 · 날씨 정보 Open-Meteo</div>
@@ -607,10 +623,8 @@
 (function () {
   const box = document.getElementById('wx'); if (!box) return;
   const el = id => document.getElementById(id);
-  const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   function clock() {
     const d = new Date(); let h = d.getHours();
-    el('wxDate').textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})`;
     const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12;
     el('wxTime').innerHTML = `<small>${ap}</small>${h}:${String(d.getMinutes()).padStart(2, '0')}<span class="sec">:${String(d.getSeconds()).padStart(2, '0')}</span>`;
   }
@@ -644,15 +658,13 @@
     const loc = await locate();
     el('wxLoc').textContent = loc.name;
     const q = `latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&timezone=auto`;
-    const w = await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&wind_speed_unit=ms`);
+    const w = await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=precipitation_probability_max&forecast_days=1&wind_speed_unit=ms`);
     const c = w.current, dl = w.daily, info = WMO(c.weather_code), day = c.is_day !== 0;
     box.className = 'wx' + (info[3] ? ' ' + info[3] : '') + (day ? '' : ' night');
     el('wxIc').textContent = day ? info[1] : info[2];
-    el('wxTemp').textContent = Math.round(c.temperature_2m) + '°';
-    el('wxDesc').textContent = info[0] + ' · 체감 ' + Math.round(c.apparent_temperature) + '°';
+    el('wxDesc').textContent = info[0];
     const r = v => Math.round(v);
     el('wxGrid').innerHTML =
-      `<div>최고 / 최저<b>${r(dl.temperature_2m_max[0])}° / ${r(dl.temperature_2m_min[0])}°</b></div>` +
       `<div>비 올 확률<b>${dl.precipitation_probability_max[0] ?? '-'}%</b></div>` +
       `<div>습도<b>${r(c.relative_humidity_2m)}%</b></div>` +
       `<div>바람<b>${(Math.round(c.wind_speed_10m * 10) / 10)}m/s</b></div>`;
