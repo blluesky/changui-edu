@@ -2115,6 +2115,20 @@ function mountG3(ctx) {
     g.font = '13px ' + FF; g.fillStyle = '#1d2433'; g.fillText('출발', start[0] * S + S / 2, start[1] * S + 10);
     g.font = '36px ' + FF; g.fillText('🤖', pos[0] * S + S / 2, pos[1] * S + S / 2 + 3);
   }
+  /* 오른쪽(바위 쪽)을 보고 달리는 병아리 */
+  function drawChick(g, x, by, air, alpha, col) {
+    g.save(); g.globalAlpha = alpha; g.translate(x, by);
+    const leg = air ? 0 : Math.sin(frame * .35) * 4;
+    g.strokeStyle = '#f97316'; g.lineWidth = 2.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-3, -6); g.lineTo(-3 + leg, 0); g.moveTo(3, -6); g.lineTo(3 - leg, 0); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.ellipse(-1, -15, 13, 11, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(8, -27, 8.5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(-4, -15, 7, 4.5, -.3, 0, 7); g.fill();
+    g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(15, -29); g.lineTo(22, -26.5); g.lineTo(15, -24); g.closePath(); g.fill();
+    g.fillStyle = '#1d2433'; g.beginPath(); g.arc(10.5, -29, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#fca5a5'; g.beginPath(); g.arc(10, -24.5, 2, 0, 7); g.fill();
+    g.restore();
+  }
   function drawCh() {
     const Wc = 360, Hc = 150, g = setupCanvas(q('#q3Ch'), Wc, Hc); g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, Hc);
     const Y = v => 10 + (12 - clamp(v, -24, 12)) / 36 * (Hc - 20);
@@ -2186,7 +2200,7 @@ function mountG4(ctx) {
   const chick = (brain, human) => ({ brain, human, y: 0, vy: 0, alive: true, score: 0 });
   function newGen(brains) {
     pop = brains.map(b => chick(b)); if (withMe) me = chick(null, true); else me = null;
-    obs = []; frame = 0; speedV = [6, 6, 8.5][course]; rng = mulberry(gen * 7919 + course);
+    obs = []; frame = 0; speedV = [3.6, 3.6, 4.8][course]; rng = mulberry(gen * 7919 + course);
     q('#j4Gen').textContent = gen + '세대';
   }
   function spawn() {
@@ -2198,12 +2212,12 @@ function mountG4(ctx) {
     return o ? [(o.x - CX) / 400, o.w / 50, o.h / 50, speedV / 12, o2 ? (o2.x - CX) / 600 : 1] : [1, 0, 0, speedV / 12, 1];
   }
   function physics(c) { if (c.y < 0 || c.vy) { c.vy += .62; c.y += c.vy; if (c.y >= 0) { c.y = 0; c.vy = 0; } } }
-  const hit = c => obs.some(o => CX + 13 > o.x && CX - 13 < o.x + o.w && GY + c.y > GY - o.h + 2);
+  const hit = (c, x = CX) => obs.some(o => x + 13 > o.x && x - 13 < o.x + o.w && GY + c.y > GY - o.h + 2);
   function step() {
-    frame++; speedV += .0015; spawn(); obs.forEach(o => o.x -= speedV); obs = obs.filter(o => o.x + o.w > -10);
+    frame++; speedV += .0006; spawn(); obs.forEach(o => o.x -= speedV); obs = obs.filter(o => o.x + o.w > -10);
     const inp = inputs();
     pop.forEach(c => { if (!c.alive) return; if (c.y === 0 && c.vy === 0 && think(c.brain, inp).o > .5) c.vy = -11.5; physics(c); if (hit(c)) c.alive = false; else c.score = frame; });
-    if (me && me.alive) { physics(me); if (hit(me)) { me.alive = false; toast(`🙋 내 점수: ${me.score}점`); } else me.score = frame; }
+    if (me && me.alive) { physics(me); if (hit(me, CX - 40)) { me.alive = false; toast(`🙋 내 점수: ${me.score}점`); } else me.score = frame; }
     if (!pop.some(c => c.alive) && !(me && me.alive)) evolve();
   }
   function evolve() {
@@ -2218,12 +2232,25 @@ function mountG4(ctx) {
     const g = setupCanvas(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#dff3ff'); sky.addColorStop(1, '#fffbe8'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
     g.fillStyle = '#9bd17a'; g.fillRect(0, GY, W, H - GY); g.fillStyle = '#7dbb5b'; for (let x = -(frame * speedV) % 40; x < W; x += 40) g.fillRect(x, GY + 6, 18, 4);
     obs.forEach(o => { g.fillStyle = '#8b8f98'; rr(g, o.x, GY - o.h, o.w, o.h, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; rr(g, o.x + 3, GY - o.h + 3, o.w * .4, o.h * .35, 4); g.fill(); });
-    g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = '30px ' + FF;
     const alive = pop.filter(c => c.alive);
-    alive.slice(1).forEach(c => { g.globalAlpha = .35; g.fillText('🐤', CX, GY + c.y + 4); });
-    g.globalAlpha = 1; if (alive[0]) g.fillText('🐤', CX, GY + alive[0].y + 4);
-    if (me) { g.globalAlpha = me.alive ? 1 : .3; g.font = '34px ' + FF; g.fillText('🐔', CX - 34, GY + me.y + 4); g.font = 'bold 12px ' + FF; g.fillStyle = '#e5484d'; g.fillText('나', CX - 34, GY + me.y - 32); g.globalAlpha = 1; }
+    alive.slice(1).forEach(c => drawChick(g, CX, GY + c.y, c.y < 0, .28, '#facc15'));
+    if (alive[0]) drawChick(g, CX, GY + alive[0].y, alive[0].y < 0, 1, '#facc15');
+    if (me) { drawChick(g, CX - 40, GY + me.y, me.y < 0, me.alive ? 1 : .3, '#fb923c'); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.font = 'bold 12px ' + FF; g.fillStyle = '#e5484d'; g.globalAlpha = me.alive ? 1 : .3; g.fillText('나', CX - 40, GY + me.y - 30); g.globalAlpha = 1; }
     q('#j4Alive').textContent = `살아 있는 병아리 ${alive.length}`; q('#j4Sc').textContent = `점수 ${frame}`; q('#j4Best').textContent = `최고 ${Math.max(best, frame * (alive.length ? 1 : 0))}`;
+  }
+  /* 오른쪽(바위 쪽)을 보고 달리는 병아리 */
+  function drawChick(g, x, by, air, alpha, col) {
+    g.save(); g.globalAlpha = alpha; g.translate(x, by);
+    const leg = air ? 0 : Math.sin(frame * .35) * 4;
+    g.strokeStyle = '#f97316'; g.lineWidth = 2.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-3, -6); g.lineTo(-3 + leg, 0); g.moveTo(3, -6); g.lineTo(3 - leg, 0); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.ellipse(-1, -15, 13, 11, 0, 0, 7); g.fill();
+    g.beginPath(); g.arc(8, -27, 8.5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(-4, -15, 7, 4.5, -.3, 0, 7); g.fill();
+    g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(15, -29); g.lineTo(22, -26.5); g.lineTo(15, -24); g.closePath(); g.fill();
+    g.fillStyle = '#1d2433'; g.beginPath(); g.arc(10.5, -29, 1.8, 0, 7); g.fill();
+    g.fillStyle = '#fca5a5'; g.beginPath(); g.arc(10, -24.5, 2, 0, 7); g.fill();
+    g.restore();
   }
   function drawCh() {
     const Wc = 380, Hc = 170, g = setupCanvas(q('#j4Ch'), Wc, Hc); g.fillStyle = '#fff'; g.fillRect(0, 0, Wc, Hc);
@@ -2250,7 +2277,10 @@ function mountG4(ctx) {
   function stop() { run = false; cancelAnimationFrame(anim); q('#j4Run').textContent = '▶ 시작'; }
   q('#j4Run').onclick = () => {
     if (run) { stop(); return; } run = true; q('#j4Run').textContent = '⏸ 멈춤'; ctx.step(0);
-    const tick = () => { if (!run) return; const n = me && me.alive ? 1 : mult; for (let i = 0; i < n; i++) step(); draw(); anim = requestAnimationFrame(tick); };
+    let last = performance.now(), acc = 0;
+    const tick = now => { if (!run) return; acc += Math.min(100, now - last); last = now;
+      const n = me && me.alive ? 1 : mult; while (acc >= 1000 / 60) { acc -= 1000 / 60; for (let i = 0; i < n; i++) step(); }
+      draw(); anim = requestAnimationFrame(tick); };
     anim = requestAnimationFrame(tick);
   };
   const jump = () => { if (me && me.alive && me.y === 0 && me.vy === 0) { me.vy = -11.5; blip(72); } };
