@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꿈틀 AI 실습실 - 인공지능 기초 실습</title>
+<style>
+:root{--navy:#0b3a5b;--ink:#1d2433;--muted:#667085;--line:#dfe7ef;--bg:#f3f8fc;--ok:#1d8f55;--bad:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);letter-spacing:-.01em;line-height:1.5}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.c-sup{--c:#0a7fc4;--cs:#e3f3fd;--cg:linear-gradient(135deg,#0b5f99,#0a8fd8)}
+.c-uns{--c:#6b4de6;--cs:#efeaff;--cg:linear-gradient(135deg,#4c2fc9,#8b6cff)}
+.c-nn{--c:#d9480f;--cs:#fff0e6;--cg:linear-gradient(135deg,#c2410c,#f97316)}
+/* 첫 화면 */
+.hero{background:linear-gradient(135deg,#0b3a5b,#1b5fa0 55%,#6b4de6);color:#fff;padding:36px 0 32px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,34px)}
+.hero p{margin:0;max-width:660px;opacity:.93;font-size:16px}
+.hero .bot{position:absolute;right:max(24px,calc(50% - 560px));top:50%;transform:translateY(-50%);font-size:104px;line-height:1;filter:drop-shadow(0 10px 20px rgba(0,0,0,.25))}
+.hero .prog{margin-top:16px;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);padding:7px 14px;border-radius:999px;font-weight:700;font-size:14px}
+@media(max-width:760px){.hero .bot{display:none}}
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 6px}
+.concept{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:5px solid var(--c)}
+.concept h3{margin:0 0 6px;font-size:17px;color:var(--c)}
+.concept p{margin:0;font-size:14px;color:#3a4556}
+.course{margin:28px 0}
+.course-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.course-h .ic{width:46px;height:46px;border-radius:14px;background:var(--cg);display:grid;place-items:center;font-size:24px;flex:none}
+.course-h h2{margin:0;font-size:21px}
+.course-h p{margin:0;color:var(--muted);font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lv{appearance:none;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:7px;transition:transform .15s,box-shadow .15s;position:relative;font-size:inherit}
+.lv:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(11,58,91,.12)}
+.lv:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.lv .tag{align-self:flex-start;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--cs);color:var(--c)}
+.lv .em{font-size:30px;line-height:1}
+.lv h4{margin:0;font-size:17.5px}
+.lv p{margin:0;font-size:13.5px;color:#4a5566}
+.lv .ex{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:7px;margin-top:auto}
+.lv .done{position:absolute;top:14px;right:14px;font-size:12px;font-weight:800;color:var(--ok);background:#e6f6ed;border-radius:999px;padding:3px 9px}
+@media(max-width:860px){.concepts,.levels{grid-template-columns:1fr}}
+.tip{background:#fff;border:1px dashed #b9c7d6;border-radius:14px;padding:14px 18px;margin:10px 0 48px;font-size:14px;color:#3a4556}
+.tip ul{margin:6px 0 0;padding-left:20px}
+/* 실습 화면 */
+.pbar{background:var(--cg);color:#fff}
+.pbar .wrap{display:flex;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.back{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:7px 12px;font-weight:700;cursor:pointer}
+.back:hover{background:rgba(255,255,255,.26)}
+.pbar .lvtag{font-size:12.5px;font-weight:800;background:#fff;color:var(--c);padding:3px 10px;border-radius:999px}
+.pbar h2{margin:0;font-size:21px;flex:1;min-width:200px}
+.pbar .pdone{font-size:13px;font-weight:800;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px}
+.pinfo{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin:16px 0}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.box h3{margin:0 0 8px;font-size:16px;color:var(--c)}
+.box p{margin:0 0 8px;font-size:14.5px}
+.box p:last-child{margin-bottom:0}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:7px}
+.steps li{counter-increment:s;display:flex;gap:9px;font-size:14px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--cs);color:var(--c);font-weight:800;font-size:12.5px;display:grid;place-items:center}
+.steps li.ok{color:var(--muted)}
+.steps li.ok::before{content:"✓";background:var(--ok);color:#fff}
+@media(max-width:860px){.pinfo{grid-template-columns:1fr}}
+.exbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.exbar b{font-size:14px;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.chip.on{background:var(--c);border-color:var(--c);color:#fff}
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:14px;margin-bottom:14px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mb{margin-bottom:14px}
+.end{margin-bottom:48px}
+canvas.cv{display:block;width:100%;height:auto;border-radius:12px;background:#fff;touch-action:none}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;line-height:1.2}
+.btn:hover{background:#f3f6f9}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 12px;font-weight:700;cursor:pointer;border-right:1px solid var(--line);font-size:14px}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--c);color:#fff}
+.big{font-size:26px;font-weight:800;color:var(--c);line-height:1.2}
+.muted{color:var(--muted);font-size:13px}
+.note{background:var(--cs);border-radius:12px;padding:12px 14px;font-size:14px}
+.note b{color:var(--c)}
+label.sl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+label.sl span{display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;accent-color:var(--c)}
+input[type=checkbox]{accent-color:var(--c);width:16px;height:16px}
+.inp{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mcard.A{border-color:#7cc4f0;background:#f2f9fe}
+.mcard.B{border-color:#f5c27a;background:#fff8ee}
+.mcard.now{box-shadow:0 0 0 3px var(--c)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.two button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 4px;font-weight:700;cursor:pointer;font-size:12.5px}
+.two button.on{background:var(--c);color:#fff;border-color:var(--c)}
+.keys{display:flex;gap:4px}
+.key{flex:1 1 0;min-width:0;height:70px;border:1px solid var(--line);border-top:7px solid var(--kc);border-radius:0 0 10px 10px;background:#fff;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 6px;font-weight:800;font-size:13px;user-select:none}
+.key small{font-weight:600;color:var(--muted);font-size:10.5px}
+.key:hover{background:#f7f9fb}
+.key.hit{background:var(--kc);color:#fff}
+.key.hit small{color:#fff}
+@media(max-width:640px){.key{height:56px;font-size:11px}.key small{display:none}}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(80px,120px) 1fr 50px;gap:8px;align-items:center;font-size:13.5px}
+.bar .tr{background:#eef2f6;border-radius:6px;overflow:hidden;height:14px}
+.bar .tr i{display:block;height:100%;border-radius:6px;background:var(--c);transition:width .35s}
+.bar b{text-align:right}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:center}
+.tbl th{font-size:12.5px;color:var(--muted)}
+.tbl input{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px;text-align:center}
+.tblwrap{max-height:300px;overflow:auto}
+.thumbs{display:flex;gap:4px;flex-wrap:wrap;min-height:30px}
+.thumbs canvas{width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;image-rendering:pixelated}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--cs);color:var(--c)}
+.log{font-size:12.5px;background:#0f172a;color:#d1e7ff;border-radius:10px;padding:10px 12px;max-height:180px;overflow:auto;font-family:Consolas,"D2Coding",monospace;line-height:1.6}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.sw{width:58px;text-align:center;font-size:11.5px;color:var(--muted)}
+.sw i{display:block;height:40px;border-radius:8px;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
+.ok{color:var(--ok);font-weight:800}
+.bad{color:var(--bad);font-weight:800}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.songs label{display:flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13.5px;cursor:pointer;background:#fff}
+.songs label:has(input:checked){border-color:var(--c);background:var(--cs)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modepick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 0}
+.mp{appearance:none;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:inherit}
+.mp b{font-size:16px}.mp span{font-size:13px;color:var(--muted)}
+.mp.on{border-color:#1b5fa0;background:#eaf4fc;box-shadow:0 6px 16px rgba(27,95,160,.12)}
+@media(max-width:600px){.modepick{grid-template-columns:1fr}}
+.lv .meta{font-size:12.5px;color:#4a5566;font-weight:600}
+.modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 0}
+.goals{margin:0;padding-left:20px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.tonly{display:none}
+body.teach .tonly{display:revert}
+body.teach .sonly{display:none}
+body.teach .planbox.tonly{display:block}
+.planbox h4{margin:14px 0 6px;font-size:14.5px;color:var(--c)}
+.planbox ul{margin:0;padding-left:20px;font-size:14.5px}
+.plan td{font-size:14px}
+.qz{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.qz p{margin:0 0 8px;font-size:14.5px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qopts button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 9px;text-align:left;cursor:pointer;font-size:13.5px}
+.qopts button:hover{background:#f5f8fb}
+.qopts button.right{background:#e6f6ed;border-color:#9ad8b4;font-weight:800}
+.qopts button.wrong{background:#fff0f0;border-color:#f3b0b2}
+.why{margin:8px 0 0!important;font-size:13.5px!important;color:#3a4556}
+@media(max-width:600px){.qopts{grid-template-columns:1fr}}
+.memo{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;resize:vertical}
+.pnav{justify-content:space-between;margin:4px 0 48px}
+.wrapup{margin-top:6px}
+body.teach .lab .box h3{font-size:17px}
+@media print{
+  body.printing>*:not(#practice),body.printing .pbar,body.printing .modebar,body.printing #exBar,body.printing #pBody,body.printing .wrapup,body.printing .pnav,body.printing #cmp-portal,body.printing #cmp-top,body.printing #printPlan{display:none!important}
+  body.printing{background:#fff}
+  body.printing .box{border:1px solid #ccc;break-inside:avoid}
+  body.printing .pinfo{grid-template-columns:1fr 1fr}
+  body.printing #practice::before{content:attr(data-title);display:block;font-size:22px;font-weight:800;margin:0 0 10px}
+}
+[hidden]{display:none!important}
+.tt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:13px;background:#fff}
+.cell.good{border-color:#9ad8b4;background:#effaf3}
+.cell.wrong{border-color:#f3b0b2;background:#fff4f4}
+.neuron{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.inrow{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;margin-bottom:8px}
+.tog{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 6px;font-weight:800;cursor:pointer;font-size:13.5px}
+.tog.on{border-color:var(--c);background:var(--cs);color:var(--c)}
+.soma{width:120px;height:120px;border-radius:50%;background:var(--cg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.soma small{font-weight:600;opacity:.9;font-size:12px}
+.lamp{font-size:54px;text-align:center;filter:grayscale(1) opacity(.35);transition:.2s}
+.lamp.on{filter:none}
+@media(max-width:640px){.neuron{grid-template-columns:1fr}.soma{margin:0 auto}}
+</style>
+</head>
+<body>
+<script src="../portal-bar.js?v=4" defer></script>
+<div id="home">
+  <section class="hero"><div class="wrap">
+    <h1>🤖 꿈틀 AI 실습실</h1>
+    <p>인공지능이 <b>어떻게 배우는지</b> 직접 데이터를 만들고, 학습시키고, 결과물을 만들어 보는 실습이에요. 음악 작곡, 그림 분류, 색깔 포스터까지 내 손으로 만들어 봐요!</p>
+    <div class="prog" id="prog"></div>
+  </div><div class="bot" aria-hidden="true">🤖</div></section>
+  <div class="wrap">
+    <div class="concepts">
+      <div class="concept c-sup"><h3>🧑‍🏫 지도학습</h3><p>선생님이 <b>정답(라벨)</b>을 알려 주며 가르쳐요. "이 곡은 신나는 곡이야"처럼 예시와 정답을 함께 보여 주면, 새로운 것도 맞히게 돼요.</p></div>
+      <div class="concept c-uns"><h3>🧩 비지도학습</h3><p>정답 없이 데이터만 줘요. AI가 <b>비슷한 것끼리 묶거나</b>, 데이터 속에 숨은 <b>패턴</b>을 스스로 찾아내요.</p></div>
+      <div class="concept c-nn"><h3>🧠 신경망</h3><p>우리 뇌의 신경세포(뉴런)를 흉내 낸 <b>계산 그물</b>이에요. 뉴런을 여러 층으로 쌓으면 복잡한 것도 배울 수 있어요.</p></div>
+    </div>
+    <div id="courses"></div>
+    <div class="tip"><b>👩‍🏫 수업 활용 팁</b>
+      <ul>
+        <li>각 과정은 <b>하 → 중 → 상</b> 순서로 하면 개념이 자연스럽게 이어져요. 실습마다 예제가 여러 개 있어요.</li>
+        <li>모든 계산은 <b>이 브라우저 안에서만</b> 이뤄져요. 올린 사진이나 그림은 어디에도 보내지 않아요.</li>
+        <li>만든 음악은 <b>MIDI 파일</b>로, 포스터는 <b>그림 파일</b>로 저장할 수 있어요.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div id="practice" hidden>
+  <div class="pbar"><div class="wrap">
+    <button class="back" id="back">← 실습 목록</button>
+    <span class="lvtag" id="pLv"></span>
+    <h2 id="pTitle"></h2>
+    <span class="pdone" id="pDone" hidden>✓ 실습 완료</span>
+  </div></div>
+  <div class="wrap">
+    <div class="modebar">
+      <div class="seg" role="radiogroup" aria-label="사용 방식"><button type="button" data-mode="self" role="radio">🙋 혼자 학습</button><button type="button" data-mode="teach" role="radio">👩‍🏫 수업 모드</button></div>
+      <span id="pMeta" class="row"></span>
+    </div>
+    <div class="pinfo">
+      <div class="box"><h3>🎯 학습 목표</h3><ol class="goals" id="pGoals"></ol><h3 style="margin-top:12px">📘 알아 두기</h3><div id="pIntro"></div></div>
+      <div class="box"><h3>🧪 실습 순서</h3><ol class="steps" id="pSteps"></ol></div>
+    </div>
+    <div class="box tonly mb planbox"><div class="row"><h3 class="grow" style="margin:0">👩‍🏫 수업 지도안</h3><button type="button" class="btn sm" id="printPlan">🖨️ 지도안 인쇄</button></div><div id="pPlan"></div></div>
+    <div class="exbar" id="exBar"></div>
+    <div id="pBody"></div>
+    <div class="pinfo wrapup">
+      <div class="box"><div class="row"><h3 class="grow" style="margin:0"><span class="sonly">✅ 확인 문제</span><span class="tonly">✅ 정리 퀴즈 (함께 풀어요)</span></h3><button type="button" class="btn sm" id="qReset">↺ 다시 풀기</button></div><div id="pQuiz" style="margin-top:10px"></div></div>
+      <div class="box"><h3>📝 <span class="sonly">나의 생각</span><span class="tonly">생각 나누기</span></h3><p id="pReflectQ"></p><textarea id="pMemo" class="memo sonly" rows="5" placeholder="내 생각을 자유롭게 적어 봐요"></textarea><p class="muted sonly" id="memoSaved"></p><p class="muted tonly">모둠별로 이야기 나눈 뒤 발표해 보세요.</p></div>
+    </div>
+    <div class="row pnav" id="pNav"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ───────── 공용 도구 ───────── */
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a), rndi = (a, b) => Math.floor(rnd(a, b + 1)), pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FF = '"Pretendard","Malgun Gothic",sans-serif';
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function setupCanvas(cv, W, H) {
+  const d = window.devicePixelRatio || 1, w = Math.round(W * d), h = Math.round(H * d);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return g;
+}
+function ptr(cv, e, W, H) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+function ticks(lo, hi, n = 5) {
+  const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const st = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p, out = [];
+  for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(8));
+  return out;
+}
+function niceRange(vals, padFrac = .1) {
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * padFrac; lo -= pad; hi += pad;
+  const t = ticks(lo, hi, 5), st = t.length > 1 ? t[1] - t[0] : 1;
+  return [Math.floor(lo / st) * st, Math.ceil(hi / st) * st];
+}
+const fmt = v => { const a = Math.abs(v); return (a >= 100 || Number.isInteger(v) ? Math.round(v) : a >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100).toLocaleString('ko-KR'); };
+function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, Math.max(0, Math.min(r, h / 2, w / 2))); else g.rect(x, y, w, h); }
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+/* 좌표 그래프 */
+function Plot(cv, W, H, o) {
+  const L = 64, R = 18, T = 16, B = 52, pw = W - L - R, ph = H - T - B;
+  const p = { W, H, L, R, T, B, pw, ph, o, g: setupCanvas(cv, W, H) };
+  p.X = v => L + (v - o.xr[0]) / (o.xr[1] - o.xr[0]) * pw;
+  p.Y = v => T + (o.yr[1] - v) / (o.yr[1] - o.yr[0]) * ph;
+  p.iX = x => o.xr[0] + (x - L) / pw * (o.xr[1] - o.xr[0]);
+  p.iY = y => o.yr[1] - (y - T) / ph * (o.yr[1] - o.yr[0]);
+  p.inside = (x, y) => x >= L && x <= L + pw && y >= T && y <= T + ph;
+  p.axes = () => {
+    const g = p.g; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.lineWidth = 1; g.font = '12px ' + FF;
+    (o.xticks || ticks(o.xr[0], o.xr[1], 6)).forEach(v => {
+      const x = Math.round(p.X(v)) + .5; g.strokeStyle = '#edf1f5'; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke();
+      g.fillStyle = '#667085'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(o.xfmt ? o.xfmt(v) : fmt(v), x, T + ph + 6);
+    });
+    (o.yticks || ticks(o.yr[0], o.yr[1], 5)).forEach(v => {
+      const y = Math.round(p.Y(v)) + .5; g.strokeStyle = '#edf1f5'; g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+      g.fillStyle = '#667085'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(o.yfmt ? o.yfmt(v) : fmt(v), L - 8, y);
+    });
+    g.strokeStyle = '#9aa6b2'; g.beginPath(); g.moveTo(L + .5, T); g.lineTo(L + .5, T + ph + .5); g.lineTo(L + pw, T + ph + .5); g.stroke();
+    g.fillStyle = '#3a4556'; g.font = 'bold 13px ' + FF; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(o.xl || '', L + pw / 2, H - 4);
+    g.save(); g.translate(14, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText(o.yl || '', 0, 0); g.restore();
+  };
+  p.dot = (x, y, c, r = 7, stroke = '#fff') => { const g = p.g; g.beginPath(); g.arc(p.X(x), p.Y(y), r, 0, Math.PI * 2); g.fillStyle = c; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; } };
+  return p;
+}
+
+/* ───────── 음악 엔진 ───────── */
+const PC_NAME = ['도', '도#', '레', '레#', '미', '파', '파#', '솔', '솔#', '라', '라#', '시'];
+const PC_COLOR = ['#ef4444', '#f87171', '#f97316', '#fb923c', '#eab308', '#22c55e', '#4ade80', '#06b6d4', '#22d3ee', '#3b82f6', '#60a5fa', '#8b5cf6'];
+function noteName(m) { if (m == null) return '쉼표'; const o = Math.floor(m / 12) - 1; return PC_NAME[((m % 12) + 12) % 12] + (o >= 5 ? '↑'.repeat(o - 4) : o <= 3 ? '↓'.repeat(4 - o) : ''); }
+function parseSong(str) {
+  return str.trim().split(/\s+/).map(t => {
+    const [n, d] = t.split(':'), dur = d ? parseFloat(d) : 1;
+    if (n === 'R') return { m: null, d: dur };
+    const mt = n.match(/^([A-G])(#?)(\d)$/);
+    return { m: (+mt[3] + 1) * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[mt[1]] + (mt[2] ? 1 : 0), d: dur };
+  });
+}
+const SONGS = [
+  { id: 'star', name: '⭐ 작은 별', s: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2' },
+  { id: 'plane', name: '✈️ 비행기', s: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:4' },
+  { id: 'butterfly', name: '🦋 나비야', s: 'G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4 E4 F4 D4 D4 D4 C4 E4 G4 G4 E4 E4 E4:2 D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4' },
+  { id: 'joy', name: '🎶 환희의 송가', s: 'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4:1.5 C4:0.5 C4:2' },
+  { id: 'jingle', name: '🔔 징글벨', s: 'E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4:1.5 F4:0.5 F4 E4 E4 E4:0.5 E4:0.5 E4 D4 D4 E4 D4:2 G4:2 E4 E4 E4:2 E4 E4 E4:2 E4 G4 C4:1.5 D4:0.5 E4:4 F4 F4 F4 F4 F4 E4 E4 E4:0.5 E4:0.5 G4 G4 F4 D4 C4:4' },
+  { id: 'bday', name: '🎂 생일 축하', s: 'G3:0.75 G3:0.25 A3 G3 C4 B3:2 G3:0.75 G3:0.25 A3 G3 D4 C4:2 G3:0.75 G3:0.25 G4 E4 C4 B3 A3 F4:0.75 F4:0.25 E4 C4 D4 C4:2' },
+  { id: 'green', name: '🍃 그린슬리브스', s: 'A4:0.5 C5 D5:0.5 E5:0.75 F5:0.25 E5:0.5 D5 B4:0.5 G4:0.75 A4:0.25 B4:0.5 C5 A4:0.5 A4:0.75 G#4:0.25 A4:0.5 B4 G#4:0.5 E4 A4:0.5 C5 D5:0.5 E5:0.75 F5:0.25 E5:0.5 D5 B4:0.5 G4:0.75 A4:0.25 B4:0.5 C5:0.75 B4:0.25 A4:0.5 G#4:0.75 F#4:0.25 G#4:0.5 A4:1.5' }
+].map(x => ({ ...x, notes: parseSong(x.s) }));
+let AC = null;
+function audio() {
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const INSTS = [['🎹 피아노', 'triangle'], ['🎐 오르골', 'sine'], ['👾 8비트', 'square'], ['🎻 현악기', 'sawtooth']];
+function tone(a, m, t, dur, type) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+  const peak = type === 'square' || type === 'sawtooth' ? .08 : .24;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .01);
+  g.gain.exponentialRampToValueAtTime(peak * .3, t + Math.max(.03, dur * .9));
+  g.gain.linearRampToValueAtTime(0, t + dur + .04);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .06);
+  return o;
+}
+const Player = {
+  ids: [], oscs: [], end: null,
+  stop() {
+    this.ids.forEach(clearTimeout); this.ids = [];
+    this.oscs.forEach(o => { try { o.stop(); } catch (e) { } }); this.oscs = [];
+    const f = this.end; this.end = null; if (f) f();
+  },
+  play(notes, { bpm = 110, inst = 'triangle', onNote, onEnd } = {}) {
+    this.stop();
+    const a = audio(); if (!a) { toast('이 브라우저는 소리를 낼 수 없어요'); return; }
+    if (!notes.length) { toast('들을 음이 없어요'); return; }
+    this.end = () => { onNote && onNote(-1); onEnd && onEnd(); };
+    const spb = 60 / bpm; let t = a.currentTime + .06; const t0 = t;
+    notes.forEach((n, i) => {
+      const d = n.d * spb;
+      if (n.m != null) this.oscs.push(tone(a, n.m, t, d * .92, inst));
+      this.ids.push(setTimeout(() => onNote && onNote(i), (t - t0) * 1000 + 60));
+      t += d;
+    });
+    this.ids.push(setTimeout(() => { this.ids = []; this.oscs = []; const f = this.end; this.end = null; if (f) f(); }, (t - t0) * 1000 + 150));
+  }
+};
+function blip(m, type = 'triangle') { const a = audio(); if (a) tone(a, m, a.currentTime + .01, .35, type); }
+function drawRoll(cv, notes, opt = {}) {
+  const W = 760, H = opt.h || 210, g = setupCanvas(cv, W, H);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const ms = notes.filter(n => n.m != null).map(n => n.m);
+  const lo = Math.min(59, ...ms) - 1, hi = Math.max(72, ...ms) + 1;
+  const L = 46, total = Math.max(opt.minBeats || 16, notes.reduce((s, n) => s + n.d, 0));
+  const bw = (W - L - 6) / total, rh = (H - 10) / (hi - lo + 1);
+  for (let m = lo; m <= hi; m++) {
+    const y = H - 5 - (m - lo + 1) * rh, black = [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+    g.fillStyle = black ? '#f3f5f8' : '#fff'; g.fillRect(L, y, W - L, rh);
+    if (m % 12 === 0) { g.strokeStyle = '#d5dde6'; g.beginPath(); g.moveTo(L, y + rh + .5); g.lineTo(W, y + rh + .5); g.stroke(); }
+    if (!black && rh >= 7) { g.fillStyle = m % 12 === 0 ? '#3a4556' : '#98a2b3'; g.font = `${Math.min(12, rh + 2)}px ${FF}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(noteName(m), L - 6, y + rh / 2); }
+  }
+  for (let b = 0; b <= total; b++) { const x = Math.round(L + b * bw) + .5; g.strokeStyle = b % 4 === 0 ? '#c9d3de' : '#eef2f6'; g.beginPath(); g.moveTo(x, 5); g.lineTo(x, H - 5); g.stroke(); }
+  let t = 0;
+  notes.forEach((n, i) => {
+    if (n.m != null) {
+      const x = L + t * bw, y = H - 5 - (n.m - lo + 1) * rh;
+      g.fillStyle = PC_COLOR[((n.m % 12) + 12) % 12]; g.globalAlpha = opt.cur == null || opt.cur < 0 || opt.cur === i ? 1 : .55;
+      rr(g, x + 1, y + 1, Math.max(3, n.d * bw - 2), Math.max(3, rh - 2), 4); g.fill(); g.globalAlpha = 1;
+      if (opt.cur === i) { g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1; }
+    }
+    t += n.d;
+  });
+  if (!notes.length) { g.fillStyle = '#98a2b3'; g.font = '15px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(opt.empty || '아직 음이 없어요', W / 2, H / 2); }
+}
+function midiBlob(notes, bpm, program = 0) {
+  const tpq = 480, tr = [];
+  const vlq = n => { const b = [n & 127]; while ((n >>= 7)) b.unshift((n & 127) | 128); return b; };
+  const push = (d, ...bytes) => tr.push(...vlq(d), ...bytes);
+  const tempo = Math.round(60000000 / bpm);
+  push(0, 0xFF, 0x51, 3, (tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255);
+  push(0, 0xC0, program);
+  let delta = 0;
+  notes.forEach(n => { const ticks = Math.round(n.d * tpq); if (n.m == null) { delta += ticks; return; } push(delta, 0x90, n.m, 92); push(ticks, 0x80, n.m, 0); delta = 0; });
+  push(delta, 0xFF, 0x2F, 0);
+  const len = tr.length;
+  const head = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, (tpq >> 8) & 255, tpq & 255];
+  const th = [0x4d, 0x54, 0x72, 0x6b, (len >>> 24) & 255, (len >> 16) & 255, (len >> 8) & 255, len & 255];
+  return new Blob([new Uint8Array([...head, ...th, ...tr])], { type: 'audio/midi' });
+}
+const GM = { triangle: 0, sine: 10, square: 80, sawtooth: 40 };
+/* 화면 건반으로 멜로디 만들기 */
+const KEYS = [55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
+const KEYMAP = { a: 60, s: 62, d: 64, f: 65, g: 67, h: 69, j: 71, k: 72, l: 74 };
+function Composer(host, { onChange, bpm = () => 110, inst = () => 'triangle', max = 64 } = {}) {
+  let notes = [], dur = 1;
+  host.innerHTML = `
+    <div class="keys">${KEYS.map(m => `<button type="button" class="key" style="--kc:${PC_COLOR[m % 12]}" data-m="${m}">${noteName(m)}<small>${Object.keys(KEYMAP).find(k => KEYMAP[k] === m)?.toUpperCase() || ''}</small></button>`).join('')}</div>
+    <div class="row" style="margin:10px 0">
+      <span class="muted">음 길이</span>
+      <div class="seg" data-r="dur">${[[.5, '♪ 짧게'], [1, '♩ 보통'], [2, '𝅗𝅥 길게'], [4, '𝅝 아주 길게']].map(([d, t]) => `<button type="button" data-d="${d}" class="${d === 1 ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <button type="button" class="btn sm" data-r="rest">쉼표 넣기</button>
+      <button type="button" class="btn sm" data-r="undo">⌫ 하나 지우기</button>
+      <button type="button" class="btn sm" data-r="clear">🗑️ 모두 지우기</button>
+      <button type="button" class="btn sm pri" data-r="play">▶ 듣기</button>
+    </div>
+    <canvas class="cv" data-r="roll" aria-label="내 멜로디 악보"></canvas>
+    <p class="muted" style="margin:6px 0 0">건반을 눌러 음을 하나씩 넣어요. 키보드 A S D F G H J K L 로도 칠 수 있어요. (최대 ${max}음)</p>`;
+  const roll = $('[data-r=roll]', host);
+  const draw = (cur) => drawRoll(roll, notes, { cur, h: 170, empty: '건반을 눌러 멜로디를 만들어 보세요 🎹' });
+  const add = (m) => {
+    if (notes.length >= max) { toast('음이 너무 많아요 (최대 ' + max + '개)'); return; }
+    notes.push({ m, d: dur }); if (m != null) blip(m, inst()); draw(); onChange && onChange(notes);
+  };
+  host.addEventListener('click', e => {
+    const k = e.target.closest('.key'); if (k) { add(+k.dataset.m); k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 160); return; }
+    const d = e.target.closest('[data-d]'); if (d) { dur = +d.dataset.d; $$('[data-d]', host).forEach(b => b.classList.toggle('on', b === d)); return; }
+    const r = e.target.closest('[data-r]')?.dataset.r;
+    if (r === 'rest') add(null);
+    else if (r === 'undo') { notes.pop(); draw(); onChange && onChange(notes); }
+    else if (r === 'clear') { notes = []; draw(); onChange && onChange(notes); }
+    else if (r === 'play') Player.play(notes, { bpm: bpm(), inst: inst(), onNote: i => draw(i) });
+  });
+  const onKey = e => {
+    if (!host.isConnected || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const m = KEYMAP[e.key.toLowerCase()];
+    if (m) { e.preventDefault(); add(m); const k = $(`.key[data-m="${m}"]`, host); if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 160); } }
+    else if (e.key === 'Backspace' && notes.length) { e.preventDefault(); notes.pop(); draw(); onChange && onChange(notes); }
+  };
+  window.addEventListener('keydown', onKey);
+  draw();
+  return {
+    get notes() { return notes; },
+    set(n) { notes = n.map(x => ({ ...x })); draw(); onChange && onChange(notes); },
+    destroy() { window.removeEventListener('keydown', onKey); }
+  };
+}
+
+/* ───────── 실습 목록 · 수업/혼자 모드 ───────── */
+const SAVE = 'kkumteul-ai-lab-v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (e) { }
+saved.done = saved.done || {}; saved.quiz = saved.quiz || {}; saved.memo = saved.memo || {}; saved.mode = saved.mode || 'self'; saved.myMel = saved.myMel || [];
+function persist() { try { localStorage.setItem(SAVE, JSON.stringify(saved)); } catch (e) { } }
+const COURSES = [
+  { id: 'sup', cls: 'c-sup', ic: '🧑‍🏫', name: '지도학습', desc: '정답(라벨)이 있는 예시로 AI를 가르쳐요' },
+  { id: 'uns', cls: 'c-uns', ic: '🧩', name: '비지도학습', desc: '정답 없이 데이터 속 묶음과 패턴을 찾아요' },
+  { id: 'nn', cls: 'c-nn', ic: '🧠', name: '신경망', desc: '뉴런을 연결해 복잡한 것도 배우는 AI를 만들어요' }
+];
+const LV = ['하 · 기초', '중 · 응용', '상 · 심화'];
+const P = {}, ORDER = [];
+function reg(id, o) { P[id] = o; ORDER.push(id); }
+const Q = (q, a, ans, why) => ({ q, a, ans, why });
+
+reg('sup1', { course: 'sup', lv: 0, em: '🎵', title: '음악 기분 분류기', desc: '멜로디에 기분 라벨을 붙여 AI를 가르치고, 내가 작곡한 곡의 기분을 맞혀 봐요.', ex: '신나요/차분해요 · 운동/공부 · 파티/자장가',
+  grade: '초3~중1', time: '40분',
+  intro: '<p><b>지도학습</b>은 예시마다 <b>정답(라벨)</b>을 붙여서 AI를 가르치는 방법이에요. 이번 실습에서는 여러분이 멜로디에 붙인 기분이 정답이 돼요.</p><p>AI는 소리를 "느끼지" 못해요. 대신 <b>빠르기 · 음높이 · 음 사이 간격</b> 같은 숫자(특징)만 보고 배워요.</p>',
+  goals: ['지도학습은 정답(라벨)이 붙은 예시로 배운다는 것을 설명할 수 있다.', 'AI가 소리 대신 숫자 특징(빠르기·음높이)을 보고 판단한다는 것을 안다.', '라벨을 붙이는 사람에 따라 AI의 판단이 달라질 수 있음을 이해한다.'],
+  steps: ['멜로디 8개를 듣고 기분 라벨 붙이기', 'AI 학습시키고 배운 내용(특징 그래프) 보기', '새 멜로디로 AI를 시험하고 내 느낌과 비교하기', '내가 작곡한 멜로디의 기분을 AI에게 물어보기'],
+  flow: [['도입', '5분', '빠른 곡과 느린 곡을 들려주고 "무엇이 다르게 느껴지나요?" 이야기하기'], ['전개', '28분', '라벨 붙이기 → AI 학습 → 시험 → 직접 작곡해서 확인'], ['정리', '7분', '친구와 같은 곡에 다른 라벨을 붙였는지 비교하고, AI 판단이 왜 달라지는지 이야기하기']],
+  ask: ['AI는 음악을 "듣고" 느낄 수 있을까요? 무엇을 보고 판단할까요?', '친구와 내가 같은 멜로디에 다른 라벨을 붙였다면 두 AI는 어떻게 달라질까요?', '빠르기만 보고 판단하면 어떤 실수를 할 수 있을까요?'],
+  tips: ['소리가 나는 실습이에요. 이어폰을 준비하거나, 선생님 화면으로 함께 듣고 손을 들어 라벨을 정해도 좋아요.', '정답이 없는 활동이에요. "내 느낌"이 곧 AI의 정답이 된다는 점을 강조해 주세요.'],
+  quiz: [Q('지도학습에서 "라벨"은 무엇일까요?', ['AI가 만든 그림', '예시마다 붙인 정답', '컴퓨터의 이름', '음악의 길이'], 1, '라벨은 "이 곡은 신나요"처럼 예시에 붙이는 정답이에요.'),
+    Q('이 실습에서 AI가 멜로디를 판단할 때 본 것은?', ['가사', '작곡가 이름', '빠르기·음높이 같은 숫자 특징', '앨범 표지'], 2, 'AI는 소리를 숫자(특징)로 바꿔서 비교해요.'),
+    Q('라벨을 엉터리로 붙이면 AI는 어떻게 될까요?', ['스스로 고친다', '엉터리로 배운다', '더 똑똑해진다', '학습을 거부한다'], 1, 'AI는 받은 데이터를 그대로 믿고 배워요. 좋은 데이터가 중요해요!')],
+  reflect: 'AI가 사람의 "기분"을 판단하는 일에 쓰인다면 어디에 쓰일 수 있을까요? 조심할 점은 무엇일까요?' });
+
+reg('sup2', { course: 'sup', lv: 1, em: '✏️', title: '그림 분류기 만들기', desc: '반을 정하고 그림을 모아 AI를 학습시킨 뒤, 새 그림을 알아보는지 확인해요.', ex: '동그라미·세모·엑스 · 해·달·별 · 표정 · 숫자',
+  grade: '초4~중2', time: '40분',
+  intro: '<p>AI에게 그림을 알아보게 하려면 <b>반(종류)마다 그림 예시</b>를 모아 줘야 해요. 이것이 <b>학습 데이터</b>예요.</p><p>이 AI는 새 그림이 들어오면 기억한 그림 중 <b>가장 닮은 그림</b>을 찾아 그 반으로 판단해요. 데이터가 많고 다양할수록 더 잘 맞혀요.</p>',
+  goals: ['데이터 → 학습 → 예측의 흐름을 직접 경험한다.', '데이터가 많고 다양할수록 AI가 더 잘 맞힌다는 것을 확인한다.', 'AI가 "가장 닮은 예시"를 찾아 판단하는 원리를 설명할 수 있다.'],
+  steps: ['반 이름을 정하고 반마다 그림 5장 이상 그려 넣기', '학습하기 버튼으로 AI 가르치기', '새 그림을 그려서 AI가 맞히는지 보기', '틀리면 정답 반에 추가하고 다시 학습하기'],
+  flow: [['도입', '5분', '휴대폰 사진 앱이 얼굴·음식을 알아보는 예시로 "AI는 어떻게 알아볼까?" 질문하기'], ['전개', '28분', '반 정하기 → 그림 모으기 → 학습 → 시험 → 틀린 그림 보충'], ['정리', '7분', '그림이 몇 장일 때 잘 맞았는지, 어떤 그림을 헷갈렸는지 발표하기']],
+  ask: ['그림을 한 장만 넣어 주면 AI가 잘 맞힐까요?', '모두 같은 크기·같은 위치로만 그리면 어떤 문제가 생길까요?', 'AI가 틀렸을 때 AI를 고치려면 무엇을 해야 할까요?'],
+  tips: ['태블릿이나 터치 화면에서는 손가락으로 그릴 수 있어요.', '모둠마다 다른 주제(모양·표정·숫자)를 정해 정확도를 비교해 보세요.'],
+  quiz: [Q('AI를 더 똑똑하게 만들려면?', ['그림을 한 장만 넣는다', '다양한 그림을 더 많이 넣는다', '반 이름을 길게 짓는다', '화면을 밝게 한다'], 1, '다양한 예시가 많을수록 처음 보는 그림도 잘 맞혀요.'),
+    Q('이 실습의 AI는 새 그림을 어떻게 판단했나요?', ['무작위로 고른다', '가장 닮은 학습 그림을 찾아 비교한다', '그린 시간을 잰다', '색깔만 본다'], 1, '기억한 그림 중 가장 닮은 그림을 찾아 그 반으로 판단해요.'),
+    Q('AI가 틀린 그림을 정답 반에 추가하면?', ['AI가 망가진다', '다음에는 더 잘 맞힐 수 있다', '아무 변화가 없다', '그림이 지워진다'], 1, '틀린 예시를 바로잡아 주는 것도 좋은 학습 데이터예요.')],
+  reflect: '우리 주변에서 "그림(이미지)을 알아보는 AI"는 어디에 쓰이고 있을까요? 하나를 골라 좋은 점과 걱정되는 점을 적어 봐요.' });
+
+reg('sup3', { course: 'sup', lv: 2, em: '📈', title: '데이터로 미래 예측하기', desc: '점 그래프에 가장 잘 맞는 선을 직접 찾고, AI가 경사하강법으로 학습하는 모습을 봐요.', ex: '공부 시간→점수 · 기온→아이스크림 · 키→신발 · 직접 입력',
+  grade: '초6~중3', time: '45분',
+  intro: '<p>두 값 사이의 관계(예: 공부 시간과 점수)를 <b>직선</b>으로 나타내면 새로운 값을 <b>예측</b>할 수 있어요. 이를 <b>선형 회귀</b>라고 해요.</p><p>AI의 "학습"은 점과 선 사이의 <b>오차</b>가 가장 작아지도록 선을 조금씩 움직이는 거예요. 이 방법을 <b>경사하강법</b>이라고 불러요.</p>',
+  goals: ['두 값 사이의 관계를 점 그래프로 나타낼 수 있다.', '오차가 가장 작은 직선을 찾는 것이 "학습"임을 이해한다.', '학습한 직선으로 새로운 값을 예측할 수 있다.'],
+  steps: ['데이터 표 확인하기 (직접 고치거나 추가할 수 있어요)', '손으로 선을 움직여 점들에 가장 잘 맞추기', 'AI가 경사하강법으로 선을 찾는 모습 보기', '완성된 선으로 새로운 값 예측하기'],
+  flow: [['도입', '5분', '"내일 아이스크림이 몇 개 팔릴까?" 가게 주인의 고민으로 시작하기'], ['전개', '30분', '데이터 살펴보기 → 손으로 선 맞추기(오차 줄이기 경쟁) → AI 학습 관찰 → 예측'], ['정리', '10분', '예측이 잘 맞지 않는 경우(범위 밖, 다른 원인)를 이야기하기']],
+  ask: ['선을 어떻게 움직이면 오차가 줄어들까요?', '공부 시간이 20시간이면 점수가 200점이 될까요? 예측의 한계는 무엇일까요?', '우리 반에서 조사해 볼 만한 두 가지 값은 무엇이 있을까요?'],
+  tips: ['"직접 입력" 예제에 반 친구들의 실제 데이터(예: 키와 팔 길이)를 넣으면 더 재미있어요.', '경사하강법은 "눈을 감고 산에서 가장 가파른 내리막을 따라 내려가기"에 비유해 보세요.'],
+  quiz: [Q('선이 데이터에 "잘 맞는다"는 것은?', ['선이 아주 길다', '점들과 선 사이의 오차가 작다', '선이 빨간색이다', '선이 수평이다'], 1, '점과 선 사이 거리(오차)가 작을수록 잘 맞는 선이에요.'),
+    Q('AI가 선을 조금씩 움직이며 오차를 줄이는 방법은?', ['경사하강법', '무작위 추첨', '암기법', '복사하기'], 0, '오차가 줄어드는 방향으로 조금씩 이동하는 방법이에요.'),
+    Q('데이터 범위를 크게 벗어난 값을 예측하면?', ['항상 정확하다', '틀릴 가능성이 커진다', 'AI가 거부한다', '결과가 0이 된다'], 1, '본 적 없는 범위는 관계가 달라질 수 있어서 조심해야 해요.')],
+  reflect: '날씨·판매량·성적처럼 "예측"이 쓰이는 곳을 찾아보고, 예측이 틀리면 어떤 일이 생길지 적어 봐요.' });
+
+reg('uns1', { course: 'uns', lv: 0, em: '🎨', title: '색깔 줄이기 포스터', desc: 'AI가 비슷한 색끼리 묶어 그림을 몇 가지 색만으로 바꿔요. 내 사진으로 포스터를 만들어요.', ex: '노을 바다 · 꽃밭 · 풍선 · 내 사진',
+  grade: '초3~중', time: '40분',
+  intro: '<p><b>비지도학습</b>은 정답(라벨) 없이 데이터만 주고, AI가 <b>비슷한 것끼리 묶게</b> 하는 방법이에요.</p><p>그림은 수많은 색 점(픽셀)으로 되어 있어요. AI는 <b>K-평균</b>으로 비슷한 색끼리 K개의 묶음을 만들고, 각 묶음을 대표 색 하나로 바꿔서 포스터처럼 만들어요.</p>',
+  goals: ['비지도학습은 정답 없이 비슷한 것끼리 묶는 방법임을 안다.', 'K-평균이 "중심 정하기 → 가까운 것 묶기 → 중심 옮기기"를 반복함을 설명할 수 있다.', 'K(묶음 수)에 따라 결과가 달라짐을 확인한다.'],
+  steps: ['그림 고르기 (내 사진도 가능)', '몇 가지 색으로 줄일지 K 정하기', 'AI가 비슷한 색끼리 묶는 과정 보기', '완성된 포스터를 그림 파일로 저장하기'],
+  flow: [['도입', '5분', '팝아트 포스터를 보여 주며 "몇 가지 색만 썼을까?" 맞혀 보기'], ['전개', '28분', '그림 고르기 → K 바꿔 가며 실험 → 색 공간 그래프 관찰 → 포스터 저장'], ['정리', '7분', 'K가 작을 때/클 때 차이를 발표하고, AI가 색 이름을 몰라도 묶을 수 있었던 이유 이야기하기']],
+  ask: ['K를 2로 하면 그림이 어떻게 보일까요? 10으로 하면요?', 'AI에게 "빨강"이라는 이름을 알려 주지 않았는데 어떻게 색을 묶었을까요?', '이 방법을 다른 곳(옷 추천, 사진 정리)에 쓸 수 있을까요?'],
+  tips: ['학생 얼굴 사진보다는 풍경·사물 사진을 추천해요. 사진은 브라우저 밖으로 보내지 않아요.', '완성된 포스터를 저장해 미술 수업과 연계할 수 있어요.'],
+  quiz: [Q('비지도학습의 특징은?', ['정답(라벨)을 함께 알려 준다', '정답 없이 데이터 속 패턴을 찾는다', '사람이 직접 색칠한다', '인터넷에서 답을 찾는다'], 1, '정답 없이 비슷한 것끼리 묶거나 패턴을 찾아요.'),
+    Q('K-평균에서 K는?', ['반복 횟수', '묶음(그룹)의 개수', '그림의 크기', '색의 밝기'], 1, 'K는 몇 개의 묶음으로 나눌지 정하는 수예요.'),
+    Q('K-평균이 반복하는 두 단계는?', ['그리기와 지우기', '가장 가까운 중심에 묶기와 중심 옮기기', '저장과 불러오기', '확대와 축소'], 1, '묶기 → 중심 옮기기를 더 이상 바뀌지 않을 때까지 반복해요.')],
+  reflect: '내 필통이나 책상 속 물건을 "정답 없이" 묶는다면 어떤 기준으로 묶을 수 있을까요?' });
+
+reg('uns2', { course: 'uns', lv: 1, em: '👥', title: '비슷한 것끼리 무리 짓기', desc: 'K-평균을 한 단계씩 직접 실행하며 데이터를 묶고, 묶음에 이름을 붙여 해석해요.', ex: '우리 반 취미 · 가게 손님 · 직접 찍기',
+  grade: '초5~중3', time: '40분',
+  intro: '<p>점으로 나타낸 데이터를 <b>비슷한 것끼리</b> 묶어 볼 거예요. AI는 각 점이 어느 묶음인지 정답을 모르지만, 거리를 재서 스스로 무리를 찾아요.</p><p><b>K-평균</b>: ① 중심 K개를 놓고 ② 각 점을 가장 가까운 중심에 묶고 ③ 중심을 묶음의 한가운데로 옮겨요. ②③을 반복하면 완성!</p>',
+  goals: ['데이터를 점으로 나타내고 비슷한 것끼리 묶을 수 있다.', 'K-평균 알고리즘을 한 단계씩 직접 실행해 본다.', '묶인 그룹의 특징을 해석하고 이름을 붙일 수 있다.'],
+  steps: ['데이터 고르기 (직접 점을 찍어도 돼요)', 'K를 정하고 중심 놓기', '① 묶기 ② 중심 옮기기를 반복하기', '완성된 묶음의 특징을 보고 이름 붙이기'],
+  flow: [['도입', '5분', '"우리 반을 비슷한 친구끼리 모둠으로 나눈다면?" 질문하기'], ['전개', '28분', '데이터 선택 → 중심 놓기 → 단계별 실행 → 묶음 해석·이름 붙이기'], ['정리', '7분', '처음 중심 위치를 바꿨을 때 결과가 달라지는지 비교하기']],
+  ask: ['처음 중심을 다른 곳에 놓으면 결과가 같을까요?', '가게 주인이라면 손님 묶음 정보를 어떻게 활용할까요?', '묶음에 이름을 붙이는 것은 AI일까요, 사람일까요?'],
+  tips: ['"직접 찍기"로 반 친구들의 설문(예: 하루 독서 시간, 운동 시간)을 점으로 찍어 보세요.', '중심을 일부러 한쪽에 몰아 놓아 결과가 이상해지는 경우도 보여 줄 수 있어요.'],
+  quiz: [Q('K-평균에서 각 점은 어느 묶음에 들어가나요?', ['가장 먼 중심', '가장 가까운 중심', '무작위', '가장 큰 묶음'], 1, '각 점은 거리가 가장 가까운 중심의 묶음이 돼요.'),
+    Q('중심은 어디로 옮겨지나요?', ['묶음 점들의 한가운데(평균)', '화면 가운데', '가장 오른쪽', '처음 자리'], 0, '묶인 점들의 평균 위치로 옮겨요.'),
+    Q('묶음에 "운동파" 같은 이름을 붙이는 것은?', ['AI가 자동으로 한다', '결과를 보고 사람이 해석한다', '이름이 필요 없다', '컴퓨터가 정한다'], 1, 'AI는 묶기만 해요. 의미를 해석하는 건 사람의 몫이에요.')],
+  reflect: '쇼핑몰이나 동영상 앱이 "비슷한 사용자끼리 묶기"를 한다면 어떤 점이 좋고, 어떤 점이 걱정될까요?' });
+
+reg('uns3', { course: 'uns', lv: 2, em: '🎼', title: 'AI 작곡가 (패턴 학습)', desc: '여러 곡에서 "다음 음" 패턴을 스스로 배운 AI가 새 멜로디를 작곡해요. MIDI로 저장!', ex: '작은 별 · 나비야 · 환희의 송가 · 징글벨 · 내가 만든 곡',
+  grade: '초5~고', time: '45분 (2차시 가능)',
+  intro: '<p>AI에게 정답 없이 <b>곡들만</b> 보여 줘요. AI는 "이 음 다음에는 어떤 음이 자주 나올까?"라는 <b>패턴</b>을 스스로 찾아 표로 만들어요.</p><p>그 표를 따라 주사위를 굴리듯 다음 음을 고르면 <b>새로운 멜로디</b>가 만들어져요. 앞의 음을 몇 개 보고 배울지에 따라 결과가 달라져요.</p>',
+  goals: ['AI가 정답 없이 여러 곡에서 "다음 음" 패턴을 찾아 배운다는 것을 이해한다.', '학습 곡과 설정(앞의 음을 몇 개 볼지)에 따라 작곡 결과가 달라짐을 확인한다.', 'AI로 만든 음악의 저작권과 창작에 대해 생각해 본다.'],
+  steps: ['학습할 곡 고르기 (내가 만든 멜로디도 넣을 수 있어요)', 'AI가 찾은 음 패턴 표 살펴보기', '설정을 바꿔 가며 작곡하고 들어 보기', '마음에 드는 곡을 MIDI 파일로 저장하기'],
+  flow: [['도입', '5분', '"작은 별"을 들려주고 "도 다음에는 어떤 음이 자주 나올까?" 예상하기'], ['전개', '30분', '학습 곡 선택 → 패턴 표 관찰 → 앞의 음 개수 바꿔 작곡 → 내 멜로디 추가해 다시 작곡 → 저장'], ['정리', '10분', 'AI가 만든 곡의 주인은 누구인지, 원곡과 너무 비슷하면 어떤 문제가 있는지 토론하기']],
+  ask: ['앞의 음을 1개만 보고 배울 때와 3개를 보고 배울 때 무엇이 다를까요?', 'AI가 만든 곡이 원곡과 너무 비슷하면 어떤 문제가 생길까요?', 'AI가 만든 곡의 주인은 누구일까요?'],
+  tips: ['학생이 만든 멜로디를 학습 데이터에 넣으면 "우리 반 스타일" 곡이 만들어져요.', 'MIDI 파일은 뮤즈스코어 같은 음악 프로그램에서 악보로 열어 볼 수 있어요.'],
+  quiz: [Q('이 AI 작곡가는 무엇을 배웠나요?', ['가사', '어떤 음 다음에 어떤 음이 자주 나오는지', '악기 연주법', '노래 제목'], 1, '음과 음 사이의 이어지는 패턴을 세어서 배워요.'),
+    Q('앞의 음을 많이 볼수록 생기는 일은?', ['원곡을 더 비슷하게 따라 한다', '완전히 무작위가 된다', '소리가 커진다', '음이 사라진다'], 0, '긴 패턴을 외울수록 원곡 그대로 나올 가능성이 커져요.'),
+    Q('AI 작곡의 학습 데이터로 가장 알맞은 것은?', ['허락받지 않은 최신 가요', '저작권이 끝났거나 허락받은 곡, 내가 만든 곡', '아무 곡이나 상관없다', '소음'], 1, '학습 데이터도 저작권을 지켜야 해요.')],
+  reflect: 'AI가 만든 음악으로 대회에 나간다면 괜찮을까요? 내 생각과 이유를 적어 봐요.' });
+
+reg('nn1', { course: 'nn', lv: 0, em: '💡', title: '뉴런 하나로 결정하기', desc: '가중치와 기준값을 조절해 뉴런이 올바른 결정을 내리게 하고, 스스로 학습하는 모습도 봐요.', ex: '소풍 · 간식 · 자전거 · 축구 · 놀이공원 · 계단 전등',
+  grade: '초5~중2', time: '40분',
+  intro: '<p><b>뉴런</b>은 여러 입력(예: 맑음, 숙제 끝)을 받아 각각 <b>가중치</b>(중요도)를 곱해 더해요. 합이 <b>기준값</b> 이상이면 💡 켜짐(1), 아니면 꺼짐(0)!</p><p>가중치를 사람이 정할 수도 있고, 틀릴 때마다 조금씩 고치며 <b>스스로 학습</b>하게 할 수도 있어요. 이것이 신경망의 가장 작은 단위예요.</p>',
+  goals: ['뉴런이 입력 × 가중치를 더해 기준값과 비교한다는 것을 설명할 수 있다.', '가중치와 기준값을 조절해 원하는 결정을 만들 수 있다.', '뉴런 하나로는 풀 수 없는 문제(XOR)가 있음을 안다.'],
+  steps: ['상황을 읽고 입력과 정답 표 확인하기', '가중치와 기준값을 조절해 모든 줄 맞히기', '"스스로 학습" 버튼으로 뉴런이 배우는 과정 보기', '계단 전등 문제에 도전하고 한계 알아보기'],
+  flow: [['도입', '7분', '"사람 뉴런" 놀이: 조건에 해당하면 손을 들고, 손 든 수가 기준 이상이면 결정하기'], ['전개', '25분', '상황별 가중치 맞추기 → 스스로 학습 관찰 → 계단 전등(XOR) 도전'], ['정리', '8분', '뉴런 하나의 한계와 "그래서 뉴런을 여러 층으로 쌓는다"로 연결하기']],
+  ask: ['가중치가 음수(-)이면 어떤 뜻일까요?', '"스스로 학습" 버튼은 틀릴 때마다 무엇을 고쳤나요?', '계단 전등 문제는 왜 뉴런 하나로 안 될까요?'],
+  tips: ['도입에서 학생이 직접 입력 역할(손 들기 = 1)을 해 보면 이해가 쉬워요.', '계단 전등(XOR)은 일부러 마지막에 도전하게 해서 신경망 놀이터(중)로 연결해 주세요.'],
+  quiz: [Q('뉴런의 출력은 언제 1(켜짐)이 될까요?', ['입력이 모두 0일 때', '입력×가중치의 합이 기준값 이상일 때', '가중치가 모두 같을 때', '항상'], 1, '합계가 기준값을 넘으면 켜져요.'),
+    Q('가중치가 클수록 그 입력은?', ['결정에 더 큰 영향을 준다', '무시된다', '지워진다', '반대로 작동한다'], 0, '가중치는 그 입력이 얼마나 중요한지를 나타내요.'),
+    Q('뉴런 하나로 풀 수 없는 문제를 풀려면?', ['뉴런을 여러 층으로 쌓는다', '전원을 끈다', '입력을 지운다', '기준값을 없앤다'], 0, '여러 층의 뉴런(신경망)은 더 복잡한 규칙도 배울 수 있어요.')],
+  reflect: '내가 매일 하는 결정(예: 우산 챙기기) 하나를 뉴런으로 만든다면 입력과 가중치를 어떻게 정할까요?' });
+
+reg('nn2', { course: 'nn', lv: 1, em: '🌀', title: '신경망 놀이터', desc: '층과 뉴런 수를 바꿔 가며 신경망이 복잡한 경계를 배우는 모습을 실험해요.', ex: '두 덩어리 · 원 · 체크무늬 · 나선',
+  grade: '중1~고', time: '45분',
+  intro: '<p>뉴런을 <b>층</b>으로 쌓아 연결하면 <b>신경망</b>이 돼요. 입력층과 출력층 사이의 층을 <b>은닉층</b>이라고 해요.</p><p>신경망은 틀린 정도(<b>손실</b>)를 줄이는 방향으로 모든 가중치를 조금씩 고치며 배워요. 은닉층이 있으면 직선이 아닌 <b>곡선 경계</b>도 만들 수 있어요.</p>',
+  goals: ['신경망이 층과 뉴런으로 이루어져 있음을 안다.', '은닉층·뉴런 수·학습률에 따라 학습 결과가 달라짐을 실험한다.', '직선으로 나눌 수 없는 데이터를 신경망이 곡선 경계로 나누는 것을 관찰한다.'],
+  steps: ['데이터 모양 고르기', '은닉층과 뉴런 수 정하기', '학습을 시작하고 경계와 손실 그래프 관찰하기', '정확도 95% 이상 만들기 (가장 적은 뉴런으로 도전!)'],
+  flow: [['도입', '5분', '뉴런 하나로 못 풀었던 계단 전등(XOR) 문제 떠올리기'], ['전개', '30분', '데이터별 실험 → 은닉층 0개 vs 여러 개 비교 → 학습률 바꿔 보기 → 미션 도전'], ['정리', '10분', '"뉴런이 많을수록 항상 좋을까?" 토론과 실험 결과 공유']],
+  ask: ['은닉층이 없으면 원 모양 데이터를 나눌 수 있을까요?', '학습률을 너무 크게 하면 어떤 일이 생겼나요?', '뉴런이 많을수록 항상 좋을까요?'],
+  tips: ['모둠마다 데이터 하나씩 맡아 "가장 적은 뉴런으로 성공하기" 대회를 해 보세요.', '손실 그래프가 내려가는 것이 "배우고 있다"는 뜻임을 짚어 주세요.'],
+  quiz: [Q('학습 중 "손실"이 줄어든다는 것은?', ['틀리는 정도가 줄어든다', '데이터가 사라진다', '속도가 느려진다', '뉴런이 줄어든다'], 0, '손실은 틀린 정도예요. 줄어들수록 잘 배우고 있어요.'),
+    Q('원·나선처럼 복잡한 경계를 배우려면?', ['은닉층과 뉴런이 필요하다', '데이터를 지운다', '학습을 멈춘다', '색을 바꾼다'], 0, '은닉층이 있어야 곡선 경계를 만들 수 있어요.'),
+    Q('학습률이 너무 크면?', ['오차가 튀며 잘 배우지 못할 수 있다', '항상 더 정확해진다', '아무 변화가 없다', '뉴런이 늘어난다'], 0, '한 번에 너무 크게 고치면 정답 근처를 지나쳐 버려요.')],
+  reflect: '신경망이 왜 그렇게 판단했는지 설명하기 어렵다는 것은 어떤 문제가 될 수 있을까요?' });
+
+reg('nn3', { course: 'nn', lv: 2, em: '🎹', title: '신경망 작곡가', desc: '신경망이 "앞의 두 음 → 다음 음"을 예측하도록 학습시키고, 창의력 온도를 조절해 작곡해요.', ex: '동요 모음 · 클래식 · 캐럴 · 내가 만든 곡',
+  grade: '중1~고', time: '45분 (2차시 가능)',
+  intro: '<p>신경망에게 <b>앞의 음 2개</b>를 보여 주고 <b>다음 음</b>을 맞히게 해요. 정답(실제 다음 음)과 비교해 틀린 만큼 가중치를 고치는 것을 수백 번 반복해요.</p><p>학습이 끝나면 신경망이 예측한 <b>확률</b>대로 음을 하나씩 골라 작곡해요. <b>온도</b>가 높을수록 예상 밖의 음을 더 자주 골라요. 챗봇이 "다음 단어"를 고르는 원리와 같아요!</p>',
+  goals: ['신경망이 "앞의 음 → 다음 음"을 예측하도록 학습되는 과정을 관찰한다.', '학습 횟수와 손실의 관계를 그래프로 확인한다.', '온도(창의력) 값에 따라 생성 결과가 달라짐을 이해한다.'],
+  steps: ['학습할 곡 고르기', '신경망 학습시키고 손실 그래프 보기', '온도를 바꿔 가며 작곡하고 들어 보기', '다음 음 예측 확률을 살펴보고 MIDI로 저장하기'],
+  flow: [['도입', '5분', '스마트폰 자동 완성(다음 단어 추천)을 예로 "다음 음 맞히기" 소개하기'], ['전개', '30분', '곡 선택 → 학습(손실 관찰) → 온도별 작곡 → 확률 막대 관찰 → 저장'], ['정리', '10분', '챗봇·이미지 생성 AI와의 공통점, AI 창작물의 활용 원칙 이야기하기']],
+  ask: ['학습을 조금만 했을 때와 많이 했을 때 곡이 어떻게 달랐나요?', '온도를 낮추면/높이면 어떤 곡이 나왔나요?', '챗봇도 "다음 단어 맞히기"를 한다는데, 이 실습과 무엇이 닮았을까요?'],
+  tips: ['비지도학습의 "AI 작곡가(패턴 학습)"와 같은 곡으로 비교하면 차이가 잘 보여요.', '생성형 AI(챗봇)의 "다음 단어 예측" 원리와 연결해 설명해 보세요.'],
+  quiz: [Q('이 신경망의 입력과 정답은?', ['앞의 음 2개 → 다음 음', '곡 제목 → 가사', '악기 → 소리 크기', '그림 → 색'], 0, '앞의 두 음을 보고 다음 음을 맞히도록 배웠어요.'),
+    Q('"온도"를 높이면?', ['더 예상 밖의(창의적인) 음을 고른다', '항상 같은 곡만 나온다', '소리가 커진다', '학습이 빨라진다'], 0, '온도가 높으면 확률이 낮은 음도 자주 골라요.'),
+    Q('챗봇과 이 실습의 공통점은?', ['다음에 올 것(단어/음)을 확률로 예측한다', '그림을 그린다', '사람 얼굴을 알아본다', '인터넷을 검색한다'], 0, '둘 다 "다음에 올 것"을 확률로 예측해 하나씩 이어 붙여요.')],
+  reflect: 'AI가 작곡을 도와준다면, 사람 작곡가는 어떤 역할을 하게 될까요?' });
+
+/* 첫 화면 */
+function renderHome() {
+  const total = ORDER.length, done = ORDER.filter(id => saved.done[id]).length;
+  $('#prog').innerHTML = `✅ 완료한 실습 <b>${done}</b> / ${total} · 모드: ${saved.mode === 'teach' ? '👩‍🏫 수업' : '🙋 혼자 학습'}`;
+  $('#courses').innerHTML = `<div class="modepick" role="radiogroup" aria-label="사용 방식">
+      <button type="button" class="mp ${saved.mode === 'self' ? 'on' : ''}" data-mode="self" role="radio" aria-checked="${saved.mode === 'self'}"><b>🙋 혼자 학습</b><span>순서 안내 · 확인 문제 · 나의 생각 기록</span></button>
+      <button type="button" class="mp ${saved.mode === 'teach' ? 'on' : ''}" data-mode="teach" role="radio" aria-checked="${saved.mode === 'teach'}"><b>👩‍🏫 수업 모드</b><span>학습 목표 · 시간별 지도안 · 발문 · 인쇄</span></button>
+    </div>` + COURSES.map(c => `
+    <section class="course ${c.cls}">
+      <div class="course-h"><div class="ic">${c.ic}</div><div><h2>${c.name}</h2><p>${c.desc}</p></div></div>
+      <div class="levels">${ORDER.filter(id => P[id].course === c.id).map(id => { const p = P[id]; return `
+        <button type="button" class="lv" data-go="${id}">
+          ${saved.done[id] ? '<span class="done">✓ 완료</span>' : ''}
+          <span class="tag">${LV[p.lv]}</span><span class="em">${p.em}</span>
+          <h4>${p.title}</h4><p>${p.desc}</p>
+          <span class="meta">👥 ${p.grade} · ⏱ ${p.time}</span>
+          <span class="ex">예제: ${p.ex}</span>
+        </button>`; }).join('')}</div>
+    </section>`).join('');
+}
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-mode]');
+  if (m) { saved.mode = m.dataset.mode; persist(); if (location.hash.length > 1) applyMode(); else renderHome(); return; }
+  const g = e.target.closest('[data-go]'); if (g) location.hash = g.dataset.go;
+});
+/* 실습 화면 */
+let cleanup = null, curId = null;
+function applyMode() {
+  const teach = saved.mode === 'teach';
+  document.body.classList.toggle('teach', teach);
+  $$('#practice [data-mode]').forEach(b => { const on = b.dataset.mode === saved.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+}
+function markDone() {
+  if (!curId) return;
+  $('#pDone').hidden = false;
+  if (!saved.done[curId]) { saved.done[curId] = Date.now(); persist(); toast('🎉 실습 완료! 아래 확인 문제도 풀어 봐요'); }
+}
+function openP(id) {
+  const p = P[id], c = COURSES.find(x => x.id === p.course);
+  curId = id;
+  $('#home').hidden = true; $('#practice').hidden = false;
+  $('#practice').className = c.cls;
+  document.title = p.title + ' - 꿈틀 AI 실습실';
+  $('#pLv').textContent = c.name + ' · ' + LV[p.lv];
+  $('#pTitle').textContent = p.em + ' ' + p.title; $('#practice').dataset.title = '[수업 지도안] ' + p.em + ' ' + p.title;
+  $('#pDone').hidden = !saved.done[id];
+  $('#pMeta').innerHTML = `<span class="pill">👥 ${p.grade}</span><span class="pill">⏱ ${p.time}</span>`;
+  $('#pIntro').innerHTML = p.intro;
+  $('#pGoals').innerHTML = p.goals.map(g => `<li>${g}</li>`).join('');
+  $('#pSteps').innerHTML = p.steps.map(s => `<li>${s}</li>`).join('');
+  $('#pPlan').innerHTML = `<table class="tbl plan"><thead><tr><th>단계</th><th>시간</th><th>활동</th></tr></thead><tbody>${p.flow.map(f => `<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td style="text-align:left">${f[2]}</td></tr>`).join('')}</tbody></table>
+    <h4>💬 발문 (함께 생각할 질문)</h4><ul>${p.ask.map(a => `<li>${a}</li>`).join('')}</ul>
+    <h4>💡 지도 팁</h4><ul>${p.tips.map(a => `<li>${a}</li>`).join('')}</ul>`;
+  $('#exBar').innerHTML = ''; $('#pBody').innerHTML = '';
+  renderQuiz(id); renderReflect(id);
+  const i = ORDER.indexOf(id), prev = ORDER[i - 1], next = ORDER[i + 1];
+  $('#pNav').innerHTML = (prev ? `<button type="button" class="btn" data-go="${prev}">← ${P[prev].em} ${P[prev].title}</button>` : '<span></span>') +
+    (next ? `<button type="button" class="btn pri" data-go="${next}">${P[next].em} ${P[next].title} →</button>` : `<button type="button" class="btn pri" id="toHome">🏠 실습 목록으로</button>`);
+  applyMode();
+  const ctx = {
+    body: $('#pBody'),
+    q: s => $(s, $('#pBody')),
+    examples(names, cb, start = 0) {
+      const bar = $('#exBar');
+      bar.innerHTML = '<b>예제</b>' + names.map((n, k) => `<button type="button" class="chip ${k === start ? 'on' : ''}" data-ex="${k}">${n}</button>`).join('');
+      bar.onclick = e => { const b = e.target.closest('[data-ex]'); if (!b) return; $$('.chip', bar).forEach(x => x.classList.toggle('on', x === b)); Player.stop(); cb(+b.dataset.ex); };
+      cb(start);
+    },
+    step(k) { const li = $('#pSteps').children[k]; if (li) li.classList.add('ok'); },
+    done: markDone
+  };
+  cleanup = p.mount(ctx) || null;
+  scrollTo(0, 0);
+}
+function renderQuiz(id) {
+  const p = P[id], st = saved.quiz[id] || {};
+  $('#pQuiz').innerHTML = p.quiz.map((q, i) => `
+    <div class="qz" data-q="${i}">
+      <p><b>Q${i + 1}.</b> ${q.q}</p>
+      <div class="qopts">${q.a.map((a, k) => `<button type="button" data-a="${k}" class="${st[i] != null ? (k === q.ans ? 'right' : k === st[i] ? 'wrong' : '') : ''}">${'①②③④'[k]} ${a}</button>`).join('')}</div>
+      <p class="why" ${st[i] == null ? 'hidden' : ''}>${st[i] === q.ans ? '⭕ 정답!' : '❌ 아쉬워요.'} ${q.why}</p>
+    </div>`).join('') + `<p class="muted" id="qScore"></p>`;
+  const sc = () => { const n = p.quiz.filter((q, i) => st[i] === q.ans).length, a = Object.keys(st).length; $('#qScore').textContent = a ? `맞힌 문제 ${n} / ${p.quiz.length}` + (a === p.quiz.length ? ' · 다시 풀려면 실습을 다시 열어요' : '') : ''; };
+  sc();
+  $('#pQuiz').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const box = b.closest('.qz'), i = +box.dataset.q, q = p.quiz[i];
+    if (st[i] != null) return;
+    st[i] = +b.dataset.a; saved.quiz[id] = st; persist();
+    $$('[data-a]', box).forEach(x => { const k = +x.dataset.a; x.classList.toggle('right', k === q.ans); x.classList.toggle('wrong', k === st[i] && k !== q.ans); });
+    const w = $('.why', box); w.hidden = false; w.textContent = (st[i] === q.ans ? '⭕ 정답! ' : '❌ 아쉬워요. ') + q.why;
+    sc();
+  };
+  $('#qReset').onclick = () => { delete saved.quiz[id]; persist(); renderQuiz(id); };
+}
+function renderReflect(id) {
+  const p = P[id];
+  $('#pReflectQ').textContent = p.reflect;
+  const ta = $('#pMemo'); ta.value = saved.memo[id] || '';
+  ta.oninput = () => { saved.memo[id] = ta.value; persist(); $('#memoSaved').textContent = '✓ 이 기기에 자동 저장됨'; };
+  $('#memoSaved').textContent = ta.value ? '✓ 이 기기에 저장되어 있어요' : '';
+}
+function route() {
+  if (cleanup) { try { cleanup(); } catch (e) { } cleanup = null; }
+  Player.stop();
+  const id = location.hash.slice(1);
+  if (P[id]) openP(id);
+  else { curId = null; document.body.classList.remove('teach'); $('#practice').hidden = true; $('#home').hidden = false; document.title = '꿈틀 AI 실습실 - 인공지능 기초 실습'; renderHome(); }
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('click', e => { if (e.target.closest('#back') || e.target.closest('#toHome')) { location.hash = ''; scrollTo(0, 0); } });
+$('#printPlan').addEventListener('click', () => { document.body.classList.add('printing'); window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); });
+
+/* ═════════ 지도학습 하: 음악 기분 분류기 ═════════ */
+const MOOD_SETS = [
+  { name: '😄 신나요 vs 😌 차분해요', A: '😄 신나요', B: '😌 차분해요' },
+  { name: '🏃 운동할 때 vs 📖 공부할 때', A: '🏃 운동할 때', B: '📖 공부할 때' },
+  { name: '🎉 파티 vs 🌙 자장가', A: '🎉 파티', B: '🌙 자장가' }
+];
+function genMood(kind) {          // 'A' 활기 · 'B' 차분 · 'M' 중간
+  const A = kind === 'A', M = kind === 'M';
+  const bpm = A ? rndi(132, 168) : M ? rndi(96, 118) : rndi(60, 84);
+  const major = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81], minor = [57, 59, 60, 62, 64, 65, 67, 69, 71, 72];
+  const sc = A || (M && Math.random() < .5) ? major : minor;
+  let i = A ? rndi(5, 9) : rndi(2, 5); const notes = []; let beats = 0;
+  const durs = A ? [.5, .5, .5, 1, 1, .5] : M ? [.5, 1, 1, 1, 2] : [1, 1.5, 2, 2, 1];
+  const jump = A ? 3 : M ? 2 : 1;
+  while (beats < 8 - 1e-6) { let d = pick(durs); if (beats + d > 8) d = 8 - beats; notes.push({ m: sc[i], d }); beats += d; i = clamp(i + rndi(-jump, jump), 0, sc.length - 1); }
+  const last = notes[notes.length - 1];
+  last.m = sc === major ? (last.m >= 70 ? 72 : 60) : (last.m >= 65 ? 69 : 57);
+  return { notes, bpm };
+}
+function moodFeat(t) {
+  const ms = t.notes.filter(n => n.m != null).map(n => n.m);
+  if (!ms.length) return [t.bpm, 60, 0];
+  let j = 0; for (let i = 1; i < ms.length; i++) j += Math.abs(ms[i] - ms[i - 1]);
+  return [t.bpm, ms.reduce((a, b) => a + b, 0) / ms.length, ms.length > 1 ? j / (ms.length - 1) : 0];
+}
+const MF = [['빠르기', v => Math.round(v) + ' BPM'], ['평균 음높이', v => noteName(Math.round(v)) + ' 근처'], ['음 사이 간격', v => (Math.round(v * 10) / 10) + '칸']];
+function mountSup1(ctx) {
+  const { body, q } = ctx;
+  let set, mels = [], labels = [], model = null, tests = [], agree = [], comp, playing = -1;
+  body.innerHTML = `
+  <div class="box mb"><h3>① 멜로디를 듣고 기분 라벨 붙이기</h3>
+    <p class="muted">▶를 눌러 들어 보고 어떤 기분인지 골라 주세요. 정답은 없어요 — <b>내 느낌</b>이 AI의 정답(라벨)이 돼요.</p>
+    <div class="cards" id="m1Cards"></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn" id="m1New">🔄 다른 멜로디 8개</button><span class="muted" id="m1Cnt"></span><span class="grow"></span><button type="button" class="btn pri" id="m1Train" disabled>🧠 AI 학습시키기</button></div>
+  </div>
+  <div class="lab" id="m1Lab" hidden>
+    <div class="box"><h3>② AI가 배운 것</h3><canvas class="cv" id="m1Cv" aria-label="빠르기와 음높이 그래프"></canvas>
+      <p class="muted" style="margin-top:6px">가로는 빠르기, 세로는 음높이예요. 큰 ✚는 각 기분의 <b>평균 위치</b>예요. AI는 새 곡의 특징이 어느 평균에 더 가까운지로 판단해요.</p></div>
+    <div class="side">
+      <div class="box"><h3>📊 기분별 평균 특징</h3><div id="m1Avg"></div></div>
+      <div class="box"><h3>③ AI 시험: 처음 듣는 멜로디</h3><div id="m1Test"></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="m1NewTest">🔄 새 시험 문제</button><span class="muted" id="m1Agree"></span></div></div>
+    </div>
+  </div>
+  <div class="box end" id="m1Comp" hidden><h3>④ 내가 작곡한 멜로디의 기분은?</h3>
+    <div id="m1Composer"></div>
+    <div class="row" style="margin-top:12px;align-items:flex-end">
+      <label class="sl" style="width:260px"><span>빠르기 <b id="m1BpmV">110 BPM</b></span><input type="range" id="m1Bpm" min="50" max="180" value="110"></label>
+      <button type="button" class="btn pri" id="m1Guess">🤖 AI야, 이 곡 기분이 어때?</button>
+    </div>
+    <div id="m1Res" style="margin-top:12px"></div>
+  </div>`;
+  const bpm = () => +q('#m1Bpm').value;
+  comp = Composer(q('#m1Composer'), { bpm });
+  q('#m1Bpm').oninput = () => q('#m1BpmV').textContent = bpm() + ' BPM';
+  function newSet() {
+    const kinds = shuffle(['A', 'A', 'A', 'B', 'B', 'B', 'M', 'M']);
+    mels = kinds.map(genMood); labels = mels.map(() => null); model = null;
+    q('#m1Lab').hidden = true; q('#m1Comp').hidden = true;
+    drawCards();
+  }
+  function drawCards() {
+    q('#m1Cards').innerHTML = mels.map((m, i) => `<div class="mcard ${labels[i] || ''} ${playing === i ? 'now' : ''}" data-i="${i}">
+      <button type="button" class="btn sm" data-play="${i}">${playing === i ? '⏹ 멈춤' : '▶ 멜로디 ' + (i + 1)}</button>
+      <div class="two"><button type="button" data-l="A" class="${labels[i] === 'A' ? 'on' : ''}">${set.A}</button><button type="button" data-l="B" class="${labels[i] === 'B' ? 'on' : ''}">${set.B}</button></div></div>`).join('');
+    const n = labels.filter(Boolean).length, a = labels.filter(l => l === 'A').length, b = labels.filter(l => l === 'B').length;
+    q('#m1Cnt').textContent = `라벨 붙인 멜로디 ${n} / 8` + (n === 8 && (!a || !b) ? ' · 두 기분 모두 1개 이상 필요해요' : '');
+    q('#m1Train').disabled = !(n >= 6 && a && b);
+    if (n === 8 && a && b) ctx.step(0);
+  }
+  q('#m1Cards').addEventListener('click', e => {
+    const card = e.target.closest('.mcard'); if (!card) return; const i = +card.dataset.i;
+    if (e.target.closest('[data-play]')) {
+      if (playing === i) { Player.stop(); return; }
+      playing = i; drawCards();
+      Player.play(mels[i].notes, { bpm: mels[i].bpm, onEnd: () => { playing = -1; drawCards(); } });
+      return;
+    }
+    const l = e.target.closest('[data-l]'); if (l) { labels[i] = l.dataset.l; drawCards(); }
+  });
+  q('#m1New').onclick = () => { Player.stop(); newSet(); };
+  function train() {
+    const X = mels.map(moodFeat), idx = labels.map((l, i) => l ? i : -1).filter(i => i >= 0);
+    const mu = [0, 1, 2].map(k => idx.reduce((s, i) => s + X[i][k], 0) / idx.length);
+    const sd = [0, 1, 2].map(k => Math.sqrt(idx.reduce((s, i) => s + (X[i][k] - mu[k]) ** 2, 0) / idx.length) || 1);
+    const cen = {};
+    ['A', 'B'].forEach(c => { const ii = idx.filter(i => labels[i] === c); cen[c] = [0, 1, 2].map(k => ii.reduce((s, i) => s + X[i][k], 0) / ii.length); });
+    model = { mu, sd, cen, X, idx };
+  }
+  function predict(t) {
+    const f = moodFeat(t), z = v => v.map((x, k) => (x - model.mu[k]) / model.sd[k]);
+    const zf = z(f), d = {};
+    ['A', 'B'].forEach(c => { const zc = z(model.cen[c]); d[c] = Math.sqrt(zf.reduce((s, x, k) => s + (x - zc[k]) ** 2, 0)); });
+    const pA = Math.exp(-d.A) / (Math.exp(-d.A) + Math.exp(-d.B));
+    return { cls: pA >= .5 ? 'A' : 'B', pA, f };
+  }
+  function drawModel() {
+    const p = Plot(q('#m1Cv'), 640, 380, { xr: [50, 180], yr: [54, 82], xl: '빠르기 (BPM) →', yl: '음높이 (낮음 → 높음)', yticks: [55, 60, 64, 67, 72, 76, 79], yfmt: v => noteName(v) });
+    p.axes();
+    const col = { A: '#0a8fd8', B: '#f59e0b' };
+    model.idx.forEach(i => p.dot(model.X[i][0], model.X[i][1], col[labels[i]], 8));
+    tests.forEach((t, k) => { const pr = predict(t); p.dot(pr.f[0], pr.f[1], '#fff', 7, col[pr.cls]); p.g.fillStyle = col[pr.cls]; p.g.font = 'bold 11px ' + FF; p.g.textAlign = 'center'; p.g.textBaseline = 'middle'; p.g.fillText('?', p.X(pr.f[0]), p.Y(pr.f[1])); });
+    ['A', 'B'].forEach(c => {
+      const [x, y] = model.cen[c], X = p.X(x), Y = p.Y(y), g = p.g;
+      g.strokeStyle = col[c]; g.lineWidth = 5; g.beginPath(); g.moveTo(X - 13, Y); g.lineTo(X + 13, Y); g.moveTo(X, Y - 13); g.lineTo(X, Y + 13); g.stroke(); g.lineWidth = 1;
+      g.fillStyle = col[c]; g.font = 'bold 13px ' + FF; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText(set[c] + ' 평균', X + 10, Y - 8);
+    });
+    q('#m1Avg').innerHTML = `<table class="tbl"><thead><tr><th>특징</th><th>${set.A}</th><th>${set.B}</th></tr></thead><tbody>${MF.map((m, k) => `<tr><td>${m[0]}</td><td>${m[1](model.cen.A[k])}</td><td>${m[1](model.cen.B[k])}</td></tr>`).join('')}</tbody></table>
+      <p class="muted" style="margin-top:8px">● 파랑 = ${esc(set.A)} · ● 주황 = ${esc(set.B)} · ? = 시험 멜로디</p>`;
+  }
+  function newTests() { if (!model) { toast("먼저 🧠 AI 학습시키기를 해 주세요"); return; }
+    tests = ['A', 'B', 'M', pick(['A', 'B'])].map(genMood); agree = tests.map(() => null);
+    drawTests(); drawModel();
+  }
+  function drawTests() {
+    q('#m1Test').innerHTML = tests.map((t, i) => {
+      const pr = predict(t), conf = Math.round(Math.max(pr.pA, 1 - pr.pA) * 100);
+      return `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)" data-t="${i}">
+        <button type="button" class="btn sm" data-tp="${i}">▶ 문제 ${i + 1}</button>
+        <span class="grow"><b>${set[pr.cls]}</b> <span class="muted">(${conf}% 확신)</span></span>
+        <span class="muted">내 생각</span><button type="button" class="btn sm ${agree[i] === 1 ? 'pri' : ''}" data-ag="1">👍</button><button type="button" class="btn sm ${agree[i] === 0 ? 'pri' : ''}" data-ag="0">👎</button></div>`;
+    }).join('');
+    const n = agree.filter(a => a != null).length, y = agree.filter(a => a === 1).length;
+    q('#m1Agree').textContent = n ? `AI가 내 느낌과 ${y} / ${n} 같았어요` : '들어 보고 AI 판단에 동의하는지 눌러 보세요';
+    if (n >= 3) ctx.step(2);
+  }
+  q('#m1Test').addEventListener('click', e => {
+    const tp = e.target.closest('[data-tp]'); if (tp) { const t = tests[+tp.dataset.tp]; Player.play(t.notes, { bpm: t.bpm }); return; }
+    const ag = e.target.closest('[data-ag]'); if (ag) { agree[+ag.closest('[data-t]').dataset.t] = +ag.dataset.ag; drawTests(); }
+  });
+  q('#m1NewTest').onclick = newTests;
+  q('#m1Train').onclick = () => {
+    Player.stop(); train(); q('#m1Lab').hidden = false; q('#m1Comp').hidden = false; ctx.step(1);
+    newTests(); q('#m1Lab').scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('🧠 학습 완료! AI가 기분별 평균 특징을 기억했어요');
+  };
+  q('#m1Guess').onclick = () => {
+    const notes = comp.notes.filter(n => n);
+    if (notes.filter(n => n.m != null).length < 3) { toast('음을 3개 이상 넣어 주세요 🎹'); return; }
+    const t = { notes, bpm: bpm() }, pr = predict(t), conf = Math.round(Math.max(pr.pA, 1 - pr.pA) * 100);
+    const why = MF.map((m, k) => {
+      const dA = Math.abs(pr.f[k] - model.cen.A[k]) / model.sd[k], dB = Math.abs(pr.f[k] - model.cen.B[k]) / model.sd[k];
+      return `<div class="bar"><span>${m[0]}</span><span class="muted">내 곡 ${m[1](pr.f[k])}</span><b style="color:${dA < dB ? '#0a8fd8' : '#e8890c'}">${dA < dB ? set.A.split(' ')[0] : set.B.split(' ')[0]} 쪽</b></div>`;
+    }).join('');
+    q('#m1Res').innerHTML = `<div class="note"><div class="big">${set[pr.cls]}</div><p style="margin:4px 0 10px">AI는 이 곡이 <b>${set[pr.cls]}</b> 느낌이라고 ${conf}% 확신해요.</p><div class="bars">${why}</div>
+      <p class="muted" style="margin-top:8px">빠르기를 바꾸거나 음을 바꿔서 AI의 판단이 바뀌는지 실험해 보세요!</p></div>`;
+    ctx.step(3); ctx.done();
+  };
+  ctx.examples(MOOD_SETS.map(s => s.name), i => { set = MOOD_SETS[i]; newSet(); });
+  return () => comp.destroy();
+}
+
+/* ═════════ 지도학습 중: 그림 분류기 ═════════ */
+const DRAW_SETS = [
+  { name: '⭕ 🔺 ✖️ 모양', cls: ['⭕ 동그라미', '🔺 세모', '✖️ 엑스'], auto: true },
+  { name: '☀️ 🌙 ⭐ 하늘', cls: ['☀️ 해', '🌙 달', '⭐ 별'] },
+  { name: '😀 😢 표정', cls: ['😀 웃는 얼굴', '😢 우는 얼굴'] },
+  { name: '1️⃣ 2️⃣ 3️⃣ 숫자', cls: ['1', '2', '3'] }
+];
+const CCOL = ['#0a8fd8', '#f59e0b', '#e5484d'];
+function mountSup2(ctx) {
+  const { body, q } = ctx;
+  let names = [], samples = [], model = null, last = null, drawing = false, lx = 0, ly = 0, dirty = false;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>✏️ 그림판</h3>
+      <div class="row" style="align-items:flex-start;gap:14px">
+        <div style="flex:0 0 auto;width:min(100%,300px)"><canvas id="d2Pad" class="cv" style="border:2px dashed #c9d3de;cursor:crosshair" aria-label="그림 그리는 곳"></canvas>
+          <div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="d2Clear">🧽 지우기</button><span class="muted">마우스나 손가락으로 크게 그려요</span></div></div>
+        <div class="grow" style="min-width:200px">
+          <p class="muted" style="margin:0 0 6px">그린 그림을 어느 반에 넣을까요?</p>
+          <div id="d2Add" class="bars"></div>
+          <div id="d2Pred" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>🗂️ 학습 데이터</h3><div id="d2Classes"></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="d2Auto" hidden>✨ 예시 그림 자동으로 넣기</button><button type="button" class="btn sm" id="d2Reset">🗑️ 데이터 모두 지우기</button></div></div>
+      <div class="box"><h3>🧠 학습</h3><p class="muted" id="d2Status">반마다 그림을 3장 이상 넣으면 학습할 수 있어요.</p><button type="button" class="btn pri" id="d2Train" disabled>🧠 학습하기</button></div>
+    </div>
+  </div>
+  <div class="note end">💡 <b>AI가 보는 그림</b>: AI는 그림을 28×28 칸의 숫자로 바꾸고, 크기·위치를 가운데로 맞춘 뒤 비교해요. 결과 아래의 <b>"가장 닮은 그림"</b>이 AI가 판단한 근거예요.</div>`;
+  const pad = q('#d2Pad'); pad.width = pad.height = 280;
+  const pg = pad.getContext('2d');
+  const clearPad = () => { pg.fillStyle = '#fff'; pg.fillRect(0, 0, 280, 280); dirty = false; q('#d2Pred').innerHTML = ''; };
+  clearPad();
+  const pos = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 280 / r.height]; };
+  pad.addEventListener('pointerdown', e => { drawing = true; pad.setPointerCapture(e.pointerId); [lx, ly] = pos(e); pg.fillStyle = '#111'; pg.beginPath(); pg.arc(lx, ly, 8, 0, Math.PI * 2); pg.fill(); dirty = true; });
+  pad.addEventListener('pointermove', e => { if (!drawing) return; const [x, y] = pos(e); pg.strokeStyle = '#111'; pg.lineWidth = 16; pg.lineCap = 'round'; pg.lineJoin = 'round'; pg.beginPath(); pg.moveTo(lx, ly); pg.lineTo(x, y); pg.stroke(); lx = x; ly = y; });
+  const up = () => { if (!drawing) return; drawing = false; if (model) predictNow(); };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+  q('#d2Clear').onclick = clearPad;
+  function prep(src) {
+    const S = src.width, d = src.getContext('2d').getImageData(0, 0, S, S).data;
+    let x0 = S, y0 = S, x1 = -1, y1 = -1;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4] < 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    const s = Math.max(x1 - x0, y1 - y0) + 16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const t = document.createElement('canvas'); t.width = t.height = 28; const tg = t.getContext('2d');
+    tg.fillStyle = '#fff'; tg.fillRect(0, 0, 28, 28);
+    const big = document.createElement('canvas'); big.width = big.height = Math.ceil(s); const bg = big.getContext('2d');
+    bg.fillStyle = '#fff'; bg.fillRect(0, 0, big.width, big.height); bg.drawImage(src, -(cx - s / 2), -(cy - s / 2));
+    tg.imageSmoothingEnabled = true; tg.drawImage(big, 0, 0, big.width, big.height, 3, 3, 22, 22);
+    const td = tg.getImageData(0, 0, 28, 28).data, v = new Float32Array(784), b = new Float32Array(784);
+    for (let i = 0; i < 784; i++) v[i] = 1 - td[i * 4] / 255;
+    for (let y = 0; y < 28; y++) for (let x = 0; x < 28; x++) { let s2 = 0, w = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X > 27 || Y > 27) continue; const k = dx || dy ? 1 : 2; s2 += v[Y * 28 + X] * k; w += k; } b[y * 28 + x] = s2 / w; }
+    let n = 0; for (let i = 0; i < 784; i++) n += b[i] * b[i]; n = Math.sqrt(n) || 1; for (let i = 0; i < 784; i++) b[i] /= n;
+    return { v: b, thumb: t };
+  }
+  function addSample(c, src) {
+    const p = prep(src); if (!p) { toast('먼저 그림을 그려 주세요 ✏️'); return false; }
+    samples.push({ c, v: p.v, thumb: p.thumb }); if (model) { q('#d2Status').innerHTML = '<span class="bad">새 그림이 추가됐어요.</span> 다시 학습하기를 눌러 주세요.'; }
+    drawClasses(); return true;
+  }
+  function drawClasses() {
+    q('#d2Add').innerHTML = names.map((n, c) => `<button type="button" class="btn" style="border-color:${CCOL[c]};text-align:left" data-add="${c}">＋ <b>${esc(n)}</b> 반에 넣기</button>`).join('');
+    q('#d2Classes').innerHTML = names.map((n, c) => { const ss = samples.filter(s => s.c === c); return `<div style="margin-bottom:10px">
+      <div class="row" style="margin-bottom:4px"><span style="width:12px;height:12px;border-radius:50%;background:${CCOL[c]}"></span><input class="inp" data-name="${c}" value="${esc(n)}" style="flex:1" aria-label="반 이름"><span class="pill">${ss.length}장</span></div>
+      <div class="thumbs" data-th="${c}"></div></div>`; }).join('');
+    names.forEach((n, c) => { const box = q(`[data-th="${c}"]`); samples.filter(s => s.c === c).slice(-14).forEach(s => { const cv = document.createElement('canvas'); cv.width = cv.height = 28; cv.getContext('2d').drawImage(s.thumb, 0, 0); box.appendChild(cv); }); });
+    const ok = names.every((n, c) => samples.filter(s => s.c === c).length >= 3);
+    q('#d2Train').disabled = !ok;
+    if (names.every((n, c) => samples.filter(s => s.c === c).length >= 5)) ctx.step(0);
+  }
+  q('#d2Add').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b && addSample(+b.dataset.add, pad)) { toast(names[+b.dataset.add] + ' 반에 넣었어요'); clearPad(); if (model) ctx.step(3); } });
+  q('#d2Classes').addEventListener('input', e => { const i = e.target.closest('[data-name]'); if (i) { names[+i.dataset.name] = i.value || '이름 없음'; q('#d2Add').innerHTML = names.map((n, c) => `<button type="button" class="btn" style="border-color:${CCOL[c]};text-align:left" data-add="${c}">＋ <b>${esc(n)}</b> 반에 넣기</button>`).join(''); } });
+  q('#d2Train').onclick = () => {
+    model = samples.map(s => ({ ...s }));
+    q('#d2Status').innerHTML = `<span class="ok">✓ 학습 완료!</span> AI가 그림 ${model.length}장을 기억했어요. 이제 그림판에 새 그림을 그려 보세요.`;
+    ctx.step(1); toast('🧠 학습 완료! 새 그림을 그려 보세요'); clearPad();
+  };
+  function predictNow() {
+    const p = prep(pad); if (!p) return;
+    const sims = model.map(s => { let d = 0; for (let i = 0; i < 784; i++) d += s.v[i] * p.v[i]; return { s, d }; }).sort((a, b) => b.d - a.d);
+    const k = Math.min(5, sims.length), top = sims.slice(0, k), score = names.map(() => 0);
+    top.forEach(t => score[t.s.c] += Math.max(0, t.d) ** 2);
+    const tot = score.reduce((a, b) => a + b, 0) || 1, best = score.indexOf(Math.max(...score));
+    q('#d2Pred').innerHTML = `<div class="note"><div class="muted">AI의 판단</div><div class="big" style="color:${CCOL[best]}">${esc(names[best])}</div>
+      <div class="bars" style="margin:8px 0">${names.map((n, c) => `<div class="bar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.round(score[c] / tot * 100)}%;background:${CCOL[c]}"></i></span><b>${Math.round(score[c] / tot * 100)}%</b></div>`).join('')}</div>
+      <div class="muted">가장 닮은 그림 (AI의 근거)</div><div class="thumbs" id="d2Near"></div>
+      <p class="muted" style="margin:6px 0 0">틀렸나요? 위에서 정답 반에 넣고 다시 학습해 보세요.</p></div>`;
+    top.slice(0, 3).forEach(t => { const w = document.createElement('div'); w.style.cssText = 'text-align:center;font-size:11px'; const cv = document.createElement('canvas'); cv.width = cv.height = 28; cv.getContext('2d').drawImage(t.s.thumb, 0, 0); cv.style.borderColor = CCOL[t.s.c]; w.appendChild(cv); w.append(document.createElement('br'), names[t.s.c].replace(/^\S+\s/, '')); q('#d2Near').appendChild(w); });
+    ctx.step(2); ctx.done();
+  }
+  function autoShape(c) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 280; const g = cv.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 280, 280); g.strokeStyle = '#111'; g.lineWidth = rnd(12, 18); g.lineCap = g.lineJoin = 'round';
+    const cx = rnd(110, 170), cy = rnd(110, 170), r = rnd(55, 100), j = () => rnd(-10, 10);
+    g.beginPath();
+    if (c === 0) { const a0 = rnd(0, 6); for (let a = 0; a <= Math.PI * 2 + .3; a += .2) { const rr2 = r * (1 + rnd(-.06, .06)); const x = cx + Math.cos(a + a0) * rr2 * rnd(.9, 1.1), y = cy + Math.sin(a + a0) * rr2; a ? g.lineTo(x, y) : g.moveTo(x, y); } }
+    else if (c === 1) { const p = [[cx + j(), cy - r + j()], [cx - r + j(), cy + r * .8 + j()], [cx + r + j(), cy + r * .8 + j()]]; g.moveTo(...p[0]); g.lineTo(...p[1]); g.lineTo(...p[2]); g.closePath(); }
+    else { g.moveTo(cx - r + j(), cy - r + j()); g.lineTo(cx + r + j(), cy + r + j()); g.moveTo(cx + r + j(), cy - r + j()); g.lineTo(cx - r + j(), cy + r + j()); }
+    g.stroke(); return cv;
+  }
+  q('#d2Auto').onclick = () => { [0, 1, 2].forEach(c => { for (let k = 0; k < 6; k++) addSample(c, autoShape(c)); }); toast('반마다 예시 그림 6장씩 넣었어요'); };
+  q('#d2Reset').onclick = () => { samples = []; model = null; q('#d2Status').textContent = '반마다 그림을 3장 이상 넣으면 학습할 수 있어요.'; drawClasses(); clearPad(); };
+  ctx.examples(DRAW_SETS.map(s => s.name), i => {
+    const s = DRAW_SETS[i]; names = s.cls.slice(); samples = []; model = null;
+    q('#d2Auto').hidden = !s.auto; q('#d2Status').textContent = '반마다 그림을 3장 이상 넣으면 학습할 수 있어요.';
+    clearPad(); drawClasses();
+  });
+}
+
+/* ═════════ 지도학습 상: 데이터로 예측하기 ═════════ */
+const REG_SETS = [
+  { name: '📚 공부 시간 → 점수', xl: '공부 시간 (시간)', yl: '시험 점수 (점)', xu: '시간', yu: '점', q: 6.5, data: [[1, 45], [2, 52], [2.5, 55], [3, 61], [4, 66], [4.5, 70], [5, 72], [6, 80], [7, 84], [8, 90]] },
+  { name: '🍦 기온 → 아이스크림', xl: '기온 (℃)', yl: '아이스크림 판매량 (개)', xu: '℃', yu: '개', q: 31, data: [[15, 40], [18, 62], [20, 85], [22, 96], [25, 130], [27, 150], [29, 175], [30, 180], [32, 210], [34, 232]] },
+  { name: '👟 키 → 신발 크기', xl: '키 (cm)', yl: '신발 크기 (mm)', xu: 'cm', yu: 'mm', q: 152, data: [[125, 195], [130, 200], [134, 210], [138, 215], [142, 220], [147, 230], [150, 235], [155, 240], [160, 245], [165, 255]] },
+  { name: '✏️ 직접 입력', xl: 'X (원인)', yl: 'Y (결과)', xu: '', yu: '', q: 6, data: [[1, 3], [2, 5], [3, 6], [4, 9], [5, 10]] }
+];
+function mountSup3(ctx) {
+  const { body, q } = ctx;
+  let set, data = [], m = 0, b = 0, plot = null, drag = -1, anim = 0, loss = [], aiDone = false, predX = null;
+  const W = 640, H = 420;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>📈 점 그래프와 예측선</h3><canvas class="cv" id="r3Cv" aria-label="데이터와 예측선 그래프"></canvas>
+      <p class="muted" style="margin:6px 0 0">● 동그란 손잡이 두 개를 위아래로 끌어서 선을 움직여요. 빨간 점선은 각 점의 <b>오차</b>예요.</p></div>
+    <div class="side">
+      <div class="box"><h3>🎯 오차 줄이기</h3><div class="row"><div><div class="muted">평균 오차</div><div class="big" id="r3Err">-</div></div><span class="grow"></span><div style="text-align:right"><div class="muted">예측 식</div><b id="r3Eq"></b></div></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="r3AI">🤖 AI가 경사하강법으로 학습하기</button><button type="button" class="btn sm" id="r3Reset">↺ 선 처음으로</button></div>
+        <canvas class="cv" id="r3Loss" style="margin-top:10px" aria-label="학습 오차 그래프"></canvas><p class="muted" id="r3Step" style="margin:4px 0 0"></p></div>
+      <div class="box"><h3>🔮 예측하기</h3><div class="row"><input type="number" class="inp" id="r3X" style="width:110px" step="any"><span id="r3XU"></span><button type="button" class="btn pri" id="r3Go">예측</button></div><div id="r3Out" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+  <div class="box end"><div class="row"><h3 class="grow" style="margin:0">🗒️ 데이터 표</h3><button type="button" class="btn sm" id="r3Add">＋ 줄 추가</button></div>
+    <div class="row" style="margin:8px 0"><label class="row muted">X 이름 <input class="inp" id="r3XL"></label><label class="row muted">Y 이름 <input class="inp" id="r3YL"></label></div>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th id="r3HX">X</th><th id="r3HY">Y</th><th></th></tr></thead><tbody id="r3Rows"></tbody></table></div></div>`;
+  const vals = () => data.filter(d => isFinite(d[0]) && isFinite(d[1]));
+  function makePlot() {
+    const v = vals(); if (v.length < 2) { plot = null; return; }
+    const xs = v.map(d => d[0]).concat(predX != null ? [predX] : []), ys = v.map(d => d[1]);
+    plot = Plot(q('#r3Cv'), W, H, { xr: niceRange(xs, .08), yr: niceRange(ys.concat(predX != null ? [m * predX + b] : []), .12), xl: set.xl, yl: set.yl });
+  }
+  const hx = () => [plot.o.xr[0] + (plot.o.xr[1] - plot.o.xr[0]) * .1, plot.o.xr[0] + (plot.o.xr[1] - plot.o.xr[0]) * .9];
+  const err = () => { const v = vals(); return v.reduce((s, d) => s + Math.abs(d[1] - (m * d[0] + b)), 0) / v.length; };
+  function draw() {
+    if (!plot) return; const g = plot.g; plot.axes();
+    const v = vals();
+    g.setLineDash([4, 4]); g.strokeStyle = '#ef5b5b';
+    v.forEach(d => { g.beginPath(); g.moveTo(plot.X(d[0]), plot.Y(d[1])); g.lineTo(plot.X(d[0]), plot.Y(m * d[0] + b)); g.stroke(); });
+    g.setLineDash([]);
+    g.save(); g.beginPath(); g.rect(plot.L, plot.T, plot.pw, plot.ph); g.clip();
+    g.strokeStyle = aiDone ? '#7c3aed' : '#0a7fc4'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(plot.X(plot.o.xr[0]), plot.Y(m * plot.o.xr[0] + b)); g.lineTo(plot.X(plot.o.xr[1]), plot.Y(m * plot.o.xr[1] + b)); g.stroke(); g.lineWidth = 1;
+    g.restore();
+    v.forEach(d => plot.dot(d[0], d[1], '#1d2433', 6));
+    hx().forEach(x => { const X = plot.X(x), Y = plot.Y(m * x + b); g.beginPath(); g.arc(X, Y, 11, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#0a7fc4'; g.lineWidth = 3; g.stroke(); g.lineWidth = 1; g.fillStyle = '#0a7fc4'; g.font = 'bold 12px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('↕', X, Y); });
+    if (predX != null) { const py = m * predX + b, X = plot.X(predX), Y = plot.Y(py); g.setLineDash([3, 3]); g.strokeStyle = '#7c3aed'; g.beginPath(); g.moveTo(X, plot.T + plot.ph); g.lineTo(X, Y); g.lineTo(plot.L, Y); g.stroke(); g.setLineDash([]); plot.dot(predX, py, '#7c3aed', 9); g.fillStyle = '#7c3aed'; g.font = 'bold 13px ' + FF; g.textAlign = 'left'; g.textBaseline = 'bottom'; g.fillText('예측 ' + fmt(py) + set.yu, X + 10, Y - 6); }
+    q('#r3Err').textContent = fmt(err()) + (set.yu ? ' ' + set.yu : '');
+    q('#r3Eq').textContent = `Y ≈ ${fmt(m)} × X ${b >= 0 ? '+' : '−'} ${fmt(Math.abs(b))}`;
+  }
+  function drawLoss() {
+    const cv = q('#r3Loss'), g = setupCanvas(cv, 360, 110); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 360, 110);
+    if (loss.length < 2) { g.fillStyle = '#98a2b3'; g.font = '12px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AI가 학습하면 오차가 줄어드는 그래프가 나와요', 180, 55); return; }
+    const mx = Math.max(...loss), n = loss.length;
+    g.strokeStyle = '#7c3aed'; g.lineWidth = 2.5; g.beginPath(); loss.forEach((l, i) => { const x = 10 + i / (n - 1) * 340, y = 100 - l / mx * 85; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#667085'; g.font = '11px ' + FF; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('오차 ↓', 12, 6); g.textAlign = 'right'; g.fillText('학습 횟수 →', 350, 6);
+  }
+  function resetLine() { const v = vals(); const my = v.reduce((s, d) => s + d[1], 0) / v.length; m = 0; b = my; aiDone = false; loss = []; q('#r3Step').textContent = ''; drawLoss(); }
+  function rows() {
+    q('#r3Rows').innerHTML = data.map((d, i) => `<tr data-i="${i}"><td>${i + 1}</td><td><input type="number" step="any" data-k="0" value="${d[0]}"></td><td><input type="number" step="any" data-k="1" value="${d[1]}"></td><td><button type="button" class="btn sm" data-del aria-label="줄 지우기">✕</button></td></tr>`).join('');
+    q('#r3HX').textContent = set.xl; q('#r3HY').textContent = set.yl;
+  }
+  q('#r3Rows').addEventListener('input', e => { const inp = e.target.closest('[data-k]'); if (!inp) return; data[+inp.closest('tr').dataset.i][+inp.dataset.k] = parseFloat(inp.value); makePlot(); draw(); });
+  q('#r3Rows').addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; if (data.length <= 2) { toast('점이 2개 이상 있어야 해요'); return; } data.splice(+e.target.closest('tr').dataset.i, 1); rows(); makePlot(); draw(); });
+  q('#r3Add').onclick = () => { const v = vals(), l = v[v.length - 1] || [0, 0]; data.push([+(l[0] + 1).toFixed(2), l[1]]); rows(); makePlot(); draw(); };
+  q('#r3XL').oninput = e => { set.xl = e.target.value; makePlot(); draw(); q('#r3HX').textContent = set.xl; };
+  q('#r3YL').oninput = e => { set.yl = e.target.value; makePlot(); draw(); q('#r3HY').textContent = set.yl; };
+  const cv = q('#r3Cv');
+  cv.addEventListener('pointerdown', e => { if (!plot) return; const [x, y] = ptr(cv, e, W, H); hx().forEach((h, i) => { if (Math.hypot(plot.X(h) - x, plot.Y(m * h + b) - y) < 22) drag = i; }); if (drag >= 0) { cv.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); } });
+  cv.addEventListener('pointermove', e => {
+    if (!plot) return; const [x, y] = ptr(cv, e, W, H);
+    if (drag < 0) { cv.style.cursor = hx().some(h => Math.hypot(plot.X(h) - x, plot.Y(m * h + b) - y) < 22) ? 'ns-resize' : 'default'; return; }
+    const [h1, h2] = hx(), y1 = drag === 0 ? plot.iY(y) : m * h1 + b, y2 = drag === 1 ? plot.iY(y) : m * h2 + b;
+    m = (y2 - y1) / (h2 - h1); b = y1 - m * h1; aiDone = false; draw();
+  });
+  const endDrag = () => { if (drag >= 0) { drag = -1; ctx.step(1); } };
+  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+  q('#r3Reset').onclick = () => { cancelAnimationFrame(anim); resetLine(); draw(); };
+  q('#r3AI').onclick = () => {
+    cancelAnimationFrame(anim);
+    const v = vals(), [x0, x1] = plot.o.xr, [y0, y1] = plot.o.yr, sx = x1 - x0, sy = y1 - y0;
+    let w = m * sx / sy, c = (b + m * x0 - y0) / sy, step = 0; loss = [];
+    const pts = v.map(d => [(d[0] - x0) / sx, (d[1] - y0) / sy]);
+    const tick = () => {
+      for (let k = 0; k < 3; k++) {
+        let gw = 0, gc = 0, L = 0; pts.forEach(([x, y]) => { const e = w * x + c - y; gw += e * x; gc += e; L += e * e; });
+        gw /= pts.length; gc /= pts.length; w -= .9 * gw; c -= .9 * gc; step++; loss.push(L / pts.length);
+      }
+      m = w * sy / sx; b = c * sy + y0 - m * x0; draw(); drawLoss();
+      q('#r3Step').textContent = `학습 ${step}번째: 선을 오차가 줄어드는 방향으로 조금씩 옮기는 중…`;
+      if (step < 600 && (loss.length < 6 || Math.abs(loss[loss.length - 6] - loss[loss.length - 1]) > 1e-7)) anim = requestAnimationFrame(tick);
+      else { aiDone = true; draw(); q('#r3Step').textContent = `✓ 학습 ${step}번 만에 오차가 가장 작은 선을 찾았어요!`; ctx.step(2); }
+    };
+    tick();
+  };
+  q('#r3Go').onclick = () => {
+    const x = parseFloat(q('#r3X').value); if (!isFinite(x)) { toast('숫자를 넣어 주세요'); return; }
+    predX = x; makePlot(); draw();
+    const v = vals(), lo = Math.min(...v.map(d => d[0])), hi = Math.max(...v.map(d => d[0]));
+    q('#r3Out').innerHTML = `<div class="note"><b>${fmt(x)}${set.xu}</b> 일 때 예측값은 <span class="big">${fmt(m * x + b)}${set.yu}</span>${x < lo || x > hi ? '<p class="muted" style="margin:6px 0 0">⚠️ 데이터 범위 밖이라 예측이 틀릴 가능성이 커요.</p>' : ''}</div>`;
+    ctx.step(3); if (aiDone) ctx.done(); else toast('AI 학습까지 해 보면 실습 완료!');
+  };
+  ctx.examples(REG_SETS.map(s => s.name), i => {
+    cancelAnimationFrame(anim); set = { ...REG_SETS[i] }; data = set.data.map(d => d.slice()); predX = null;
+    q('#r3XL').value = set.xl; q('#r3YL').value = set.yl; q('#r3X').value = set.q; q('#r3XU').textContent = set.xu; q('#r3Out').innerHTML = '';
+    rows(); makePlot(); resetLine(); makePlot(); draw(); ctx.step(0);
+  });
+  return () => cancelAnimationFrame(anim);
+}
+
+/* ═════════ 비지도학습 하: 색깔 줄이기 포스터 ═════════ */
+function paintScene(kind, g, W, H) {
+  if (kind === 0) {   // 노을 바다
+    let gr = g.createLinearGradient(0, 0, 0, H * .6); gr.addColorStop(0, '#2b1055'); gr.addColorStop(.55, '#d53a9d'); gr.addColorStop(1, '#ffb347');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H * .6);
+    const sun = g.createRadialGradient(W * .68, H * .55, 5, W * .68, H * .55, 70); sun.addColorStop(0, '#fff3b0'); sun.addColorStop(.5, '#ffd166'); sun.addColorStop(1, 'rgba(255,209,102,0)');
+    g.fillStyle = sun; g.beginPath(); g.arc(W * .68, H * .55, 70, 0, 7); g.fill();
+    gr = g.createLinearGradient(0, H * .6, 0, H); gr.addColorStop(0, '#1b3b6f'); gr.addColorStop(1, '#081a33'); g.fillStyle = gr; g.fillRect(0, H * .6, W, H * .4);
+    for (let i = 0; i < 18; i++) { g.fillStyle = `rgba(255,${180 + rndi(0, 60)},120,${rnd(.25, .6)})`; const w2 = rnd(20, 70) * (1 - i / 22); g.fillRect(W * .68 - w2 / 2 + rnd(-8, 8), H * .62 + i * 5.5, w2, 2.5); }
+    g.fillStyle = '#1a1033'; g.beginPath(); g.moveTo(0, H * .6); g.lineTo(40, H * .48); g.lineTo(90, H * .53); g.lineTo(150, H * .44); g.lineTo(210, H * .6); g.fill();
+  } else if (kind === 1) {   // 꽃밭
+    let gr = g.createLinearGradient(0, 0, 0, H * .45); gr.addColorStop(0, '#5ab8f5'); gr.addColorStop(1, '#d8f1ff'); g.fillStyle = gr; g.fillRect(0, 0, W, H * .45);
+    gr = g.createLinearGradient(0, H * .35, 0, H); gr.addColorStop(0, '#7bc96f'); gr.addColorStop(1, '#2f7d32'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, H * .45); g.quadraticCurveTo(W * .3, H * .32, W * .6, H * .42); g.quadraticCurveTo(W * .85, H * .5, W, H * .4); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    const cols = ['#ff4d6d', '#ffd60a', '#ff8fab', '#9d4edd', '#ffffff', '#ff7b00'];
+    for (let i = 0; i < 70; i++) { const x = rnd(0, W), y = rnd(H * .45, H), s = 3 + (y / H) * 9, c = pick(cols); for (let k = 0; k < 5; k++) { const a = k * 1.256; g.fillStyle = c; g.beginPath(); g.arc(x + Math.cos(a) * s, y + Math.sin(a) * s, s * .75, 0, 7); g.fill(); } g.fillStyle = '#ffcc00'; g.beginPath(); g.arc(x, y, s * .55, 0, 7); g.fill(); }
+  } else {   // 풍선
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a8dde'); gr.addColorStop(1, '#bfe6ff'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.85)'; [[60, 60], [250, 40], [300, 200]].forEach(([x, y]) => { for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + k * 18, y + (k % 2) * -8, 18, 0, 7); g.fill(); } });
+    const cols = ['#ef4444', '#f59e0b', '#22c55e', '#a855f7', '#ec4899', '#eab308', '#06b6d4'];
+    for (let i = 0; i < 9; i++) {
+      const x = rnd(30, W - 30), y = rnd(40, H - 60), r = rnd(18, 30), c = cols[i % cols.length];
+      g.strokeStyle = 'rgba(60,60,60,.5)'; g.beginPath(); g.moveTo(x, y + r * 1.2); g.quadraticCurveTo(x + 10, y + r * 2, x, y + r * 3); g.stroke();
+      const rg = g.createRadialGradient(x - r * .35, y - r * .4, 2, x, y, r * 1.3); rg.addColorStop(0, '#fff'); rg.addColorStop(.25, c); rg.addColorStop(1, c);
+      g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, r, r * 1.2, 0, 0, 7); g.fill();
+    }
+  }
+}
+function rgb2hl(r, g, b) {
+  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0;
+  if (mx !== mn) { const d = mx - mn; h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [h, l];
+}
+function mountUns1(ctx) {
+  const { body, q } = ctx;
+  const W = 360, H = 270;
+  let src = document.createElement('canvas'); src.width = W; src.height = H;
+  let K = 5, px = 1, cents = [], anim = 0, running = false;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>🖼️ 원래 그림 → AI가 색을 묶은 포스터</h3>
+      <div class="row" style="gap:10px;align-items:flex-start">
+        <div class="grow" style="min-width:220px"><canvas class="cv" id="c1Src" aria-label="원래 그림"></canvas><p class="muted" style="text-align:center;margin:4px 0 0">원래 그림</p></div>
+        <div class="grow" style="min-width:220px"><canvas class="cv" id="c1Out" aria-label="색을 줄인 포스터"></canvas><p class="muted" style="text-align:center;margin:4px 0 0" id="c1OutCap">K개 색 포스터</p></div>
+      </div>
+      <div class="row" style="margin-top:10px"><label class="btn sm" style="cursor:pointer">📷 내 사진 올리기<input type="file" accept="image/*" id="c1File" hidden></label><span class="muted">사진은 이 브라우저 안에서만 쓰여요</span><span class="grow"></span><button type="button" class="btn sm" id="c1Save">💾 포스터 저장</button></div>
+    </div>
+    <div class="side">
+      <div class="box"><h3>⚙️ 설정</h3>
+        <label class="sl"><span>K (몇 가지 색으로 묶을까?) <b id="c1KV">5</b></span><input type="range" id="c1K" min="2" max="10" value="5"></label>
+        <div class="row" style="margin:10px 0"><span class="muted">모자이크</span><div class="seg" id="c1Px">${[[1, '없음'], [4, '작게'], [8, '크게']].map(([v, t]) => `<button type="button" data-px="${v}" class="${v === 1 ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+        <button type="button" class="btn pri" id="c1Run">▶ AI가 색 묶기 시작</button><p class="muted" id="c1Status" style="margin:8px 0 0"></p></div>
+      <div class="box"><h3>🎨 AI가 찾은 대표 색</h3><div class="swatches" id="c1Sw"></div></div>
+    </div>
+  </div>
+  <div class="box end"><h3>🌈 색 공간 지도: 픽셀들이 어떻게 묶였을까?</h3><canvas class="cv" id="c1Map" aria-label="색 공간 지도"></canvas>
+    <p class="muted" style="margin:6px 0 0">점 하나가 그림의 픽셀 하나예요. 가로는 색상(빨강→노랑→초록→파랑→보라), 세로는 밝기예요. 큰 동그라미가 묶음의 <b>중심(대표 색)</b>이고, 같은 묶음의 점은 같은 색으로 칠해져요.</p></div>`;
+  const sg = src.getContext('2d', { willReadFrequently: true });
+  function showSrc() { const g = setupCanvas(q('#c1Src'), W, H); g.drawImage(src, 0, 0, W, H); }
+  let pix = null, sample = [];
+  function readPix() {
+    const w = Math.round(W / px), h = Math.round(H / px), t = document.createElement('canvas'); t.width = w; t.height = h;
+    const tg = t.getContext('2d', { willReadFrequently: true }); tg.imageSmoothingEnabled = true; tg.drawImage(src, 0, 0, w, h);
+    pix = { w, h, d: tg.getImageData(0, 0, w, h).data };
+    sample = []; const n = w * h, step = Math.max(1, Math.floor(n / 2500));
+    for (let i = 0; i < n; i += step) sample.push([pix.d[i * 4], pix.d[i * 4 + 1], pix.d[i * 4 + 2]]);
+  }
+  const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const near = c => { let bi = 0, bd = Infinity; cents.forEach((m, i) => { const d = d2(c, m); if (d < bd) { bd = d; bi = i; } }); return bi; };
+  function initCents() {
+    cents = [sample[Math.floor(Math.random() * sample.length)].slice()];
+    while (cents.length < K) {
+      const ds = sample.map(s => Math.min(...cents.map(c => d2(s, c)))), tot = ds.reduce((a, b) => a + b, 0) || 1;
+      let r = Math.random() * tot, i = 0; while (i < ds.length - 1 && (r -= ds[i]) > 0) i++;
+      cents.push(sample[i].slice());
+    }
+  }
+  function stepK() {
+    const sum = cents.map(() => [0, 0, 0, 0]);
+    sample.forEach(s => { const k = near(s), t = sum[k]; t[0] += s[0]; t[1] += s[1]; t[2] += s[2]; t[3]++; });
+    let moved = 0;
+    cents = cents.map((c, k) => { const t = sum[k]; if (!t[3]) return c; const n = [t[0] / t[3], t[1] / t[3], t[2] / t[3]]; moved += Math.sqrt(d2(n, c)); return n; });
+    return moved;
+  }
+  function render() {
+    const { w, h, d } = pix, t = document.createElement('canvas'); t.width = w; t.height = h;
+    const tg = t.getContext('2d'), img = tg.createImageData(w, h), cnt = cents.map(() => 0);
+    for (let i = 0; i < w * h; i++) { const c = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], k = near(c), m = cents[k]; cnt[k]++; img.data[i * 4] = m[0]; img.data[i * 4 + 1] = m[1]; img.data[i * 4 + 2] = m[2]; img.data[i * 4 + 3] = 255; }
+    tg.putImageData(img, 0, 0);
+    const g = setupCanvas(q('#c1Out'), W, H); g.imageSmoothingEnabled = px === 1; g.drawImage(t, 0, 0, W, H);
+    const hex = m => '#' + m.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const order = cents.map((m, k) => k).sort((a, b) => cnt[b] - cnt[a]);
+    q('#c1Sw').innerHTML = order.map(k => `<div class="sw"><i style="background:${hex(cents[k])}"></i>${Math.round(cnt[k] / (w * h) * 100)}%</div>`).join('');
+    q('#c1OutCap').textContent = K + '가지 색 포스터';
+    drawMap();
+  }
+  function drawMap() {
+    const MW = 760, MH = 230, g = setupCanvas(q('#c1Map'), MW, MH); g.fillStyle = '#fff'; g.fillRect(0, 0, MW, MH);
+    const X = h => 30 + h / 360 * (MW - 50), Y = l => MH - 22 - l * (MH - 40);
+    for (let hh = 0; hh <= 360; hh += 60) { g.fillStyle = `hsl(${hh},80%,50%)`; g.fillRect(X(hh) - 1, MH - 14, 3, 8); }
+    g.fillStyle = '#98a2b3'; g.font = '11px ' + FF; g.fillText('밝음', 2, 22); g.fillText('어둠', 2, MH - 24);
+    const hex = m => `rgb(${m.map(Math.round).join(',')})`;
+    sample.forEach((s, i) => { if (i % 2) return; const [hh, l] = rgb2hl(...s), k = cents.length ? near(s) : -1; g.fillStyle = k >= 0 ? hex(cents[k]) : `rgb(${s.join(',')})`; g.globalAlpha = .55; g.fillRect(X(hh) - 1.5, Y(l) - 1.5, 3, 3); });
+    g.globalAlpha = 1;
+    cents.forEach(m => { const [hh, l] = rgb2hl(...m); g.beginPath(); g.arc(X(hh), Y(l), 11, 0, 7); g.fillStyle = hex(m); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1d2433'; g.stroke(); g.lineWidth = 1; });
+  }
+  function run() {
+    cancelAnimationFrame(anim); readPix(); initCents(); running = true; let it = 0, last = 0;
+    q('#c1Run').disabled = true; ctx.step(1);
+    const tick = t => {
+      if (t - last < 280) { anim = requestAnimationFrame(tick); return; } last = t;
+      const moved = stepK(); it++; render();
+      q('#c1Status').textContent = `${it}번째 반복: 각 픽셀을 가장 가까운 대표 색에 묶고, 대표 색을 묶음의 평균으로 옮겼어요.`;
+      if (moved > 1.5 && it < 20) anim = requestAnimationFrame(tick);
+      else { running = false; q('#c1Run').disabled = false; q('#c1Status').textContent = `✓ ${it}번 반복 후 대표 색이 더 이상 거의 움직이지 않아요. 완성!`; ctx.step(2); }
+    };
+    anim = requestAnimationFrame(tick);
+  }
+  function loadScene(i) {
+    cancelAnimationFrame(anim); running = false; q('#c1Run').disabled = false;
+    sg.clearRect(0, 0, W, H); paintScene(i, sg, W, H); showSrc(); readPix(); cents = []; q('#c1Sw').innerHTML = ''; q('#c1Status').textContent = 'K를 정하고 ▶를 눌러 보세요.';
+    const g = setupCanvas(q('#c1Out'), W, H); g.fillStyle = '#f3f6f9'; g.fillRect(0, 0, W, H); g.fillStyle = '#98a2b3'; g.font = '15px ' + FF; g.textAlign = 'center'; g.fillText('▶ 색 묶기를 시작해 보세요', W / 2, H / 2);
+    drawMap(); ctx.step(0);
+  }
+  q('#c1K').oninput = e => { K = +e.target.value; q('#c1KV').textContent = K; };
+  q('#c1K').onchange = () => { if (!running) run(); };
+  q('#c1Px').onclick = e => { const b = e.target.closest('[data-px]'); if (!b) return; px = +b.dataset.px; $$('[data-px]', q('#c1Px')).forEach(x => x.classList.toggle('on', x === b)); if (!running) run(); };
+  q('#c1Run').onclick = run;
+  q('#c1File').onchange = e => {
+    const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s; sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, H); sg.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(url); showSrc(); readPix(); cents = []; drawMap(); ctx.step(0); run(); $$('.chip', $('#exBar')).forEach(x => x.classList.remove('on')); };
+    im.onerror = () => toast('이 사진은 열 수 없어요'); im.src = url; e.target.value = '';
+  };
+  q('#c1Save').onclick = () => {
+    if (!cents.length) { toast('먼저 ▶ 색 묶기를 해 주세요'); return; }
+    q('#c1Out').toBlob(bl => { download(bl, `색깔포스터_K${K}.png`); ctx.step(3); ctx.done(); }, 'image/png');
+  };
+  ctx.examples(['🌅 노을 바다', '🌷 꽃밭', '🎈 풍선'], loadScene);
+  return () => cancelAnimationFrame(anim);
+}
+
+/* ═════════ 비지도학습 중: 무리 짓기 ═════════ */
+const CL_SETS = [
+  { name: '👥 우리 반 취미', xl: '하루 독서 시간 (분)', yl: '하루 운동 시간 (분)', xr: [0, 120], yr: [0, 120], K: 3, blobs: [[95, 20, 11, 9, 12], [20, 92, 9, 11, 12], [75, 82, 11, 10, 10], [25, 25, 9, 9, 8]], hint: ['책을 좋아하는 친구', '운동을 좋아하는 친구', '둘 다 좋아하는 친구', '쉬는 걸 좋아하는 친구'] },
+  { name: '🛒 가게 손님', xl: '나이 (살)', yl: '한 번에 쓰는 돈 (천 원)', xr: [5, 75], yr: [0, 100], K: 4, blobs: [[11, 10, 2.5, 4, 10], [21, 28, 3, 6, 10], [38, 66, 6, 9, 12], [64, 34, 5, 7, 10]], hint: ['어린이 간식 손님', '학생 손님', '직장인 장보기 손님', '어르신 손님'] },
+  { name: '✏️ 직접 찍기', xl: '가로 값', yl: '세로 값', xr: [0, 100], yr: [0, 100], K: 3, blobs: [], hint: [] }
+];
+const KCOL = ['#0a8fd8', '#f59e0b', '#22c55e', '#e5484d', '#8b5cf6'];
+function mountUns2(ctx) {
+  const { body, q } = ctx;
+  const W = 640, H = 440;
+  let set, pts = [], K = 3, cents = [], assign = [], mode = 'cent', plot, phase = 'place', iter = 0, names = [];
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>📍 데이터 지도</h3><canvas class="cv" id="k2Cv" aria-label="데이터 점 그래프"></canvas>
+      <div class="row" style="margin-top:8px"><span class="muted">클릭하면</span><div class="seg" id="k2Mode"><button type="button" data-m="cent" class="on">★ 중심 놓기</button><button type="button" data-m="pt">● 점 찍기</button></div><span class="grow"></span><button type="button" class="btn sm" id="k2Clear">🗑️ 점 모두 지우기</button></div></div>
+    <div class="side">
+      <div class="box"><h3>⚙️ K-평균 실행</h3>
+        <div class="row"><span class="muted">K (묶음 수)</span><div class="seg" id="k2K">${[2, 3, 4, 5].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="k2Rand">🎲 중심 무작위로 놓기</button><button type="button" class="btn sm" id="k2Undo">↺ 중심 다시 놓기</button></div>
+        <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="k2A">① 가까운 중심에 묶기</button><button type="button" class="btn pri" id="k2B">② 중심 옮기기</button></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn" id="k2All">⏩ 끝까지 한 번에</button></div>
+        <p class="note" id="k2Msg" style="margin:10px 0 0"></p></div>
+      <div class="box"><h3>🏷️ 묶음 해석하기</h3><div id="k2Groups"><p class="muted">묶기가 끝나면 묶음마다 특징이 나와요.</p></div></div>
+    </div>
+  </div><div class="end"></div>`;
+  const cv = q('#k2Cv');
+  const nd = (a, b) => Math.hypot((a[0] - b[0]) / (set.xr[1] - set.xr[0]), (a[1] - b[1]) / (set.yr[1] - set.yr[0]));
+  function draw() {
+    plot = Plot(cv, W, H, { xr: set.xr, yr: set.yr, xl: set.xl, yl: set.yl }); plot.axes(); const g = plot.g;
+    if (assign.length) pts.forEach((p, i) => { const c = cents[assign[i]]; if (!c) return; g.strokeStyle = hexA(KCOL[assign[i]], .25); g.beginPath(); g.moveTo(plot.X(p[0]), plot.Y(p[1])); g.lineTo(plot.X(c[0]), plot.Y(c[1])); g.stroke(); });
+    pts.forEach((p, i) => plot.dot(p[0], p[1], assign[i] != null ? KCOL[assign[i]] : '#98a2b3', 6));
+    cents.forEach((c, k) => { const X = plot.X(c[0]), Y = plot.Y(c[1]); g.font = '30px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1d2433'; g.fillText('★', X + 1, Y + 1); g.fillStyle = KCOL[k]; g.fillText('★', X, Y); });
+    if (!pts.length) { g.fillStyle = '#98a2b3'; g.font = '15px ' + FF; g.textAlign = 'center'; g.fillText('"● 점 찍기"를 고르고 그래프를 클릭해 데이터를 만들어요', W / 2, H / 2); }
+  }
+  function msg(t) { q('#k2Msg').innerHTML = t; }
+  function groups() {
+    if (!assign.length) { q('#k2Groups').innerHTML = '<p class="muted">묶기가 끝나면 묶음마다 특징이 나와요.</p>'; return; }
+    q('#k2Groups').innerHTML = cents.map((c, k) => {
+      const ii = pts.map((p, i) => i).filter(i => assign[i] === k);
+      if (!ii.length) return '';
+      const ax = ii.reduce((s, i) => s + pts[i][0], 0) / ii.length, ay = ii.reduce((s, i) => s + pts[i][1], 0) / ii.length;
+      return `<div style="border-left:5px solid ${KCOL[k]};padding:4px 10px;margin-bottom:8px"><div class="row"><b>${ii.length}명</b><span class="muted">평균 ${esc(set.xl.replace(/\s*\(.*\)/, ''))} ${fmt(ax)} · ${esc(set.yl.replace(/\s*\(.*\)/, ''))} ${fmt(ay)}</span></div>
+        <input class="inp" data-gn="${k}" value="${esc(names[k] || '')}" placeholder="이 묶음의 이름은? (예: ${esc(set.hint[k % Math.max(1, set.hint.length)] || '○○파')})" style="width:100%;margin-top:4px"></div>`;
+    }).join('') + '<p class="muted">💡 AI는 묶기만 해요. 묶음의 의미를 해석하고 이름 붙이는 건 사람의 몫이에요!</p>';
+  }
+  q('#k2Groups').addEventListener('input', e => { const i = e.target.closest('[data-gn]'); if (!i) return; names[+i.dataset.gn] = i.value; if (names.filter(Boolean).length >= Math.min(2, cents.length)) { ctx.step(3); if (phase === 'done') ctx.done(); } });
+  function setK(k) { K = k; $$('[data-k]', q('#k2K')).forEach(b => b.classList.toggle('on', +b.dataset.k === K)); resetCents(); }
+  function resetCents() { cents = []; assign = []; iter = 0; phase = 'place'; names = []; draw(); groups(); msg(`그래프를 클릭해서 ★ 중심 ${K}개를 놓거나, 🎲 무작위로 놓아 보세요.`); }
+  function stepA() {
+    if (cents.length < K) { toast(`중심 ${K}개를 먼저 놓아 주세요`); return false; }
+    const prev = assign.join(); assign = pts.map(p => { let bi = 0, bd = Infinity; cents.forEach((c, k) => { const d = nd(p, c); if (d < bd) { bd = d; bi = k; } }); return bi; });
+    draw(); ctx.step(2);
+    if (prev === assign.join() && iter > 0) { phase = 'done'; msg('✅ 묶음이 더 이상 바뀌지 않아요. <b>완성!</b> 오른쪽에서 묶음에 이름을 붙여 보세요.'); groups(); return false; }
+    phase = 'B'; msg('① 각 점이 <b>가장 가까운 ★</b>의 색을 가져갔어요. 이제 ② 중심 옮기기를 눌러요.'); groups(); return true;
+  }
+  function stepB() {
+    if (!assign.length) { toast('먼저 ① 묶기를 해 주세요'); return; }
+    cents = cents.map((c, k) => { const ii = pts.filter((p, i) => assign[i] === k); return ii.length ? [ii.reduce((s, p) => s + p[0], 0) / ii.length, ii.reduce((s, p) => s + p[1], 0) / ii.length] : c; });
+    iter++; phase = 'A'; draw(); msg(`② ★ 중심이 자기 묶음 점들의 <b>한가운데(평균)</b>로 옮겨졌어요. (${iter}번째) 다시 ①을 눌러 보세요.`);
+  }
+  cv.addEventListener('click', e => {
+    const [x, y] = ptr(cv, e, W, H); if (!plot.inside(x, y)) return;
+    const v = [plot.iX(x), plot.iY(y)];
+    if (mode === 'pt') { pts.push(v); assign = []; phase = cents.length >= K ? 'A' : 'place'; draw(); groups(); if (pts.length >= 6) ctx.step(0); return; }
+    if (cents.length >= K) { toast('중심을 모두 놓았어요. 다시 놓으려면 ↺를 눌러요'); return; }
+    cents.push(v); draw(); if (cents.length === K) { ctx.step(1); msg('좋아요! 이제 ① 가까운 중심에 묶기를 눌러요.'); }
+  });
+  q('#k2Mode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; $$('[data-m]', q('#k2Mode')).forEach(x => x.classList.toggle('on', x === b)); };
+  q('#k2K').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setK(+b.dataset.k); };
+  q('#k2Rand').onclick = () => { if (pts.length < K) { toast('점이 더 필요해요'); return; } cents = shuffle(pts).slice(0, K).map(p => p.slice()); assign = []; iter = 0; draw(); ctx.step(1); msg('중심을 데이터 점 중에서 무작위로 골랐어요. ① 묶기를 눌러요.'); };
+  q('#k2Undo').onclick = resetCents;
+  q('#k2A').onclick = stepA; q('#k2B').onclick = stepB;
+  q('#k2All').onclick = () => {
+    if (cents.length < K) { if (pts.length < K) { toast('점이 더 필요해요'); return; } cents = shuffle(pts).slice(0, K).map(p => p.slice()); }
+    let n = 0; const run = () => { if (stepA() && n++ < 30) { setTimeout(() => { stepB(); setTimeout(run, 380); }, 380); } };
+    run();
+  };
+  q('#k2Clear').onclick = () => { pts = []; resetCents(); };
+  ctx.examples(CL_SETS.map(s => s.name), i => {
+    set = CL_SETS[i]; pts = [];
+    set.blobs.forEach(([mx, my, sx, sy, n]) => { for (let k = 0; k < n; k++) pts.push([clamp(mx + gauss() * sx, set.xr[0] + 1, set.xr[1] - 1), clamp(my + gauss() * sy, set.yr[0] + 1, set.yr[1] - 1)]); });
+    mode = pts.length ? 'cent' : 'pt'; $$('[data-m]', q('#k2Mode')).forEach(x => x.classList.toggle('on', x.dataset.m === mode));
+    if (pts.length) ctx.step(0);
+    setK(set.K);
+  });
+}
+
+/* ═════════ 비지도학습 상: AI 작곡가 (패턴 학습) ═════════ */
+const tokOf = n => (n.m == null ? 'R' : n.m) + '|' + n.d;
+const noteOf = t => { const [m, d] = t.split('|'); return { m: m === 'R' ? null : +m, d: +d }; };
+function songPicker(host, onChange, def = ['star', 'plane', 'butterfly', 'joy']) {
+  const all = () => SONGS.concat(saved.myMel.map((m, i) => ({ id: 'my' + i, name: '🧑‍🎤 ' + m.name, notes: m.notes })));
+  const sel = new Set(def);
+  function draw() { host.innerHTML = `<div class="songs">${all().map(s => `<label><input type="checkbox" data-s="${s.id}" ${sel.has(s.id) ? 'checked' : ''}> ${esc(s.name)}</label>`).join('')}</div>`; }
+  host.addEventListener('change', e => { const c = e.target.closest('[data-s]'); if (!c) return; c.checked ? sel.add(c.dataset.s) : sel.delete(c.dataset.s); onChange(); });
+  draw();
+  return { get songs() { return all().filter(s => sel.has(s.id)); }, refresh: draw, select(id) { sel.add(id); draw(); } };
+}
+function myMelodyBox(host, onSaved) {
+  host.innerHTML = `<details><summary style="cursor:pointer;font-weight:800">🎹 내 멜로디 만들어 학습 데이터에 넣기</summary><div style="margin-top:10px"><div data-r="comp"></div>
+    <div class="row" style="margin-top:10px"><input class="inp" data-r="nm" placeholder="곡 이름 (예: 우리 반 노래)" style="width:220px"><button type="button" class="btn pri sm" data-r="save">＋ 학습 곡으로 추가</button></div></div></details>`;
+  const comp = Composer($('[data-r=comp]', host));
+  $('[data-r=save]', host).onclick = () => {
+    const notes = comp.notes; if (notes.filter(n => n.m != null).length < 6) { toast('음을 6개 이상 넣어 주세요'); return; }
+    const name = $('[data-r=nm]', host).value.trim() || '내 멜로디 ' + (saved.myMel.length + 1);
+    saved.myMel.push({ name, notes: notes.map(n => ({ ...n })) }); persist(); comp.set([]); $('[data-r=nm]', host).value = '';
+    toast('"' + name + '"을(를) 학습 곡에 넣었어요'); onSaved('my' + (saved.myMel.length - 1));
+  };
+  return comp;
+}
+function playerBar(host, getNotes, rollCv, onPlay) {
+  host.innerHTML = `<div class="row"><button type="button" class="btn pri" data-r="play">▶ 듣기</button>
+    <label class="row muted">빠르기 <input type="range" data-r="bpm" min="60" max="180" value="110" style="width:110px"><b data-r="bv">110</b></label>
+    <select class="inp" data-r="inst" aria-label="악기">${INSTS.map(([n, t]) => `<option value="${t}">${n}</option>`).join('')}</select>
+    <span class="grow"></span><button type="button" class="btn" data-r="midi">💾 MIDI 저장</button></div>`;
+  const bpm = () => +$('[data-r=bpm]', host).value, inst = () => $('[data-r=inst]', host).value, btn = $('[data-r=play]', host);
+  $('[data-r=bpm]', host).oninput = () => $('[data-r=bv]', host).textContent = bpm();
+  btn.onclick = () => {
+    if (btn.dataset.on) { Player.stop(); return; }
+    const n = getNotes(); if (!n.length) { toast('먼저 작곡해 주세요'); return; }
+    btn.dataset.on = 1; btn.textContent = '⏹ 멈춤'; onPlay && onPlay();
+    Player.play(n, { bpm: bpm(), inst: inst(), onNote: i => drawRoll(rollCv, n, { cur: i }), onEnd: () => { delete btn.dataset.on; btn.textContent = '▶ 듣기'; } });
+  };
+  $('[data-r=midi]', host).onclick = () => { const n = getNotes(); if (!n.length) { toast('먼저 작곡해 주세요'); return; } download(midiBlob(n, bpm(), GM[inst()] || 0), 'AI작곡_' + new Date().toISOString().slice(0, 10) + '.mid'); toast('MIDI 파일로 저장했어요 🎼'); return true; };
+  return { bpm, inst, midiBtn: $('[data-r=midi]', host) };
+}
+function mountUns3(ctx) {
+  const { body, q } = ctx;
+  let order = 2, len = 32, tables = [], song = [], picker, mine;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>① 학습할 곡 고르기</h3><div id="u3Songs"></div><div id="u3Mine" style="margin-top:12px"></div></div>
+    <div class="side"><div class="box"><h3>⚙️ 작곡 설정</h3>
+      <div class="row"><span class="muted">앞의 음을 몇 개 보고 배울까?</span></div>
+      <div class="seg" id="u3Order" style="margin:6px 0 10px">${[[1, '1개 (자유롭게)'], [2, '2개 (적당히)'], [3, '3개 (원곡 닮게)']].map(([v, t]) => `<button type="button" data-o="${v}" class="${v === 2 ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div class="row"><span class="muted">곡 길이</span><div class="seg" id="u3Len">${[16, 32, 48].map(v => `<button type="button" data-l="${v}" class="${v === 32 ? 'on' : ''}">${v}음</button>`).join('')}</div></div>
+      <button type="button" class="btn pri" id="u3Go" style="margin-top:12px;width:100%;font-size:16px">🎲 AI야, 작곡해 줘!</button>
+      <p class="muted" id="u3Info" style="margin:8px 0 0"></p></div></div>
+  </div>
+  <div class="box mb"><h3>② AI가 찾은 패턴: "이 음 다음에는 어떤 음?"</h3><canvas class="cv" id="u3Map" aria-label="음 이어짐 표"></canvas>
+    <p class="muted" style="margin:6px 0 0">줄(왼쪽)의 음 다음에 칸(위쪽)의 음이 나온 비율이에요. 진할수록 자주 이어져요. AI는 정답 없이 곡들만 보고 이 표를 스스로 만들었어요.</p><div id="u3Rules" class="row" style="margin-top:8px"></div></div>
+  <div class="box end"><h3>③ AI가 작곡한 멜로디</h3><canvas class="cv" id="u3Roll" aria-label="AI가 작곡한 악보"></canvas><div id="u3Bar" style="margin-top:10px"></div><p class="muted" id="u3Orig" style="margin:8px 0 0"></p></div>`;
+  const roll = q('#u3Roll');
+  function train() {
+    const seqs = picker.songs.map(s => s.notes.map(tokOf));
+    tables = [];
+    for (let k = 1; k <= 3; k++) { const t = new Map(); seqs.forEach(sq => { for (let i = k; i < sq.length; i++) { const key = sq.slice(i - k, i).join(' '); if (!t.has(key)) t.set(key, new Map()); const m = t.get(key); m.set(sq[i], (m.get(sq[i]) || 0) + 1); } }); tables[k] = t; }
+    q('#u3Info').textContent = `학습한 곡 ${seqs.length}개 · 음 ${seqs.reduce((s, x) => s + x.length, 0)}개에서 패턴을 찾았어요.`;
+    drawMap(seqs); if (seqs.length) ctx.step(0);
+    return seqs;
+  }
+  function drawMap(seqs) {
+    const cnt = new Map(); seqs.forEach(sq => sq.forEach(t => { const m = noteOf(t).m; if (m != null) cnt.set(m, (cnt.get(m) || 0) + 1); }));
+    const ps = [...cnt.keys()].sort((a, b) => a - b).slice(-14), n = ps.length, W = 760, H = Math.max(160, 40 + n * 22), g = setupCanvas(q('#u3Map'), W, H);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); if (!n) { g.fillStyle = '#98a2b3'; g.font = '14px ' + FF; g.textAlign = 'center'; g.fillText('학습할 곡을 골라 주세요', W / 2, H / 2); q('#u3Rules').innerHTML = ''; return; }
+    const M = ps.map(() => ps.map(() => 0));
+    seqs.forEach(sq => { const ms = sq.map(t => noteOf(t).m).filter(m => m != null); for (let i = 1; i < ms.length; i++) { const a = ps.indexOf(ms[i - 1]), b = ps.indexOf(ms[i]); if (a >= 0 && b >= 0) M[a][b]++; } });
+    const L = 60, T = 26, cw = Math.min(46, (W - L - 10) / n), ch = (H - T - 8) / n;
+    g.font = '12px ' + FF; g.textBaseline = 'middle';
+    ps.forEach((p, i) => { g.fillStyle = PC_COLOR[p % 12]; g.textAlign = 'right'; g.fillText(noteName(p), L - 8, T + i * ch + ch / 2); g.textAlign = 'center'; g.fillText(noteName(p), L + i * cw + cw / 2, T - 12); });
+    M.forEach((row, i) => { const s = row.reduce((a, b) => a + b, 0) || 1; row.forEach((v, j) => { const r = v / s; g.fillStyle = `rgba(107,77,230,${r ? .1 + r * .9 : .03})`; g.fillRect(L + j * cw + 1, T + i * ch + 1, cw - 2, ch - 2); if (r >= .2) { g.fillStyle = r > .5 ? '#fff' : '#3b2a8f'; g.textAlign = 'center'; g.fillText(Math.round(r * 100) + '%', L + j * cw + cw / 2, T + i * ch + ch / 2); } }); });
+    const top = ps.map((p, i) => [p, M[i].reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    q('#u3Rules').innerHTML = top.map(([p]) => { const i = ps.indexOf(p), s = M[i].reduce((a, b) => a + b, 0) || 1; const nx = M[i].map((v, j) => [ps[j], v]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3); return `<span class="pill">"${noteName(p)}" 다음 → ${nx.map(([m, v]) => noteName(m) + ' ' + Math.round(v / s * 100) + '%').join(', ')}</span>`; }).join('');
+  }
+  function sampleFrom(m) { let tot = 0; m.forEach(v => tot += v); let r = Math.random() * tot; for (const [k, v] of m) { if ((r -= v) <= 0) return k; } return [...m.keys()][0]; }
+  function compose() {
+    const seqs = train(); if (!seqs.length) { toast('학습할 곡을 하나 이상 골라 주세요'); return; }
+    const src = pick(seqs.filter(s => s.length > order) || seqs); let out = src.slice(0, order);
+    while (out.length < len) {
+      let nx = null; for (let k = Math.min(order, out.length); k >= 1 && !nx; k--) { const m = tables[k].get(out.slice(-k).join(' ')); if (m) nx = sampleFrom(m); }
+      out.push(nx || pick(pick(seqs)));
+    }
+    const ends = seqs.map(s => noteOf(s[s.length - 1]).m).filter(m => m != null), tonic = ends.sort((a, b) => ends.filter(v => v === a).length - ends.filter(v => v === b).length).pop();
+    song = out.map(noteOf); const last = song[song.length - 1]; if (last.m !== tonic) song.push({ m: tonic, d: 2 }); else last.d = Math.max(last.d, 2);
+    drawRoll(roll, song); ctx.step(2);
+    let copied = 0; const toks = song.map(tokOf); const all = seqs.map(s => ' ' + s.join(' ') + ' ').join('#');
+    for (let i = 0; i + 4 <= toks.length; i++) if (all.includes(' ' + toks.slice(i, i + 4).join(' ') + ' ')) copied++;
+    const pct = Math.round(copied / Math.max(1, toks.length - 3) * 100);
+    q('#u3Orig').innerHTML = `🔍 원곡과 비교: 4음 이어지는 부분의 <b>${pct}%</b>가 학습 곡에 그대로 있어요. ${pct > 70 ? '원곡을 많이 따라 했어요. "앞의 음 개수"를 줄이면 더 새로워져요.' : pct < 30 ? '꽤 새로운 멜로디예요! 대신 어색한 부분이 있을 수 있어요.' : '원곡의 느낌을 살리면서 새로운 부분도 있어요.'}`;
+  }
+  picker = songPicker(q('#u3Songs'), () => { train(); });
+  mine = myMelodyBox(q('#u3Mine'), id => { picker.refresh(); picker.select(id); train(); });
+  playerBar(q('#u3Bar'), () => song, roll);
+  q('#u3Bar').addEventListener('click', e => { if (e.target.closest('[data-r=midi]') && song.length) { ctx.step(3); ctx.done(); } });
+  q('#u3Order').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; order = +b.dataset.o; $$('[data-o]', q('#u3Order')).forEach(x => x.classList.toggle('on', x === b)); };
+  q('#u3Len').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; len = +b.dataset.l; $$('[data-l]', q('#u3Len')).forEach(x => x.classList.toggle('on', x === b)); };
+  q('#u3Go').onclick = compose;
+  ctx.examples(['🎈 동요 모음', '🎻 클래식·민요', '🎄 캐럴·축하곡'], i => {
+    const presets = [['star', 'plane', 'butterfly'], ['joy', 'green'], ['jingle', 'bday', 'star']];
+    $$('[data-s]', q('#u3Songs')).forEach(c => { const on = presets[i].includes(c.dataset.s); if (c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change', { bubbles: true })); } });
+    song = []; drawRoll(roll, song, { empty: '🎲 "AI야, 작곡해 줘!"를 눌러 보세요' }); q('#u3Orig').textContent = ''; train();
+  });
+  return () => mine.destroy();
+}
+
+/* ═════════ 신경망 하: 뉴런 하나로 결정하기 ═════════ */
+const NEURON_SETS = [
+  { name: '🧺 소풍 가기', story: '날씨가 맑고 <b>그리고</b> 가족이 시간이 있을 때만 소풍을 가요.', ins: [['☀️', '날씨 맑음'], ['👪', '가족 시간 있음']], out: ['🧺 소풍 가요', '🏠 집에 있어요'], f: x => x[0] && x[1] },
+  { name: '🍪 간식 먹기', story: '과자가 있거나 <b>또는</b> 과일이 있으면 간식을 먹어요.', ins: [['🍪', '과자 있음'], ['🍎', '과일 있음']], out: ['😋 간식 먹어요', '😐 못 먹어요'], f: x => x[0] || x[1] },
+  { name: '🚲 자전거 타기', story: '비가 <b>오지 않으면</b> 자전거를 타요.', ins: [['🌧️', '비가 옴']], out: ['🚲 자전거 타요', '📚 책 읽어요'], f: x => !x[0] },
+  { name: '⚽ 축구 하기', story: '친구 세 명 중 <b>두 명 이상</b> 오면 축구를 해요.', ins: [['🧒', '민준 옴'], ['👧', '서연 옴'], ['👦', '지호 옴']], out: ['⚽ 축구 해요', '🙅 못 해요'], f: x => x[0] + x[1] + x[2] >= 2 },
+  { name: '🎢 놀이공원', story: '표가 있고, 몸이 <b>아프지 않을 때</b> 놀이공원에 가요.', ins: [['🎟️', '표 있음'], ['🤒', '몸이 아픔']], out: ['🎢 놀이공원 가요', '🛌 쉬어요'], f: x => x[0] && !x[1] },
+  { name: '💡 계단 전등 (도전!)', story: '계단 아래·위 스위치 중 <b>딱 하나만</b> 켜져 있을 때 불이 켜져요.', ins: [['⬇️', '아래 스위치'], ['⬆️', '위 스위치']], out: ['💡 불 켜짐', '🌑 불 꺼짐'], f: x => x[0] !== x[1], xor: true }
+];
+function mountNn1(ctx) {
+  const { body, q } = ctx;
+  let set, w = [], th = 0, rows = [], timer = 0, solved = new Set(), cur = 0, learning = false;
+  body.innerHTML = `
+  <div class="note mb" id="n1Story"></div>
+  <div class="lab">
+    <div class="box"><h3>💡 뉴런 그림</h3><canvas class="cv" id="n1Cv" aria-label="뉴런 그림"></canvas>
+      <p class="muted" style="margin:6px 0 0">입력(왼쪽)이 켜지면(1) 가중치만큼 점수가 더해져요. 점수 합이 <b>기준값 이상</b>이면 뉴런이 신호를 보내요(1). 선이 파랑이면 +, 빨강이면 −, 굵을수록 가중치가 커요.</p></div>
+    <div class="side"><div class="box"><h3>🎛️ 가중치와 기준값</h3><div id="n1Sl"></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="n1Learn">🤖 스스로 학습</button><button type="button" class="btn sm" id="n1Zero">↺ 0으로</button></div>
+      <p class="muted" id="n1Res" style="margin:8px 0 0"></p></div></div>
+  </div>
+  <div class="lab end" style="grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr)">
+    <div class="box"><h3>✅ 정답 표: 모든 경우를 맞혔나요?</h3><div class="tblwrap"><table class="tbl" id="n1Tbl"></table></div></div>
+    <div class="box"><h3>📝 학습 기록</h3><div id="n1Log" class="muted" style="max-height:260px;overflow:auto;font-size:13px;line-height:1.6">"🤖 스스로 학습"을 누르면 뉴런이 틀린 문제마다 가중치를 고치는 과정이 여기에 나와요.</div></div>
+  </div>`;
+  const sum = x => x.reduce((s, v, i) => s + v * w[i], 0), fire = x => sum(x) >= th ? 1 : 0;
+  function draw(hl = -1) {
+    const W = 560, H = 300, g = setupCanvas(q('#n1Cv'), W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const n = set.ins.length, x0 = 90, nx = 330, ny = H / 2, x = hl >= 0 ? rows[hl] : null;
+    set.ins.forEach((inp, i) => {
+      const y = H / (n + 1) * (i + 1), on = x ? x[i] : 0;
+      g.strokeStyle = w[i] >= 0 ? '#0a8fd8' : '#e5484d'; g.globalAlpha = x && !on ? .25 : 1; g.lineWidth = 1 + Math.abs(w[i]) * 1.6;
+      g.beginPath(); g.moveTo(x0 + 30, y); g.lineTo(nx - 46, ny); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1;
+      g.fillStyle = '#3a4556'; g.font = 'bold 13px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const mx = (x0 + nx) / 2, my = (y + ny) / 2; g.fillStyle = '#fff'; rr(g, mx - 26, my - 12, 52, 24, 8); g.fill(); g.fillStyle = w[i] >= 0 ? '#0a6fb0' : '#c0353a'; g.fillText((w[i] > 0 ? '+' : '') + w[i], mx, my);
+      g.beginPath(); g.arc(x0, y, 30, 0, 7); g.fillStyle = on ? '#fff4c2' : '#f3f6f9'; g.fill(); g.strokeStyle = on ? '#f59e0b' : '#d0d7e0'; g.lineWidth = 2; g.stroke(); g.lineWidth = 1;
+      g.font = '26px ' + FF; g.fillStyle = '#000'; g.fillText(inp[0], x0, y); g.font = '12px ' + FF; g.fillStyle = '#667085'; g.fillText(inp[1] + (x ? ` = ${on}` : ''), x0, y + 44);
+    });
+    const out = x ? fire(x) : null;
+    g.beginPath(); g.arc(nx, ny, 46, 0, 7); g.fillStyle = out ? '#ffe08a' : '#eef2f6'; g.fill(); g.strokeStyle = '#1d2433'; g.lineWidth = 2.5; g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#1d2433'; g.font = 'bold 15px ' + FF; g.fillText(x ? 'Σ = ' + fmt(sum(x)) : 'Σ 합', nx, ny - 9); g.font = '12.5px ' + FF; g.fillText('기준 ' + th, nx, ny + 12);
+    g.strokeStyle = '#1d2433'; g.lineWidth = 2; g.beginPath(); g.moveTo(nx + 46, ny); g.lineTo(nx + 96, ny); g.stroke(); g.beginPath(); g.moveTo(nx + 96, ny); g.lineTo(nx + 86, ny - 6); g.lineTo(nx + 86, ny + 6); g.fill(); g.lineWidth = 1;
+    g.font = 'bold 15px ' + FF; g.textAlign = 'left'; g.fillText(x ? set.out[out ? 0 : 1] : '결과?', nx + 104, ny);
+  }
+  function table() {
+    let ok = 0;
+    q('#n1Tbl').innerHTML = `<thead><tr>${set.ins.map(i => `<th>${i[0]} ${i[1]}</th>`).join('')}<th>점수 합</th><th>뉴런 결정</th><th>정답</th><th></th></tr></thead><tbody>${rows.map((x, r) => {
+      const o = fire(x), t = set.f(x) ? 1 : 0; if (o === t) ok++;
+      return `<tr data-r="${r}" style="cursor:pointer">${x.map(v => `<td>${v ? '⭕ 1' : '✖️ 0'}</td>`).join('')}<td>${fmt(sum(x))}</td><td>${set.out[o ? 0 : 1]}</td><td>${set.out[t ? 0 : 1]}</td><td>${o === t ? '✅' : '❌'}</td></tr>`;
+    }).join('')}</tbody>`;
+    const all = ok === rows.length;
+    q('#n1Res').innerHTML = all ? '🎉 <b>모든 경우를 맞혔어요!</b>' : `${rows.length}개 중 <b>${ok}개</b> 맞힘. 틀린 줄(❌)을 클릭해서 뉴런 그림을 보며 고쳐 봐요.`;
+    if (all && !solved.has(cur)) { solved.add(cur); ctx.step(1); if (solved.size >= 2) ctx.done(); }
+    return all;
+  }
+  function sliders() {
+    q('#n1Sl').innerHTML = set.ins.map((inp, i) => `<label class="sl"><span>${inp[0]} ${inp[1]}의 가중치 <b data-v="${i}">${w[i]}</b></span><input type="range" min="-5" max="5" step="0.5" value="${w[i]}" data-w="${i}"></label>`).join('') +
+      `<label class="sl" style="margin-top:6px"><span>⚖️ 기준값 (이 점수 이상이면 결정!) <b data-v="t">${th}</b></span><input type="range" min="-5" max="5" step="0.5" value="${th}" data-w="t"></label>`;
+  }
+  q('#n1Sl').addEventListener('input', e => {
+    const s = e.target.closest('[data-w]'); if (!s || learning) return; const k = s.dataset.w, v = +s.value;
+    if (k === 't') th = v; else w[+k] = v; q(`[data-v="${k}"]`).textContent = v; table(); draw();
+  });
+  q('#n1Tbl').addEventListener('click', e => { const tr = e.target.closest('[data-r]'); if (tr) draw(+tr.dataset.r); });
+  q('#n1Tbl').addEventListener('mouseover', e => { const tr = e.target.closest('[data-r]'); if (tr) draw(+tr.dataset.r); });
+  function stop() { clearTimeout(timer); learning = false; q('#n1Learn').textContent = '🤖 스스로 학습'; }
+  q('#n1Learn').onclick = () => {
+    if (learning) { stop(); return; }
+    learning = true; q('#n1Learn').textContent = '⏹ 멈춤'; const log = q('#n1Log'); log.innerHTML = '';
+    let ep = 1, r = 0, err = 0; const lr = 1, MAX = set.xor ? 8 : 15;
+    const add = h => { log.insertAdjacentHTML('beforeend', `<div>${h}</div>`); log.scrollTop = log.scrollHeight; };
+    add(`<b>${ep}번째 연습</b>`);
+    const tick = () => {
+      const x = rows[r], o = fire(x), t = set.f(x) ? 1 : 0;
+      if (o !== t) {
+        err++; const d = t - o;
+        w = w.map((v, i) => v + lr * d * x[i]).map(v => clamp(v, -5, 5)); th = clamp(th - lr * d, -5, 5);
+        add(`❌ (${x.join(', ')}) 틀림 → ${d > 0 ? '켜진 입력 가중치 +1, 기준값 −1' : '켜진 입력 가중치 −1, 기준값 +1'}`);
+        sliders();
+      } else add(`<span style="color:#22a06b">⭕ (${x.join(', ')}) 맞음</span>`);
+      draw(r); table(); r++;
+      if (r >= rows.length) {
+        if (!err) { add(`🎉 <b>${ep}번 연습 만에 모두 맞혔어요!</b> 뉴런이 스스로 가중치를 찾았어요.`); stop(); ctx.step(2); if (set.xor) ctx.step(3); return; }
+        if (ep >= MAX) {
+          add(set.xor ? `😵 <b>${ep}번 연습해도 계속 틀려요!</b> 뉴런 하나는 직선 하나로만 나눌 수 있어서 "딱 하나만"은 영원히 못 배워요. 뉴런을 여러 층으로 쌓아야 해요 → 다음 실습 '신경망 놀이터'!` : `${ep}번 연습했어요. 조금 더 연습하면 맞힐 수 있어요.`);
+          stop(); if (set.xor) { ctx.step(3); ctx.step(2); } return;
+        }
+        ep++; r = 0; err = 0; add(`<b>${ep}번째 연습</b>`);
+      }
+      timer = setTimeout(tick, 420);
+    };
+    timer = setTimeout(tick, 300);
+  };
+  q('#n1Zero').onclick = () => { stop(); w = w.map(() => 0); th = 0; sliders(); table(); draw(); };
+  ctx.examples(NEURON_SETS.map(s => s.name), i => {
+    stop(); cur = i; set = NEURON_SETS[i]; const n = set.ins.length;
+    w = Array(n).fill(0); th = 0; rows = [];
+    for (let k = 0; k < 1 << n; k++) rows.push([...Array(n)].map((_, b) => (k >> (n - 1 - b)) & 1));
+    q('#n1Story').innerHTML = `<b>상황</b> ${set.story} ${set.xor ? '<br>⚠️ 도전 문제: 가중치를 아무리 바꿔도 될까요? "🤖 스스로 학습"으로도 해 봐요.' : ''}`;
+    q('#n1Log').textContent = '"🤖 스스로 학습"을 누르면 뉴런이 틀린 문제마다 가중치를 고치는 과정이 여기에 나와요.';
+    sliders(); table(); draw(); ctx.step(0);
+  });
+  return stop;
+}
+
+/* ═════════ 신경망 중: 신경망 놀이터 ═════════ */
+const PG_SETS = ['🫧 두 덩어리', '⭕ 원 안과 밖', '🏁 체크무늬', '🌀 나선'];
+function pgData(k) {
+  const pts = [], N = 200;
+  for (let i = 0; i < N; i++) {
+    let x, y, c;
+    if (k === 0) { c = i % 2; x = (c ? .45 : -.45) + gauss() * .2; y = (c ? .4 : -.4) + gauss() * .2; }
+    else if (k === 1) { c = i % 2; const r = c ? rnd(0, .42) : rnd(.62, .95), a = rnd(0, 7); x = r * Math.cos(a); y = r * Math.sin(a); }
+    else if (k === 2) { x = rnd(-.95, .95); y = rnd(-.95, .95); if (Math.abs(x) < .06 || Math.abs(y) < .06) { i--; continue; } c = x * y > 0 ? 1 : 0; }
+    else { c = i % 2; const t = (i >> 1) / (N / 2) * 1.9 + .15, a = t * 2.6 + c * Math.PI; x = t * .48 * Math.cos(a) + gauss() * .03; y = t * .48 * Math.sin(a) + gauss() * .03; }
+    pts.push([clamp(x, -1, 1), clamp(y, -1, 1), c]);
+  }
+  return pts;
+}
+function MLP(sizes, act) {
+  const L = sizes.length - 1, W = [], B = [];
+  for (let l = 0; l < L; l++) { const s = Math.sqrt(2 / (sizes[l] + sizes[l + 1])); W.push([...Array(sizes[l + 1])].map(() => [...Array(sizes[l])].map(() => gauss() * s * 1.4))); B.push(Array(sizes[l + 1]).fill(0)); }
+  const f = act === 'sig' ? z => 1 / (1 + Math.exp(-z)) : Math.tanh, df = act === 'sig' ? a => a * (1 - a) : a => 1 - a * a;
+  const sig = z => 1 / (1 + Math.exp(-clamp(z, -30, 30)));
+  function fwd(x) { const A = [x]; for (let l = 0; l < L; l++) { const a = A[l], z = W[l].map((row, j) => row.reduce((s, w, i) => s + w * a[i], B[l][j])); A.push(l === L - 1 ? z.map(sig) : z.map(f)); } return A; }
+  function train(data, lr, bs = 16) {
+    const gW = W.map(m => m.map(r => r.map(() => 0))), gB = B.map(b => b.map(() => 0)); let loss = 0;
+    for (let n = 0; n < bs; n++) {
+      const [x, y, c] = data[Math.floor(Math.random() * data.length)], A = fwd([x, y]), p = A[L][0];
+      loss += -(c ? Math.log(p + 1e-9) : Math.log(1 - p + 1e-9));
+      let d = [p - c];
+      for (let l = L - 1; l >= 0; l--) {
+        const a = A[l]; d.forEach((dj, j) => { gB[l][j] += dj; a.forEach((ai, i) => gW[l][j][i] += dj * ai); });
+        if (l) d = a.map((ai, i) => W[l].reduce((s, row, j) => s + row[i] * d[j], 0) * df(ai));
+      }
+    }
+    for (let l = 0; l < L; l++) { W[l].forEach((r, j) => r.forEach((_, i) => r[i] -= lr * gW[l][j][i] / bs)); B[l].forEach((_, j) => B[l][j] -= lr * gB[l][j] / bs); }
+    return loss / bs;
+  }
+  return { W, B, sizes, fwd, train, pred: (x, y) => fwd([x, y])[L][0] };
+}
+function mountNn2(ctx) {
+  const { body, q } = ctx;
+  let data = [], h1 = 4, h2 = 0, act = 'tanh', lr = .3, net, run = false, anim = 0, epoch = 0, losses = [], best = null, dk = 0;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>🗺️ 신경망이 그린 경계</h3><canvas class="cv" id="n2Map" aria-label="분류 경계 지도" style="max-width:440px;margin:auto"></canvas>
+      <div class="row" style="margin-top:8px;justify-content:center"><span class="pill" id="n2Acc">정확도 -</span><span class="pill" id="n2Ep">학습 0회</span></div></div>
+    <div class="side">
+      <div class="box"><h3>🧱 신경망 설계</h3>
+        <label class="sl"><span>1층 뉴런 수 <b id="n2H1v">4</b></span><input type="range" id="n2H1" min="0" max="8" value="4"></label>
+        <label class="sl" style="margin-top:6px"><span>2층 뉴런 수 <b id="n2H2v">0</b></span><input type="range" id="n2H2" min="0" max="6" value="0"></label>
+        <div class="row" style="margin-top:10px"><span class="muted">활성화</span><div class="seg" id="n2Act"><button type="button" data-a="tanh" class="on">tanh</button><button type="button" data-a="sig">시그모이드</button></div></div>
+        <div class="row" style="margin-top:8px"><span class="muted">학습 속도</span><div class="seg" id="n2Lr">${[.03, .1, .3, 1, 3].map(v => `<button type="button" data-l="${v}" class="${v === .3 ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+        <div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="n2Run">▶ 학습 시작</button><button type="button" class="btn" id="n2Step">한 걸음</button><button type="button" class="btn sm" id="n2Reset">↺ 처음부터</button></div>
+        <p class="note" id="n2Msg" style="margin:10px 0 0"></p></div>
+      <div class="box"><h3>📉 손실(틀린 정도)</h3><canvas class="cv" id="n2Loss" aria-label="손실 그래프"></canvas></div>
+    </div>
+  </div>
+  <div class="box end"><h3>🕸️ 신경망 구조</h3><canvas class="cv" id="n2Net" aria-label="신경망 구조도"></canvas>
+    <p class="muted" style="margin:6px 0 0">동그라미는 뉴런, 선은 가중치예요(파랑 +, 빨강 −, 굵을수록 강함). 은닉층 뉴런 속 작은 그림은 그 뉴런이 혼자 그린 경계예요. 뉴런들이 그린 단순한 경계를 합쳐서 복잡한 모양을 만들어요!</p></div>`;
+  const total = () => h1 + (h1 ? h2 : 0);
+  function build() {
+    const sizes = [2]; if (h1) sizes.push(h1); if (h1 && h2) sizes.push(h2); sizes.push(1);
+    net = MLP(sizes, act); epoch = 0; losses = []; drawAll();
+    q('#n2Msg').innerHTML = h1 ? `뉴런 <b>${total()}개</b>짜리 신경망이에요. ▶ 학습 시작!` : '은닉층이 없으면 뉴런 하나와 같아요. <b>직선</b> 경계만 그릴 수 있어요.';
+  }
+  function acc() { return data.filter(([x, y, c]) => (net.pred(x, y) >= .5 ? 1 : 0) === c).length / data.length; }
+  const col = p => { const a = [245, 158, 11], b = [10, 143, 216]; return a.map((v, i) => Math.round(v + (b[i] - v) * p)); };
+  function drawMap() {
+    const S = 400, g = setupCanvas(q('#n2Map'), S, S), N = 50, c = S / N;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const p = net.pred(-1 + (i + .5) / N * 2, 1 - (j + .5) / N * 2), k = col(p), al = .18 + Math.abs(p - .5) * .9; g.fillStyle = `rgb(${k.map(v => Math.round(255 + (v - 255) * al))})`; g.fillRect(Math.floor(i * c), Math.floor(j * c), Math.ceil(c) + 1, Math.ceil(c) + 1); }
+    g.strokeStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(S / 2, 0); g.lineTo(S / 2, S); g.moveTo(0, S / 2); g.lineTo(S, S / 2); g.stroke();
+    data.forEach(([x, y, cc]) => { g.beginPath(); g.arc((x + 1) / 2 * S, (1 - y) / 2 * S, 4.5, 0, 7); g.fillStyle = cc ? '#0a8fd8' : '#f59e0b'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 1; });
+  }
+  function drawLoss() {
+    const W = 360, H = 150, g = setupCanvas(q('#n2Loss'), W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#edf1f5'; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(30, 10 + i * 30); g.lineTo(W - 6, 10 + i * 30); g.stroke(); }
+    g.fillStyle = '#98a2b3'; g.font = '11px ' + FF; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('0.8', 26, 10); g.fillText('0', 26, 130);
+    if (losses.length < 2) { g.textAlign = 'center'; g.fillText('학습을 시작하면 그래프가 그려져요', W / 2, 70); return; }
+    g.strokeStyle = '#e5484d'; g.lineWidth = 2; g.beginPath();
+    losses.forEach((v, i) => { const x = 30 + i / (losses.length - 1) * (W - 36), y = 130 - Math.min(v, .8) / .8 * 120; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#e5484d'; g.textAlign = 'right'; g.fillText('지금 ' + losses[losses.length - 1].toFixed(3), W - 8, 18);
+  }
+  function drawNet() {
+    const W = 760, sizes = net.sizes, H = Math.max(180, Math.max(...sizes) * 44 + 30), g = setupCanvas(q('#n2Net'), W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const X = l => 70 + l * (W - 140) / (sizes.length - 1), Y = (l, j) => H / 2 + (j - (sizes[l] - 1) / 2) * 44;
+    net.W.forEach((m, l) => m.forEach((row, j) => row.forEach((w, i) => { g.strokeStyle = w >= 0 ? 'rgba(10,143,216,.75)' : 'rgba(229,72,77,.75)'; g.lineWidth = Math.min(6, .4 + Math.abs(w) * 1.1); g.beginPath(); g.moveTo(X(l), Y(l, i)); g.lineTo(X(l + 1), Y(l + 1, j)); g.stroke(); })));
+    g.lineWidth = 1;
+    // 각 뉴런의 미니 경계
+    const L = sizes.length - 1;
+    const mini = (l, j, cx, cy) => {
+      const n = 12, s = 32, c = s / n;
+      for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const A = net.fwd([-1 + (a + .5) / n * 2, 1 - (b + .5) / n * 2]); let v = A[l][j]; if (l < L) v = act === 'sig' ? v : (v + 1) / 2; const k = col(v); g.fillStyle = `rgb(${k})`; g.fillRect(cx - s / 2 + a * c, cy - s / 2 + b * c, c + .3, c + .3); }
+    };
+    sizes.forEach((n, l) => {
+      for (let j = 0; j < n; j++) {
+        const x = X(l), y = Y(l, j);
+        if (l === 0) { g.beginPath(); g.arc(x, y, 17, 0, 7); g.fillStyle = '#eef2f6'; g.fill(); g.strokeStyle = '#98a2b3'; g.stroke(); g.fillStyle = '#3a4556'; g.font = 'bold 13px ' + FF; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(j ? '세로' : '가로', x, y); continue; }
+        g.save(); g.beginPath(); rr(g, x - 17, y - 17, 34, 34, 8); g.clip(); mini(l, j, x, y); g.restore();
+        g.strokeStyle = '#1d2433'; g.lineWidth = l === L ? 2.5 : 1.2; rr(g, x - 17, y - 17, 34, 34, 8); g.stroke(); g.lineWidth = 1;
+      }
+      g.fillStyle = '#667085'; g.font = '12px ' + FF; g.textAlign = 'center'; g.textBaseline = 'bottom';
+      g.fillText(l === 0 ? '입력' : l === L ? '출력' : `${l}층 (${n})`, X(l), H - 2);
+    });
+  }
+  function drawAll() {
+    drawMap(); drawLoss(); drawNet();
+    const a = acc(); q('#n2Acc').textContent = '정확도 ' + Math.round(a * 100) + '%'; q('#n2Ep').textContent = '학습 ' + epoch + '회';
+    return a;
+  }
+  function check(a) {
+    if (a >= .95 && epoch > 0) {
+      ctx.step(3); ctx.done();
+      const key = dk; if (!best || best.k !== key || total() < best.n) best = { k: key, n: total() };
+      q('#n2Msg').innerHTML = `🎉 <b>정확도 ${Math.round(a * 100)}% 달성!</b> 뉴런 ${total()}개로 성공했어요. ${total() > 2 ? '뉴런을 줄여도 될까요? 도전해 봐요!' : '아주 적은 뉴런으로 해냈어요!'}`;
+      return true;
+    }
+    return false;
+  }
+  function stepN(n) { let l = 0; for (let i = 0; i < n; i++) l += net.train(data, lr); epoch += n; losses.push(l / n); if (losses.length > 300) losses = losses.filter((_, i) => i % 2 === 0); }
+  function stop() { run = false; cancelAnimationFrame(anim); q('#n2Run').textContent = '▶ 학습 시작'; }
+  q('#n2Run').onclick = () => {
+    if (run) { stop(); return; }
+    run = true; q('#n2Run').textContent = '⏸ 멈춤'; ctx.step(2); let fr = 0;
+    const tick = () => {
+      if (!run) return; stepN(12); fr++;
+      const a = drawAll();
+      if (check(a) && fr > 20) { stop(); return; }
+      if (epoch > 9000) { stop(); q('#n2Msg').innerHTML = `학습을 많이 했지만 정확도가 ${Math.round(a * 100)}%예요. <b>뉴런이나 층을 늘리거나</b> 학습 속도를 바꿔 보세요.`; return; }
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  };
+  q('#n2Step').onclick = () => { stop(); stepN(12); check(drawAll()); ctx.step(2); };
+  q('#n2Reset').onclick = () => { stop(); build(); };
+  q('#n2H1').oninput = e => { h1 = +e.target.value; q('#n2H1v').textContent = h1; q('#n2H2').disabled = !h1; stop(); build(); ctx.step(1); };
+  q('#n2H2').oninput = e => { h2 = +e.target.value; q('#n2H2v').textContent = h2; stop(); build(); ctx.step(1); };
+  q('#n2Act').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; act = b.dataset.a; $$('[data-a]', q('#n2Act')).forEach(x => x.classList.toggle('on', x === b)); stop(); build(); };
+  q('#n2Lr').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; lr = +b.dataset.l; $$('[data-l]', q('#n2Lr')).forEach(x => x.classList.toggle('on', x === b)); };
+  ctx.examples(PG_SETS, k => { stop(); dk = k; data = pgData(k); build(); ctx.step(0); });
+  return stop;
+}
+
+/* ═════════ 신경망 상: 신경망 작곡가 ═════════ */
+function mountNn3(ctx) {
+  const { body, q } = ctx;
+  let picker, mine, voc = [], idx = new Map(), pairs = [], H = 24, net = null, run = false, anim = 0, ep = 0, hist = [], temp = 1, song = [], probsAt = [], len = 32;
+  body.innerHTML = `
+  <div class="lab">
+    <div class="box"><h3>① 학습할 곡 고르기</h3><div id="n3Songs"></div><div id="n3Mine" style="margin-top:12px"></div></div>
+    <div class="side"><div class="box"><h3>🧠 신경망 학습</h3>
+      <p class="muted" style="margin:0 0 8px">입력: 앞의 두 음 → 은닉층 → 출력: 다음 음일 확률</p>
+      <div class="row"><span class="muted">은닉층 뉴런</span><div class="seg" id="n3H">${[12, 24, 48].map(v => `<button type="button" data-h="${v}" class="${v === 24 ? 'on' : ''}">${v}개</button>`).join('')}</div></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn pri" id="n3Train">▶ 학습 시작</button><button type="button" class="btn sm" id="n3Reset">↺ 처음부터</button></div>
+      <canvas class="cv" id="n3Loss" aria-label="학습 그래프" style="margin-top:10px"></canvas>
+      <p class="muted" id="n3Info" style="margin:6px 0 0"></p></div></div>
+  </div>
+  <div class="box mb"><h3>② 작곡하기</h3>
+    <div class="row"><label class="sl" style="flex:1;min-width:240px"><span>🌡️ 창의력 온도 <b id="n3Tv">1.0</b></span><input type="range" id="n3T" min="0.2" max="2" step="0.1" value="1"></label>
+      <div class="seg" id="n3Len">${[16, 32, 48].map(v => `<button type="button" data-l="${v}" class="${v === 32 ? 'on' : ''}">${v}음</button>`).join('')}</div>
+      <button type="button" class="btn pri" id="n3Go" style="font-size:16px">🎼 신경망아, 작곡해 줘!</button></div>
+    <p class="muted" style="margin:6px 0 0">온도가 낮으면 가장 확률 높은 음만 골라 안전하고 비슷한 곡, 높으면 낮은 확률의 음도 골라 새롭지만 엉뚱한 곡이 돼요.</p>
+    <canvas class="cv" id="n3Roll" aria-label="신경망이 작곡한 악보" style="margin-top:10px"></canvas><div id="n3Bar" style="margin-top:10px"></div></div>
+  <div class="box end"><h3>③ 신경망의 속마음: 다음 음 확률</h3>
+    <label class="sl"><span>몇 번째 음을 고를 때? <b id="n3Iv">-</b></span><input type="range" id="n3I" min="0" max="0" value="0" disabled></label>
+    <div class="bars" id="n3Prob" style="margin-top:10px"><p class="muted">작곡하면 신경망이 각 음을 고를 때 어떤 후보를 얼마나 생각했는지 볼 수 있어요.</p></div></div>`;
+  const roll = q('#n3Roll');
+  const tokName = t => t === 'S' ? '시작' : t === 'E' ? '🏁 끝' : (() => { const n = noteOf(t); return (n.m == null ? '쉼표' : noteName(n.m)) + ' ' + ({ .5: '♪', 1: '♩', 1.5: '♩.', 2: '𝅗𝅥', 3: '𝅗𝅥.', 4: '𝅝' }[n.d] || n.d + '박'); })();
+  function prep() {
+    stop(); const seqs = picker.songs.map(s => s.notes.map(tokOf));
+    voc = ['E', ...new Set(seqs.flat())]; idx = new Map(voc.map((t, i) => [t, i])); idx.set('S', -1);
+    pairs = []; seqs.forEach(sq => { const s = ['S', 'S', ...sq, 'E']; for (let i = 2; i < s.length; i++) pairs.push([s[i - 2], s[i - 1], idx.get(s[i])]); });
+    net = null; ep = 0; hist = []; drawLoss();
+    q('#n3Info').textContent = seqs.length ? `곡 ${seqs.length}개 · 서로 다른 음 ${voc.length - 1}가지 · 학습 문제 ${pairs.length}개` : '학습할 곡을 골라 주세요';
+    if (seqs.length) ctx.step(0);
+  }
+  function init() {
+    const V = voc.length, I = 2 * (V + 1), s1 = Math.sqrt(1 / 2), s2 = Math.sqrt(1 / H);
+    net = { W1: [...Array(H)].map(() => [...Array(I)].map(() => gauss() * s1)), b1: Array(H).fill(0), W2: [...Array(V)].map(() => [...Array(H)].map(() => gauss() * s2)), b2: Array(V).fill(0) };
+  }
+  const inIdx = (a, b) => { const V = voc.length; return [a === 'S' ? V : idx.get(a), V + 1 + (b === 'S' ? V : idx.get(b))]; };
+  function fwd(a, b, T = 1) {
+    const [i1, i2] = inIdx(a, b), h = net.W1.map((r, j) => Math.tanh(r[i1] + r[i2] + net.b1[j]));
+    const z = net.W2.map((r, k) => r.reduce((s, w, j) => s + w * h[j], net.b2[k]) / T), mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), se = e.reduce((s, v) => s + v, 0);
+    return { h, p: e.map(v => v / se), i1, i2 };
+  }
+  function epoch(lr = .12) {
+    let loss = 0, ok = 0;
+    shuffle(pairs).forEach(([a, b, t]) => {
+      const { h, p, i1, i2 } = fwd(a, b); loss -= Math.log(p[t] + 1e-9); if (p.indexOf(Math.max(...p)) === t) ok++;
+      const dz = p.slice(); dz[t] -= 1; const dh = h.map(() => 0);
+      net.W2.forEach((r, k) => { const d = dz[k]; if (Math.abs(d) < 1e-5) return; r.forEach((w, j) => { dh[j] += w * d; r[j] -= lr * d * h[j]; }); net.b2[k] -= lr * d; });
+      dh.forEach((d, j) => { const g = d * (1 - h[j] * h[j]); net.W1[j][i1] -= lr * g; net.W1[j][i2] -= lr * g; net.b1[j] -= lr * g; });
+    });
+    return [loss / pairs.length, ok / pairs.length];
+  }
+  function drawLoss() {
+    const W = 360, Hh = 140, g = setupCanvas(q('#n3Loss'), W, Hh); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
+    g.font = '11px ' + FF; g.textBaseline = 'middle';
+    if (hist.length < 2) { g.fillStyle = '#98a2b3'; g.textAlign = 'center'; g.fillText('▶ 학습 시작을 누르면 그래프가 그려져요', W / 2, Hh / 2); return; }
+    const mxL = Math.max(...hist.map(v => v[0])), X = i => 8 + i / (hist.length - 1) * (W - 16);
+    g.lineWidth = 2; g.strokeStyle = '#e5484d'; g.beginPath(); hist.forEach((v, i) => { const y = Hh - 10 - v[0] / mxL * (Hh - 30); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke();
+    g.strokeStyle = '#22a06b'; g.beginPath(); hist.forEach((v, i) => { const y = Hh - 10 - v[1] * (Hh - 30); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke(); g.lineWidth = 1;
+    const [l, a] = hist[hist.length - 1]; g.textAlign = 'left'; g.fillStyle = '#e5484d'; g.fillText('● 손실 ' + l.toFixed(2), 10, 10); g.fillStyle = '#22a06b'; g.fillText('● 다음 음 맞히기 ' + Math.round(a * 100) + '%', 110, 10);
+  }
+  function stop() { run = false; cancelAnimationFrame(anim); const b = q('#n3Train'); if (b) b.textContent = net && ep ? '▶ 이어서 학습' : '▶ 학습 시작'; }
+  q('#n3Train').onclick = () => {
+    if (run) { stop(); return; }
+    if (!pairs.length) { toast('학습할 곡을 골라 주세요'); return; }
+    if (!net) init();
+    run = true; q('#n3Train').textContent = '⏸ 멈춤'; ctx.step(1);
+    const tick = () => {
+      if (!run) return; hist.push(epoch()); ep++; drawLoss();
+      q('#n3Info').textContent = `${ep}번 반복 학습 · 학습 문제 ${pairs.length}개`;
+      if (ep >= 160 || hist[hist.length - 1][1] > .97) { stop(); q('#n3Info').textContent = `✓ ${ep}번 반복 학습 완료! 이제 작곡해 보세요.`; return; }
+      anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  };
+  q('#n3Reset').onclick = () => { prep(); stop(); };
+  q('#n3H').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; H = +b.dataset.h; $$('[data-h]', q('#n3H')).forEach(x => x.classList.toggle('on', x === b)); net = null; ep = 0; hist = []; stop(); drawLoss(); };
+  q('#n3T').oninput = e => { temp = +e.target.value; q('#n3Tv').textContent = temp.toFixed(1); };
+  q('#n3Len').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; len = +b.dataset.l; $$('[data-l]', q('#n3Len')).forEach(x => x.classList.toggle('on', x === b)); };
+  q('#n3Go').onclick = () => {
+    if (!net || ep < 5) { toast('먼저 신경망을 학습시켜 주세요 (▶ 학습 시작)'); return; }
+    stop(); let a = 'S', b = 'S'; const out = []; probsAt = [];
+    while (out.length < len + 8) {
+      const { p } = fwd(a, b, temp), q2 = p.slice(); if (out.length < Math.min(12, len)) q2[0] = 0;
+      const s = q2.reduce((x, y) => x + y, 0); let r = Math.random() * s, k = 0; while (k < q2.length - 1 && (r -= q2[k]) > 0) k++;
+      probsAt.push({ p, k, ctx: [a, b] });
+      if (k === 0) break; out.push(voc[k]); a = b; b = voc[k];
+      if (out.length >= len && noteOf(voc[k]).d >= 2) break;
+    }
+    song = out.map(noteOf); drawRoll(roll, song); ctx.step(2);
+    const sl = q('#n3I'); sl.max = probsAt.length - 1; sl.disabled = false; sl.value = 0; showProb(0);
+  };
+  function showProb(i) {
+    const s = probsAt[i]; if (!s) return; q('#n3Iv').textContent = (i + 1) + '번째' + (s.k === 0 ? ' (끝내기)' : '');
+    const top = s.p.map((v, k) => [k, v]).sort((x, y) => y[1] - x[1]).slice(0, 5); if (!top.some(t => t[0] === s.k)) top[4] = [s.k, s.p[s.k]];
+    q('#n3Prob').innerHTML = `<p class="muted" style="margin:0">앞의 두 음: <b>${tokName(s.ctx[0])}</b> → <b>${tokName(s.ctx[1])}</b> 다음에 올 음은?</p>` + top.map(([k, v]) => `<div class="bar"><span>${k === s.k ? '👉 ' : ''}${esc(tokName(voc[k]))}</span><span class="tr"><i style="width:${Math.max(1, v * 100)}%;background:${k === s.k ? 'var(--c)' : '#b8c2cf'}"></i></span><b>${Math.round(v * 100)}%</b></div>`).join('') + '<p class="muted" style="margin:0">👉 표시가 실제로 뽑힌 음이에요. 확률이 낮은 음이 뽑히기도 해요. 그래서 할 때마다 다른 곡이 나와요!</p>';
+    if (i > 0) ctx.step(3);
+    const n = song[i]; if (n) drawRoll(roll, song, { cur: i });
+  }
+  q('#n3I').oninput = e => showProb(+e.target.value);
+  picker = songPicker(q('#n3Songs'), prep, ['star', 'plane', 'butterfly']);
+  mine = myMelodyBox(q('#n3Mine'), id => { picker.refresh(); picker.select(id); prep(); });
+  playerBar(q('#n3Bar'), () => song, roll);
+  q('#n3Bar').addEventListener('click', e => { if (e.target.closest('[data-r=midi]') && song.length) { ctx.step(3); ctx.done(); } });
+  ctx.examples(['🎈 동요 모음', '🎻 클래식·민요', '🎄 캐럴·축하곡', '🧑‍🎤 내가 만든 곡'], i => {
+    const presets = [['star', 'plane', 'butterfly'], ['joy', 'green'], ['jingle', 'bday', 'star'], saved.myMel.map((_, k) => 'my' + k)];
+    if (i === 3 && !saved.myMel.length) { toast('아래 "🎹 내 멜로디 만들기"에서 곡을 먼저 만들어 주세요'); const d = $('details', q('#n3Mine')); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+    $$('[data-s]', q('#n3Songs')).forEach(c => { const on = presets[i].includes(c.dataset.s); if (c.checked !== on) { c.checked = on; c.dispatchEvent(new Event('change', { bubbles: true })); } });
+    song = []; probsAt = []; drawRoll(roll, song, { empty: '학습 후 "🎼 신경망아, 작곡해 줘!"를 눌러 보세요' }); q('#n3I').disabled = true; prep();
+  });
+  return () => { stop(); mine.destroy(); };
+}
+
+/* ═════════ 시작 ═════════ */
+P.sup1.mount = mountSup1; P.sup2.mount = mountSup2; P.sup3.mount = mountSup3;
+P.uns1.mount = mountUns1; P.uns2.mount = mountUns2; P.uns3.mount = mountUns3;
+P.nn1.mount = mountNn1; P.nn2.mount = mountNn2; P.nn3.mount = mountNn3;
+route();
+
+</script>
+</body>
+</html>
