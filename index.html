@@ -69,6 +69,36 @@
   .menu-btn{display:none;border:1px solid rgba(11,58,91,.15);background:#fff;color:var(--navy);
     width:44px;height:44px;border-radius:12px;font-size:20px;cursor:pointer}
 
+  /* ── 광고 배너 (순환) ── */
+  .promo{max-width:1200px;margin:24px auto 0;padding:0 28px}
+  .promo-view{position:relative;overflow:hidden;border-radius:30px;box-shadow:0 18px 44px rgba(11,58,91,.18)}
+  .promo-track{display:flex;transition:transform .7s cubic-bezier(.65,0,.35,1)}
+  .slide{position:relative;flex:0 0 100%;min-height:300px;display:flex;align-items:center;gap:24px;padding:44px 64px;color:#fff;overflow:hidden;text-decoration:none}
+  .slide::before,.slide::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.10)}
+  .slide::before{width:360px;height:360px;right:-80px;top:-140px}
+  .slide::after{width:220px;height:220px;right:220px;bottom:-130px}
+  .s-txt{position:relative;z-index:1;flex:1;min-width:0}
+  .s-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;letter-spacing:.02em}
+  .s-txt h3{margin:14px 0 8px;font-size:38px;line-height:1.2;letter-spacing:-.03em}
+  .s-txt p{margin:0;font-size:17px;opacity:.9;line-height:1.55;max-width:520px}
+  .s-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:12px 22px;border-radius:999px;background:#fff;color:#0b3a5b;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(0,0,0,.15);transition:transform .2s}
+  .slide:hover .s-cta{transform:translateX(4px)}
+  .s-art{position:relative;z-index:1;flex:none;width:250px;height:210px}
+  .s-art .big{position:absolute;inset:0;margin:auto;width:150px;height:150px;border-radius:40px;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:84px;box-shadow:0 18px 40px rgba(0,0,0,.18);transform:rotate(-6deg)}
+  .s-art .chip{position:absolute;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.92);color:#1d2433;font-size:13px;font-weight:800;box-shadow:0 8px 18px rgba(0,0,0,.14);white-space:nowrap}
+  .s-art .c1{left:0;top:16px;transform:rotate(-4deg)}
+  .s-art .c2{right:0;bottom:14px;transform:rotate(5deg)}
+  .p-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0b3a5b;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.15);opacity:0;transition:opacity .2s}
+  .promo-view:hover .p-nav,.p-nav:focus-visible{opacity:1}
+  .p-prev{left:14px}.p-next{right:14px}
+  .p-dots{position:absolute;left:64px;bottom:22px;z-index:3;display:flex;gap:8px}
+  .p-dot{position:relative;width:10px;height:10px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer;overflow:hidden;transition:width .3s}
+  .p-dot.on{width:42px}
+  .p-dot.on i{position:absolute;inset:0;background:#fff;transform-origin:left;animation:pbar var(--dur,5s) linear forwards}
+  .promo.paused .p-dot.on i{animation-play-state:paused}
+  @keyframes pbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .p-count{position:absolute;right:24px;bottom:18px;z-index:3;font-size:13px;font-weight:700;color:rgba(255,255,255,.85)}
+  .hero{padding-top:40px}
   /* ── 히어로 ── */
   .hero{max-width:1200px;margin:0 auto;padding:56px 28px 36px;
     display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
@@ -112,6 +142,13 @@
   footer b{color:#7fd0ff}
 
   @media (max-width:900px){
+    .promo{padding:0 16px;margin-top:16px}
+    .slide{min-height:0;padding:30px 26px 56px;flex-direction:column;align-items:flex-start}
+    .s-txt h3{font-size:27px}
+    .s-txt p{font-size:15px}
+    .s-art{display:none}
+    .p-dots{left:26px}
+    .p-nav{display:none}
     .bar,header.scrolled .bar{height:72px}
     .logo img,header.scrolled .logo img{height:40px}
     .logo .sub{display:none}
@@ -153,6 +190,45 @@
     </nav>
   </div>
 </header>
+
+<section class="promo" id="promo" aria-roledescription="carousel" aria-label="창의미래교육 추천 프로그램">
+  <div class="promo-view">
+    <div class="promo-track">
+      <a class="slide" href="apps/sempan.html" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#0f5132,#1d8f55 55%,#35b37e)">
+        <div class="s-txt"><span class="s-badge">💼 누구나 오피스</span><h3>엑셀처럼 쉬운<br>꿈틀 셈판</h3><p>수식·자동 합계·차트까지! 우리 반 표 계산을 브라우저에서 바로 해요.</p><span class="s-cta">셈판 열기 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">📊</div><span class="chip c1">=SUM(B2:B6)</span><span class="chip c2">📈 차트 만들기</span></div>
+      </a>
+      <a class="slide" href="apps/kkumteul.html" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#0b3a5b,#1565c0 55%,#42a5f5)">
+        <div class="s-txt"><span class="s-badge">💼 누구나 오피스</span><h3>한글처럼 쓰는<br>꿈틀 글판</h3><p>우리 반 문서 편집기. 글꼴·표·그림 넣기부터 한글용 저장까지.</p><span class="s-cta">글판 열기 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">✏️</div><span class="chip c1">가 나 다</span><span class="chip c2">🖨️ 인쇄</span></div>
+      </a>
+      <a class="slide" href="https://blluesky.github.io/changui-media/" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#3b2a6b,#5b4bc4 55%,#7c8cf0)">
+        <div class="s-txt"><span class="s-badge">🎬 누구나 미디어</span><h3>상상한 장면을<br>영상으로 만들어요</h3><p>영상 편집기·4컷 만화·플립북·AI 배경 지우기를 한곳에서.</p><span class="s-cta">미디어 열기 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">🎞️</div><span class="chip c1">✂️ 자르기</span><span class="chip c2">🎵 배경음악</span></div>
+      </a>
+      <a class="slide" href="https://blluesky.github.io/blockbot-race/play.html?room=class1" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#0b3a5b,#0a6fa8 55%,#0a8fd8)">
+        <div class="s-txt"><span class="s-badge">💻 누구나 코딩</span><h3>블록 코딩으로 겨루는<br>블록봇 보석 레이스</h3><p>반 친구들과 실시간으로 블록을 조립해 보석을 모아요.</p><span class="s-cta">레이스 시작 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">💎</div><span class="chip c1">🧩 블록 조립</span><span class="chip c2">🏁 실시간 대결</span></div>
+      </a>
+      <a class="slide" href="apps/roblox-playground.html" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#7a1f1f,#d84315 55%,#ff8a50)">
+        <div class="s-txt"><span class="s-badge">🧱 로블록스 스튜디오</span><h3>로블록스로<br>나만의 게임 만들기</h3><p>Luau 스크립트 예제를 복사해 Studio에서 바로 실행해 봐요.</p><span class="s-cta">놀이터 가기 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">🧱</div><span class="chip c1">print("안녕")</span><span class="chip c2">🚀 미니 체험</span></div>
+      </a>
+      <a class="slide" href="https://blluesky.github.io/halocode-blocks/" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#004d40,#00897b 55%,#26c6da)">
+        <div class="s-txt"><span class="s-badge">💻 누구나 코딩</span><h3>블록으로 움직이는<br>할로코드</h3><p>LED·소리·버튼을 블록 코딩으로! 보드가 없어도 가상 보드로 해 봐요.</p><span class="s-cta">코딩 시작 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">🧩</div><span class="chip c1">💡 LED 12개</span><span class="chip c2">🔊 소리</span></div>
+      </a>
+      <a class="slide" href="https://blluesky.github.io/dobak-yebangdan/" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#0f4c4a,#13806f 55%,#2bb39a)">
+        <div class="s-txt"><span class="s-badge">🛡️ 예방 캠페인</span><h3>게임으로 배우는<br>도박 예방</h3><p>딜러는 반드시 이긴다! 확률 체험으로 멈추는 용기를 배워요.</p><span class="s-cta">체험하러 가기 →</span></div>
+        <div class="s-art" aria-hidden="true"><div class="big">🎲</div><span class="chip c1">🃏 ALL-IN</span><span class="chip c2">✋ 멈춤</span></div>
+      </a>
+    </div>
+    <button class="p-nav p-prev" aria-label="이전 광고">‹</button>
+    <button class="p-nav p-next" aria-label="다음 광고">›</button>
+    <div class="p-dots"></div>
+    <div class="p-count"></div>
+  </div>
+</section>
 
 <div class="hero" id="top">
   <div>
@@ -380,6 +456,49 @@
   const hdr = document.querySelector('header');
   const onScroll = () => { spy(); hdr.classList.toggle('scrolled', scrollY > 10); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ── 광고 배너 자동 순환 ──
+  (() => {
+    const box = document.getElementById('promo'), track = box.querySelector('.promo-track');
+    const slides = [...track.children], dots = box.querySelector('.p-dots'), count = box.querySelector('.p-count');
+    const DUR = 5000, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = null, hover = false;
+    box.style.setProperty('--dur', DUR / 1000 + 's');
+    slides.forEach((_, n) => {
+      const b = document.createElement('button');
+      b.className = 'p-dot'; b.setAttribute('aria-label', (n + 1) + '번 광고 보기'); b.innerHTML = '<i></i>';
+      b.onclick = () => go(n, true); dots.appendChild(b);
+    });
+    const dotEls = [...dots.children];
+    function go(n, user) {
+      i = (n + slides.length) % slides.length;
+      track.style.transform = 'translateX(' + (-100 * i) + '%)';
+      slides.forEach((s, k) => { s.setAttribute('aria-hidden', k !== i); s.tabIndex = k === i ? 0 : -1; });
+      dotEls.forEach((d, k) => { d.classList.toggle('on', k === i); if (k === i) { const bar = d.firstChild; bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = ''; } });
+      count.textContent = (i + 1) + ' / ' + slides.length;
+      restart();
+    }
+    function restart() {
+      clearTimeout(timer);
+      if (still || hover || document.hidden) { box.classList.add('paused'); return; }
+      box.classList.remove('paused');
+      timer = setTimeout(() => go(i + 1), DUR);
+    }
+    box.querySelector('.p-prev').onclick = () => go(i - 1, true);
+    box.querySelector('.p-next').onclick = () => go(i + 1, true);
+    box.addEventListener('mouseenter', () => { hover = true; clearTimeout(timer); box.classList.add('paused'); });
+    box.addEventListener('mouseleave', () => { hover = false; go(i); });
+    box.addEventListener('focusin', () => { hover = true; clearTimeout(timer); box.classList.add('paused'); });
+    box.addEventListener('focusout', () => { hover = false; restart(); });
+    document.addEventListener('visibilitychange', restart);
+    let sx = null;
+    track.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener('touchend', e => {
+      if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), true);
+    });
+    go(0);
+  })();
 </script>
 </body>
 </html>
