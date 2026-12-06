@@ -13,7 +13,7 @@
   var HOME = base;
   var LOGO = base + 'img/logo.png';
   var MENU = [
-    ['💻 누구나 코딩', '#coding'], ['🗂️ 누구나 오피스', '#office'], ['강사 모집', '#work']
+    ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['예방 캠페인', '#campaigns'], ['강사 모집', '#work']
   ];
 
   var css = [

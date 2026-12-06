@@ -61,6 +61,8 @@
   .group-head{display:flex;align-items:center;gap:18px;margin:8px 0 18px;padding:26px 30px;border-radius:28px;color:#fff;
     background:linear-gradient(120deg,#0b3a5b,#0a6fa8 55%,#0a8fd8);box-shadow:0 14px 34px rgba(11,58,91,.20)}
   #office .group-head{background:linear-gradient(120deg,#143d63,#2b6cb0 55%,#4ea8de)}
+  #media .group-head{background:linear-gradient(120deg,#3b2a6b,#5b4bc4 55%,#7c8cf0)}
+  #campaigns .group-head{background:linear-gradient(120deg,#0f4c4a,#13806f 55%,#2bb39a)}
   .g-ic{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:34px;flex:none}
   .group-head h2{margin:0;font-size:30px;letter-spacing:-.03em}
   .group-head p{margin:4px 0 0;font-size:15px;opacity:.85}
@@ -142,8 +144,10 @@
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
-        <li class="dd"><a class="top" href="#coding" data-g="coding">누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#play">🏫 교실 놀이</a><a href="#campaign">🛡️ 예방 캠페인 체험</a></div></li>
-        <li class="dd"><a class="top" href="#office" data-g="office">누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a><a href="#docs">📝 문서 · 학습 자료</a></div></li>
+        <li class="dd"><a class="top" href="#coding">누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#play">🏫 교실 놀이</a></div></li>
+        <li class="dd"><a class="top" href="#media">누구나 미디어 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a></div></li>
+        <li><a class="top" href="#office">누구나 오피스</a></li>
+        <li><a class="top" href="#campaigns">예방 캠페인</a></li>
         <li><a class="cta" href="#work">강사 모집</a></li>
       </ul>
     </nav>
@@ -206,27 +210,10 @@
         <div class="em">🤔</div><div class="t">넌센스 퀴즈 50</div><div class="d">실시간 랭킹으로 즐기는 넌센스 퀴즈</div></a>
     </div>
   </section>
-  <section class="cat" id="campaign">
-    <div class="cat-head">
-      <div class="cat-ic">🛡️</div>
-      <div><h2>예방 캠페인 체험</h2><p>도박예방단 — 게임으로 체험하는 예방 교육</p></div>
-      <span class="count"></span>
-    </div>
-    <div class="grid">
-      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🏠</div><div class="t">도박예방단 홈페이지</div><div class="d">캠페인 소개와 체험 모음</div></a>
-      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/allin.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🃏</div><div class="t">ALL-IN : 5초의 딜러를 털어라</div><div class="d">딜러는 반드시 이긴다는 걸 체험</div></a>
-      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/prob.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🎲</div><div class="t">확률 체험 놀이터</div><div class="d">확률로 이해하는 도박의 함정</div></a>
-      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/stop.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">✋</div><div class="t">멈춤 — 도박 예방 캠페인</div><div class="d">멈추는 용기를 배우는 캠페인</div></a>
-    </div>
-  </section>
 </div>
 
-<div class="group" id="office">
-  <div class="group-head"><span class="g-ic">🗂️</span><div><h2>누구나 오피스</h2><p>문서·영상·디자인, 누구나 쉽게 만드는 디지털 작업</p></div></div>
+<div class="group" id="media">
+  <div class="group-head"><span class="g-ic">🎬</span><div><h2>누구나 미디어</h2><p>영상·애니메이션·디자인으로 표현하는 미디어 교육</p></div></div>
   <section class="cat" id="video">
     <div class="cat-head">
       <div class="cat-ic">🎬</div>
@@ -257,6 +244,10 @@
         <div class="em">✂️</div><div class="t">AI 배경 지우기</div><div class="d">사진 속 배경을 AI로 깔끔하게 제거</div></a>
     </div>
   </section>
+</div>
+
+<div class="group" id="office">
+  <div class="group-head"><span class="g-ic">🗂️</span><div><h2>누구나 오피스</h2><p>글쓰기와 문서 작업, 학습 자료</p></div></div>
   <section class="cat" id="docs">
     <div class="cat-head">
       <div class="cat-ic">📝</div>
@@ -268,6 +259,27 @@
         <div class="em">✏️</div><div class="t">꿈틀 글판</div><div class="d">우리 반 문서 편집기</div></a>
       <a class="card" href="apps/japanese-family.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🇯🇵</div><div class="t">일본어 가족 호칭</div><div class="d">가족 호칭 학습 자료</div></a>
+    </div>
+  </section>
+</div>
+
+<div class="group" id="campaigns">
+  <div class="group-head"><span class="g-ic">🛡️</span><div><h2>예방 캠페인</h2><p>게임으로 체험하며 배우는 예방 교육</p></div></div>
+  <section class="cat" id="campaign">
+    <div class="cat-head">
+      <div class="cat-ic">🎲</div>
+      <div><h2>도박예방단 체험</h2><p>도박예방단 — 게임으로 체험하는 예방 교육</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🏠</div><div class="t">도박예방단 홈페이지</div><div class="d">캠페인 소개와 체험 모음</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/allin.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🃏</div><div class="t">ALL-IN : 5초의 딜러를 털어라</div><div class="d">딜러는 반드시 이긴다는 걸 체험</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/prob.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎲</div><div class="t">확률 체험 놀이터</div><div class="d">확률로 이해하는 도박의 함정</div></a>
+      <a class="card" href="https://blluesky.github.io/dobak-yebangdan/stop.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✋</div><div class="t">멈춤 — 도박 예방 캠페인</div><div class="d">멈추는 용기를 배우는 캠페인</div></a>
     </div>
   </section>
 </div>
