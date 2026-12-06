@@ -54,6 +54,10 @@
     st.textContent = css;
     document.head.appendChild(st);
 
+    if (!document.querySelector('link[rel~="icon"]')) {      // 탭에 회사 로고 아이콘
+      var ic = document.createElement('link'); ic.rel = 'icon'; ic.type = 'image/png'; ic.href = base + 'img/favicon.png';
+      document.head.appendChild(ic);
+    }
     var top = document.createElement('button');
     top.id = 'cmp-top';
     top.type = 'button';
