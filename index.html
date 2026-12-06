@@ -44,6 +44,26 @@
     transition:transform .2s,box-shadow .2s}
   nav a.cta::after{display:none}
   nav a.cta:hover,nav a.cta.on{color:#fff;transform:translateY(-1px);box-shadow:0 10px 22px rgba(10,111,168,.36)}
+  /* 드롭다운 */
+  nav li.dd{position:relative}
+  nav a.top{font-size:16.5px;font-weight:700;color:var(--navy);padding:10px 16px}
+  nav .caret{font-size:11px;opacity:.6;margin-left:2px}
+  nav .drop{position:absolute;top:100%;left:50%;min-width:220px;padding:10px;border-radius:16px;background:#fff;
+    box-shadow:0 18px 40px rgba(11,58,91,.16);border:1px solid rgba(11,58,91,.08);
+    opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .18s,transform .18s,visibility .18s}
+  nav li.dd:hover .drop,nav li.dd:focus-within .drop{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  nav .drop a{padding:11px 14px;border-radius:10px;font-size:15px;white-space:nowrap}
+  nav .drop a::after{display:none}
+  nav .drop a:hover,nav .drop a.on{background:#eef7fd}
+
+  /* 큰 묶음 (누구나 코딩 / 누구나 오피스) */
+  .group{margin-bottom:40px}
+  .group-head{display:flex;align-items:center;gap:18px;margin:8px 0 18px;padding:26px 30px;border-radius:28px;color:#fff;
+    background:linear-gradient(120deg,#0b3a5b,#0a6fa8 55%,#0a8fd8);box-shadow:0 14px 34px rgba(11,58,91,.20)}
+  #office .group-head{background:linear-gradient(120deg,#143d63,#2b6cb0 55%,#4ea8de)}
+  .g-ic{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:34px;flex:none}
+  .group-head h2{margin:0;font-size:30px;letter-spacing:-.03em}
+  .group-head p{margin:4px 0 0;font-size:15px;opacity:.85}
   .menu-btn{display:none;border:1px solid rgba(11,58,91,.15);background:#fff;color:var(--navy);
     width:44px;height:44px;border-radius:12px;font-size:20px;cursor:pointer}
 
@@ -102,6 +122,13 @@
     nav a::after{display:none}
     nav a:hover,nav a.on{background:#eef7fd}
     nav a.cta{margin:6px 0 0;text-align:center}
+    nav a.cta:hover,nav a.cta.on{background:linear-gradient(135deg,#0b3a5b,#0a8fd8);color:#fff}
+    nav .drop{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;padding:0 0 6px 12px;min-width:0}
+    nav .drop a{padding:10px 14px;font-size:14.5px;color:#3a4556}
+    nav .caret{display:none}
+    .group-head{padding:20px;gap:14px;border-radius:22px}
+    .group-head h2{font-size:24px}
+    .g-ic{width:52px;height:52px;font-size:28px}
     .hero h1{font-size:32px}
     section.cat{padding:20px;border-radius:22px}
   }
@@ -115,10 +142,8 @@
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
-        <li><a href="#media">미디어 창작</a></li>
-        <li><a href="#coding">코딩·메이커</a></li>
-        <li><a href="#class">수업 활동</a></li>
-        <li><a href="#campaign">예방 캠페인</a></li>
+        <li class="dd"><a class="top" href="#coding" data-g="coding">누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#play">🏫 교실 놀이</a><a href="#campaign">🛡️ 예방 캠페인 체험</a></div></li>
+        <li class="dd"><a class="top" href="#office" data-g="office">누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a><a href="#docs">📝 문서 · 학습 자료</a></div></li>
         <li><a class="cta" href="#work">강사 모집</a></li>
       </ul>
     </nav>
@@ -134,34 +159,12 @@
 </div>
 
 <main>
-  <!-- 1. 미디어 창작 -->
-  <section class="cat" id="media">
+<div class="group" id="coding">
+  <div class="group-head"><span class="g-ic">💻</span><div><h2>누구나 코딩</h2><p>블록부터 게임까지, 누구나 쉽게 시작하는 코딩 교육</p></div></div>
+  <section class="cat" id="block">
     <div class="cat-head">
-      <div class="cat-ic">🎬</div>
-      <div><h2>미디어 창작</h2><p>영상·만화·애니메이션·음성으로 표현하는 미디어 교육</p></div>
-      <span class="count"></span>
-    </div>
-    <div class="grid">
-      <a class="card" href="https://blluesky.github.io/changui-media/" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🏠</div><div class="t">창의미래교육 미디어</div><div class="d">미디어 창작 도구 모음 메인</div></a>
-      <a class="card" href="https://blluesky.github.io/changui-media/editor.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🎞️</div><div class="t">영상 편집기</div><div class="d">브라우저에서 바로 쓰는 영상 편집</div></a>
-      <a class="card" href="https://blluesky.github.io/changui-media/kids.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🧒</div><div class="t">꼬마 미디어 작가</div><div class="d">저학년용 쉬운 미디어 만들기</div></a>
-      <a class="card" href="https://blluesky.github.io/changui-media/comic.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🗯️</div><div class="t">4컷 만화 만들기</div><div class="d">이야기를 4컷 만화로 표현하기</div></a>
-      <a class="card" href="https://blluesky.github.io/changui-media/flip.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">📒</div><div class="t">플립북 애니메이션</div><div class="d">한 장씩 그려 움직이는 그림 만들기</div></a>
-      <a class="card" href="https://blluesky.github.io/changui-media/bg.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">✂️</div><div class="t">AI 배경 지우기</div><div class="d">사진 속 배경을 AI로 깔끔하게 제거</div></a>
-    </div>
-  </section>
-
-  <!-- 2. 코딩·메이커 -->
-  <section class="cat" id="coding">
-    <div class="cat-head">
-      <div class="cat-ic">🤖</div>
-      <div><h2>코딩 · 메이커</h2><p>블록코딩, 게임 만들기, 로블록스로 배우는 컴퓨팅 사고</p></div>
+      <div class="cat-ic">🧩</div>
+      <div><h2>블록코딩 · 피지컬</h2><p>블록을 조립해 하드웨어와 게임을 움직여요</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
@@ -169,20 +172,29 @@
         <div class="em">🧩</div><div class="t">할로코드 블록코딩</div><div class="d">할로코드 보드를 블록으로 코딩</div></a>
       <a class="card" href="apps/block-game-studio.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🕹️</div><div class="t">블록 게임 공방</div><div class="d">블록을 조립해 나만의 게임 만들기</div></a>
+    </div>
+  </section>
+  <section class="cat" id="game">
+    <div class="cat-head">
+      <div class="cat-ic">🎮</div>
+      <div><h2>코딩 게임</h2><p>코딩으로 겨루고 조종하는 게임형 수업</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
       <a class="card" href="https://blluesky.github.io/blockbot-race/play.html?room=class1" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">💎</div><div class="t">블록봇 보석 레이스</div><div class="d">블록 코딩으로 겨루는 실시간 멀티플레이 게임</div></a>
       <a class="card" href="apps/pacific-air.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">✈️</div><div class="t">태평양 공습전</div><div class="d">블록 코딩으로 비행기를 조종하는 슈팅 게임</div></a>
       <a class="card" href="apps/roblox-examples.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🧱</div><div class="t">로블록스 스튜디오 예제 노트</div><div class="d">수업용 로블록스 스크립트 예제</div></a>
+      <a class="card" href="https://roblox-dex.vercel.app/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎮</div><div class="t">로블록스 명령어 놀이터</div><div class="d">복붙용 Roblox 스크립트 모음</div></a>
     </div>
   </section>
-
-  <!-- 3. 수업 활동 -->
-  <section class="cat" id="class">
+  <section class="cat" id="play">
     <div class="cat-head">
       <div class="cat-ic">🏫</div>
-      <div><h2>수업 활동</h2><p>교실에서 바로 쓰는 참여형 활동 도구</p></div>
+      <div><h2>교실 놀이</h2><p>반 전체가 함께 참여하는 실시간 활동</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
@@ -192,18 +204,12 @@
         <div class="em">📺</div><div class="t">방구차 뿡뿡 (선생님 화면)</div><div class="d">전체 진행 상황을 화면에 띄우기</div></a>
       <a class="card" href="https://blluesky.github.io/nonsense-quiz/" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🤔</div><div class="t">넌센스 퀴즈 50</div><div class="d">실시간 랭킹으로 즐기는 넌센스 퀴즈</div></a>
-      <a class="card" href="apps/kkumteul.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">✏️</div><div class="t">꿈틀 글판</div><div class="d">우리 반 문서 편집기</div></a>
-      <a class="card" href="apps/japanese-family.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
-        <div class="em">🇯🇵</div><div class="t">일본어 가족 호칭</div><div class="d">가족 호칭 학습 자료</div></a>
     </div>
   </section>
-
-  <!-- 4. 예방 캠페인 -->
   <section class="cat" id="campaign">
     <div class="cat-head">
       <div class="cat-ic">🛡️</div>
-      <div><h2>예방 캠페인 · 체험</h2><p>도박예방단 — 게임으로 체험하는 예방 교육</p></div>
+      <div><h2>예방 캠페인 체험</h2><p>도박예방단 — 게임으로 체험하는 예방 교육</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
@@ -217,8 +223,55 @@
         <div class="em">✋</div><div class="t">멈춤 — 도박 예방 캠페인</div><div class="d">멈추는 용기를 배우는 캠페인</div></a>
     </div>
   </section>
+</div>
 
-  <!-- 5. 강사 모집 -->
+<div class="group" id="office">
+  <div class="group-head"><span class="g-ic">🗂️</span><div><h2>누구나 오피스</h2><p>문서·영상·디자인, 누구나 쉽게 만드는 디지털 작업</p></div></div>
+  <section class="cat" id="video">
+    <div class="cat-head">
+      <div class="cat-ic">🎬</div>
+      <div><h2>영상 · 미디어</h2><p>영상과 애니메이션을 직접 만들어요</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/changui-media/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🏠</div><div class="t">창의미래교육 미디어</div><div class="d">미디어 창작 도구 모음 메인</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/editor.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎞️</div><div class="t">영상 편집기</div><div class="d">브라우저에서 바로 쓰는 영상 편집</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/kids.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🧒</div><div class="t">꼬마 미디어 작가</div><div class="d">저학년용 쉬운 미디어 만들기</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/flip.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">📒</div><div class="t">플립북 애니메이션</div><div class="d">한 장씩 그려 움직이는 그림 만들기</div></a>
+    </div>
+  </section>
+  <section class="cat" id="design">
+    <div class="cat-head">
+      <div class="cat-ic">🎨</div>
+      <div><h2>디자인 · 이미지</h2><p>만화와 이미지로 생각을 표현해요</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="https://blluesky.github.io/changui-media/comic.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🗯️</div><div class="t">4컷 만화 만들기</div><div class="d">이야기를 4컷 만화로 표현하기</div></a>
+      <a class="card" href="https://blluesky.github.io/changui-media/bg.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✂️</div><div class="t">AI 배경 지우기</div><div class="d">사진 속 배경을 AI로 깔끔하게 제거</div></a>
+    </div>
+  </section>
+  <section class="cat" id="docs">
+    <div class="cat-head">
+      <div class="cat-ic">📝</div>
+      <div><h2>문서 · 학습 자료</h2><p>글쓰기와 학습 자료</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
+      <a class="card" href="apps/kkumteul.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">✏️</div><div class="t">꿈틀 글판</div><div class="d">우리 반 문서 편집기</div></a>
+      <a class="card" href="apps/japanese-family.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🇯🇵</div><div class="t">일본어 가족 호칭</div><div class="d">가족 호칭 학습 자료</div></a>
+    </div>
+  </section>
+</div>
+
   <section class="cat" id="work">
     <div class="cat-head">
       <div class="cat-ic">🙋</div>
@@ -259,6 +312,7 @@
       });
       s.classList.toggle('hide', !any); total += any;
     });
+    document.querySelectorAll('.group').forEach(g => g.classList.toggle('hide', !g.querySelector('section.cat:not(.hide)')));
     document.getElementById('empty').classList.toggle('hide', total > 0);
     updateCounts();
   });
@@ -270,9 +324,22 @@
   const links = [...document.querySelectorAll('nav a')];
   links.forEach(a => a.addEventListener('click', () => document.querySelector('nav').classList.remove('open')));
   const spy = () => {
-    let cur = '';
-    document.querySelectorAll('section.cat:not(.hide)').forEach(s => { if (s.getBoundingClientRect().top < 160) cur = s.id; });
-    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+    let last = null;
+    document.querySelectorAll('.group:not(.hide), section.cat:not(.hide)').forEach(el => {
+      if (el.getBoundingClientRect().top < 160) last = el;
+    });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+      const all = document.querySelectorAll('section.cat:not(.hide)'); last = all[all.length - 1] || last;
+    }
+    let cur = '', g = '';
+    if (last) {
+      if (last.classList.contains('group')) g = last.id;
+      else { cur = last.id; g = last.closest('.group')?.id || ''; }
+    }
+    links.forEach(a => {
+      const h = a.getAttribute('href');
+      a.classList.toggle('on', h === '#' + cur || (a.classList.contains('top') && h === '#' + g));
+    });
   };
   const hdr = document.querySelector('header');
   const onScroll = () => { spy(); hdr.classList.toggle('scrolled', scrollY > 10); };
