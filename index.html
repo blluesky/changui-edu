@@ -158,76 +158,6 @@
   .hide{display:none!important}
   .empty{text-align:center;color:var(--muted);padding:40px 0;font-weight:600}
 
-  /* ── 날씨·시간 카드 (배너 왼쪽) ── */
-  .top-row{max-width:1200px;margin:24px auto 0;padding:0 28px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:stretch}
-  .top-row .promo{max-width:none;margin:0!important;padding:0!important;min-width:0}
-  .top-row .promo-view{height:100%}
-  .top-row .promo-track,.top-row .slide{height:100%}
-  @media (min-width:901px){
-    .top-row .slide{padding:40px 40px 48px}
-    .top-row .s-txt h3{font-size:31px}
-    .top-row .s-txt p{font-size:16px}
-    .top-row .s-shot{width:390px;padding:10px 10px}
-    .top-row .laptop{width:350px}
-    .top-row .s-shot.tall{width:330px}
-    .top-row .p-dots{left:40px}
-  }
-  .wx{position:relative;overflow:hidden;border-radius:30px;padding:22px 22px 16px;color:#fff;min-height:330px;
-    background:linear-gradient(160deg,#1565c0,#3d8fe0 55%,#8ccaf7);box-shadow:0 18px 44px rgba(11,58,91,.18);
-    display:flex;flex-direction:column;gap:12px;transition:background .6s}
-  .wx.night{background:linear-gradient(160deg,#0b1430,#1f2d64 55%,#4a4d96)}
-  .wx.cloudy{background:linear-gradient(160deg,#41566f,#6f88a5 55%,#a9bccf)}
-  .wx.rain{background:linear-gradient(160deg,#253a52,#45627f 55%,#7391ad)}
-  .wx.snow{background:linear-gradient(160deg,#4f6b8f,#86a3c4 55%,#cfe0f1)}
-  .wx.night.cloudy,.wx.night.rain,.wx.night.snow{background:linear-gradient(160deg,#121a2c,#2a3753 55%,#56647d)}
-  .wx::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;top:-90px;background:rgba(255,255,255,.12)}
-  .wx::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;left:-60px;bottom:-70px;background:rgba(255,255,255,.08)}
-  .wx>*{position:relative;z-index:1}
-  .wx-loc{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;max-width:100%;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.18);font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wx-date{margin-top:10px;font-size:15px;font-weight:700;opacity:.95}
-  .wx-time{margin-top:12px;font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
-  .wx-time small{font-size:16px;font-weight:700;margin-right:6px;opacity:.9}
-  .wx-time .sec{font-size:20px;opacity:.7;margin-left:2px}
-  .wx-now{display:flex;align-items:center;gap:12px}
-  .wx-ic{font-size:60px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
-  .wx-temp{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.03em}
-  .wx-desc{font-size:24px;font-weight:800;letter-spacing:-.02em}
-  .wx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .wx-grid div{background:rgba(255,255,255,.17);border-radius:12px;padding:6px 10px;font-size:11.5px;line-height:1.35;opacity:.98}
-  .wx-grid div{padding:7px 8px;text-align:center}
-  .wx-grid b{display:block;font-size:14.5px}
-  .wx-air{display:flex;gap:6px}
-  .wx-air span{flex:1;background:rgba(255,255,255,.94);color:#1d2433;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:700;text-align:center;line-height:1.3}
-  .wx-air span i{font-style:normal;display:block;font-size:13.5px;font-weight:800;color:var(--g,#1d8f55)}
-  .wx-src{margin-top:auto;font-size:10.5px;opacity:.72}
-  @media (max-width:1100px){
-    .top-row{grid-template-columns:1fr}
-    .wx{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 20px 14px}
-    .wx-head{flex:1 1 220px}
-    .wx-now{flex:0 0 auto}
-    .wx-time{margin-top:8px}
-    .wx-grid{flex:1 1 260px}
-    .wx-air{flex:1 1 100%}
-    .wx-src{flex:1 1 100%}
-  }
-  @media (max-width:900px){.top-row{padding:0 16px;margin-top:16px;gap:14px}}
-  /* 휴대폰: 작게 한 줄 */
-  @media (max-width:700px){
-    .wx{flex-wrap:nowrap;align-items:center;gap:8px;padding:9px 12px;border-radius:16px;white-space:nowrap;box-shadow:0 6px 16px rgba(11,58,91,.14)}
-    .wx::before,.wx::after,.wx-grid,.wx-src{display:none}
-    .wx-head{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-width:0}
-    .wx-loc{padding:3px 8px;font-size:12px;max-width:96px;background:rgba(255,255,255,.2)}
-    .wx-time{margin:0;font-size:17px}
-    .wx-time small{font-size:11px;margin-right:3px}
-    .wx-time .sec{display:none}
-    .wx-now{gap:4px;flex:0 0 auto}
-    .wx-ic{font-size:20px;filter:none}
-    .wx-desc{font-size:13px;font-weight:700}
-    .wx-air{flex:0 0 auto;margin-left:auto;gap:4px}
-    .wx-air span{display:flex;align-items:center;gap:3px;padding:3px 7px;font-size:10.5px;border-radius:999px}
-    .wx-air span i{font-size:11px}
-  }
-  @media (max-width:420px){.wx-air span+span{display:none}.wx-loc{max-width:70px}}
 
   footer{background:var(--navy);color:#cfd3dc;margin-top:20px}
   footer .in{max-width:1200px;margin:0 auto;padding:32px 28px;display:flex;
@@ -295,17 +225,6 @@
   </div>
 </header>
 
-<div class="top-row">
-<aside class="wx" id="wx" aria-label="접속한 곳의 날씨와 현재 시간">
-  <div class="wx-head">
-    <div class="wx-loc">📍 <span id="wxLoc">위치 확인 중…</span></div>
-    <div class="wx-time" id="wxTime" aria-live="off"></div>
-  </div>
-  <div class="wx-now"><div class="wx-ic" id="wxIc" aria-hidden="true">⏳</div><div class="wx-desc" id="wxDesc">날씨 불러오는 중</div></div>
-  <div class="wx-grid" id="wxGrid"></div>
-  <div class="wx-air" id="wxAir"></div>
-  <div class="wx-src">접속 위치(IP) 기준 · 날씨 정보 Open-Meteo</div>
-</aside>
 <section class="promo" id="promo" aria-roledescription="carousel" aria-label="창의미래교육 추천 프로그램">
   <div class="promo-view">
     <div class="promo-track">
@@ -352,7 +271,6 @@
     <div class="p-count"></div>
   </div>
 </section>
-</div>
 
 <div class="hero" id="top">
   <div>
@@ -692,65 +610,5 @@
   })();
 </script>
 <script src="portal-bar.js?v=4" data-mode="none" defer></script>
-<script>
-/* 접속 위치(IP) 기준 날씨 + 현재 시간 */
-(function () {
-  const box = document.getElementById('wx'); if (!box) return;
-  const el = id => document.getElementById(id);
-  function clock() {
-    const d = new Date(); let h = d.getHours();
-    const ap = h < 12 ? '오전' : '오후'; h = h % 12 || 12;
-    el('wxTime').innerHTML = `<small>${ap}</small>${h}:${String(d.getMinutes()).padStart(2, '0')}<span class="sec">:${String(d.getSeconds()).padStart(2, '0')}</span>`;
-  }
-  clock(); setInterval(clock, 1000);
-  const WMO = c => c === 0 ? ['맑음', '☀️', '🌙', ''] : c === 1 ? ['대체로 맑음', '🌤️', '🌙', ''] : c === 2 ? ['구름 조금', '⛅', '☁️', 'cloudy'] :
-    c === 3 ? ['흐림', '☁️', '☁️', 'cloudy'] : c === 45 || c === 48 ? ['안개', '🌫️', '🌫️', 'cloudy'] :
-    c >= 51 && c <= 57 ? ['이슬비', '🌦️', '🌧️', 'rain'] : c >= 61 && c <= 67 ? [c === 61 ? '약한 비' : c === 65 ? '강한 비' : '비', '🌧️', '🌧️', 'rain'] :
-    c >= 71 && c <= 77 ? ['눈', '🌨️', '🌨️', 'snow'] : c >= 80 && c <= 82 ? ['소나기', '🌦️', '🌧️', 'rain'] :
-    c === 85 || c === 86 ? ['눈 소나기', '🌨️', '🌨️', 'snow'] : c >= 95 ? ['천둥번개', '⛈️', '⛈️', 'rain'] : ['날씨', '🌤️', '🌙', ''];
-  const grade = (v, t) => v == null ? ['-', '#98a2b3'] : v <= t[0] ? ['좋음', '#1d8fe0'] : v <= t[1] ? ['보통', '#1d8f55'] : v <= t[2] ? ['나쁨', '#e8890c'] : ['매우 나쁨', '#e5484d'];
-  async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); }
-  async function locate() {
-    try { const c = JSON.parse(sessionStorage.getItem('cmp-wx-loc')); if (c && Date.now() - c.t < 3600e3) return c; } catch (e) { }
-    let loc = null;
-    try {
-      const d = await getJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=ko');
-      if (d && d.latitude) {
-        const a = d.principalSubdivision || '', b = d.city || d.locality || '';
-        loc = { lat: d.latitude, lon: d.longitude, name: (a && b && !b.includes(a) && !a.includes(b) ? a + ' ' + b : (b || a || d.countryName || '내 위치')) };
-      }
-    } catch (e) { }
-    if (!loc) {
-      try { const d = await getJSON('https://ipwho.is/'); if (d && d.success !== false) loc = { lat: d.latitude, lon: d.longitude, name: d.city || d.region || '내 위치' }; } catch (e) { }
-    }
-    if (!loc) loc = { lat: 37.5665, lon: 126.978, name: '서울 (기본)' };
-    loc.t = Date.now();
-    try { sessionStorage.setItem('cmp-wx-loc', JSON.stringify(loc)); } catch (e) { }
-    return loc;
-  }
-  async function load() {
-    const loc = await locate();
-    el('wxLoc').textContent = loc.name;
-    const q = `latitude=${loc.lat.toFixed(3)}&longitude=${loc.lon.toFixed(3)}&timezone=auto`;
-    const w = await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=precipitation_probability_max&forecast_days=1&wind_speed_unit=ms`);
-    const c = w.current, dl = w.daily, info = WMO(c.weather_code), day = c.is_day !== 0;
-    box.className = 'wx' + (info[3] ? ' ' + info[3] : '') + (day ? '' : ' night');
-    el('wxIc').textContent = day ? info[1] : info[2];
-    el('wxDesc').textContent = info[0];
-    const r = v => Math.round(v);
-    el('wxGrid').innerHTML =
-      `<div>비 올 확률<b>${dl.precipitation_probability_max[0] ?? '-'}%</b></div>` +
-      `<div>습도<b>${r(c.relative_humidity_2m)}%</b></div>` +
-      `<div>바람<b>${(Math.round(c.wind_speed_10m * 10) / 10)}m/s</b></div>`;
-    try {
-      const a = await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=pm10,pm2_5`);
-      const p10 = a.current.pm10, p25 = a.current.pm2_5, g1 = grade(p10, [30, 80, 150]), g2 = grade(p25, [15, 35, 75]);
-      el('wxAir').innerHTML = `<span style="--g:${g1[1]}">미세먼지<i>${g1[0]}</i></span><span style="--g:${g2[1]}">초미세먼지<i>${g2[0]}</i></span>`;
-    } catch (e) { el('wxAir').innerHTML = ''; }
-  }
-  function run() { load().catch(() => { el('wxIc').textContent = '🌤️'; el('wxDesc').textContent = '날씨 정보를 불러오지 못했어요'; if (el('wxLoc').textContent.includes('확인')) el('wxLoc').textContent = '위치를 알 수 없어요'; }); }
-  run(); setInterval(run, 30 * 60 * 1000);
-})();
-</script>
 </body>
 </html>
