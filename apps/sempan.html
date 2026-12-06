@@ -34,6 +34,23 @@ select.hbtn option{color:#000}
 .color input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .color i{display:block;width:18px;height:4px;border-radius:2px}
 .tbsel{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font-size:14px;background:#fff}
+/* 칸 이동 메뉴 */
+.navwrap{position:relative}
+.tb.open{background:var(--green-soft);border-color:#a9dcc0}
+.navmenu{position:absolute;top:40px;left:0;z-index:60;width:380px;max-width:calc(100vw - 20px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(20,40,60,.18);padding:12px;display:none}
+.navmenu.open{display:block}
+.navmenu.flip{left:auto;right:0}
+.navmenu h5{margin:10px 2px 6px;font-size:12.5px;color:#6b7785;font-weight:800;letter-spacing:.02em}
+.navmenu h5:first-child{margin-top:0}
+.npad{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.npad button,.nlist button{border:1px solid var(--line);background:#fafbfc;border-radius:9px;cursor:pointer;font-size:13.5px;color:var(--ink);font-family:inherit}
+.npad button{height:38px;font-weight:700;font-size:13px;white-space:nowrap;padding:0 4px}
+.npad button:hover,.nlist button:hover{background:var(--green-soft);border-color:#a9dcc0}
+.nlist{display:flex;flex-direction:column;gap:4px}
+.nlist button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;text-align:left}
+.nlist kbd,.npad kbd{font:600 11px/1 inherit;color:#6b7785;background:#eef2f6;border-radius:5px;padding:3px 5px;white-space:nowrap}
+.npad button kbd{display:none}
+.nhint{margin:10px 2px 0;font-size:12px;color:#6b7785;line-height:1.5}
 
 /* 수식 입력줄 */
 .fxbar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}
@@ -163,6 +180,44 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid #cfd6de
   <span class="sep"></span>
   <button class="tb" id="clrBtn" title="고른 칸의 내용 지우기 (Delete)">🧽 <small>내용 지우기</small></button>
   <button class="tb" id="clrFmtBtn" title="고른 칸의 서식 지우기">✨ <small>서식 지우기</small></button>
+  <span class="sep"></span>
+  <span class="navwrap">
+    <button class="tb big" id="navBtn" aria-haspopup="true" aria-expanded="false" title="칸 이동·고르기 메뉴 (방향키 기능)">🧭 <small>칸 이동 ▾</small></button>
+    <div class="navmenu" id="navMenu" role="menu" aria-label="칸 이동 메뉴">
+      <h5>한 칸씩 이동 (방향키)</h5>
+      <div class="npad">
+        <button data-nav="move" data-d="ArrowUp" title="위로 한 칸 (↑)">↑ 위</button>
+        <button data-nav="move" data-d="ArrowDown" title="아래로 한 칸 (↓)">↓ 아래</button>
+        <button data-nav="move" data-d="ArrowLeft" title="왼쪽으로 한 칸 (←)">← 왼쪽</button>
+        <button data-nav="move" data-d="ArrowRight" title="오른쪽으로 한 칸 (→)">→ 오른쪽</button>
+      </div>
+      <h5>내용 끝까지 한 번에 이동 (Ctrl + 방향키)</h5>
+      <div class="npad">
+        <button data-nav="jump" data-d="ArrowUp" title="Ctrl + ↑">⤒ 위 끝</button>
+        <button data-nav="jump" data-d="ArrowDown" title="Ctrl + ↓">⤓ 아래 끝</button>
+        <button data-nav="jump" data-d="ArrowLeft" title="Ctrl + ←">⇤ 왼쪽 끝</button>
+        <button data-nav="jump" data-d="ArrowRight" title="Ctrl + →">⇥ 오른쪽 끝</button>
+      </div>
+      <h5>내용 끝까지 고르기 (Ctrl + Shift + 방향키)</h5>
+      <div class="npad">
+        <button data-nav="pick" data-d="ArrowUp" title="Ctrl + Shift + ↑">위까지</button>
+        <button data-nav="pick" data-d="ArrowDown" title="Ctrl + Shift + ↓">아래까지</button>
+        <button data-nav="pick" data-d="ArrowLeft" title="Ctrl + Shift + ←">왼쪽까지</button>
+        <button data-nav="pick" data-d="ArrowRight" title="Ctrl + Shift + →">오른쪽까지</button>
+      </div>
+      <h5>빠르게 가기</h5>
+      <div class="nlist">
+        <button data-nav="first">맨 처음 칸 (A1) <kbd>Ctrl + Home</kbd></button>
+        <button data-nav="last">마지막 내용 칸 <kbd>Ctrl + End</kbd></button>
+        <button data-nav="rowstart">이 줄의 맨 앞 칸 <kbd>Home</kbd></button>
+        <button data-nav="pgup">20줄 위로 <kbd>PgUp</kbd></button>
+        <button data-nav="pgdn">20줄 아래로 <kbd>PgDn</kbd></button>
+        <button data-nav="all">모두 고르기 <kbd>Ctrl + A</kbd></button>
+        <button data-nav="unpick">고르기 풀기 <kbd>Esc</kbd></button>
+      </div>
+      <p class="nhint">💡 Shift를 누른 채 방향키를 누르면 여러 칸을 고를 수 있어요.</p>
+    </div>
+  </span>
   <span class="sep"></span>
   <button class="tb big" id="keysBtn" title="단축키 모아 보기 (F1)">⌨️ <small>단축키</small></button>
 </div>
@@ -1312,6 +1367,35 @@ $('#bBtn').onclick = () => toggleStyle('b');
 $('#iBtn').onclick = () => toggleStyle('i');
 $('#uBtn').onclick = () => toggleStyle('u');
 $('#keysBtn').onclick = openKeys;
+/* 칸 이동 메뉴 */
+(function () {
+  const btn = $('#navBtn'), menu = $('#navMenu');
+  const setOpen = (o) => {
+    menu.classList.remove('flip'); menu.classList.toggle('open', o);
+    if (o && menu.getBoundingClientRect().right > innerWidth - 8) menu.classList.add('flip'); btn.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
+  btn.onclick = () => setOpen(!menu.classList.contains('open'));
+  menu.addEventListener('mousedown', e => e.preventDefault());
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button[data-nav]'); if (!b) return;
+    if (editing) commit();
+    const d = DIRS[b.dataset.d];
+    switch (b.dataset.nav) {
+      case 'move': arrow(b.dataset.d, false); break;
+      case 'jump': { const t = jump(act, d[0], d[1]); select(t.r, t.c); break; }
+      case 'pick': { const t = jump(end, d[0], d[1]); select(t.r, t.c, true); break; }
+      case 'first': select(0, 0); break;
+      case 'last': { const u = usedBounds(); select(Math.max(0, u.mr), Math.max(0, u.mc)); break; }
+      case 'rowstart': select(act.r, 0); break;
+      case 'pgup': select(act.r - 20, act.c); break;
+      case 'pgdn': select(act.r + 20, act.c); break;
+      case 'all': act = { r: 0, c: 0 }; end = { r: ROWS - 1, c: COLS - 1 }; drawSel(); break;
+      case 'unpick': end = { r: act.r, c: act.c }; drawSel(); break;
+    }
+    focusGrid();
+  });
+  document.addEventListener('mousedown', e => { if (menu.classList.contains('open') && !e.target.closest('.navwrap')) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { e.preventDefault(); e.stopPropagation(); setOpen(false); focusGrid(); } }, true);
+})();
 $('#keysClose').onclick = closeKeys;
 $('#keysModal').addEventListener('mousedown', e => { if (e.target.id === 'keysModal') closeKeys(); });
 document.querySelectorAll('[data-al]').forEach(b => b.onclick = () => setStyle('al', actStyle('al') === b.dataset.al ? '' : b.dataset.al));
