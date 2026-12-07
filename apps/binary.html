@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 이진수 마술 · 픽셀 암호 - 0과 1의 비밀</title>
+<meta name="description" content="이진수 카드로 숫자 만들기, 생각한 숫자를 맞히는 마술, 0과 1로 그림을 숨기는 픽셀 암호. 컴퓨터가 정보를 저장하는 원리를 놀이로 배워요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#0c4a6e;--c2:#0284c7;--c3:#7dd3fc;--soft:#f0f9ff}
+.sec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.bcards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0 20px}
+.bc{width:clamp(110px,15vw,170px);aspect-ratio:3/4;border-radius:18px;border:4px solid #0284c7;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px;cursor:pointer;transition:transform .25s,background .25s;user-select:none}
+.bc:hover{transform:translateY(-4px)}
+.bc .dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:center;flex:1}
+.bc .dots i{width:clamp(10px,1.4vw,16px);aspect-ratio:1;border-radius:50%;background:#0284c7}
+.bc b{font-size:clamp(26px,3vw,38px);color:#0c4a6e}
+.bc.off{background:#1e293b;border-color:#1e293b}
+.bc.off .dots i{background:#334155}
+.bc.off b{color:#475569}
+.bits{display:flex;gap:14px;justify-content:center;font-size:clamp(40px,6vw,70px);font-weight:900;font-family:"D2Coding","Consolas",monospace;color:#0c4a6e}
+.bits span{width:clamp(110px,15vw,170px);text-align:center}
+.sum{text-align:center;font-size:clamp(26px,3.6vw,44px);font-weight:900;margin:12px 0}
+.sum .eq{color:#0284c7}
+.goal{text-align:center;background:var(--soft);border-radius:16px;padding:12px;margin-bottom:12px;font-size:22px;font-weight:800}
+.goal.win{background:#dcfce7;color:#166534}
+/* 마술 */
+.magic{text-align:center}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:14px auto;background:#fef3c7;border:4px solid #f59e0b;border-radius:20px;padding:14px}
+.mgrid span{background:#fff;border-radius:10px;font-size:clamp(22px,3vw,32px);font-weight:900;padding:8px 0;color:#92400e}
+.reveal{font-size:clamp(70px,12vw,150px);font-weight:900;color:#7c3aed;animation:kkpop .6s}
+.explain{background:#faf5ff;border:1px solid #e9d5ff;border-radius:14px;padding:14px 18px;text-align:left;max-width:720px;margin:16px auto 0;line-height:1.8}
+/* 픽셀 */
+.pix{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
+.pgrid{display:grid;gap:0;border:2px solid #0c4a6e;user-select:none;touch-action:none;width:min(80vw,460px);aspect-ratio:1;background:#fff}
+.pgrid i{border:1px solid #cbd5e1;background:#fff;cursor:pointer}
+.pgrid i.on{background:#0f172a}
+.pgrid i.badc{background:#fca5a5}
+.pgrid i.miss{background:repeating-linear-gradient(45deg,#fde68a 0 4px,#fff 4px 8px)}
+.codes{font-family:"D2Coding","Consolas",monospace;font-size:clamp(15px,1.7vw,20px);line-height:1;display:grid;gap:0}
+.codes div{display:flex;align-items:center;border-bottom:1px dashed #e2e8f0;padding-left:8px;font-weight:700;color:#0c4a6e}
+.pwrap{display:flex;gap:0}
+.seg2{display:flex;gap:6px;flex-wrap:wrap}
+.seg2 button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:700}
+.seg2 button.on{border-color:var(--c2);background:var(--soft);color:var(--c1)}
+.howto{background:var(--soft);border-radius:14px;padding:12px 16px;line-height:1.75;font-size:15px}
+#printArea{display:none}
+@media print{@page{size:A4 portrait;margin:12mm} body>*:not(#printArea){display:none!important} #printArea{display:block} .ws{page-break-after:always}}
+@media (max-width:900px){.pix{grid-template-columns:1fr}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>0️⃣1️⃣ 꿈틀 이진수 마술 · 픽셀 암호 <small>컴퓨터가 0과 1로 기억하는 방법</small></h1>
+  <div class="head-btns"><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<nav class="tabs"><button class="tab on" data-v="cards">🔢 이진수 카드</button><button class="tab" data-v="magic">🎩 숫자 맞히기 마술</button><button class="tab" data-v="pixel">🖼️ 픽셀 암호</button></nav>
+<main class="wrap">
+  <section id="v-cards" class="sec">
+    <div class="row" style="justify-content:space-between"><div class="seg2" id="ncards"><button data-n="4">카드 4장</button><button data-n="5" class="on">카드 5장</button><button data-n="6">카드 6장</button></div>
+      <div class="row"><button class="btn" id="goalBtn">🎯 문제 내기</button><button class="btn" id="allOff">⚫ 모두 뒤집기</button></div></div>
+    <div class="goal" id="goal" hidden></div>
+    <div class="bcards" id="bcards"></div>
+    <div class="bits" id="bits"></div>
+    <div class="sum" id="sum"></div>
+    <div class="howto">💡 카드를 눌러 뒤집어 보세요. <b>앞면(점이 보임) = 1</b>, <b>뒷면(까만 면) = 0</b>이에요. 보이는 점을 모두 세면 그 숫자가 돼요. 오른쪽 카드부터 점이 1, 2, 4, 8, 16… 두 배씩 늘어나는 것을 찾아보세요!</div>
+  </section>
+
+  <section id="v-magic" class="sec magic" hidden></section>
+
+  <section id="v-pixel" class="sec" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg2" id="pmode"><button data-m="draw" class="on">✏️ 그려서 암호 만들기</button><button data-m="solve">🧩 암호 풀기</button></div>
+      <div class="seg2" id="pview"><button data-c="run" class="on">🔢 숫자 암호</button><button data-c="bin">0️⃣1️⃣ 0과 1</button></div>
+    </div>
+    <div class="row" style="margin-bottom:12px" id="pctrl"></div>
+    <div class="pix"><div class="pwrap"><div class="pgrid" id="pgrid"></div><div class="codes" id="codes"></div></div>
+      <div class="howto" id="phow"></div></div>
+  </section>
+</main>
+<div id="printArea"></div>
+<script src="kkplay.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, toast, snd, load, save } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+let view = 'cards';
+
+/* ───────── 이진수 카드 ───────── */
+let NC = 5, on = [], goal = null;
+function resetCards() { on = Array(NC).fill(true); drawCards(); }
+function drawCards() {
+  const vals = Array.from({ length: NC }, (_, i) => 2 ** (NC - 1 - i));
+  $('#bcards').innerHTML = vals.map((v, i) => '<div class="bc' + (on[i] ? '' : ' off') + '" data-i="' + i + '"><div class="dots">' + '<i></i>'.repeat(v) + '</div><b>' + (on[i] ? v : '') + '</b></div>').join('');
+  $('#bits').innerHTML = on.map(b => '<span>' + (b ? 1 : 0) + '</span>').join('');
+  const total = vals.reduce((a, v, i) => a + (on[i] ? v : 0), 0), parts = vals.filter((v, i) => on[i]);
+  $('#sum').innerHTML = '0과 1로 <span style="font-family:Consolas,monospace">' + on.map(b => b ? 1 : 0).join('') + '</span> <span class="eq">=</span> ' + (parts.length ? parts.join(' + ') + ' <span class="eq">=</span> ' : '') + '<b style="color:#0284c7">' + total + '</b>';
+  if (goal !== null) {
+    const g = $('#goal'); g.hidden = false;
+    if (total === goal) { g.className = 'goal win'; g.innerHTML = '🎉 정답! ' + goal + ' = ' + on.map(b => b ? 1 : 0).join('') + ' <button class="btn" id="g2" style="margin-left:10px">다음 문제</button>'; $('#g2').onclick = newGoal; snd.win(); }
+    else { g.className = 'goal'; g.innerHTML = '🎯 카드를 뒤집어서 <b style="font-size:30px;color:#0284c7">' + goal + '</b> 을(를) 만들어 보세요'; }
+  }
+}
+function newGoal() { goal = 1 + Math.floor(Math.random() * (2 ** NC - 1)); on = Array(NC).fill(false); drawCards(); snd.ding(); }
+$('#bcards').onclick = e => { const c = e.target.closest('.bc'); if (!c) return; const i = +c.dataset.i; on[i] = !on[i]; snd.tick(); drawCards(); };
+$('#ncards').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; NC = +b.dataset.n; document.querySelectorAll('#ncards button').forEach(x => x.classList.toggle('on', x === b)); goal = null; $('#goal').hidden = true; resetCards(); };
+$('#goalBtn').onclick = e => { e.currentTarget.blur(); newGoal(); };
+$('#allOff').onclick = e => { e.currentTarget.blur(); on = Array(NC).fill(false); drawCards(); };
+
+/* ───────── 마술 ───────── */
+let M = { step: -1, sum: 0 };
+const MV = [1, 2, 4, 8, 16];
+function drawMagic() {
+  const box = $('#v-magic');
+  if (M.step < 0) {
+    box.innerHTML = '<div style="font-size:80px">🎩✨</div><h2 style="font-size:34px;margin:6px 0">숫자 맞히기 마술</h2><p style="font-size:18px">1부터 31 사이의 숫자 하나를 마음속으로 생각하세요. 쉿, 말하지 마세요!<br>카드 5장을 보여 줄 테니 그 숫자가 <b>카드에 있는지만</b> 알려 주세요.</p><button class="btn pri huge" id="mGo">🔮 마술 시작</button>';
+    $('#mGo').onclick = () => { M = { step: 0, sum: 0 }; snd.ding(); drawMagic(); }; return;
+  }
+  if (M.step >= 5) {
+    box.innerHTML = '<p style="font-size:22px;font-weight:800;margin:0">당신이 생각한 숫자는…</p><div class="reveal">' + (M.sum || '?') + '</div>' + (M.sum ? '' : '<p>어느 카드에도 없었다면, 1~31 사이의 숫자가 아니었나 봐요 🤔</p>') +
+      '<div class="row" style="justify-content:center"><button class="btn pri big" id="mAgain">🔁 다시 하기</button><button class="btn big" id="mWhy">🤫 마술의 비밀</button></div><div id="why"></div>';
+    $('#mAgain').onclick = () => { M = { step: -1, sum: 0 }; drawMagic(); };
+    $('#mWhy').onclick = () => { $('#why').innerHTML = '<div class="explain"><b>🤫 비밀은 이진수!</b><br>카드마다 <b>맨 앞 숫자</b>가 1, 2, 4, 8, 16이에요. 숫자가 들어 있다고 한 카드의 맨 앞 숫자만 더하면 끝!<br>예) 13은 1번(1)·3번(4)·4번(8) 카드에 있어요 → 1 + 4 + 8 = 13<br>사실 카드는 이진수의 자리를 뜻해요. 13 = <b>01101</b>(16·8·4·2·1 자리) 이라서, 1인 자리의 카드에만 13이 들어 있어요. 컴퓨터도 이렇게 0과 1로 숫자를 기억해요!</div>'; };
+    snd.win(); return;
+  }
+  const v = MV[M.step], nums = []; for (let n = 1; n <= 31; n++) if (n & v) nums.push(n);
+  box.innerHTML = '<p style="font-size:20px;font-weight:800;margin:0">' + (M.step + 1) + ' / 5 번째 카드</p><div class="mgrid pop">' + nums.map(n => '<span>' + n + '</span>').join('') + '</div><p style="font-size:20px;font-weight:800">생각한 숫자가 이 카드에 있나요?</p><div class="row" style="justify-content:center"><button class="btn ok huge" id="yes">⭕ 있어요</button><button class="btn no huge" id="no">❌ 없어요</button></div>';
+  $('#yes').onclick = () => { M.sum += v; M.step++; snd.tick(); drawMagic(); };
+  $('#no').onclick = () => { M.step++; snd.tick(); drawMagic(); };
+}
+
+/* ───────── 픽셀 암호 ───────── */
+const PUZ = {
+  heart: { n: '❤️ 하트', g: ['........', '.##..##.', '########', '########', '########', '.######.', '..####..', '...##...'] },
+  smile: { n: '🙂 웃는 얼굴', g: ['..####..', '.#....#.', '#.#..#.#', '#......#', '#.#..#.#', '#..##..#', '.#....#.', '..####..'] },
+  house: { n: '🏠 집', g: ['...##...', '..####..', '.######.', '########', '.#....#.', '.#.##.#.', '.#.##.#.', '.######.'] },
+  arrow: { n: '⬆️ 화살표', g: ['...##...', '..####..', '.######.', '########', '...##...', '...##...', '...##...', '...##...'] },
+  ghost: { n: '👻 유령', g: ['...####...', '..######..', '.########.', '.#..##..#.', '.#..##..#.', '.########.', '.########.', '.########.', '.##.##.##.', '.#..#..#..'] },
+  rocket: { n: '🚀 로켓', g: ['....##....', '...####...', '...#..#...', '...#..#...', '...####...', '...####...', '..######..', '.##.##.##.', '.#..##..#.', '....##....'] }
+};
+let P = load('kkumteul-pixel-code', null) || { n: 8, cells: Array(64).fill(0), mode: 'draw', view: 'run', puz: 'heart', solve: null };
+const psave = () => save('kkumteul-pixel-code', P);
+function rowRun(row) { const out = []; let cur = 0, cnt = 0; row.forEach(v => { if (v === cur) cnt++; else { out.push(cnt); cur = v; cnt = 1; } }); out.push(cnt); return out; }
+const rows = (cells, n) => Array.from({ length: n }, (_, r) => cells.slice(r * n, r * n + n));
+function target() { return P.mode === 'solve' && P.solve ? P.solve : null; }
+function drawPix(check) {
+  const n = P.n, g = $('#pgrid'), t = target();
+  g.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+  g.innerHTML = P.cells.map((v, i) => { let cls = v ? 'on' : ''; if (check && t) { if (v && !t[i]) cls = 'badc'; else if (!v && t[i]) cls = 'miss'; } return '<i data-i="' + i + '" class="' + cls + '"></i>'; }).join('');
+  const src = t || P.cells, rs = rows(src, n), h = g.getBoundingClientRect().height || 460;
+  $('#codes').style.gridTemplateRows = 'repeat(' + n + ',1fr)'; $('#codes').style.height = h + 'px';
+  $('#codes').innerHTML = rs.map(r => '<div>' + (P.view === 'run' ? rowRun(r).join(', ') : r.join('')) + '</div>').join('');
+  document.querySelectorAll('#pmode button').forEach(b => b.classList.toggle('on', b.dataset.m === P.mode));
+  document.querySelectorAll('#pview button').forEach(b => b.classList.toggle('on', b.dataset.c === P.view));
+  const ctrl = $('#pctrl');
+  if (P.mode === 'draw') ctrl.innerHTML = '<span class="muted" style="font-weight:700">칸 수</span><select class="inp" id="psize">' + [6, 8, 10, 12].map(k => '<option' + (k === n ? ' selected' : '') + ' value="' + k + '">' + k + ' × ' + k + '</option>').join('') + '</select><button class="btn" id="pclear">🧹 지우기</button><button class="btn" id="pinv">🔄 색 바꾸기</button><button class="btn pri" id="pmake">🧩 이 그림으로 문제 만들기</button><button class="btn" id="pprint">🖨️ 활동지 인쇄</button>';
+  else ctrl.innerHTML = '<span class="muted" style="font-weight:700">문제</span><select class="inp" id="ppuz">' + Object.entries(PUZ).map(([k, p]) => '<option value="' + k + '"' + (k === P.puz ? ' selected' : '') + '>' + p.n + '</option>').join('') + (P.puz === 'mine' ? '<option value="mine" selected>✏️ 내가 만든 문제</option>' : '') + '</select><button class="btn pri" id="pcheck">✅ 확인하기</button><button class="btn" id="pclear">🧹 다시 칠하기</button><button class="btn" id="pshow">👀 정답 보기</button><button class="btn" id="pprint">🖨️ 활동지 인쇄</button>';
+  $('#phow').innerHTML = P.view === 'run'
+    ? '<b>🔢 숫자 암호 읽는 법</b><br>한 줄씩 <b>흰 칸 수, 검은 칸 수, 흰 칸 수…</b>를 번갈아 적어요. 첫 숫자는 항상 <b>흰 칸</b>이에요.<br>예) <code>1, 2, 2, 2, 1</code> → 흰1 · 검2 · 흰2 · 검2 · 흰1<br>줄이 검은 칸으로 시작하면 첫 숫자는 <code>0</code>이에요.<br><br>컴퓨터와 팩스도 이렇게 같은 색이 몇 개 이어지는지만 적어서 그림을 짧게 저장해요(압축).'
+    : '<b>0️⃣1️⃣ 0과 1 암호 읽는 법</b><br><b>1 = 검은 칸, 0 = 흰 칸</b>이에요. 한 줄의 0과 1을 왼쪽부터 칠해요.<br><br>화면의 사진도 아주 작은 점(픽셀)들이 모여 만들어지고, 컴퓨터는 점마다 색을 숫자(0과 1)로 기억해요.';
+  bindCtrl();
+}
+let painting = null;
+$('#pgrid').addEventListener('pointerdown', e => { const c = e.target.closest('i'); if (!c) return; e.preventDefault(); const i = +c.dataset.i; painting = P.cells[i] ? 0 : 1; P.cells[i] = painting; c.className = painting ? 'on' : ''; snd.tick(); updateCodes(); });
+$('#pgrid').addEventListener('pointerover', e => { if (painting === null) return; const c = e.target.closest('i'); if (!c) return; const i = +c.dataset.i; if (P.cells[i] !== painting) { P.cells[i] = painting; c.className = painting ? 'on' : ''; updateCodes(); } });
+addEventListener('pointerup', () => { if (painting !== null) { painting = null; psave(); } });
+function updateCodes() { if (P.mode === 'draw') { const rs = rows(P.cells, P.n); [...$('#codes').children].forEach((d, r) => d.textContent = P.view === 'run' ? rowRun(rs[r]).join(', ') : rs[r].join('')); } }
+function loadPuz(k) { P.puz = k; if (k !== 'mine') { const g = PUZ[k].g; P.n = g.length; P.solve = g.join('').split('').map(c => c === '#' ? 1 : 0); } P.cells = Array(P.n * P.n).fill(0); psave(); drawPix(); }
+function bindCtrl() {
+  const s = $('#psize'); if (s) s.onchange = () => { P.n = +s.value; P.cells = Array(P.n * P.n).fill(0); psave(); drawPix(); };
+  const c = $('#pclear'); if (c) c.onclick = () => { P.cells = Array(P.n * P.n).fill(0); psave(); drawPix(); };
+  const iv = $('#pinv'); if (iv) iv.onclick = () => { P.cells = P.cells.map(v => 1 - v); psave(); drawPix(); };
+  const mk = $('#pmake'); if (mk) mk.onclick = () => { if (!P.cells.some(Boolean)) return toast('먼저 그림을 그려 주세요'); P.solve = P.cells.slice(); P.puz = 'mine'; P.mode = 'solve'; P.cells = Array(P.n * P.n).fill(0); psave(); drawPix(); toast('짝꿍에게 화면을 넘겨 암호를 풀게 해 보세요!'); };
+  const pz = $('#ppuz'); if (pz) pz.onchange = () => loadPuz(pz.value);
+  const ck = $('#pcheck'); if (ck) ck.onclick = () => { const t = target(); const wrong = P.cells.reduce((a, v, i) => a + (v !== t[i] ? 1 : 0), 0); if (!wrong) { drawPix(); snd.win(); toast('🎉 정답! 그림이 나타났어요'); } else { drawPix(true); snd.bad(); toast('틀린 칸 ' + wrong + '개 · 빨강은 칠하면 안 되는 칸, 노란 줄무늬는 칠해야 하는 칸이에요'); } };
+  const sh = $('#pshow'); if (sh) sh.onclick = () => { P.cells = target().slice(); psave(); drawPix(); };
+  const pr = $('#pprint'); if (pr) pr.onclick = printSheet;
+}
+function printSheet() {
+  const src = target() || P.cells, n = P.n, rs = rows(src, n), cell = Math.min(14, 150 / n);
+  const grid = (fill) => '<table style="border-collapse:collapse">' + rs.map(r => '<tr>' + r.map(v => '<td style="width:' + cell + 'mm;height:' + cell + 'mm;border:0.3mm solid #555;background:' + (fill && v ? '#111' : '#fff') + '"></td>').join('') + '<td style="padding-left:4mm;font:bold 4.5mm Consolas,monospace;white-space:nowrap">' + (P.view === 'run' ? rowRun(r).join(', ') : r.join('')) + '</td></tr>').join('') + '</table>';
+  $('#printArea').innerHTML = '<div class="ws"><h2 style="font-family:sans-serif">🖼️ 픽셀 암호 풀기</h2><p style="font-family:sans-serif">' + (P.view === 'run' ? '숫자는 흰 칸, 검은 칸, 흰 칸… 순서로 이어지는 칸 수예요. 첫 숫자는 항상 흰 칸이에요.' : '1은 검은 칸, 0은 흰 칸이에요.') + ' 오른쪽 암호를 보고 칸을 칠해 보세요!</p>' + grid(false) + '<p style="font-family:sans-serif;margin-top:10mm">이름: ____________________</p></div>';
+  setTimeout(() => print(), 100);
+}
+addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
+$('#pmode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; P.mode = b.dataset.m; if (P.mode === 'solve') loadPuz(P.puz === 'mine' && P.solve ? 'mine' : (P.puz && PUZ[P.puz] ? P.puz : 'heart')); else { P.cells = Array(P.n * P.n).fill(0); psave(); drawPix(); } };
+$('#pview').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; P.view = b.dataset.c; psave(); drawPix(); };
+
+/* ───────── 탭 ───────── */
+function setView(v) { view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['cards', 'magic', 'pixel'].forEach(k => $('#v-' + k).hidden = k !== v); if (v === 'magic') drawMagic(); if (v === 'pixel') drawPix(); }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+addEventListener('resize', () => { if (view === 'pixel') drawPix(); });
+addEventListener('keydown', e => { if (!KK.typing() && (e.key === 'f' || e.key === 'F')) $('#fullBtn').click(); });
+resetCards(); setView('cards');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 코딩 방탈출 - 순서·반복·조건·변수·디버깅</title>
+<meta name="description" content="코딩 개념 문제를 풀어 자물쇠를 하나씩 열고 방을 탈출해요. 순서, 반복, 조건, 변수, 디버깅, 이진수, 길찾기.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#312e81;--c2:#4f46e5;--c3:#a5b4fc;--soft:#eef2ff}
+body{background:#0f172a}
+.wrap{color:#e2e8f0}
+.doors{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.door{width:58px;height:74px;border-radius:12px 12px 4px 4px;background:#1e293b;border:3px solid #334155;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;transition:all .3s}
+.door.cur{border-color:#facc15;box-shadow:0 0 0 4px rgba(250,204,21,.25);transform:translateY(-4px)}
+.door.open{background:#14532d;border-color:#22c55e}
+.door small{position:absolute;bottom:-20px;font-size:11px;color:#94a3b8;font-weight:700}
+.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 14px}
+.hud div{background:#1e293b;border-radius:12px;padding:8px 16px;font-weight:800;color:#e2e8f0}
+.hud b{color:#facc15;font-size:20px;font-variant-numeric:tabular-nums}
+.room{background:linear-gradient(180deg,#1e1b4b,#111827);border:2px solid #3730a3;border-radius:24px;padding:26px;max-width:900px;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.room h2{margin:0 0 6px;font-size:30px;color:#fff}
+.story{color:#c7d2fe;font-size:17px;line-height:1.7;margin:0 0 16px}
+.code{background:#020617;border:1px solid #334155;border-radius:14px;padding:14px 18px;font-family:"D2Coding","Consolas","Menlo",monospace;font-size:20px;line-height:1.7;color:#a7f3d0;white-space:pre;overflow:auto;margin:0 0 14px}
+.code .ln{color:#64748b;margin-right:14px;user-select:none}
+.q{font-size:21px;font-weight:800;color:#fff;margin:6px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.card2{background:#fff;color:#1d2433;border-radius:14px;padding:14px;font-size:17px;font-weight:800;border:0;text-align:center;position:relative;min-height:70px}
+.card2.picked{background:#c7d2fe}
+.card2 .n{position:absolute;top:-10px;left:-10px;width:30px;height:30px;border-radius:50%;background:#facc15;color:#1d2433;display:flex;align-items:center;justify-content:center;font-weight:900}
+.nums{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.nums span{width:62px;height:62px;border-radius:14px;background:#fff;color:#1d2433;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+.bulbs{display:flex;gap:14px;justify-content:center;margin:6px 0 14px}
+.bulbs div{text-align:center}
+.bulbs .b{font-size:64px}
+.bulbs .v{color:#94a3b8;font-weight:800;font-size:15px}
+.grid4{display:grid;grid-template-columns:repeat(4,64px);gap:6px;justify-content:center;margin:6px 0 14px}
+.grid4 span{height:64px;border-radius:12px;background:#fff;color:#1d2433;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900}
+.choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.choices button{width:70px;height:70px;border-radius:16px;border:0;background:#fff;font-size:26px;font-weight:900}
+.choices button.bad{background:#fecaca}
+.answer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:8px}
+.answer input{height:60px;width:260px;border-radius:14px;border:3px solid #6366f1;background:#fff;font-size:28px;font-weight:900;text-align:center;letter-spacing:4px;outline:none}
+.answer input.shake{border-color:#ef4444}
+.lock{font-size:56px;transition:transform .4s}
+.lock.open{transform:rotate(-15deg) scale(1.2)}
+.hints{margin-top:14px;text-align:center}
+.hints p{background:#312e81;color:#e0e7ff;border-radius:12px;padding:10px 14px;margin:8px auto 0;max-width:640px;font-size:15.5px}
+.btn.ghost{background:transparent;color:#c7d2fe;border-color:#4338ca}
+.ok-banner{text-align:center;margin-top:14px}
+.ok-banner b{display:block;font-size:26px;color:#86efac;margin-bottom:10px}
+.intro{text-align:center}
+.intro .big{font-size:84px}
+.intro h2{font-size:40px}
+.final{text-align:center}
+.final .big{font-size:90px}
+.final h2{font-size:44px;color:#facc15}
+.box{color:var(--ink)}
+.anslist li{margin-bottom:4px}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🔐 꿈틀 코딩 방탈출 <small>문제를 풀어 자물쇠를 열어요</small></h1>
+  <div class="head-btns"><button class="hbtn" id="keyBtn">🔑 선생님용 정답</button><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<main class="wrap">
+  <div class="doors" id="doors"></div>
+  <div class="hud" id="hud"></div>
+  <div id="stage"></div>
+</main>
+<div class="modal" id="keyModal"><div class="box"><h2>🔑 선생님용 정답</h2><p class="muted" style="margin-top:0">학생에게 보이지 않게 주의하세요.</p><ol class="anslist" id="anslist"></ol><div class="mbtns"><button class="btn pri" data-close>닫기</button></div></div></div>
+<script src="kkplay.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, toast, snd, load, save, shuffle } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+const STORE = 'kkumteul-escape-v1';
+const code = lines => '<div class="code">' + lines.map((l, i) => '<span class="ln">' + (i + 1) + '</span>' + esc(l)).join('\n') + '</div>';
+const ROOMS = [
+  { e: '🍞', t: '순서의 방', story: '로봇 요리사가 빵을 만들려고 해요. 그런데 명령 카드가 뒤죽박죽 섞여 버렸어요! 컴퓨터는 명령을 <b>순서대로</b> 실행해요.', q: '빵을 만드는 순서대로 카드를 눌러 주세요.', type: 'order',
+    cards: ['🥣 밀가루와 물을 섞어 반죽해요', '✋ 반죽을 동글동글 빚어요', '🔥 오븐에 넣어 구워요', '🍞 꺼내서 식힌 다음 먹어요'], ans: '1→2→3→4',
+    hints: ['맨 처음 할 일은 재료를 준비해서 섞는 거예요.', '섞기 → 빚기 → 굽기 → 먹기'] },
+  { e: '🔁', t: '반복의 방', story: '벽에 이상한 코드가 적혀 있어요. 이 코드를 실행하면 별과 달이 찍혀요.', html: () => code(['반복 3번 {', '  반복 4번 {', '    ⭐ 찍기', '  }', '  🌙 찍기', '}']), q: '⭐은 모두 몇 개 찍힐까요?', type: 'input', ans: '12',
+    hints: ['안쪽 반복(4번)은 바깥 반복이 한 번 돌 때마다 처음부터 다시 해요.', '바깥 3번 × 안쪽 4번 = ?'] },
+  { e: '🔀', t: '조건의 방', story: '숫자 카드가 왼쪽부터 차례로 검사대를 지나가요. 조건에 맞는 카드만 자물쇠에 들어가요.', html: () => '<div class="nums">' + [7, 12, 15, 18, 9, 20, 11].map(n => '<span>' + n + '</span>').join('') + '</div>' + code(['만약 (숫자 > 10) 그리고 (숫자가 짝수) 라면 {', '  자물쇠에 숫자 넣기', '}']), q: '자물쇠에 들어간 숫자를 들어간 순서대로 이어 쓰면? (띄어쓰기 없이)', type: 'input', ans: '121820',
+    hints: ['두 조건을 모두 만족해야 해요: 10보다 크고, 2로 나누어떨어지는 수.', '12, 18, 20이 조건에 맞아요. 이어 쓰면?'] },
+  { e: '📦', t: '변수의 방', story: '사탕 상자(변수)에 사탕이 들어 있어요. 코드가 실행되면 상자 안의 사탕 수가 바뀌어요.', html: () => code(['사탕 = 5', '반복 4번 {', '  사탕 = 사탕 + 3', '}', '사탕 = 사탕 - 7']), q: '마지막에 상자 안에 사탕은 몇 개일까요?', type: 'input', ans: '10',
+    hints: ['반복하면서 사탕이 3개씩 4번 늘어나요: 5 → 8 → 11 → 14 → 17', '17에서 7을 빼면?'] },
+  { e: '🐛', t: '버그의 방', story: '로봇이 <b>정삼각형</b>을 그리려고 하는데 이상한 모양이 나와요. 코드에 버그(잘못된 곳)가 하나 숨어 있어요!', html: () => code(['펜 내리기', '반복 3번 {', '  앞으로 100', '  오른쪽 90', '}']), q: '틀린 줄은 몇 번째 줄일까요?', type: 'choice', opts: ['1', '2', '3', '4', '5'], ans: '4',
+    hints: ['세모를 그리려면 한 번에 몇 도를 돌아야 할까요? (360 ÷ 3)', '90도로 돌면 네모의 모서리가 돼요. 120도로 돌아야 해요.'] },
+  { e: '💡', t: '이진수의 방', story: '컴퓨터는 0과 1로 숫자를 기억해요. 켜진 전구는 1, 꺼진 전구는 0이에요. 전구마다 자리값이 있어요.', html: () => '<div class="bulbs">' + [[1, 8], [0, 4], [1, 2], [1, 1]].map(([on, v]) => '<div><div class="b">' + (on ? '💡' : '⚫') + '</div><div class="v">' + v + '</div></div>').join('') + '</div>', q: '전구가 나타내는 숫자는 얼마일까요?', type: 'input', ans: '11',
+    hints: ['켜진 전구의 자리값만 더해요.', '8 + 2 + 1 = ?'] },
+  { e: '🧭', t: '길찾기의 방', story: '🏁에서 출발해 명령대로 움직여요. 명령 하나가 끝날 때마다 멈춘 칸의 글자를 주워요.', html: () => '<div class="grid4">' + ['🏁', '나', '코', '라', '마', '바', '사', '아', '자', '왕', '딩', '타', '파', '하', '차', '카'].map(c => '<span>' + c + '</span>').join('') + '</div>' + code(['오른쪽으로 2칸', '아래로 2칸', '왼쪽으로 1칸']), q: '주운 글자를 순서대로 쓰면?', type: 'input', ans: '코딩왕',
+    hints: ['오른쪽으로 2칸 가면 맨 윗줄 세 번째 칸이에요.', '첫 글자는 "코", 두 번째는 "딩"이에요.'] }
+];
+let S = load(STORE, null);
+const fresh = () => ({ i: -1, start: 0, penalty: 0, hints: {}, done: [], end: 0 });
+if (!S || S.i === undefined) S = fresh();
+const persist = () => save(STORE, S);
+let tick = 0, orderPick = [], orderCards = [];
+
+function elapsed() { if (!S.start) return 0; return ((S.end || Date.now()) - S.start) / 1000 + S.penalty; }
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function drawDoors() {
+  $('#doors').innerHTML = ROOMS.map((r, k) => '<div class="door' + (S.done.includes(k) ? ' open' : '') + (k === S.i ? ' cur' : '') + '">' + (S.done.includes(k) ? '🔓' : k === S.i ? r.e : '🔒') + '<small>' + (k + 1) + '번 방</small></div>').join('') + '<div class="door' + (S.i >= ROOMS.length ? ' open cur' : '') + '">🏆<small>탈출</small></div>';
+  const nh = Object.values(S.hints).reduce((a, b) => a + b, 0);
+  $('#hud').innerHTML = S.i < 0 ? '' : '<div>⏱️ 걸린 시간 <b id="tm">' + fmt(elapsed()) + '</b></div><div>🔓 연 자물쇠 <b>' + S.done.length + ' / ' + ROOMS.length + '</b></div><div>💡 힌트 <b>' + nh + '</b>번 <span style="color:#94a3b8;font-size:13px">(1번에 +30초)</span></div>';
+}
+clearInterval(tick); tick = setInterval(() => { const t = $('#tm'); if (t && !S.end) t.textContent = fmt(elapsed()); }, 500);
+
+function render() {
+  drawDoors();
+  if (S.i < 0) {
+    $('#stage').innerHTML = '<div class="room intro"><div class="big">🏚️🔐</div><h2 style="color:#fff">코딩 방탈출</h2><p class="story" style="max-width:620px;margin:0 auto 20px">수상한 코딩 연구소에 갇혀 버렸어요! 방마다 걸린 자물쇠를 열려면 <b>순서 · 반복 · 조건 · 변수 · 버그 찾기 · 이진수 · 길찾기</b> 문제를 풀어야 해요. 모두 ' + ROOMS.length + '개의 방을 지나 탈출해 보세요!</p><button class="btn pri huge" id="startB">🚪 탈출 시작!</button><p style="color:#94a3b8;font-size:14px;margin-top:16px">모둠끼리 의논해서 풀어도 좋아요. 힌트를 보면 30초가 더해져요.</p></div>';
+    $('#startB').onclick = () => { S = fresh(); S.i = 0; S.start = Date.now(); persist(); snd.ding(); render(); };
+    return;
+  }
+  if (S.i >= ROOMS.length) {
+    const nh = Object.values(S.hints).reduce((a, b) => a + b, 0);
+    $('#stage').innerHTML = '<div class="room final"><div class="big">🎉🏆🎉</div><h2>탈출 성공!</h2><p class="story" style="font-size:22px">걸린 시간 <b style="color:#facc15">' + fmt(elapsed()) + '</b> · 힌트 ' + nh + '번</p><p class="story">순서, 반복, 조건, 변수, 디버깅, 이진수, 알고리즘까지! 이제 진짜 코딩 탐험가예요 🧑‍💻</p><button class="btn pri big" id="again">🔁 처음부터 다시</button></div>';
+    $('#again').onclick = () => { S = fresh(); persist(); render(); }; snd.win(); return;
+  }
+  const r = ROOMS[S.i], used = S.hints[S.i] || 0;
+  let puzzle = r.html ? r.html() : '';
+  if (r.type === 'order') { orderPick = []; orderCards = shuffle(r.cards.map((c, k) => ({ c, k }))); puzzle += '<div class="cards" id="cards">' + orderCards.map((o, j) => '<button class="card2" data-j="' + j + '">' + esc(o.c) + '</button>').join('') + '</div><div class="answer"><button class="btn ghost" id="resetOrder">↺ 다시 고르기</button></div>'; }
+  else if (r.type === 'choice') puzzle += '<div class="choices" id="choices">' + r.opts.map(o => '<button data-o="' + o + '">' + o + '</button>').join('') + '</div>';
+  $('#stage').innerHTML = '<div class="room"><div style="display:flex;align-items:center;gap:14px"><div class="lock" id="lock">🔒</div><div><div style="color:#a5b4fc;font-weight:800">' + (S.i + 1) + '번 방</div><h2>' + r.e + ' ' + r.t + '</h2></div></div><p class="story">' + r.story + '</p>' + puzzle +
+    '<div class="q">❓ ' + esc(r.q) + '</div>' + (r.type === 'input' ? '<div class="answer"><input id="ans" autocomplete="off" placeholder="정답"><button class="btn pri big" id="tryB">🔓 열기</button></div>' : '') +
+    '<div class="hints"><button class="btn ghost" id="hintB"' + (used >= r.hints.length ? ' disabled' : '') + '>💡 힌트 보기 (' + used + '/' + r.hints.length + ')</button>' + r.hints.slice(0, used).map(h => '<p>💡 ' + esc(h) + '</p>').join('') + '</div><div id="okArea"></div></div>';
+  if (r.type === 'input') { const a = $('#ans'); a.focus(); a.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) check(a.value); }; $('#tryB').onclick = () => check(a.value); }
+  if (r.type === 'order') {
+    $('#cards').onclick = e => { const b = e.target.closest('[data-j]'); if (!b || b.classList.contains('picked')) return; orderPick.push(+b.dataset.j); b.classList.add('picked'); b.insertAdjacentHTML('beforeend', '<span class="n">' + orderPick.length + '</span>'); snd.tick();
+      if (orderPick.length === orderCards.length) { const ok = orderPick.every((j, p) => orderCards[j].k === p); if (ok) solved(); else { wrong(); setTimeout(() => render(), 700); } } };
+    $('#resetOrder').onclick = () => render();
+  }
+  if (r.type === 'choice') $('#choices').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === r.ans) solved(); else { b.classList.add('bad'); wrong(); } };
+  $('#hintB').onclick = () => { S.hints[S.i] = used + 1; S.penalty += 30; persist(); snd.pass(); render(); };
+}
+const norm = s => String(s).replace(/\s|개|번|번째|줄|,|\./g, '').toLowerCase();
+function check(v) { if (!v.trim()) return; if (norm(v) === norm(ROOMS[S.i].ans)) solved(); else wrong(); }
+function wrong() { snd.bad(); const a = $('#ans') || $('.room'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); toast('자물쇠가 꿈쩍도 안 해요! 다시 생각해 봐요'); }
+function solved() {
+  if (S.done.includes(S.i)) return;
+  S.done.push(S.i); persist(); snd.win();
+  const l = $('#lock'); l.textContent = '🔓'; l.classList.add('open');
+  document.querySelectorAll('#tryB,#ans,#choices button,#cards button,#hintB,#resetOrder').forEach(b => b.disabled = true);
+  const last = S.i === ROOMS.length - 1;
+  if (last) S.end = Date.now();
+  $('#okArea').innerHTML = '<div class="ok-banner pop"><b>🎉 철컥! 자물쇠가 열렸어요</b><button class="btn pri big" id="nextB">' + (last ? '🏆 탈출하기!' : '다음 방으로 🚪') + '</button></div>';
+  $('#nextB').onclick = () => { S.i++; persist(); render(); };
+  $('#nextB').focus();
+  drawDoors();
+}
+$('#keyBtn').onclick = () => { $('#anslist').innerHTML = ROOMS.map(r => '<li><b>' + r.t + '</b>: ' + esc(r.ans) + '</li>').join(''); $('#keyModal').classList.add('open'); };
+render();
+})();
+</script>
+</body>
+</html>

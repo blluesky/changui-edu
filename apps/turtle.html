@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 거북이 그림 - 블록과 한글 코드로 그리기</title>
+<meta name="description" content="앞으로·오른쪽·반복 명령으로 거북이가 그림을 그려요. 블록으로 시작해 한글 글자 코드로 넘어가는 코딩 수업.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#14532d;--c2:#16a34a;--c3:#86efac;--soft:#f0fdf4}
+.levels{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;font-size:14.5px}
+.lv.on{border-color:var(--c2);background:var(--soft);color:var(--c1)}
+.lv.done::after{content:" ✅"}
+.layout{display:grid;grid-template-columns:400px minmax(0,1fr);gap:14px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mission{background:var(--soft);border:1px solid #bbf7d0;border-radius:14px;padding:10px 14px}
+.mission b{font-size:17px}
+.mission p{margin:4px 0 0;font-size:14px;color:#355e3b}
+.modes{display:flex;gap:4px;background:#f1f5f9;border-radius:12px;padding:4px}
+.modes button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px;font-weight:800;color:var(--muted)}
+.modes button.on{background:#fff;color:var(--c1);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.palette{display:flex;flex-wrap:wrap;gap:6px}
+.palette button{border:0;border-radius:10px;padding:7px 10px;font-weight:800;font-size:14px;color:#fff}
+.b-move{background:#3b82f6}.b-turn{background:#8b5cf6}.b-loop{background:#f59e0b}.b-pen{background:#10b981}.b-misc{background:#64748b}
+.prog{min-height:220px;max-height:46vh;overflow:auto;border:2px dashed #d1fae5;border-radius:12px;padding:8px;background:#fbfffc}
+.blk{display:flex;align-items:center;gap:6px;border-radius:10px;padding:6px 8px;color:#fff;font-weight:800;margin:4px 0;cursor:pointer;font-size:15px;flex-wrap:wrap}
+.blk input,.blk select{width:62px;border:0;border-radius:6px;padding:3px 5px;font-weight:800;font-size:15px;color:#1d2433}
+.blk select{width:auto}
+.blk .tools{margin-left:auto;display:flex;gap:2px}
+.blk .tools button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:6px;width:24px;height:24px;font-size:12px;padding:0}
+.blk.sel{outline:3px solid #fde047;outline-offset:1px}
+.loop{background:#f59e0b;border-radius:10px;margin:4px 0;padding:2px 2px 6px}
+.loop>.blk{margin:0;background:transparent}
+.loop .body{margin-left:18px;background:#fffbeb;border-radius:8px;padding:2px 6px;min-height:30px}
+.loop .body.sel{outline:3px solid #fde047}
+.into{border:0;background:transparent;color:#b45309;font-weight:700;font-size:12.5px;padding:4px}
+.emptyp{color:var(--muted);text-align:center;padding:30px 10px;font-size:14px}
+textarea.code{width:100%;min-height:300px;font-family:"D2Coding","Consolas","Menlo",monospace;font-size:16px;line-height:1.6;border:2px solid #d1fae5;border-radius:12px;padding:10px;resize:vertical;outline:none;tab-size:2}
+textarea.code:focus{border-color:var(--c2)}
+.preview{font-family:"D2Coding","Consolas",monospace;font-size:13px;background:#0f172a;color:#a7f3d0;border-radius:10px;padding:8px 10px;white-space:pre;max-height:140px;overflow:auto;margin:0}
+.err{color:#dc2626;font-weight:700;font-size:14px;min-height:20px}
+.runbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stagebox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;position:relative}
+.canv{position:relative;width:100%;max-width:min(100%,calc(100vh - 230px));aspect-ratio:1;margin:0 auto}
+.canv canvas{position:absolute;inset:0;width:100%;height:100%}
+.result{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.95);border-radius:20px;padding:20px 30px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);font-weight:900;font-size:26px;display:none}
+.result.show{display:block;animation:kkpop .5s}
+.legend{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+.help{font-size:13.5px;line-height:1.7}
+.help code{background:#f1f5f9;border-radius:5px;padding:1px 6px;font-family:"D2Coding","Consolas",monospace}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🐢 꿈틀 거북이 그림 <small>블록과 한글 코드로 그리기</small></h1>
+  <div class="head-btns"><button class="hbtn" id="helpBtn">📖 명령어 보기</button><button class="hbtn" id="pngBtn">🖼️ 그림 저장</button><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<main class="wrap">
+  <div class="levels" id="levels"></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="mission" id="mission"></div>
+      <div class="modes"><button data-m="block" class="on">🧱 블록으로</button><button data-m="text">⌨️ 글자 코드로</button></div>
+      <div id="blockMode">
+        <div class="palette" id="palette"></div>
+        <div class="prog" id="prog" style="margin-top:8px"></div>
+        <div class="muted" style="font-size:12.5px;margin-top:4px">블록을 누르면 그 아래에 새 블록이 들어가요. 반복 안에 넣으려면 '여기 안에 넣기'를 눌러요.</div>
+        <div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)">⌨️ 글자 코드로 보면</div>
+        <pre class="preview" id="preview"></pre>
+      </div>
+      <div id="textMode" hidden>
+        <textarea class="code" id="code" spellcheck="false"></textarea>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="runbar">
+        <button class="btn pri big" id="run">▶ 실행</button>
+        <button class="btn" id="stop">⏹ 멈춤</button>
+        <button class="btn" id="clear">🧹 지우기</button>
+        <select class="inp" id="speed" title="빠르기"><option value="1">🐢 느리게</option><option value="2" selected>🐇 보통</option><option value="3">🚀 빠르게</option><option value="4">⚡ 바로</option></select>
+      </div>
+    </section>
+    <section class="stagebox">
+      <div class="canv"><canvas id="bg" width="800" height="800"></canvas><canvas id="draw" width="800" height="800"></canvas><canvas id="top" width="800" height="800"></canvas><div class="result" id="result"></div></div>
+      <div class="legend" id="legend"></div>
+    </section>
+  </div>
+</main>
+<div class="modal" id="helpModal"><div class="box" style="width:min(620px,100%)"><h2>📖 거북이 명령어</h2><div class="help">
+  <p><code>앞으로 100</code> 100만큼 앞으로 가며 선을 그려요 · <code>뒤로 50</code></p>
+  <p><code>오른쪽 90</code> 오른쪽으로 90도 돌아요 · <code>왼쪽 45</code></p>
+  <p><code>반복 4번 {</code> … <code>}</code> 괄호 안의 명령을 4번 되풀이해요 (<code>}</code> 대신 <code>끝</code>도 돼요)</p>
+  <p><code>펜 올리기</code> 선을 그리지 않고 움직여요 · <code>펜 내리기</code> 다시 그려요</p>
+  <p><code>색 빨강</code> 선 색 바꾸기 (빨강 주황 노랑 초록 하늘 파랑 남색 보라 분홍 갈색 회색 검정, 또는 <code>#ff6600</code>)</p>
+  <p><code>굵기 5</code> 선 굵기 · <code>원 50</code> 반지름 50인 원을 그려요 · <code>처음으로</code> 가운데로 돌아가요</p>
+  <p><code>함수 꽃잎 {</code> … <code>}</code> 나만의 명령 만들기 → 다음 줄부터 <code>꽃잎</code> 이라고 쓰면 실행돼요 (글자 코드에서만)</p>
+  <p><code># 메모</code> # 뒤의 글은 실행하지 않아요</p>
+  <p>⌨️ 글자 코드에서 <b>Ctrl+Enter</b>로 바로 실행해요. 화면은 가운데에서 시작하고 거북이는 위쪽을 봐요.</p>
+</div><div class="mbtns"><button class="btn pri" data-close>알겠어요</button></div></div></div>
+<script src="kkplay.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, toast, snd, load, save } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+const STORE = 'kkumteul-turtle-v1';
+const COLORS = { 빨강: '#ef4444', 주황: '#f97316', 노랑: '#eab308', 초록: '#16a34a', 하늘: '#38bdf8', 파랑: '#2563eb', 남색: '#1e3a8a', 보라: '#8b5cf6', 분홍: '#ec4899', 갈색: '#92400e', 회색: '#6b7280', 검정: '#111827', 하양: '#ffffff' };
+const LEVELS = [
+  { n: '✏️ 자유 그리기', free: true, d: '마음대로 그려 보세요! 아래에 예시가 들어 있어요.', start: [0, 0, 0], code: '색 파랑\n굵기 4\n반복 12번 {\n  반복 4번 {\n    앞으로 120\n    오른쪽 90\n  }\n  오른쪽 30\n}' },
+  { n: '1. 곧은 선', d: '흐린 선을 따라 위로 곧게 그어 보세요.', hint: '앞으로 150', start: [0, 75, 0], sol: '앞으로 150' },
+  { n: '2. 꺾인 선', d: '위로 가다가 오른쪽으로 꺾어요.', hint: '앞으로 · 오른쪽 90 · 앞으로', start: [-50, 50, 0], sol: '앞으로 100\n오른쪽 90\n앞으로 100' },
+  { n: '3. 정사각형', d: '같은 명령을 4번 되풀이하면 짧게 쓸 수 있어요.', hint: '반복 4번 { 앞으로 100 · 오른쪽 90 }', start: [-50, 50, 0], sol: '반복 4번 {\n  앞으로 100\n  오른쪽 90\n}' },
+  { n: '4. 정삼각형', d: '세모는 몇 도씩 돌아야 할까요? (360 ÷ 3)', hint: '반복 3번 { 앞으로 120 · 오른쪽 120 }', start: [-35, 60, 0], sol: '반복 3번 {\n  앞으로 120\n  오른쪽 120\n}' },
+  { n: '5. 계단', d: '한 칸 = 위로, 오른쪽, 옆으로, 다시 위를 보기. 3칸을 올라가요.', hint: '반복 3번 { 앞으로 40 · 오른쪽 90 · 앞으로 40 · 왼쪽 90 }', start: [-60, 60, 0], sol: '반복 3번 {\n  앞으로 40\n  오른쪽 90\n  앞으로 40\n  왼쪽 90\n}' },
+  { n: '6. 육각형', d: '벌집 모양! 6번 되풀이하고 360 ÷ 6도씩 돌아요.', hint: '반복 6번 { 앞으로 70 · 오른쪽 60 }', start: [-61, 35, 0], sol: '반복 6번 {\n  앞으로 70\n  오른쪽 60\n}' },
+  { n: '7. 별', d: '별은 5번 그리고, 144도씩 돌아요.', hint: '반복 5번 { 앞으로 160 · 오른쪽 144 }', start: [-18, 80, 0], sol: '반복 5번 {\n  앞으로 160\n  오른쪽 144\n}' },
+  { n: '8. 바람개비', d: '정사각형을 8번 그리는데, 하나 그릴 때마다 45도씩 돌아요. 반복 안에 반복!', hint: '반복 8번 { 반복 4번 { 앞으로 70 · 오른쪽 90 } · 오른쪽 45 }', start: [0, 0, 0], sol: '반복 8번 {\n  반복 4번 {\n    앞으로 70\n    오른쪽 90\n  }\n  오른쪽 45\n}' },
+  { n: '9. 꽃', d: '원을 6번 그리면서 60도씩 돌아요.', hint: '반복 6번 { 원 40 · 오른쪽 60 }', start: [0, 0, 0], sol: '반복 6번 {\n  원 40\n  오른쪽 60\n}' },
+  { n: '10. 집', d: '정사각형을 그린 뒤 지붕(세모)을 얹어요.', hint: '정사각형 → 앞으로 100 → 오른쪽 30 → 앞으로 100 → 오른쪽 120 → 앞으로 100', start: [-50, 70, 0], sol: '반복 4번 {\n  앞으로 100\n  오른쪽 90\n}\n앞으로 100\n오른쪽 30\n앞으로 100\n오른쪽 120\n앞으로 100' }
+];
+let st = Object.assign({ lv: 1, mode: 'block', codes: {}, done: {} }, load(STORE, {}));
+const persist = () => save(STORE, st);
+const L = () => LEVELS[st.lv];
+
+/* ───────── 해석 ───────── */
+function parse(src) {
+  const lines = src.split('\n'), root = [], stack = [{ body: root }], funcs = {};
+  for (let i = 0; i < lines.length; i++) {
+    let s = lines[i].replace(/#.*$|\/\/.*$/, '').trim(); if (!s) continue;
+    const ln = i + 1, top = stack[stack.length - 1].body;
+    let m;
+    if (s === '}' || s === '끝') { if (stack.length === 1) throw err(ln, '여는 괄호 없이 닫혔어요'); stack.pop(); continue; }
+    if ((m = s.match(/^(앞으로|뒤로|오른쪽|왼쪽)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*(?:도|만큼|칸)?\s*\)?$/))) { top.push({ op: { 앞으로: 'fd', 뒤로: 'bk', 오른쪽: 'rt', 왼쪽: 'lt' }[m[1]], v: +m[2], ln }); continue; }
+    if ((m = s.match(/^(앞으로|뒤로|오른쪽|왼쪽)$/))) throw err(ln, '"' + m[1] + '" 뒤에 숫자를 써 주세요. 예) ' + m[1] + ' ' + (m[1] === '오른쪽' || m[1] === '왼쪽' ? 90 : 100));
+    if ((m = s.match(/^반복\s*(\d+)\s*번?\s*(\{|:)?$/))) { const n = { op: 'repeat', n: Math.min(+m[1], 500), body: [], ln }; top.push(n); stack.push(n); continue; }
+    if ((m = s.match(/^함수\s+([가-힣A-Za-z_][가-힣A-Za-z0-9_]*)\s*\{?$/))) { if (stack.length > 1) throw err(ln, '함수는 맨 바깥에서 만들어요'); const f = { op: 'def', name: m[1], body: [], ln }; funcs[m[1]] = f; top.push(f); stack.push(f); continue; }
+    if (/^펜\s*올리기$/.test(s)) { top.push({ op: 'pu', ln }); continue; }
+    if (/^펜\s*내리기$/.test(s)) { top.push({ op: 'pd', ln }); continue; }
+    if ((m = s.match(/^색\s+(\S+)$/))) { const c = COLORS[m[1]] || (/^#[0-9a-fA-F]{3,6}$/.test(m[1]) ? m[1] : null); if (!c) throw err(ln, '"' + m[1] + '"은(는) 모르는 색이에요'); top.push({ op: 'color', v: m[1], c, ln }); continue; }
+    if ((m = s.match(/^굵기\s+(\d+(?:\.\d+)?)$/))) { top.push({ op: 'width', v: Math.min(+m[1], 60), ln }); continue; }
+    if ((m = s.match(/^원\s+(\d+(?:\.\d+)?)$/))) { top.push({ op: 'circle', v: +m[1], ln }); continue; }
+    if (/^처음으로$/.test(s)) { top.push({ op: 'home', ln }); continue; }
+    if (/^[가-힣A-Za-z_][가-힣A-Za-z0-9_]*$/.test(s)) { top.push({ op: 'call', name: s, ln }); continue; }
+    throw err(ln, '이해하지 못한 명령이에요: ' + s);
+  }
+  if (stack.length > 1) throw err(stack[stack.length - 1].ln, '반복(또는 함수)의 닫는 괄호 } 가 없어요');
+  (function chk(list) { list.forEach(n => { if (n.op === 'call' && !funcs[n.name]) throw err(n.ln, '"' + n.name + '"은(는) 모르는 명령이에요'); if (n.body) chk(n.body); }); })(root);
+  return { prog: root, funcs };
+}
+function err(ln, msg) { const e = new Error(ln + '번째 줄: ' + msg); e.ln = ln; return e; }
+/* 기본 동작으로 펼치기 */
+function expand(p) {
+  const out = []; let guard = 0;
+  (function run(list, depth) {
+    if (depth > 30) throw new Error('함수가 너무 깊이 자기 자신을 불러요');
+    for (const n of list) {
+      if (out.length > 60000 || ++guard > 200000) throw new Error('명령이 너무 많아요. 반복 횟수를 줄여 보세요');
+      if (n.op === 'repeat') for (let k = 0; k < n.n; k++) run(n.body, depth);
+      else if (n.op === 'def') continue;
+      else if (n.op === 'call') run(p.funcs[n.name].body, depth + 1);
+      else if (n.op === 'circle') { const seg = 2 * Math.PI * n.v / 36; for (let k = 0; k < 36; k++) { out.push({ op: 'fd', v: seg, ln: n.ln, quick: true }); out.push({ op: 'rt', v: 10, ln: n.ln, quick: true }); } }
+      else out.push(n);
+    }
+  })(p.prog, 0);
+  return out;
+}
+
+/* ───────── 거북이 ───────── */
+const S = 800, SC = S / 400; // 화면은 -200~200
+const bg = $('#bg').getContext('2d'), dr = $('#draw').getContext('2d'), tp = $('#top').getContext('2d');
+let T, segs, anim = null;
+function resetTurtle() { const s = L().start; T = { x: s[0], y: s[1], h: s[2], pen: true, color: '#16a34a', width: 4 }; segs = []; dr.clearRect(0, 0, S, S); drawTurtle(); }
+const px = v => S / 2 + v * SC;
+function line(g, x1, y1, x2, y2, c, w) { g.strokeStyle = c; g.lineWidth = w * SC; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(x1), px(y1)); g.lineTo(px(x2), px(y2)); g.stroke(); }
+function drawTurtle() {
+  tp.clearRect(0, 0, S, S); tp.save(); tp.translate(px(T.x), px(T.y)); tp.rotate(T.h * Math.PI / 180);
+  tp.fillStyle = '#15803d'; tp.strokeStyle = '#14532d'; tp.lineWidth = 3;
+  tp.beginPath(); tp.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2); tp.fill(); tp.stroke();
+  tp.fillStyle = '#4ade80'; tp.beginPath(); tp.ellipse(0, -28, 9, 10, 0, 0, Math.PI * 2); tp.fill(); tp.stroke();
+  tp.fillStyle = '#86efac'; [[-18, -12], [18, -12], [-18, 14], [18, 14]].forEach(([a, b]) => { tp.beginPath(); tp.ellipse(a, b, 7, 5, 0, 0, Math.PI * 2); tp.fill(); tp.stroke(); });
+  tp.fillStyle = '#facc15'; tp.beginPath(); tp.moveTo(0, -12); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; tp.lineTo(Math.sin(a) * 9, -Math.cos(a) * 9 - 0); } tp.closePath(); tp.globalAlpha = .55; tp.fill(); tp.globalAlpha = 1;
+  tp.fillStyle = '#111'; tp.beginPath(); tp.arc(-4, -31, 2, 0, 7); tp.arc(4, -31, 2, 0, 7); tp.fill();
+  tp.restore();
+}
+function drawBg(targetSegs) {
+  bg.clearRect(0, 0, S, S); bg.fillStyle = '#fff'; bg.fillRect(0, 0, S, S);
+  bg.strokeStyle = '#eef2f7'; bg.lineWidth = 1;
+  for (let v = -200; v <= 200; v += 20) { bg.beginPath(); bg.moveTo(px(v), 0); bg.lineTo(px(v), S); bg.moveTo(0, px(v)); bg.lineTo(S, px(v)); bg.stroke(); }
+  bg.strokeStyle = '#dbe3ee'; bg.beginPath(); bg.moveTo(px(0), 0); bg.lineTo(px(0), S); bg.moveTo(0, px(0)); bg.lineTo(S, px(0)); bg.stroke();
+  if (targetSegs) { bg.setLineDash([10, 10]); targetSegs.forEach(s => line(bg, s[0], s[1], s[2], s[3], '#cbd5e1', 6)); bg.setLineDash([]); }
+}
+function simulate(ops, start) {
+  const t = { x: start[0], y: start[1], h: start[2], pen: true }, out = [];
+  ops.forEach(o => {
+    if (o.op === 'fd' || o.op === 'bk') { const d = o.op === 'fd' ? o.v : -o.v, nx = t.x + Math.sin(t.h * Math.PI / 180) * d, ny = t.y - Math.cos(t.h * Math.PI / 180) * d; if (t.pen) out.push([t.x, t.y, nx, ny]); t.x = nx; t.y = ny; }
+    else if (o.op === 'rt') t.h += o.v; else if (o.op === 'lt') t.h -= o.v;
+    else if (o.op === 'pu') t.pen = false; else if (o.op === 'pd') t.pen = true;
+    else if (o.op === 'home') { t.x = 0; t.y = 0; t.h = 0; }
+  });
+  return out;
+}
+let target = null;
+function setupLevel() {
+  if (anim) stop();
+  target = L().sol ? simulate(expand(parse(L().sol)), L().start) : null;
+  drawBg(target); resetTurtle(); $('#result').className = 'result';
+  $('#mission').innerHTML = '<b>' + esc(L().n) + '</b><p>' + esc(L().d) + '</p>' + (L().hint ? '<details style="margin-top:4px;font-size:13.5px"><summary style="cursor:pointer;color:#15803d;font-weight:700">💡 힌트 보기</summary>' + esc(L().hint) + '</details>' : '');
+  $('#legend').textContent = L().free ? '가운데에서 시작해요 · 칸 하나 = 20' : '흐린 점선을 따라 그리면 성공! · 칸 하나 = 20';
+  const saved = st.codes[st.lv];
+  loadCode(saved !== undefined ? saved : (L().code || ''));
+  document.querySelectorAll('.lv').forEach((b, i) => { b.classList.toggle('on', i === st.lv); b.classList.toggle('done', !!st.done[i]); });
+}
+function renderLevels() { $('#levels').innerHTML = LEVELS.map((l, i) => '<button class="lv" data-i="' + i + '">' + esc(l.n) + '</button>').join(''); }
+$('#levels').onclick = e => { const b = e.target.closest('.lv'); if (!b) return; b.blur(); st.lv = +b.dataset.i; persist(); setupLevel(); };
+
+/* ───────── 실행 ───────── */
+function run() {
+  if (anim) stop();
+  const src = currentCode(); $('#err').textContent = ''; markErr(0);
+  let ops; try { ops = expand(parse(src)); } catch (e) { $('#err').textContent = '⚠️ ' + e.message; markErr(e.ln); snd.bad(); return; }
+  if (!ops.length) { $('#err').textContent = '명령을 먼저 넣어 주세요'; return; }
+  resetTurtle(); $('#result').className = 'result';
+  const speed = +$('#speed').value;
+  if (speed === 4) { ops.forEach(o => step(o, 1)); drawTurtle(); finish(); return; }
+  const pxPer = [0, 3, 8, 24][speed], degPer = [0, 6, 15, 45][speed];
+  let i = 0, prog = 0;
+  anim = { raf: 0 };
+  (function frame() {
+    let budget = speed === 3 ? 6 : 1;
+    while (budget-- > 0 && i < ops.length) {
+      const o = ops[i];
+      if (o.op === 'fd' || o.op === 'bk' || o.op === 'rt' || o.op === 'lt') {
+        const per = (o.op === 'fd' || o.op === 'bk') ? pxPer : degPer, total = Math.abs(o.v);
+        const chunk = o.quick && speed >= 2 ? total : Math.min(per, total - prog);
+        step(Object.assign({}, o, { v: chunk * Math.sign(o.v || 1) }), 0); prog += chunk;
+        if (prog >= total - 1e-9) { i++; prog = 0; }
+      } else { step(o, 1); i++; }
+    }
+    drawTurtle();
+    if (i < ops.length) anim.raf = requestAnimationFrame(frame); else { anim = null; finish(); }
+  })();
+}
+function step(o) {
+  if (o.op === 'fd' || o.op === 'bk') {
+    const d = o.op === 'fd' ? o.v : -o.v, nx = T.x + Math.sin(T.h * Math.PI / 180) * d, ny = T.y - Math.cos(T.h * Math.PI / 180) * d;
+    if (T.pen) { line(dr, T.x, T.y, nx, ny, T.color, T.width); segs.push([T.x, T.y, nx, ny]); }
+    T.x = nx; T.y = ny;
+  } else if (o.op === 'rt') T.h += o.v; else if (o.op === 'lt') T.h -= o.v;
+  else if (o.op === 'pu') T.pen = false; else if (o.op === 'pd') T.pen = true;
+  else if (o.op === 'color') T.color = o.c; else if (o.op === 'width') T.width = o.v;
+  else if (o.op === 'home') { T.x = 0; T.y = 0; T.h = 0; }
+}
+function stop() { if (anim) { cancelAnimationFrame(anim.raf); anim = null; } }
+function mask(list) {
+  const c = document.createElement('canvas'); c.width = c.height = 200; const g = c.getContext('2d');
+  g.strokeStyle = '#000'; g.lineWidth = 7; g.lineCap = 'round';
+  list.forEach(s => { g.beginPath(); g.moveTo(100 + s[0] / 2, 100 + s[1] / 2); g.lineTo(100 + s[2] / 2, 100 + s[3] / 2); g.stroke(); });
+  return g.getImageData(0, 0, 200, 200).data;
+}
+function finish() {
+  if (L().free) { snd.ok(); return; }
+  const a = mask(target), b = mask(segs); let both = 0, ta = 0, tb = 0;
+  for (let k = 3; k < a.length; k += 4) { const x = a[k] > 100, y = b[k] > 100; if (x) ta++; if (y) tb++; if (x && y) both++; }
+  const recall = ta ? both / ta : 0, prec = tb ? both / tb : 0, r = $('#result');
+  if (recall > 0.95 && prec > 0.96) {
+    st.done[st.lv] = true; persist(); document.querySelectorAll('.lv')[st.lv].classList.add('done');
+    r.innerHTML = '🎉 성공!<div style="font-size:16px;font-weight:700;color:#15803d;margin-top:6px">' + (st.lv < LEVELS.length - 1 ? '<button class="btn pri" id="nextLv">다음 단계 →</button>' : '모든 단계를 끝냈어요! 🏆') + '</div>'; r.className = 'result show'; snd.win();
+    const nb = $('#nextLv'); if (nb) nb.onclick = () => { st.lv++; persist(); setupLevel(); };
+  } else {
+    r.innerHTML = '🤔 조금 달라요<div style="font-size:15px;font-weight:600;color:#64748b;margin-top:6px">' + (recall < 0.95 ? '아직 못 그린 부분이 있어요' : '점선 밖으로 나간 선이 있어요') + '<br>숫자와 도는 방향을 확인해 보세요</div>'; r.className = 'result show'; snd.bad();
+    setTimeout(() => { if (r.className === 'result show' && !r.querySelector('#nextLv')) r.className = 'result'; }, 2600);
+  }
+}
+$('#run').onclick = e => { e.currentTarget.blur(); run(); };
+$('#stop').onclick = e => { e.currentTarget.blur(); stop(); };
+$('#clear').onclick = e => { e.currentTarget.blur(); stop(); resetTurtle(); $('#result').className = 'result'; };
+$('#result').addEventListener('click', e => { if (e.target.id !== 'nextLv') $('#result').className = 'result'; });
+
+/* ───────── 블록 편집기 ───────── */
+let prog = [], cursor = null; // cursor = {list, index}  (index 뒤에 넣음, -1이면 맨 앞)
+const PAL = [
+  ['b-move', '⬆️ 앞으로', () => ({ op: 'fd', v: 100 })], ['b-move', '⬇️ 뒤로', () => ({ op: 'bk', v: 50 })],
+  ['b-turn', '↩️ 오른쪽', () => ({ op: 'rt', v: 90 })], ['b-turn', '↪️ 왼쪽', () => ({ op: 'lt', v: 90 })],
+  ['b-loop', '🔁 반복', () => ({ op: 'repeat', n: 4, body: [] })],
+  ['b-pen', '✋ 펜 올리기', () => ({ op: 'pu' })], ['b-pen', '✍️ 펜 내리기', () => ({ op: 'pd' })],
+  ['b-pen', '🎨 색', () => ({ op: 'color', v: '빨강' })], ['b-pen', '📏 굵기', () => ({ op: 'width', v: 6 })],
+  ['b-misc', '⭕ 원', () => ({ op: 'circle', v: 50 })], ['b-misc', '🏠 처음으로', () => ({ op: 'home' })]
+];
+$('#palette').innerHTML = PAL.map((p, i) => '<button class="' + p[0] + '" data-p="' + i + '">' + p[1] + '</button>').join('');
+$('#palette').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; b.blur(); insert(PAL[+b.dataset.p][2]()); };
+function insert(n) {
+  if (!cursor) cursor = { list: prog, index: prog.length - 1 };
+  cursor.list.splice(cursor.index + 1, 0, n); cursor = n.op === 'repeat' ? { list: n.body, index: -1, owner: n } : { list: cursor.list, index: cursor.index + 1 };
+  renderBlocks(); syncFromBlocks();
+}
+const CLS = { fd: 'b-move', bk: 'b-move', rt: 'b-turn', lt: 'b-turn', repeat: 'b-loop', pu: 'b-pen', pd: 'b-pen', color: 'b-pen', width: 'b-pen', circle: 'b-misc', home: 'b-misc' };
+let nodeMap = [];
+function blockHtml(list) {
+  return list.map((n, i) => {
+    const id = nodeMap.push({ list, i, n }) - 1, sel = cursor && cursor.list === list && cursor.index === i && !cursor.owner;
+    const tools = '<span class="tools"><button data-a="up" title="위로">▲</button><button data-a="down" title="아래로">▼</button><button data-a="del" title="지우기">✕</button></span>';
+    if (n.op === 'repeat') {
+      const bodySel = cursor && cursor.owner === n;
+      return '<div class="loop" data-id="' + id + '"><div class="blk' + (sel ? ' sel' : '') + '" data-id="' + id + '">🔁 반복 <input type="number" min="1" max="500" data-f="n" value="' + n.n + '"> 번' + tools + '</div><div class="body' + (bodySel ? ' sel' : '') + '">' + blockHtml(n.body) + '<button class="into" data-into="' + id + '">＋ 여기 안에 넣기</button></div></div>';
+    }
+    let inner = '';
+    if (n.op === 'fd') inner = '⬆️ 앞으로 <input type="number" data-f="v" value="' + n.v + '">';
+    else if (n.op === 'bk') inner = '⬇️ 뒤로 <input type="number" data-f="v" value="' + n.v + '">';
+    else if (n.op === 'rt') inner = '↩️ 오른쪽 <input type="number" data-f="v" value="' + n.v + '"> 도';
+    else if (n.op === 'lt') inner = '↪️ 왼쪽 <input type="number" data-f="v" value="' + n.v + '"> 도';
+    else if (n.op === 'pu') inner = '✋ 펜 올리기'; else if (n.op === 'pd') inner = '✍️ 펜 내리기';
+    else if (n.op === 'color') inner = '🎨 색 <select data-f="v">' + Object.keys(COLORS).map(k => '<option' + (k === n.v ? ' selected' : '') + '>' + k + '</option>').join('') + '</select>';
+    else if (n.op === 'width') inner = '📏 굵기 <input type="number" min="1" max="60" data-f="v" value="' + n.v + '">';
+    else if (n.op === 'circle') inner = '⭕ 원 <input type="number" min="1" data-f="v" value="' + n.v + '">';
+    else if (n.op === 'home') inner = '🏠 처음으로';
+    return '<div class="blk ' + CLS[n.op] + (sel ? ' sel' : '') + '" data-id="' + id + '">' + inner + tools + '</div>';
+  }).join('');
+}
+function renderBlocks() {
+  nodeMap = [];
+  $('#prog').innerHTML = prog.length ? blockHtml(prog) : '<div class="emptyp">위의 블록을 눌러 명령을 넣어요 👆</div>';
+}
+$('#prog').addEventListener('click', e => {
+  const into = e.target.closest('[data-into]');
+  if (into) { const m = nodeMap[+into.dataset.into]; cursor = { list: m.n.body, index: m.n.body.length - 1, owner: m.n }; renderBlocks(); return; }
+  const a = e.target.closest('[data-a]'), blk = e.target.closest('[data-id]'); if (!blk) { cursor = { list: prog, index: prog.length - 1 }; renderBlocks(); return; }
+  const m = nodeMap[+blk.dataset.id];
+  if (a) {
+    const act = a.dataset.a, L2 = m.list, i = L2.indexOf(m.n);
+    if (act === 'del') { L2.splice(i, 1); cursor = { list: L2, index: i - 1 }; }
+    else if (act === 'up' && i > 0) { [L2[i - 1], L2[i]] = [L2[i], L2[i - 1]]; cursor = { list: L2, index: i - 1 }; }
+    else if (act === 'down' && i < L2.length - 1) { [L2[i + 1], L2[i]] = [L2[i], L2[i + 1]]; cursor = { list: L2, index: i + 1 }; }
+    renderBlocks(); syncFromBlocks(); return;
+  }
+  if (e.target.matches('input,select')) return;
+  cursor = { list: m.list, index: m.list.indexOf(m.n) }; renderBlocks();
+});
+$('#prog').addEventListener('input', e => {
+  const blk = e.target.closest('[data-id]'); if (!blk || !e.target.dataset.f) return;
+  const n = nodeMap[+blk.dataset.id].n, f = e.target.dataset.f;
+  n[f] = f === 'v' && n.op === 'color' ? e.target.value : Math.max(f === 'n' ? 1 : -9999, Math.min(f === 'n' ? 500 : 9999, +e.target.value || 0));
+  syncFromBlocks(true);
+});
+function toText(list, ind) {
+  ind = ind || '';
+  return list.map(n => {
+    if (n.op === 'repeat') return ind + '반복 ' + n.n + '번 {\n' + toText(n.body, ind + '  ') + (n.body.length ? '\n' : '') + ind + '}';
+    return ind + ({ fd: '앞으로 ' + n.v, bk: '뒤로 ' + n.v, rt: '오른쪽 ' + n.v, lt: '왼쪽 ' + n.v, pu: '펜 올리기', pd: '펜 내리기', color: '색 ' + n.v, width: '굵기 ' + n.v, circle: '원 ' + n.v, home: '처음으로' })[n.op];
+  }).join('\n');
+}
+function fromAst(list) {
+  return list.map(n => n.op === 'repeat' ? { op: 'repeat', n: n.n, body: fromAst(n.body) } : n.op === 'color' ? { op: 'color', v: n.v } : n.v !== undefined ? { op: n.op, v: n.v } : { op: n.op });
+}
+function syncFromBlocks(noRender) { const t = toText(prog); $('#preview').textContent = t || '(아직 없어요)'; st.codes[st.lv] = t; persist(); }
+function currentCode() { return st.mode === 'block' ? toText(prog) : $('#code').value; }
+function loadCode(t) {
+  $('#code').value = t; $('#err').textContent = '';
+  try { const p = parse(t); if (p.prog.some(function has(n) { return n.op === 'def' || n.op === 'call' || (n.body && n.body.some(has)); })) throw 0; prog = fromAst(p.prog); }
+  catch (e) { prog = []; if (st.mode === 'block' && t.trim()) { setMode('text', true); } }
+  cursor = null; renderBlocks(); $('#preview').textContent = toText(prog) || '(아직 없어요)';
+}
+function setMode(m, silent) {
+  if (m === st.mode) return;
+  if (m === 'block') {
+    const t = $('#code').value;
+    try { const p = parse(t); if (p.prog.some(function has(n) { return n.op === 'def' || n.op === 'call' || (n.body && n.body.some(has)); })) { toast('함수가 있는 코드는 글자 코드에서만 고칠 수 있어요'); return; } prog = fromAst(p.prog); cursor = null; renderBlocks(); syncFromBlocks(); }
+    catch (e) { $('#err').textContent = '⚠️ ' + e.message + ' (고친 다음 블록으로 바꿀 수 있어요)'; return; }
+  } else { $('#code').value = toText(prog); }
+  st.mode = m; persist();
+  document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('#blockMode').hidden = m !== 'block'; $('#textMode').hidden = m !== 'text';
+  if (!silent && m === 'text') toast('블록이 글자 코드로 바뀌었어요. 직접 고쳐 보세요!');
+}
+document.querySelectorAll('.modes button').forEach(b => b.onclick = () => { b.blur(); setMode(b.dataset.m); });
+$('#code').addEventListener('input', () => { st.codes[st.lv] = $('#code').value; persist(); });
+$('#code').addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('  ', s, t.selectionEnd, 'end'); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+  else if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { const t = e.target, s = t.selectionStart, ls = t.value.lastIndexOf('\n', s - 1) + 1, cur = t.value.slice(ls, s), ind = cur.match(/^\s*/)[0] + (/\{\s*$/.test(cur) ? '  ' : ''); e.preventDefault(); t.setRangeText('\n' + ind, s, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+});
+function markErr(ln) { if (!ln || st.mode !== 'text') return; const t = $('#code'), lines = t.value.split('\n'); let a = 0; for (let k = 0; k < ln - 1; k++) a += lines[k].length + 1; t.focus(); t.setSelectionRange(a, a + (lines[ln - 1] || '').length); }
+
+$('#helpBtn').onclick = () => $('#helpModal').classList.add('open');
+$('#pngBtn').onclick = () => {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S); g.drawImage($('#draw'), 0, 0); g.drawImage($('#top'), 0, 0);
+  c.toBlob(b => KK.download('거북이그림.png', b)); toast('그림을 저장했어요');
+};
+addEventListener('keydown', e => { if (KK.typing() || document.querySelector('.modal.open')) return; if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
+
+/* ───────── 시작 ───────── */
+renderLevels();
+document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.m === st.mode));
+$('#blockMode').hidden = st.mode !== 'block'; $('#textMode').hidden = st.mode !== 'text';
+setupLevel();
+})();
+</script>
+</body>
+</html>
