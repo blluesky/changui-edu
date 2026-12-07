@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 타자연습 - 우리 반 타자 연습</title>
+<meta name="description" content="자리 연습부터 낱말, 짧은 글, 긴 글, 낱말 비 게임까지. 한/영 전환 없이 바로 시작하는 우리 반 타자 연습.">
+<link rel="icon" href="../img/favicon.png">
+<style>
+:root{--p:#6d28d9;--p2:#8b5cf6;--p-soft:#f1ebff;--ink:#1d2433;--muted:#667085;--line:#e3e1ec;--ok:#15803d;--bad:#dc2626;--bg:#f7f6fb;
+  --f-pinky:#fde2e4;--f-ring:#fff1c2;--f-middle:#d8f3e3;--f-index:#dbeafe;--f-thumb:#ede9fe}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button,select,input,textarea{font-family:inherit}
+button{cursor:pointer}
+
+/* 상단 */
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#3b0f80,#6d28d9 55%,#a78bfa);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+.seg{display:inline-flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;font-weight:700;font-size:14px;padding:5px 13px;border-radius:7px}
+.seg button.on{background:#fff;color:var(--p)}
+
+/* 탭 */
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 16px 12px;font-size:15px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--p);border-bottom-color:var(--p)}
+
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+
+/* 설정 + 기록 */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrl select,.btn{height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.btn:hover{background:#faf8ff;border-color:#cfc5ef}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.btn.pri:hover{background:#5b21b6}
+.stats{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:82px;text-align:center}
+.stat small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.stat b{font-size:19px;font-variant-numeric:tabular-nums}
+.stat.main b{color:var(--p)}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;min-height:230px;position:relative}
+.progress{height:6px;background:#eeeaf8;border-radius:99px;overflow:hidden;margin-top:16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .2s}
+.hidden{display:none!important}
+
+/* 자리 연습 */
+.keyline{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;min-height:120px}
+.kc{width:48px;height:56px;border-radius:12px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#9aa1ad;background:#fff;transition:all .12s}
+.kc.cur{width:88px;height:100px;font-size:52px;color:var(--ink);border-color:var(--p);box-shadow:0 6px 18px rgba(109,40,217,.18)}
+.kc.ok{color:var(--ok);border-color:#bfe5cc;background:#f2fbf5}
+.kc.bad{color:var(--bad);border-color:#f5b5b5;background:#fff4f4}
+.shake{animation:shake .28s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+/* 낱말 연습 */
+.word-now{text-align:center;font-size:54px;font-weight:800;letter-spacing:.02em;min-height:72px}
+.word-now span.ok{color:var(--ok)}
+.word-now span.bad{color:var(--bad);text-decoration:underline wavy}
+.word-next{text-align:center;color:#a3a9b5;font-size:18px;margin-top:6px;min-height:26px;word-spacing:14px}
+.typed{margin:18px auto 0;max-width:420px;min-height:58px;border:2px solid var(--p);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;padding:6px 14px;background:#fff}
+.typed.wide{max-width:none;justify-content:flex-start;font-size:23px;font-weight:600;min-height:48px;border-radius:10px;padding:6px 12px}
+.typed .comp{text-decoration:underline;text-decoration-color:var(--p);text-underline-offset:5px}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--p);margin-left:2px;animation:blink 1s steps(1) infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px;min-height:30px}
+.hist span{font-size:14px;padding:4px 10px;border-radius:99px;background:#f2fbf5;color:var(--ok);font-weight:600}
+.hist span.bad{background:#fff1f1;color:var(--bad)}
+
+/* 글 연습 */
+.ptitle{font-size:14px;font-weight:700;color:var(--p);margin-bottom:10px}
+.lines{display:flex;flex-direction:column;gap:6px}
+.ln{padding:8px 12px;border-radius:12px;font-size:23px;line-height:1.5;white-space:pre-wrap;word-break:keep-all}
+.ln.done{font-size:17px;color:#9aa1ad;padding:4px 12px}
+.ln.done .x{color:#e88}
+.ln.up{color:#a3a9b5;font-size:20px}
+.ln.cur{background:var(--p-soft)}
+.ln .tg span.ok{color:var(--ok)}
+.ln .tg span.bad{color:#fff;background:var(--bad);border-radius:3px}
+.ln .tg span.now{border-bottom:3px solid var(--p)}
+.ln .typed{margin:8px 0 2px}
+
+/* 게임 */
+.game{position:relative;height:380px;border-radius:14px;overflow:hidden;background:linear-gradient(#efe9ff,#fff 70%);border:1px solid var(--line)}
+.game .fw{position:absolute;top:0;padding:4px 12px;border-radius:99px;background:#fff;border:2px solid #c9b8f5;font-size:20px;font-weight:700;white-space:nowrap;box-shadow:0 3px 8px rgba(80,40,160,.12);will-change:transform}
+.game .fw.hot{border-color:var(--p);background:var(--p-soft);color:var(--p)}
+.game .fw.pop{animation:pop .3s forwards}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.game .ground{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,#86efac,#4ade80)}
+.game .ground.hit{background:#f87171}
+.game .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.82);text-align:center;padding:20px}
+.game .over h2{margin:0;font-size:28px}
+.game .over p{margin:0;color:var(--muted)}
+.ghud{display:flex;gap:14px;align-items:center;margin-bottom:10px;font-weight:700;flex-wrap:wrap}
+.hearts{letter-spacing:2px;font-size:18px}
+
+/* 키보드 */
+.kbwrap{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.hint{text-align:center;font-size:16px;margin-bottom:10px;min-height:24px;color:var(--muted)}
+.hint b{color:var(--p);font-size:19px}
+.kb{display:flex;flex-direction:column;gap:5px;max-width:820px;margin:0 auto;user-select:none}
+.kr{display:flex;gap:5px}
+.k{flex:1 1 0;height:46px;border-radius:9px;border:1px solid #d8d4e6;background:#fff;position:relative;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#3a4152;box-shadow:0 2px 0 #d8d4e6;transition:transform .06s}
+.k .s{position:absolute;top:3px;right:6px;font-size:11px;color:#9a8fc0;font-weight:700}
+.k .e{position:absolute;bottom:2px;right:6px;font-size:10px;color:#a3a9b5;font-weight:600}
+.k.sm{font-size:12.5px;font-weight:600;color:#667085}
+.k.fp{background:var(--f-pinky)} .k.fr{background:var(--f-ring)} .k.fm{background:var(--f-middle)} .k.fi{background:var(--f-index)} .k.ft{background:var(--f-thumb)}
+.k.bump::after{content:"";position:absolute;bottom:7px;left:50%;width:14px;height:2px;margin-left:-7px;background:#8b84a3;border-radius:2px}
+.k.next{background:var(--p)!important;color:#fff;border-color:var(--p);box-shadow:0 0 0 3px rgba(139,92,246,.35)}
+.k.next .s,.k.next .e{color:#e9ddff}
+.k.press{transform:translateY(2px);box-shadow:none;filter:brightness(.92)}
+.k.lang{cursor:pointer}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #d8d4e6}
+
+/* 창 */
+.modal{position:fixed;inset:0;background:rgba(20,16,40,.45);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:20px;padding:24px;width:min(460px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.box h2{margin:0 0 14px;font-size:22px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 16px}
+.res div{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.res small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.res b{font-size:26px}
+.res .big{grid-column:1/-1;background:var(--p-soft)}
+.res .big b{font-size:40px;color:var(--p)}
+.newrec{display:inline-block;background:#fde68a;color:#92400e;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.cheer{text-align:center;color:var(--muted);margin:-4px 0 14px}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;line-height:1.6;resize:vertical}
+.box ul{padding-left:20px;line-height:1.8;margin:0 0 16px}
+.box kbd{background:#f1f0f6;border:1px solid #d8d4e6;border-radius:5px;padding:1px 6px;font-size:13px}
+.note{background:#fff7e6;border:1px solid #fcd9a0;color:#8a5a00;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  .stats{margin-left:0}
+  .k{height:38px;font-size:14px}
+  .k .e{display:none}
+  .word-now{font-size:40px}
+  .ln{font-size:19px}
+  .kc.cur{width:70px;height:80px;font-size:40px}
+}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+
+<header class="app-head">
+  <h1>⌨️ 꿈틀 타자연습 <small>우리 반 타자 연습</small></h1>
+  <div class="head-btns">
+    <div class="seg" role="group" aria-label="연습 언어">
+      <button type="button" data-lang="ko" class="on">한글</button>
+      <button type="button" data-lang="en">영어</button>
+    </div>
+    <button type="button" class="hbtn" id="recBtn">🏆 내 기록</button>
+    <button type="button" class="hbtn" id="helpBtn">❓ 사용법</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab on" data-mode="key">🎹 자리 연습</button>
+  <button type="button" class="tab" data-mode="word">🔤 낱말 연습</button>
+  <button type="button" class="tab" data-mode="short">✏️ 짧은 글</button>
+  <button type="button" class="tab" data-mode="long">📖 긴 글</button>
+  <button type="button" class="tab" data-mode="game">🌧️ 낱말 비 게임</button>
+</nav>
+
+<div class="wrap">
+  <div class="note hidden" id="touchNote">⌨️ 키보드가 있는 컴퓨터에서 연습해 주세요. 화면 키보드로는 연습할 수 없어요.</div>
+
+  <div class="bar">
+    <div class="ctrl">
+      <select id="stageSel" title="연습 단계"></select>
+      <select id="passSel" title="긴 글 고르기"></select>
+      <button type="button" class="btn" id="restartBtn">🔄 다시 시작</button>
+    </div>
+    <div class="stats">
+      <div class="stat main"><small>타수 (분당)</small><b id="sCpm">0</b></div>
+      <div class="stat"><small>정확도</small><b id="sAcc">100%</b></div>
+      <div class="stat"><small id="sProgL">진행</small><b id="sProg">0/0</b></div>
+      <div class="stat"><small>시간</small><b id="sTime">0:00</b></div>
+      <div class="stat"><small>최고 타수</small><b id="sBest">-</b></div>
+    </div>
+  </div>
+
+  <!-- 자리 연습 -->
+  <section class="panel" id="pKey">
+    <div class="keyline" id="keyline"></div>
+    <div class="progress"><i id="keyBar"></i></div>
+  </section>
+
+  <!-- 낱말 연습 -->
+  <section class="panel hidden" id="pWord">
+    <div class="word-now" id="wordNow"></div>
+    <div class="word-next" id="wordNext"></div>
+    <div class="typed" id="wordTyped"></div>
+    <div class="hist" id="wordHist"></div>
+    <div class="progress"><i id="wordBar"></i></div>
+  </section>
+
+  <!-- 짧은 글 · 긴 글 -->
+  <section class="panel hidden" id="pLine">
+    <div class="ptitle" id="lineTitle"></div>
+    <div class="lines" id="lines"></div>
+    <div class="progress"><i id="lineBar"></i></div>
+  </section>
+
+  <!-- 게임 -->
+  <section class="panel hidden" id="pGame">
+    <div class="ghud"><span>점수 <span id="gScore">0</span></span><span>단계 <span id="gLevel">1</span></span><span class="hearts" id="gLives"></span></div>
+    <div class="game" id="gameArea">
+      <div class="ground" id="ground"></div>
+      <div class="over" id="gameOver">
+        <h2>🌧️ 낱말 비</h2>
+        <p>하늘에서 떨어지는 낱말을 땅에 닿기 전에 쳐서 없애요.<br>낱말을 치고 <kbd>Enter</kbd> 또는 <kbd>Space</kbd>를 누르세요.</p>
+        <button type="button" class="btn pri" id="gameStart">게임 시작</button>
+      </div>
+    </div>
+    <div class="typed wide" id="gameTyped"></div>
+  </section>
+
+  <section class="kbwrap">
+    <div class="hint" id="hint"></div>
+    <div class="kb" id="kb"></div>
+    <div class="legend"><span><i style="background:var(--f-pinky)"></i>새끼</span><span><i style="background:var(--f-ring)"></i>약지</span><span><i style="background:var(--f-middle)"></i>중지</span><span><i style="background:var(--f-index)"></i>검지</span><span><i style="background:var(--f-thumb)"></i>엄지</span></div>
+  </section>
+</div>
+
+<!-- 결과 -->
+<div class="modal" id="resModal">
+  <div class="box">
+    <h2 id="resTitle">연습 결과</h2>
+    <div class="res" id="resGrid"></div>
+    <div class="cheer" id="resCheer"></div>
+    <div class="mbtns">
+      <button type="button" class="btn" id="resClose">닫기</button>
+      <button type="button" class="btn" id="resAgain">🔄 다시 하기</button>
+      <button type="button" class="btn pri" id="resNext">다음 단계 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 글 넣기 -->
+<div class="modal" id="customModal">
+  <div class="box" style="width:min(620px,100%)">
+    <h2>✍️ 내 글 넣기</h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14px">연습할 글을 붙여 넣거나 써 주세요. 한글과 영어가 섞여 있으면 <kbd>한/영</kbd> 키(또는 화면 키보드의 한/영)로 바꿔 가며 쳐요.</p>
+    <textarea id="customText" placeholder="여기에 글을 넣으세요"></textarea>
+    <div class="mbtns" style="margin-top:12px">
+      <button type="button" class="btn" id="customCancel">취소</button>
+      <button type="button" class="btn pri" id="customOk">이 글로 연습하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 기록 -->
+<div class="modal" id="recModal">
+  <div class="box">
+    <h2>🏆 내 최고 기록</h2>
+    <div id="recList"></div>
+    <div class="mbtns" style="margin-top:14px">
+      <button type="button" class="btn" id="recReset">기록 지우기</button>
+      <button type="button" class="btn pri" id="recClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 사용법 -->
+<div class="modal" id="helpModal">
+  <div class="box" style="width:min(540px,100%)">
+    <h2>❓ 사용법</h2>
+    <ul>
+      <li><b>한/영 키를 신경 쓰지 않아도 돼요.</b> 위의 <b>한글 · 영어</b> 단추로 고르면 그 글자로 쳐져요.</li>
+      <li>손가락은 <b>기본 자리</b>에 두세요. 왼손 검지는 <kbd>ㄹ(F)</kbd>, 오른손 검지는 <kbd>ㅓ(J)</kbd>의 돌기 위에 올려요.</li>
+      <li>화면 아래 키보드에서 <b>보라색 키</b>가 다음에 칠 키예요. 색깔은 어느 손가락으로 칠지 알려 줘요.</li>
+      <li>낱말은 다 치고 <kbd>Space</kbd>나 <kbd>Enter</kbd>, 글은 줄 끝까지 치고 <kbd>Enter</kbd>를 눌러요.</li>
+      <li>틀리면 <kbd>Backspace</kbd>로 지울 수 있어요. 처음 키를 누르는 순간부터 시간이 재져요.</li>
+      <li><b>타수</b>는 1분 동안 바르게 친 글쇠 수예요. 한글은 자음·모음 하나가 1타예요.</li>
+      <li>긴 글의 <b>내 글 넣기</b>로 선생님이 준비한 글을 연습할 수 있어요.</li>
+    </ul>
+    <div class="mbtns"><button type="button" class="btn pri" id="helpClose">알겠어요</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-tazza-v1';
+
+/* ───────── 글쇠 배열 ───────── */
+const US = {
+  Backquote: '`~', Digit1: '1!', Digit2: '2@', Digit3: '3#', Digit4: '4$', Digit5: '5%', Digit6: '6^', Digit7: '7&', Digit8: '8*', Digit9: '9(', Digit0: '0)', Minus: '-_', Equal: '=+',
+  BracketLeft: '[{', BracketRight: ']}', Backslash: '\\|', Semicolon: ';:', Quote: '\'"', Comma: ',<', Period: '.>', Slash: '/?', Space: '  '
+};
+'QWERTYUIOPASDFGHJKLZXCVBNM'.split('').forEach(L => US['Key' + L] = L.toLowerCase() + L);
+const KO = {
+  KeyQ: 'ㅂㅃ', KeyW: 'ㅈㅉ', KeyE: 'ㄷㄸ', KeyR: 'ㄱㄲ', KeyT: 'ㅅㅆ', KeyY: 'ㅛㅛ', KeyU: 'ㅕㅕ', KeyI: 'ㅑㅑ', KeyO: 'ㅐㅒ', KeyP: 'ㅔㅖ',
+  KeyA: 'ㅁㅁ', KeyS: 'ㄴㄴ', KeyD: 'ㅇㅇ', KeyF: 'ㄹㄹ', KeyG: 'ㅎㅎ', KeyH: 'ㅗㅗ', KeyJ: 'ㅓㅓ', KeyK: 'ㅏㅏ', KeyL: 'ㅣㅣ',
+  KeyZ: 'ㅋㅋ', KeyX: 'ㅌㅌ', KeyC: 'ㅊㅊ', KeyV: 'ㅍㅍ', KeyB: 'ㅠㅠ', KeyN: 'ㅜㅜ', KeyM: 'ㅡㅡ'
+};
+/* 글자 → 칠 키 */
+const REV_US = {}, REV_KO = {};
+for (const [code, p] of Object.entries(US)) { if (!(p[0] in REV_US)) REV_US[p[0]] = { code, shift: false }; if (!(p[1] in REV_US)) REV_US[p[1]] = { code, shift: true }; }
+for (const [code, p] of Object.entries(KO)) { if (!(p[0] in REV_KO)) REV_KO[p[0]] = { code, shift: false }; if (!(p[1] in REV_KO)) REV_KO[p[1]] = { code, shift: true }; }
+REV_US[' '] = { code: 'Space', shift: false };
+
+const FINGER = {}, FNAME = { p: '새끼', r: '약지', m: '중지', i: '검지', t: '엄지' };
+const setF = (hand, f, codes) => codes.split(' ').forEach(c => FINGER[c] = { hand, f });
+setF('L', 'p', 'Backquote Digit1 KeyQ KeyA KeyZ ShiftLeft Tab CapsLock');
+setF('L', 'r', 'Digit2 KeyW KeyS KeyX');
+setF('L', 'm', 'Digit3 KeyE KeyD KeyC');
+setF('L', 'i', 'Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB');
+setF('R', 'i', 'Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM');
+setF('R', 'm', 'Digit8 KeyI KeyK Comma');
+setF('R', 'r', 'Digit9 KeyO KeyL Period');
+setF('R', 'p', 'Digit0 Minus Equal KeyP BracketLeft BracketRight Backslash Semicolon Quote Slash ShiftRight Enter Backspace');
+setF('R', 't', 'Space Lang1');
+
+/* ───────── 한글 조합 ───────── */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+const VCOMB = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+const JCOMB = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+const VSPLIT = {}, JSPLIT = {};
+for (const [k, v] of Object.entries(VCOMB)) VSPLIT[v] = k;
+for (const [k, v] of Object.entries(JCOMB)) JSPLIT[v] = k;
+const isCons = ch => CHO.includes(ch);
+const isJamo = ch => /[ㄱ-ㅣ]/.test(ch);
+const isHangul = ch => /[가-힣ㄱ-ㅣ]/.test(ch);
+const isLatin = ch => /[A-Za-z]/.test(ch);
+
+/* 친 글쇠들(tokens) → 화면 글자. 마지막 글자가 아직 조합 중인지도 알려 줌 */
+function compose(tokens) {
+  let out = '', cho = null, jung = null, jong = null;
+  const flush = () => {
+    if (cho !== null && jung !== null) out += String.fromCharCode(0xAC00 + (CHO.indexOf(cho) * 21 + JUNG.indexOf(jung)) * 28 + JONG.indexOf(jong || ''));
+    else if (cho !== null) out += cho;
+    else if (jung !== null) out += jung;
+    cho = jung = jong = null;
+  };
+  for (const t of tokens) {
+    const x = t.ch;
+    if (!t.j) { flush(); out += x; continue; }
+    if (isCons(x)) {
+      if (cho !== null && jung !== null) {
+        if (jong === null) { if (JONG.includes(x)) jong = x; else { flush(); cho = x; } }
+        else { const cj = JCOMB[jong + x]; if (cj) jong = cj; else { flush(); cho = x; } }
+      } else { flush(); cho = x; }
+    } else {
+      if (cho !== null && jung === null) jung = x;
+      else if (jung !== null && jong === null) { const cv = VCOMB[jung + x]; if (cv) jung = cv; else { flush(); jung = x; } }
+      else if (jong !== null) {
+        let nc; const sp = JSPLIT[jong];
+        if (sp) { jong = sp[0]; nc = sp[1]; } else { nc = jong; jong = null; }
+        flush(); cho = nc; jung = x;
+      } else { flush(); jung = x; }
+    }
+  }
+  const composing = tokens.length > 0 && tokens[tokens.length - 1].j;
+  flush();
+  return { text: out, composing };
+}
+/* 글자 → 글쇠 순서 (예: 각 → ㄱ ㅏ ㄱ, 와 → ㅇ ㅗ ㅏ) */
+function keysOf(ch) {
+  const s = ch.charCodeAt(0) - 0xAC00;
+  if (s >= 0 && s < 11172) {
+    const cho = CHO[Math.floor(s / 588)], jung = JUNG[Math.floor((s % 588) / 28)], jong = JONG[s % 28];
+    return [cho, ...(VSPLIT[jung] || jung), ...(jong ? (JSPLIT[jong] || jong) : '')];
+  }
+  if (VSPLIT[ch]) return [...VSPLIT[ch]];
+  if (JSPLIT[ch]) return [...JSPLIT[ch]];
+  return [ch];
+}
+const keySeq = str => [...str].flatMap(keysOf);
+const strokes = str => keySeq(str).length;
+
+/* ───────── 연습 자료 ───────── */
+const STAGES = {
+  ko: [
+    { n: '1단계 · 기본 자리', k: 'ㅁㄴㅇㄹㅓㅏㅣ' },
+    { n: '2단계 · 기본 자리 + ㅎ ㅗ', k: 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣ' },
+    { n: '3단계 · 윗자리', k: 'ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ' },
+    { n: '4단계 · 아랫자리', k: 'ㅋㅌㅊㅍㅠㅜㅡ' },
+    { n: '5단계 · 쌍자음 (Shift)', k: 'ㅃㅉㄸㄲㅆㅒㅖ' },
+    { n: '6단계 · 숫자', k: '1234567890' },
+    { n: '7단계 · 모든 자모', k: 'ㅁㄴㅇㄹㅎㅗㅓㅏㅣㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔㅋㅌㅊㅍㅠㅜㅡ' }
+  ],
+  en: [
+    { n: 'Step 1 · 기본 자리', k: 'asdfjkl;' },
+    { n: 'Step 2 · 기본 자리 + g h', k: 'asdfghjkl;' },
+    { n: 'Step 3 · 윗줄', k: 'qwertyuiop' },
+    { n: 'Step 4 · 아랫줄', k: 'zxcvbnm,./' },
+    { n: 'Step 5 · 대문자 (Shift)', k: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' },
+    { n: 'Step 6 · 숫자', k: '1234567890' },
+    { n: 'Step 7 · 모든 글자', k: 'abcdefghijklmnopqrstuvwxyz' }
+  ]
+};
+const WORDS = {
+  ko: ('학교 친구 선생님 교실 운동장 무지개 바다 하늘 나무 사과 바나나 포도 딸기 수박 고양이 강아지 토끼 호랑이 코끼리 기린 다람쥐 ' +
+    '컴퓨터 키보드 마우스 연필 지우개 공책 필통 가방 책상 의자 칠판 도서관 급식 방학 여름 겨울 봄비 가을 눈사람 자전거 비행기 기차 ' +
+    '버스 지하철 우주선 로봇 인공지능 코딩 프로그램 그림 노래 음악 체육 수학 과학 국어 영어 사회 미술 축구 야구 농구 줄넘기 달리기 ' +
+    '수영 태권도 피아노 우산 장화 모자 장갑 목도리 햇볕 구름 바람 번개 천둥 별빛 달님 꽃밭 나비 꿀벌 개구리 거북이 물고기 고래 ' +
+    '문어 김밥 떡볶이 라면 비빔밥 불고기 김치 만두 냉면 팥빙수 초콜릿 케이크 우유 할머니 할아버지 어머니 아버지 동생 언니 오빠 누나 ' +
+    '가족 이웃 마을 도시 산책 소풍 여행 박물관 동물원 놀이터 미끄럼틀 그네 행복 사랑 우정 용기 희망 감사 약속 질서 배려 존중 웃음 ' +
+    '노력 도전 창의력 상상력 호기심 탐험 발명 실험 관찰 생각 대한민국 무궁화 한글 세종대왕 태극기 독도 제주도 한라산 백두산 한강 ' +
+    '괜찮아 훌륭해 읽기 닭갈비 앉아요 많이 넓은 값진 뛰어요 의사 귀여워 왜냐하면 꽃잎 짧은 밝은 맑은 괴물 횡단보도 쾌활한 뭐든지 ' +
+    '꿈틀이 쉬는시간 받아쓰기 숙제 운동회 학예회 졸업식 입학식 생일 선물 편지 축하해 고마워 미안해 사이좋게').split(' '),
+  en: ('apple banana school friend teacher computer keyboard mouse pencil eraser happy smile ocean river mountain forest flower garden ' +
+    'rabbit tiger lion monkey dolphin whale turtle rocket planet star moon sun cloud rain snow wind summer winter spring autumn music piano ' +
+    'guitar soccer baseball swim run jump read write draw paint robot coding game puzzle idea dream brave kind quick jolly zebra yellow ' +
+    'purple orange green blue family mother father sister brother house window door table chair water juice bread cheese pizza cookie ' +
+    'candy library museum science history math world travel airplane train bicycle ticket camera picture bridge island desert jungle ' +
+    'castle dragon wizard magic secret treasure adventure explore discover create imagine question answer practice typing finger').split(' ')
+};
+const SHORT = {
+  ko: ['가는 말이 고와야 오는 말이 곱다.', '낮말은 새가 듣고 밤말은 쥐가 듣는다.', '천 리 길도 한 걸음부터.', '세 살 버릇 여든까지 간다.', '티끌 모아 태산.',
+    '백지장도 맞들면 낫다.', '돌다리도 두들겨 보고 건너라.', '원숭이도 나무에서 떨어진다.', '소 잃고 외양간 고친다.', '콩 심은 데 콩 나고 팥 심은 데 팥 난다.',
+    '고생 끝에 낙이 온다.', '아는 길도 물어 가라.', '열 번 찍어 안 넘어가는 나무 없다.', '웃는 얼굴에 침 못 뱉는다.', '말 한마디로 천 냥 빚을 갚는다.',
+    '빈 수레가 요란하다.', '하늘이 무너져도 솟아날 구멍이 있다.', '작은 고추가 맵다.', '등잔 밑이 어둡다.', '누워서 떡 먹기.',
+    '뛰는 놈 위에 나는 놈 있다.', '배보다 배꼽이 더 크다.', '가랑비에 옷 젖는 줄 모른다.', '호랑이도 제 말 하면 온다.', '발 없는 말이 천 리 간다.',
+    '윗물이 맑아야 아랫물이 맑다.', '급할수록 돌아가라.', '구슬이 서 말이라도 꿰어야 보배.',
+    '오늘도 즐겁게 타자 연습을 해요.', '손가락은 기본 자리에 살며시 올려 두어요.', '화면을 보고 키보드는 보지 않아요.', '친구의 이야기를 끝까지 들어 주어요.',
+    '우리 반은 서로 돕는 멋진 반이에요.', '천천히 정확하게 치면 저절로 빨라져요.', '급식 시간에는 골고루 맛있게 먹어요.', '인공지능에게 좋은 질문을 해 보아요.'],
+  en: ['The quick brown fox jumps over the lazy dog.', 'Practice makes progress, not perfection.', 'Keep your fingers on the home row.', 'Look at the screen, not at the keys.',
+    'I like to read books in the library.', 'My friend and I play soccer after school.', 'Every day is a new chance to learn.', 'The sun rises in the east.',
+    'Please be kind to everyone you meet.', 'A small step every day makes a big change.', 'We are learning to type with ten fingers.', 'Robots can help people do hard work.',
+    'The cat sat quietly by the warm window.', 'Can you type this sentence without a mistake?', 'How vexingly quick daft zebras jump!', 'Sphinx of black quartz, judge my vow.',
+    'Slow and steady wins the race.', 'Reading opens the door to new worlds.', 'Thank you for helping me today.', 'Let us plant a tree for the future.']
+};
+const CHORUS = ['무궁화 삼천리 화려 강산', '대한 사람 대한으로 길이 보전하세'];
+const PASSAGES = {
+  ko: [
+    { t: '꿈틀이의 하루', l: ['아침 햇살이 창문을 두드리면 꿈틀이는 기지개를 켭니다.', '오늘은 친구들과 함께 숲속 도서관에 가기로 한 날입니다.', '가방에 공책과 연필을 챙기고 신발 끈을 단단히 묶었습니다.', '길가에 핀 들꽃이 바람에 살랑살랑 인사를 건넵니다.', '도서관에 도착한 꿈틀이는 우주에 관한 책을 골랐습니다.', '반짝이는 별과 커다란 행성 이야기에 시간 가는 줄 몰랐습니다.', '집으로 돌아오는 길, 꿈틀이는 하늘을 올려다보았습니다.', '언젠가 저 별들을 직접 보러 가겠다고 마음속으로 약속했습니다.'] },
+    { t: '바다가 들려주는 이야기', l: ['바다는 언제나 같은 자리에서 우리를 기다려 줍니다.', '파도는 모래 위에 글씨를 쓰고 다시 지우기를 되풀이합니다.', '깊은 바닷속에는 아직 아무도 본 적 없는 생물이 살고 있습니다.', '고래는 노래로 멀리 있는 친구에게 안부를 전한다고 합니다.', '바다는 지구 표면의 대부분을 덮고 있는 거대한 물의 세계입니다.', '우리가 버린 쓰레기는 결국 바다로 흘러가게 됩니다.', '작은 실천이 모이면 바다를 깨끗하게 지킬 수 있습니다.', '오늘부터 일회용품을 줄이는 일부터 시작해 보면 어떨까요?'] },
+    { t: '인공지능과 함께하는 내일', l: ['인공지능은 많은 자료를 보고 스스로 규칙을 찾아내는 기술입니다.', '사진 속 고양이를 알아보고 우리말을 다른 나라 말로 옮겨 줍니다.', '하지만 인공지능도 틀릴 때가 있다는 것을 기억해야 합니다.', '그래서 결과를 그대로 믿기보다 한 번 더 생각해 보는 습관이 중요합니다.', '좋은 질문을 하는 사람이 인공지능을 더 잘 쓸 수 있습니다.', '궁금한 것을 끝까지 파고드는 호기심이 가장 큰 힘입니다.', '기술은 사람을 돕기 위해 만들어졌다는 것을 잊지 맙시다.', '인공지능과 함께 더 따뜻한 내일을 만들어 갑시다.'] },
+    { t: '애국가', l: ['동해 물과 백두산이 마르고 닳도록', '하느님이 보우하사 우리나라 만세', ...CHORUS, '남산 위에 저 소나무 철갑을 두른 듯', '바람 서리 불변함은 우리 기상일세', ...CHORUS, '가을 하늘 공활한데 높고 구름 없이', '밝은 달은 우리 가슴 일편단심일세', ...CHORUS, '이 기상과 이 맘으로 충성을 다하여', '괴로우나 즐거우나 나라 사랑하세', ...CHORUS] }
+  ],
+  en: [
+    { t: 'My School Day', l: ['Every morning I walk to school with my best friend.', 'We talk about games, books, and our favorite snacks.', 'In the classroom, our teacher greets us with a big smile.', 'First we read a story, and then we solve some math puzzles.', 'At lunch time, I always try a little bit of every dish.', 'In the afternoon, we practice typing on the computers.', 'I keep my fingers on the home row and look at the screen.', 'When the bell rings, I feel proud of what I learned today.'] },
+    { t: 'The Little Robot', l: ['Once upon a time, a little robot lived in a quiet town.', 'It could not run fast, and it could not lift heavy boxes.', 'But the little robot was very good at listening.', 'When children felt sad, it sat beside them and asked why.', 'When neighbors were busy, it watered their thirsty gardens.', 'One day a storm knocked down the old bridge by the river.', 'The little robot gathered everyone, and together they fixed it.', 'Since then, the town has known that kindness is a kind of strength.'] }
+  ]
+};
+
+/* ───────── 상태 ───────── */
+let lang = 'ko', inLang = 'ko', mode = 'key';
+let tokens = [];                 // 지금 줄에서 친 글쇠들
+let startAt = 0, endAt = 0;      // 시간
+let okStrokes = 0, okChars = 0, badChars = 0;
+let store = { best: {}, custom: '', stage: {} };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+const saveStore = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} };
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const typed = () => compose(tokens);
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ───────── 화면 키보드 ───────── */
+const ROWS = [
+  [['Backquote'], ['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6'], ['Digit7'], ['Digit8'], ['Digit9'], ['Digit0'], ['Minus'], ['Equal'], ['Backspace', 2, '⌫ 지우기']],
+  [['Tab', 1.5, 'Tab'], ['KeyQ'], ['KeyW'], ['KeyE'], ['KeyR'], ['KeyT'], ['KeyY'], ['KeyU'], ['KeyI'], ['KeyO'], ['KeyP'], ['BracketLeft'], ['BracketRight'], ['Backslash', 1.5]],
+  [['CapsLock', 1.8, 'Caps'], ['KeyA'], ['KeyS'], ['KeyD'], ['KeyF'], ['KeyG'], ['KeyH'], ['KeyJ'], ['KeyK'], ['KeyL'], ['Semicolon'], ['Quote'], ['Enter', 2.2, 'Enter ↵']],
+  [['ShiftLeft', 2.4, 'Shift'], ['KeyZ'], ['KeyX'], ['KeyC'], ['KeyV'], ['KeyB'], ['KeyN'], ['KeyM'], ['Comma'], ['Period'], ['Slash'], ['ShiftRight', 2.6, 'Shift']],
+  [['_l', 4, ''], ['Space', 7, 'Space'], ['Lang1', 1.6, '한/영'], ['_r', 2.4, '']]
+];
+const keyEl = {};
+(function buildKb() {
+  const kb = $('#kb');
+  ROWS.forEach(row => {
+    const r = document.createElement('div'); r.className = 'kr';
+    row.forEach(([code, w, label]) => {
+      const k = document.createElement('div');
+      k.style.flexGrow = w || 1;
+      if (code[0] === '_') { k.style.visibility = 'hidden'; k.className = 'k'; r.appendChild(k); return; }
+      const f = FINGER[code];
+      k.className = 'k' + (f ? ' f' + f.f : '') + (label ? ' sm' : '') + (code === 'KeyF' || code === 'KeyJ' ? ' bump' : '') + (code === 'Lang1' ? ' lang' : '');
+      k.dataset.code = code; k.dataset.label = label || '';
+      keyEl[code] = k; r.appendChild(k);
+    });
+    kb.appendChild(r);
+  });
+  keyEl.Lang1.title = '눌러서 한글/영어 바꾸기';
+  keyEl.Lang1.addEventListener('click', () => { toggleIn(); });
+})();
+function labelKb() {
+  for (const [code, k] of Object.entries(keyEl)) {
+    if (k.dataset.label) { k.textContent = code === 'Lang1' ? (inLang === 'ko' ? '한/영 · 한' : '한/영 · A') : k.dataset.label; continue; }
+    const us = US[code], ko = KO[code];
+    if (inLang === 'ko' && ko) k.innerHTML = esc(ko[0]) + (ko[1] !== ko[0] ? '<span class="s">' + esc(ko[1]) + '</span>' : '') + '<span class="e">' + esc(us[1]) + '</span>';
+    else if (/^Key/.test(code)) k.innerHTML = esc(us[1]);
+    else k.innerHTML = esc(us[0]) + '<span class="s">' + esc(us[1]) + '</span>';
+  }
+}
+let lit = [];
+function highlight(info) {
+  lit.forEach(k => k.classList.remove('next')); lit = [];
+  const hint = $('#hint');
+  if (!info) { hint.innerHTML = ''; return; }
+  const add = c => { if (keyEl[c]) { keyEl[c].classList.add('next'); lit.push(keyEl[c]); } };
+  add(info.code);
+  const f = FINGER[info.code];
+  let shiftTxt = '';
+  if (info.shift) { const sc = f && f.hand === 'L' ? 'ShiftRight' : 'ShiftLeft'; add(sc); shiftTxt = ' + ' + (sc === 'ShiftRight' ? '오른손' : '왼손') + ' 새끼로 Shift'; }
+  const fing = f ? (f.f === 't' ? '엄지' : (f.hand === 'L' ? '왼손 ' : '오른손 ') + FNAME[f.f]) : '';
+  hint.innerHTML = info.msg ? info.msg : '다음 키 <b>' + esc(info.label) + '</b> · ' + fing + shiftTxt;
+}
+function keyInfo(ch) {
+  if (ch === ' ') return { code: 'Space', shift: false, label: 'Space' };
+  if (isJamo(ch) && inLang !== 'ko') return { code: 'Lang1', msg: '한글을 칠 차례예요. <b>한/영</b> 키를 누르세요' };
+  if (isLatin(ch) && inLang !== 'en') return { code: 'Lang1', msg: '영어를 칠 차례예요. <b>한/영</b> 키를 누르세요' };
+  const r = (isJamo(ch) ? REV_KO[ch] : null) || REV_US[ch];
+  return r ? { code: r.code, shift: r.shift, label: ch } : null;
+}
+/* 목표 글과 지금까지 친 글쇠를 보고 다음 키 찾기 */
+function nextFor(target, endCode) {
+  const seq = keySeq(target), tc = tokens.map(t => t.ch);
+  for (let i = 0; i < tc.length; i++) if (tc[i] !== seq[i]) return { code: 'Backspace', msg: '틀린 글자가 있어요. <b>⌫ 지우기</b>로 고쳐 보세요' };
+  if (tc.length >= seq.length) return endCode === 'Enter' ? { code: 'Enter', label: 'Enter', shift: false } : { code: 'Space', label: 'Space 또는 Enter', shift: false };
+  return keyInfo(seq[tc.length]);
+}
+function flash(code) { const k = keyEl[code]; if (!k) return; k.classList.add('press'); setTimeout(() => k.classList.remove('press'), 110); }
+
+/* ───────── 기록·시간 ───────── */
+function resetCount() { tokens = []; startAt = 0; endAt = 0; okStrokes = 0; okChars = 0; badChars = 0; }
+const elapsed = () => !startAt ? 0 : (endAt || performance.now()) - startAt;
+const cpmOf = (st, ms) => ms < 1500 ? 0 : Math.round(st / (ms / 60000));
+function liveCounts() {
+  let st = okStrokes, ok = okChars, bad = badChars;
+  if (mode === 'word' || mode === 'short' || mode === 'long') {
+    const tg = currentTarget(); if (tg) {
+      const { text, composing } = typed(), n = composing ? text.length - 1 : text.length;
+      for (let i = 0; i < n; i++) { if (text[i] === tg[i]) { ok++; st += strokes(tg[i]); } else bad++; }
+    }
+  }
+  return { st, ok, bad };
+}
+function updateStats() {
+  const c = liveCounts(), ms = elapsed();
+  $('#sCpm').textContent = cpmOf(c.st, ms);
+  $('#sAcc').textContent = (c.ok + c.bad ? Math.round(c.ok / (c.ok + c.bad) * 100) : 100) + '%';
+  const s = Math.floor(ms / 1000); $('#sTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const b = store.best[mode + '-' + lang]; $('#sBest').textContent = b ? b.cpm : '-';
+}
+setInterval(() => { if (startAt && !endAt) updateStats(); }, 250);
+function markStart() { if (!startAt) startAt = performance.now(); }
+
+/* ───────── 1. 자리 연습 ───────── */
+let kSeq = [], kIdx = 0, kStage = 0;
+function startKey() {
+  resetCount();
+  const chars = [...STAGES[lang][kStage].k];
+  kSeq = []; while (kSeq.length < 40) kSeq.push(...shuffle(chars));
+  kSeq = kSeq.slice(0, 40); kIdx = 0;
+  drawKey();
+}
+function drawKey() {
+  const from = Math.max(0, kIdx - 3), to = Math.min(kSeq.length, from + 11);
+  let h = '';
+  for (let i = from; i < to; i++) h += '<div class="kc' + (i === kIdx ? ' cur' : i < kIdx ? ' ok' : '') + '" data-i="' + i + '">' + esc(kSeq[i]) + '</div>';
+  $('#keyline').innerHTML = h;
+  $('#keyBar').style.width = (kIdx / kSeq.length * 100) + '%';
+  $('#sProgL').textContent = '진행'; $('#sProg').textContent = kIdx + '/' + kSeq.length;
+  highlight(kIdx < kSeq.length ? keyInfo(kSeq[kIdx]) : null);
+  updateStats();
+}
+function keyInput(ch) {
+  if (kIdx >= kSeq.length) return;
+  markStart();
+  if (ch === kSeq[kIdx]) { okChars++; okStrokes++; kIdx++; drawKey(); if (kIdx >= kSeq.length) finish(); }
+  else {
+    badChars++;
+    const cur = $('#keyline .kc.cur');
+    if (cur) { cur.classList.remove('shake'); void cur.offsetWidth; cur.classList.add('shake', 'bad'); setTimeout(() => cur.classList.remove('bad'), 300); }
+    updateStats();
+  }
+}
+
+/* ───────── 2. 낱말 연습 ───────── */
+let wList = [], wIdx = 0, wHist = [];
+function startWord() { resetCount(); wList = shuffle(WORDS[lang]).slice(0, 20); wIdx = 0; wHist = []; drawWord(); }
+function drawWord() {
+  const tg = wList[wIdx] || '', { text, composing } = typed();
+  let h = '';
+  [...tg].forEach((c, i) => {
+    let cls = '';
+    if (i < text.length && !(composing && i === text.length - 1)) cls = text[i] === c ? 'ok' : 'bad';
+    h += '<span class="' + cls + '">' + esc(c) + '</span>';
+  });
+  $('#wordNow').innerHTML = h;
+  $('#wordNext').textContent = wList.slice(wIdx + 1, wIdx + 4).join('  ');
+  $('#wordTyped').innerHTML = typedHtml();
+  $('#wordHist').innerHTML = wHist.slice(-8).map(w => '<span class="' + (w.ok ? '' : 'bad') + '">' + (w.ok ? '✓ ' : '✗ ') + esc(w.t) + '</span>').join('');
+  $('#wordBar').style.width = (wIdx / wList.length * 100) + '%';
+  $('#sProgL').textContent = '낱말'; $('#sProg').textContent = wIdx + '/' + wList.length;
+  highlight(wIdx < wList.length ? nextFor(tg) : null);
+  updateStats();
+}
+function typedHtml() {
+  const { text, composing } = typed();
+  if (!text) return '<span><span class="caret"></span></span>';
+  return '<span>' + (composing ? esc(text.slice(0, -1)) + '<span class="comp">' + esc(text.slice(-1)) + '</span>' : esc(text)) + '<span class="caret"></span></span>';
+}
+function submitWord() {
+  const tg = wList[wIdx], { text } = typed();
+  if (!text) return;
+  scoreLine(tg, text);
+  wHist.push({ t: tg, ok: text === tg });
+  tokens = []; wIdx++;
+  drawWord();
+  if (wIdx >= wList.length) finish();
+}
+/* 한 줄(낱말)을 끝냈을 때 점수 더하기 */
+function scoreLine(tg, text) {
+  const n = Math.max(tg.length, text.length);
+  for (let i = 0; i < n; i++) { if (i < text.length && text[i] === tg[i]) { okChars++; okStrokes += strokes(tg[i]); } else badChars++; }
+}
+
+/* ───────── 3·4. 짧은 글 · 긴 글 ───────── */
+let lLines = [], lIdx = 0, lDone = [], lTitle = '', passIdx = 0, customLines = null;
+function startShort() { resetCount(); lLines = shuffle(SHORT[lang]).slice(0, 10); lTitle = '짧은 글 10문장'; lIdx = 0; lDone = []; drawLines(); }
+function startLong() {
+  resetCount();
+  const list = PASSAGES[lang];
+  if (passIdx === 'custom' && customLines) { lLines = customLines; lTitle = '✍️ 내 글'; inLang = lLines.join('').match(/[가-힣]/) ? 'ko' : 'en'; labelKb(); }
+  else { const p = list[passIdx] || list[0]; lLines = p.l; lTitle = '📖 ' + p.t; }
+  lIdx = 0; lDone = []; drawLines();
+}
+function lineHtml(tg, text, composing, cur) {
+  let h = '';
+  [...tg].forEach((c, i) => {
+    let cls = '';
+    if (i < text.length && !(composing && i === text.length - 1)) cls = text[i] === c ? 'ok' : 'bad';
+    else if (cur && i === text.length - (composing ? 1 : 0)) cls = 'now';
+    h += '<span class="' + cls + '">' + (c === ' ' && cls === 'bad' ? '␣' : esc(c)) + '</span>';
+  });
+  return h;
+}
+function drawLines() {
+  const long = mode === 'long', box = $('#lines');
+  const from = long ? Math.max(0, lIdx - 2) : lIdx, to = Math.min(lLines.length, long ? from + 6 : lIdx + 2);
+  let h = '';
+  for (let i = from; i < to; i++) {
+    if (i < lIdx) { const d = lDone[i]; h += '<div class="ln done">' + esc(d.text) + (d.bad ? ' <span class="x">(' + d.bad + '타 틀림)</span>' : ' ✓') + '</div>'; }
+    else if (i === lIdx) { const { text, composing } = typed(); h += '<div class="ln cur"><div class="tg">' + lineHtml(lLines[i], text, composing, true) + '</div><div class="typed wide">' + typedHtml() + '</div></div>'; }
+    else h += '<div class="ln up">' + esc(lLines[i]) + '</div>';
+  }
+  box.innerHTML = h;
+  $('#lineTitle').textContent = lTitle;
+  $('#lineBar').style.width = (lIdx / lLines.length * 100) + '%';
+  $('#sProgL').textContent = '줄'; $('#sProg').textContent = lIdx + '/' + lLines.length;
+  highlight(lIdx < lLines.length ? nextFor(lLines[lIdx], 'Enter') : null);
+  updateStats();
+}
+function submitLine(force) {
+  const tg = lLines[lIdx], { text } = typed();
+  if (text.length < tg.length && !force) { toast('줄 끝까지 친 다음 Enter를 눌러요'); return; }
+  const before = badChars;
+  scoreLine(tg, text);
+  lDone[lIdx] = { text: tg, bad: badChars - before };
+  tokens = []; lIdx++;
+  drawLines();
+  if (lIdx >= lLines.length) finish();
+}
+function wrapText(raw) {
+  const out = [];
+  raw.replace(/\r/g, '').split('\n').forEach(line => {
+    line = line.replace(/[\t ]+/g, ' ').trim();
+    const max = /[가-힣]/.test(line) ? 38 : 60;
+    while (line.length > max) {
+      let cut = line.lastIndexOf(' ', max); if (cut < 10) cut = max;
+      out.push(line.slice(0, cut).trim()); line = line.slice(cut).trim();
+    }
+    if (line) out.push(line);
+  });
+  return out;
+}
+
+/* ───────── 5. 낱말 비 게임 ───────── */
+let G = null;
+function gameReset() {
+  if (G && G.raf) cancelAnimationFrame(G.raf);
+  G = null; resetCount();
+  $('#gameArea').querySelectorAll('.fw').forEach(e => e.remove());
+  $('#gameOver').classList.remove('hidden');
+  $('#gScore').textContent = 0; $('#gLevel').textContent = 1; $('#gLives').textContent = '❤️'.repeat(5);
+  $('#gameTyped').innerHTML = typedHtml();
+  $('#sProgL').textContent = '맞힌 낱말'; $('#sProg').textContent = 0;
+  highlight(null); $('#hint').textContent = '낱말을 치고 Space나 Enter를 누르면 떨어지는 낱말이 사라져요';
+  updateStats();
+}
+function gameStart() {
+  gameReset();
+  $('#gameOver').classList.add('hidden');
+  G = { words: [], level: 1, score: 0, lives: 5, hits: 0, spawnIn: 0, last: performance.now(), raf: 0, pool: shuffle(WORDS[lang]), pi: 0 };
+  markStart();
+  G.raf = requestAnimationFrame(gameTick);
+}
+function gameTick(now) {
+  if (!G) return;
+  const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now;
+  const area = $('#gameArea'), W = area.clientWidth, H = area.clientHeight;
+  G.spawnIn -= dt * 1000;
+  if (G.spawnIn <= 0) {
+    if (G.pi >= G.pool.length) { G.pool = shuffle(WORDS[lang]); G.pi = 0; }
+    const t = G.pool[G.pi++], el = document.createElement('div');
+    el.className = 'fw'; el.textContent = t; area.appendChild(el);
+    const x = 10 + Math.random() * Math.max(10, W - el.offsetWidth - 20);
+    el.style.left = x + 'px';
+    G.words.push({ t, el, y: -40, v: 26 + G.level * 7 + Math.random() * 10 });
+    G.spawnIn = Math.max(800, 2600 - G.level * 170);
+  }
+  const pre = typed().text;
+  for (let i = G.words.length - 1; i >= 0; i--) {
+    const w = G.words[i];
+    w.y += w.v * dt;
+    w.el.style.transform = 'translateY(' + w.y + 'px)';
+    w.el.classList.toggle('hot', !!pre && w.t.startsWith(pre));
+    if (w.y > H - 46) {
+      w.el.remove(); G.words.splice(i, 1); G.lives--; badChars += w.t.length;
+      $('#gLives').textContent = '❤️'.repeat(Math.max(0, G.lives)) + '🤍'.repeat(5 - Math.max(0, G.lives));
+      const g = $('#ground'); g.classList.add('hit'); setTimeout(() => g.classList.remove('hit'), 250);
+      if (G.lives <= 0) { gameEnd(); return; }
+    }
+  }
+  G.raf = requestAnimationFrame(gameTick);
+}
+function gameSubmit() {
+  if (!G) return;
+  const { text } = typed(); if (!text) return;
+  let best = -1;
+  G.words.forEach((w, i) => { if (w.t === text && (best < 0 || w.y > G.words[best].y)) best = i; });
+  if (best >= 0) {
+    const w = G.words.splice(best, 1)[0];
+    w.el.classList.add('pop'); setTimeout(() => w.el.remove(), 300);
+    G.hits++; G.score += 10 * w.t.length + G.level * 5;
+    okChars += w.t.length; okStrokes += strokes(w.t);
+    if (G.hits % 8 === 0) { G.level++; toast('🎉 ' + G.level + '단계! 더 빨라져요'); }
+    $('#gScore').textContent = G.score; $('#gLevel').textContent = G.level; $('#sProg').textContent = G.hits;
+  } else {
+    badChars++;
+    const t = $('#gameTyped'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
+  }
+  tokens = []; $('#gameTyped').innerHTML = typedHtml(); updateStats();
+}
+function gameEnd() {
+  cancelAnimationFrame(G.raf);
+  const g = G; G = null;
+  finish({ score: g.score, hits: g.hits, level: g.level });
+}
+
+/* ───────── 결과 ───────── */
+function finish(extra) {
+  endAt = performance.now();
+  updateStats();
+  highlight(null);
+  const c = liveCounts(), ms = elapsed(), cpm = cpmOf(c.st, ms), acc = c.ok + c.bad ? Math.round(c.ok / (c.ok + c.bad) * 100) : 100;
+  const key = mode + '-' + lang, prev = store.best[key];
+  let rec = false;
+  if (cpm > 0 && (!prev || cpm > prev.cpm)) { store.best[key] = { cpm, acc, at: Date.now() }; saveStore(); rec = true; }
+  const s = Math.round(ms / 1000);
+  let h = '<div class="big"><small>타수 (분당)</small><b>' + cpm + '</b>' + (rec ? '<span class="newrec">새 기록!</span>' : '') + '</div>' +
+    '<div><small>정확도</small><b>' + acc + '%</b></div><div><small>걸린 시간</small><b>' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + '</b></div>';
+  if (extra) h += '<div><small>점수</small><b>' + extra.score + '</b></div><div><small>맞힌 낱말</small><b>' + extra.hits + '개</b></div>';
+  $('#resGrid').innerHTML = h;
+  $('#resTitle').textContent = extra ? '🌧️ 게임 끝!' : '🎉 연습 끝!';
+  $('#resCheer').textContent = acc >= 95 ? '아주 정확해요! 이제 조금씩 속도를 올려 보세요.' : acc >= 80 ? '잘했어요! 정확하게 치는 데 조금 더 집중해 봐요.' : '천천히, 키보드를 보지 않고 정확하게 쳐 보세요.';
+  $('#resNext').classList.toggle('hidden', mode !== 'key' || kStage >= STAGES[lang].length - 1);
+  updateStats();
+  setTimeout(() => $('#resModal').classList.add('open'), 250);
+}
+$('#resClose').onclick = () => $('#resModal').classList.remove('open');
+$('#resAgain').onclick = () => { $('#resModal').classList.remove('open'); start(); };
+$('#resNext').onclick = () => { $('#resModal').classList.remove('open'); kStage++; $('#stageSel').value = kStage; store.stage[lang] = kStage; saveStore(); start(); };
+
+/* ───────── 모드 · 언어 ───────── */
+function currentTarget() {
+  if (mode === 'word') return wList[wIdx];
+  if (mode === 'short' || mode === 'long') return lLines[lIdx];
+  return null;
+}
+function fillSelects() {
+  const ss = $('#stageSel'); ss.innerHTML = STAGES[lang].map((s, i) => '<option value="' + i + '">' + esc(s.n) + '</option>').join('');
+  kStage = Math.min(store.stage[lang] || 0, STAGES[lang].length - 1); ss.value = kStage;
+  const ps = $('#passSel');
+  ps.innerHTML = PASSAGES[lang].map((p, i) => '<option value="' + i + '">' + esc(p.t) + '</option>').join('') + (customLines ? '<option value="custom">✍️ 내 글</option>' : '') + '<option value="new">✍️ 내 글 넣기…</option>';
+  if (passIdx === 'custom' && !customLines) passIdx = 0;
+  if (typeof passIdx === 'number' && passIdx >= PASSAGES[lang].length) passIdx = 0;
+  ps.value = String(passIdx);
+}
+function start() {
+  if (G) gameReset();
+  inLang = lang; labelKb();
+  $('#stageSel').classList.toggle('hidden', mode !== 'key');
+  $('#passSel').classList.toggle('hidden', mode !== 'long');
+  ['pKey', 'pWord', 'pLine', 'pGame'].forEach(id => $('#' + id).classList.add('hidden'));
+  if (mode === 'key') { $('#pKey').classList.remove('hidden'); startKey(); }
+  else if (mode === 'word') { $('#pWord').classList.remove('hidden'); startWord(); }
+  else if (mode === 'short') { $('#pLine').classList.remove('hidden'); startShort(); }
+  else if (mode === 'long') { $('#pLine').classList.remove('hidden'); startLong(); }
+  else { $('#pGame').classList.remove('hidden'); gameReset(); }
+}
+function redraw() {
+  if (mode === 'key') drawKey();
+  else if (mode === 'word') drawWord();
+  else if (mode === 'short' || mode === 'long') drawLines();
+  else { $('#gameTyped').innerHTML = typedHtml(); updateStats(); }
+}
+function toggleIn() { inLang = inLang === 'ko' ? 'en' : 'ko'; labelKb(); toast(inLang === 'ko' ? '한글로 쳐요' : '영어로 쳐요'); redraw(); }
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  mode = b.dataset.mode; b.blur(); start();
+}));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  lang = b.dataset.lang; b.blur(); fillSelects(); start();
+}));
+$('#stageSel').addEventListener('change', e => { kStage = +e.target.value; store.stage[lang] = kStage; saveStore(); e.target.blur(); start(); });
+$('#passSel').addEventListener('change', e => {
+  const v = e.target.value; e.target.blur();
+  if (v === 'new') { e.target.value = String(passIdx); openCustom(); return; }
+  passIdx = v === 'custom' ? 'custom' : +v; start();
+});
+$('#restartBtn').addEventListener('click', e => { e.currentTarget.blur(); start(); });
+$('#gameStart').addEventListener('click', e => { e.currentTarget.blur(); gameStart(); });
+
+function openCustom() { $('#customText').value = store.custom || ''; $('#customModal').classList.add('open'); setTimeout(() => $('#customText').focus(), 50); }
+$('#customCancel').onclick = () => $('#customModal').classList.remove('open');
+$('#customOk').onclick = () => {
+  const raw = $('#customText').value, lines = wrapText(raw);
+  if (!lines.length) { toast('글을 넣어 주세요'); return; }
+  store.custom = raw; saveStore();
+  customLines = lines; passIdx = 'custom';
+  $('#customModal').classList.remove('open');
+  fillSelects(); start();
+};
+if (store.custom) customLines = wrapText(store.custom);
+
+function showRecords() {
+  const names = { key: '자리 연습', word: '낱말 연습', short: '짧은 글', long: '긴 글', game: '낱말 비 게임' };
+  let h = '<div class="res">';
+  for (const lg of ['ko', 'en']) for (const m of Object.keys(names)) {
+    const b = store.best[m + '-' + lg];
+    h += '<div><small>' + (lg === 'ko' ? '한글' : '영어') + ' · ' + names[m] + '</small><b>' + (b ? b.cpm + '타' : '-') + '</b>' + (b ? '<small>정확도 ' + b.acc + '%</small>' : '') + '</div>';
+  }
+  $('#recList').innerHTML = h + '</div>';
+  $('#recModal').classList.add('open');
+}
+$('#recBtn').onclick = e => { e.currentTarget.blur(); showRecords(); };
+$('#recClose').onclick = () => $('#recModal').classList.remove('open');
+$('#recReset').onclick = () => { if (confirm('최고 기록을 모두 지울까요?')) { store.best = {}; saveStore(); showRecords(); updateStats(); } };
+$('#helpBtn').onclick = e => { e.currentTarget.blur(); $('#helpModal').classList.add('open'); };
+$('#helpClose').onclick = () => $('#helpModal').classList.remove('open');
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('open'); }));
+
+/* ───────── 키 입력 ───────── */
+const anyModal = () => document.querySelector('.modal.open');
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+  const m = anyModal();
+  if (m) {
+    if (e.key === 'Escape') m.classList.remove('open');
+    else if (e.key === 'Enter' && m.id === 'resModal') { e.preventDefault(); $('#resAgain').click(); }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || (e.altKey && e.code !== 'AltRight')) return;
+  if (e.code === 'Lang1' || e.key === 'HangulMode' || e.code === 'AltRight') { e.preventDefault(); flash('Lang1'); toggleIn(); return; }
+  if (mode === 'game' && !G) { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); gameStart(); } return; }
+  if (e.key === 'Backspace') {
+    e.preventDefault(); flash('Backspace');
+    if (mode !== 'key' && tokens.length) { tokens.pop(); redraw(); }
+    return;
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault(); flash('Enter');
+    if (mode === 'word') submitWord(); else if (mode === 'game') gameSubmit(); else if (mode === 'short' || mode === 'long') { if (lIdx < lLines.length) submitLine(); }
+    return;
+  }
+  const code = e.code;
+  let ch = null, j = false;
+  if (inLang === 'ko' && KO[code]) { ch = KO[code][e.shiftKey ? 1 : 0]; j = true; }
+  else if (US[code]) ch = US[code][e.shiftKey ? 1 : 0];
+  if (!ch) return;
+  e.preventDefault();
+  flash(code);
+  if (e.shiftKey) flash(FINGER[code] && FINGER[code].hand === 'L' ? 'ShiftRight' : 'ShiftLeft');
+  if (mode === 'key') { keyInput(ch); return; }
+  if (ch === ' ') {
+    if (mode === 'word') { submitWord(); return; }
+    if (mode === 'game') { gameSubmit(); return; }
+    const tg = lLines[lIdx];
+    if (tg && typed().text.length >= tg.length) { submitLine(); return; }
+  }
+  if (mode === 'word' && wIdx >= wList.length) return;
+  if ((mode === 'short' || mode === 'long') && lIdx >= lLines.length) return;
+  if (mode !== 'game') markStart();
+  tokens.push({ ch, j });
+  if (tokens.length > 200) tokens.pop();
+  redraw();
+});
+addEventListener('blur', () => { if (G) G.last = performance.now(); });
+document.addEventListener('visibilitychange', () => { if (G) G.last = performance.now(); });
+
+/* 터치 기기 안내 */
+if (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches) $('#touchNote').classList.remove('hidden');
+
+/* ───────── 시작 ───────── */
+fillSelects();
+start();
+})();
+</script>
+</body>
+</html>
