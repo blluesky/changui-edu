@@ -162,6 +162,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
       <button type="button" data-lang="ko" class="on">한글</button>
       <button type="button" data-lang="en">영어</button>
     </div>
+    <button type="button" class="hbtn" id="sndBtn" title="소리 켜기/끄기">🔊 소리 켜짐</button>
     <button type="button" class="hbtn" id="recBtn">🏆 내 기록</button>
     <button type="button" class="hbtn" id="helpBtn">❓ 사용법</button>
   </div>
@@ -286,6 +287,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
       <li>낱말은 다 치고 <kbd>Space</kbd>나 <kbd>Enter</kbd>, 글은 줄 끝까지 치고 <kbd>Enter</kbd>를 눌러요.</li>
       <li>틀리면 <kbd>Backspace</kbd>로 지울 수 있어요. 처음 키를 누르는 순간부터 시간이 재져요.</li>
       <li><b>타수</b>는 1분 동안 바르게 친 글쇠 수예요. 한글은 자음·모음 하나가 1타예요.</li>
+      <li>위의 <b>🔊 소리</b> 단추로 키 소리를 켜고 끌 수 있어요.</li>
       <li>긴 글의 <b>내 글 넣기</b>로 선생님이 준비한 글을 연습할 수 있어요.</li>
     </ul>
     <div class="mbtns"><button type="button" class="btn pri" id="helpClose">알겠어요</button></div>
@@ -460,7 +462,7 @@ let lang = 'ko', inLang = 'ko', mode = 'key';
 let tokens = [];                 // 지금 줄에서 친 글쇠들
 let startAt = 0, endAt = 0;      // 시간
 let okStrokes = 0, okChars = 0, badChars = 0;
-let store = { best: {}, custom: '', stage: {} };
+let store = { best: {}, custom: '', stage: {}, sound: true };
 try { store = Object.assign(store, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
 const saveStore = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} };
 
@@ -468,6 +470,47 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const typed = () => compose(tokens);
 let toastTimer;
+/* ───────── 소리 (브라우저에서 직접 만들어요) ───────── */
+let actx = null, noiseBuf = null;
+function audio() {
+  if (!store.sound) return null;
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    actx = new AC();
+    noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.08, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, dur, type, vol, when) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SND = {
+  key(soft) {            /* 딸깍 키 소리 */
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf; src.playbackRate.value = 0.9 + Math.random() * 0.25;
+    f.type = 'bandpass'; f.frequency.value = soft ? 1400 : 2400 + Math.random() * 600; f.Q.value = 1.2;
+    g.gain.value = soft ? 0.22 : 0.4;
+    src.connect(f).connect(g).connect(a.destination); src.start(t);
+    tone(soft ? 160 : 190, 0.035, 'triangle', soft ? 0.05 : 0.08);
+  },
+  space() { SND.key(true); },
+  bad() { tone(150, 0.16, 'square', 0.07); tone(110, 0.18, 'square', 0.05, 0.05); },
+  ok() { tone(880, 0.12, 'sine', 0.12); tone(1320, 0.16, 'sine', 0.1, 0.07); },
+  line() { tone(660, 0.12, 'triangle', 0.12); tone(990, 0.2, 'triangle', 0.1, 0.08); },
+  pop() { tone(520, 0.09, 'sine', 0.14); tone(1040, 0.12, 'sine', 0.1, 0.04); },
+  miss() { tone(220, 0.25, 'sawtooth', 0.06); tone(140, 0.3, 'sawtooth', 0.05, 0.08); },
+  level() { [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.11, i * 0.09)); },
+  done() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.45 : 0.18, 'triangle', 0.12, i * 0.11)); }
+};
+function drawSndBtn() { $('#sndBtn').textContent = store.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800); }
 
 /* ───────── 화면 키보드 ───────── */
@@ -581,9 +624,9 @@ function drawKey() {
 function keyInput(ch) {
   if (kIdx >= kSeq.length) return;
   markStart();
-  if (ch === kSeq[kIdx]) { okChars++; okStrokes++; kIdx++; drawKey(); if (kIdx >= kSeq.length) finish(); }
+  if (ch === kSeq[kIdx]) { SND.key(); okChars++; okStrokes++; kIdx++; drawKey(); if (kIdx >= kSeq.length) finish(); }
   else {
-    badChars++;
+    SND.bad(); badChars++;
     const cur = $('#keyline .kc.cur');
     if (cur) { cur.classList.remove('shake'); void cur.offsetWidth; cur.classList.add('shake', 'bad'); setTimeout(() => cur.classList.remove('bad'), 300); }
     updateStats();
@@ -620,6 +663,7 @@ function submitWord() {
   if (!text) return;
   scoreLine(tg, text);
   wHist.push({ t: tg, ok: text === tg });
+  if (wIdx + 1 < wList.length) (text === tg ? SND.ok : SND.bad)();
   tokens = []; wIdx++;
   drawWord();
   if (wIdx >= wList.length) finish();
@@ -668,10 +712,11 @@ function drawLines() {
 }
 function submitLine(force) {
   const tg = lLines[lIdx], { text } = typed();
-  if (text.length < tg.length && !force) { toast('줄 끝까지 친 다음 Enter를 눌러요'); return; }
+  if (text.length < tg.length && !force) { SND.bad(); toast('줄 끝까지 친 다음 Enter를 눌러요'); return; }
   const before = badChars;
   scoreLine(tg, text);
   lDone[lIdx] = { text: tg, bad: badChars - before };
+  if (lIdx + 1 < lLines.length) (badChars - before ? SND.bad : SND.line)();
   tokens = []; lIdx++;
   drawLines();
   if (lIdx >= lLines.length) finish();
@@ -731,7 +776,7 @@ function gameTick(now) {
     w.el.style.transform = 'translateY(' + w.y + 'px)';
     w.el.classList.toggle('hot', !!pre && w.t.startsWith(pre));
     if (w.y > H - 46) {
-      w.el.remove(); G.words.splice(i, 1); G.lives--; badChars += w.t.length;
+      w.el.remove(); G.words.splice(i, 1); G.lives--; badChars += w.t.length; SND.miss();
       $('#gLives').textContent = '❤️'.repeat(Math.max(0, G.lives)) + '🤍'.repeat(5 - Math.max(0, G.lives));
       const g = $('#ground'); g.classList.add('hit'); setTimeout(() => g.classList.remove('hit'), 250);
       if (G.lives <= 0) { gameEnd(); return; }
@@ -746,13 +791,13 @@ function gameSubmit() {
   G.words.forEach((w, i) => { if (w.t === text && (best < 0 || w.y > G.words[best].y)) best = i; });
   if (best >= 0) {
     const w = G.words.splice(best, 1)[0];
-    w.el.classList.add('pop'); setTimeout(() => w.el.remove(), 300);
+    w.el.classList.add('pop'); setTimeout(() => w.el.remove(), 300); SND.pop();
     G.hits++; G.score += 10 * w.t.length + G.level * 5;
     okChars += w.t.length; okStrokes += strokes(w.t);
-    if (G.hits % 8 === 0) { G.level++; toast('🎉 ' + G.level + '단계! 더 빨라져요'); }
+    if (G.hits % 8 === 0) { G.level++; SND.level(); toast('🎉 ' + G.level + '단계! 더 빨라져요'); }
     $('#gScore').textContent = G.score; $('#gLevel').textContent = G.level; $('#sProg').textContent = G.hits;
   } else {
-    badChars++;
+    badChars++; SND.bad();
     const t = $('#gameTyped'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
   }
   tokens = []; $('#gameTyped').innerHTML = typedHtml(); updateStats();
@@ -781,7 +826,7 @@ function finish(extra) {
   $('#resCheer').textContent = acc >= 95 ? '아주 정확해요! 이제 조금씩 속도를 올려 보세요.' : acc >= 80 ? '잘했어요! 정확하게 치는 데 조금 더 집중해 봐요.' : '천천히, 키보드를 보지 않고 정확하게 쳐 보세요.';
   $('#resNext').classList.toggle('hidden', mode !== 'key' || kStage >= STAGES[lang].length - 1);
   updateStats();
-  setTimeout(() => $('#resModal').classList.add('open'), 250);
+  setTimeout(() => { $('#resModal').classList.add('open'); SND.done(); }, 250);
 }
 $('#resClose').onclick = () => $('#resModal').classList.remove('open');
 $('#resAgain').onclick = () => { $('#resModal').classList.remove('open'); start(); };
@@ -864,6 +909,7 @@ function showRecords() {
 $('#recBtn').onclick = e => { e.currentTarget.blur(); showRecords(); };
 $('#recClose').onclick = () => $('#recModal').classList.remove('open');
 $('#recReset').onclick = () => { if (confirm('최고 기록을 모두 지울까요?')) { store.best = {}; saveStore(); showRecords(); updateStats(); } };
+$('#sndBtn').onclick = e => { e.currentTarget.blur(); store.sound = !store.sound; saveStore(); drawSndBtn(); if (store.sound) SND.ok(); };
 $('#helpBtn').onclick = e => { e.currentTarget.blur(); $('#helpModal').classList.add('open'); };
 $('#helpClose').onclick = () => $('#helpModal').classList.remove('open');
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('open'); }));
@@ -884,7 +930,7 @@ document.addEventListener('keydown', e => {
   if (mode === 'game' && !G) { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); gameStart(); } return; }
   if (e.key === 'Backspace') {
     e.preventDefault(); flash('Backspace');
-    if (mode !== 'key' && tokens.length) { tokens.pop(); redraw(); }
+    if (mode !== 'key' && tokens.length) { SND.key(true); tokens.pop(); redraw(); }
     return;
   }
   if (e.key === 'Enter') {
@@ -910,6 +956,7 @@ document.addEventListener('keydown', e => {
   if (mode === 'word' && wIdx >= wList.length) return;
   if ((mode === 'short' || mode === 'long') && lIdx >= lLines.length) return;
   if (mode !== 'game') markStart();
+  (ch === ' ' ? SND.space : SND.key)();
   tokens.push({ ch, j });
   if (tokens.length > 200) tokens.pop();
   redraw();
@@ -921,6 +968,7 @@ document.addEventListener('visibilitychange', () => { if (G) G.last = performanc
 if (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches) $('#touchNote').classList.remove('hidden');
 
 /* ───────── 시작 ───────── */
+drawSndBtn();
 fillSelects();
 start();
 })();
