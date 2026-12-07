@@ -471,12 +471,16 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const typed = () => compose(tokens);
 let toastTimer;
 /* ───────── 소리 (브라우저에서 직접 만들어요) ───────── */
-let actx = null, noiseBuf = null;
+let actx = null, noiseBuf = null, master = null;
 function audio() {
   if (!store.sound) return null;
   if (!actx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     actx = new AC();
+    /* 전체 소리를 키우되 찢어지지 않게 */
+    const comp = actx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    master = actx.createGain(); master.gain.value = 1.6;
+    master.connect(comp).connect(actx.destination);
     noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.08, actx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
@@ -489,17 +493,18 @@ function tone(freq, dur, type, vol, when) {
   const t = a.currentTime + (when || 0), o = a.createOscillator(), g = a.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
 }
 const SND = {
   key(soft) {            /* 딸깍 키 소리 */
     const a = audio(); if (!a) return;
     const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
     src.buffer = noiseBuf; src.playbackRate.value = 0.9 + Math.random() * 0.25;
-    f.type = 'bandpass'; f.frequency.value = soft ? 1400 : 2400 + Math.random() * 600; f.Q.value = 1.2;
-    g.gain.value = soft ? 0.22 : 0.4;
-    src.connect(f).connect(g).connect(a.destination); src.start(t);
-    tone(soft ? 160 : 190, 0.035, 'triangle', soft ? 0.05 : 0.08);
+    f.type = 'highpass'; f.frequency.value = soft ? 700 : 1100 + Math.random() * 400;
+    g.gain.value = soft ? 0.6 : 1;
+    src.connect(f).connect(g).connect(master); src.start(t);
+    tone(soft ? 900 : 1500 + Math.random() * 200, 0.025, 'square', soft ? 0.06 : 0.1);
+    tone(soft ? 130 : 170, 0.06, 'sine', soft ? 0.3 : 0.4);
   },
   space() { SND.key(true); },
   bad() { tone(150, 0.16, 'square', 0.07); tone(110, 0.18, 'square', 0.05, 0.05); },
@@ -510,6 +515,7 @@ const SND = {
   level() { [523, 659, 784].forEach((f, i) => tone(f, 0.16, 'triangle', 0.11, i * 0.09)); },
   done() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i === 3 ? 0.45 : 0.18, 'triangle', 0.12, i * 0.11)); }
 };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (store.sound) audio(); }, { capture: true, passive: true }));
 function drawSndBtn() { $('#sndBtn').textContent = store.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800); }
 
