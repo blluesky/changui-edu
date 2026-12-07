@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>/* 화면 크기(가로·세로)에 맞춘 배율 */(function(){var d=document.documentElement;function f(){var w=innerWidth,h=innerHeight,z=1;if(w>=1280){z=Math.min(w/1536,h/840);z=Math.max(1,Math.min(2.2,z));}d.style.setProperty('--z',z.toFixed(3));}f();addEventListener('resize',f);})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>창의미래교육 교육포털</title>
@@ -553,6 +554,22 @@
     filter:drop-shadow(0 1px 0 rgba(255,240,200,.5)) drop-shadow(0 3px 0 rgba(90,55,15,.55)) drop-shadow(0 16px 34px rgba(233,190,110,.35))}
   .ap-hero .ap-title{text-shadow:none}
   .ap-hero .ap-title span{white-space:nowrap}
+
+  /* ── PC 화면 크기별 맞춤: 세로 높이까지 고려 ── */
+  .ap-hero{box-sizing:border-box;padding-top:calc(40px / var(--z));padding-bottom:calc(70px / var(--z))}
+  .ap-hero .ap-title{font-size:clamp(56px,min(12.5vw,calc(17.5vh / var(--z))),180px)}
+  @media (max-height:860px) and (min-width:700px){
+    .ap-hero .ap-title{margin-top:10px}
+    .ap-hero .ap-sub{margin:14px auto 22px}
+    .lx-flo{margin-top:2px}
+    .lx-btn,.lx-ghost{padding-top:12px;padding-bottom:12px}
+    .lx-down{bottom:14px}
+  }
+  @media (max-height:700px) and (min-width:700px){
+    .lx-eye{font-size:13px}
+    .ap-hero .ap-sub{font-size:15px;margin:10px auto 16px}
+    .lx-down{display:none}
+  }
   @media (max-width:600px){.ap-hero .ap-title{font-size:16.5vw}}
   @media (max-width:600px){
     .lx-eye{letter-spacing:.2em;font-size:13px;white-space:nowrap}.lx-eye span{width:22px}
