@@ -6,7 +6,7 @@
   PY.INDENT = '    ';
   JS.INFINITE_LOOP_TRAP = 'await mb.tick();\n';
   JS.addReservedWords('mb,H');
-  PY.addReservedWords('_received,_ab,_num,_toggle,_show_number,on_start,forever,_r');
+  PY.addReservedWords('_received,_ab,_num,_toggle,_show_number,on_start,forever,_r,_g,uart');
 
   /* 아이콘: [한글 이름, MicroPython 이름, 5x5 모양] */
   const ICONS = [
@@ -86,8 +86,20 @@
     /* 시리얼 */
     { type: 'mb_serial', message0: '컴퓨터에 보내기 (시리얼) %1', args0: [{ type: 'input_value', name: 'V' }], previousStatement: null, nextStatement: null, colour: C.serial, inputsInline: true, tooltip: '아래 "시리얼 출력"에 나와요' }
   ];
+  /* 🏎️ 자동차 게임 조종기 */
+  C.car = '#ff6d00';
+  const CAR_ACT = [['🚀 부스터', 'boost'], ['💡 라이트 켜기/끄기', 'light'], ['🦘 점프', 'jump'], ['📯 경적', 'horn']];
+  const CAR_EV = [['🪙 코인을 먹었다는', 'coin'], ['💥 부딪혔다는', 'crash'], ['🚩 체크포인트', 'check'], ['🏁 골인', 'finish']];
+  window.MB_CAR_ACT = CAR_ACT; window.MB_CAR_EV = CAR_EV;
+  defs.push(
+    { type: 'mb_car_steer', message0: '🏎️ 핸들 꺾기 %1', args0: [{ type: 'input_value', name: 'V', check: 'Number' }], previousStatement: null, nextStatement: null, colour: C.car, inputsInline: true, tooltip: '-1024(왼쪽 끝) ~ 0(똑바로) ~ 1024(오른쪽 끝). 기울기 x를 넣으면 기울인 쪽으로 가요' },
+    { type: 'mb_car_gas', message0: '🏎️ 가속 페달 %1 %%', args0: [{ type: 'input_value', name: 'V', check: 'Number' }], previousStatement: null, nextStatement: null, colour: C.car, inputsInline: true, tooltip: '0 ~ 100. 100이면 힘껏 달려요' },
+    { type: 'mb_car_brake', message0: '🏎️ 브레이크 밟기', previousStatement: null, nextStatement: null, colour: C.car, tooltip: '속도를 줄여요' },
+    { type: 'mb_car_action', message0: '🏎️ %1 쓰기', args0: [{ type: 'field_dropdown', name: 'A', options: CAR_ACT }], previousStatement: null, nextStatement: null, colour: C.car },
+    { type: 'mb_car_on', message0: '🏎️ 게임에서 %1 신호가 오면 %2 %3', args0: [{ type: 'field_dropdown', name: 'EV', options: CAR_EV }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], colour: C.car, tooltip: '게임 속 일이 마이크로비트로 전해져요' }
+  );
   B.common.defineBlocksWithJsonArray(defs);
-  window.MB_HATS = ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio'];
+  window.MB_HATS = ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio', 'mb_car_on'];
 
   /* ───────── 파이썬 (실제 마이크로비트) ───────── */
   const pv = (b, n, o) => PY.valueToCode(b, n, o || ORDER_PY.NONE) || '0';
@@ -95,7 +107,11 @@
   const ledStr = b => { const r = []; for (let y = 0; y < 5; y++) { let s = ''; for (let x = 0; x < 5; x++) s += b.getFieldValue('P' + y + x) === 'TRUE' ? '9' : '0'; r.push(s); } return r.join(':'); };
   const clamp = v => 'min(4, max(0, int(' + v + ')))';
   const P = PY.forBlock;
-  ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio'].forEach(t => P[t] = () => '');
+  ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio', 'mb_car_on'].forEach(t => P[t] = () => '');
+  P.mb_car_steer = b => "print('S:' + str(int(" + pv(b, 'V') + ")))\n";
+  P.mb_car_gas = b => "print('G:' + str(int(" + pv(b, 'V') + ")))\n";
+  P.mb_car_brake = () => "print('G:-100')\n";
+  P.mb_car_action = b => "print('E:" + b.getFieldValue('A') + "')\n";
   P.mb_show_icon = b => 'display.show(Image.' + b.getFieldValue('ICON') + ')\n';
   P.mb_show_leds = b => 'display.show(Image("' + ledStr(b) + '"))\n';
   P.mb_show_number = b => '_show_number(' + pv(b, 'N') + ')\n';
@@ -124,7 +140,11 @@
   /* ───────── 자바스크립트 (화면 속 마이크로비트) ───────── */
   const jv = (b, n, o) => JS.valueToCode(b, n, o || ORDER_JS.NONE) || '0';
   const J = JS.forBlock;
-  ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio'].forEach(t => J[t] = () => '');
+  ['mb_on_start', 'mb_forever', 'mb_on_button', 'mb_on_gesture', 'mb_on_radio', 'mb_car_on'].forEach(t => J[t] = () => '');
+  J.mb_car_steer = b => "mb.game('S', " + jv(b, 'V') + ');\n';
+  J.mb_car_gas = b => "mb.game('G', " + jv(b, 'V') + ');\n';
+  J.mb_car_brake = () => "mb.game('G', -100);\n";
+  J.mb_car_action = b => "mb.game('E', '" + b.getFieldValue('A') + "');\n";
   J.mb_show_icon = b => 'await mb.showLeds(' + JSON.stringify(window.MB_ICONS[b.getFieldValue('ICON')]) + ');\n';
   J.mb_show_leds = b => 'await mb.showLeds("' + ledStr(b) + '");\n';
   J.mb_show_number = b => 'await mb.showNumber(' + jv(b, 'N') + ');\n';
@@ -151,7 +171,7 @@
 
   /* ───────── 프로그램 전체 만들기 ───────── */
   function collect(ws) {
-    const out = { start: [], forever: [], buttons: { A: [], B: [], AB: [] }, gestures: {}, radio: [] };
+    const out = { start: [], forever: [], buttons: { A: [], B: [], AB: [] }, gestures: {}, radio: [], game: {} };
     ws.getTopBlocks(true).forEach(b => {
       if (!b.isEnabled()) return;
       if (b.type === 'mb_on_start') out.start.push(b);
@@ -159,7 +179,9 @@
       else if (b.type === 'mb_on_button') out.buttons[b.getFieldValue('BTN')].push(b);
       else if (b.type === 'mb_on_gesture') (out.gestures[b.getFieldValue('G')] = out.gestures[b.getFieldValue('G')] || []).push(b);
       else if (b.type === 'mb_on_radio') out.radio.push(b);
+      else if (b.type === 'mb_car_on') (out.game[b.getFieldValue('EV')] = out.game[b.getFieldValue('EV')] || []).push(b);
     });
+    out.car = ws.getAllBlocks(false).some(b => /^mb_car_/.test(b.type) && b.isEnabled());
     return out;
   }
   window.MB_toPython = function (ws) {
@@ -175,6 +197,11 @@
     if (c.buttons.AB.length) { def('on_button_ab', c.buttons.AB); loop.push('if button_a.is_pressed() and button_b.is_pressed():\n' + PY.INDENT + 'if not _ab:\n' + PY.INDENT + PY.INDENT + '_ab = True\n' + PY.INDENT + PY.INDENT + 'on_button_ab()\nelse:\n' + PY.INDENT + '_ab = False'); }
     Object.keys(c.gestures).forEach((g, i) => { def('on_gesture_' + i, c.gestures[g]); loop.push("if accelerometer.was_gesture('" + g + "'):\n" + PY.INDENT + 'on_gesture_' + i + '()'); });
     if (c.radio.length) { need('radio'); def('on_radio', c.radio); loop.push('_r = radio.receive()\nif _r is not None:\n' + PY.INDENT + '_received = _r\n' + PY.INDENT + 'on_radio()'); }
+    const gev = Object.keys(c.game);
+    if (gev.length) {
+      gev.forEach((ev, i) => def('on_game_' + i, c.game[ev]));
+      loop.push('if uart.any():\n' + PY.INDENT + '_g = uart.readline()\n' + PY.INDENT + 'if _g:\n' + PY.INDENT + PY.INDENT + "_g = str(_g, 'utf-8').strip()\n" + gev.map((ev, i) => PY.INDENT + PY.INDENT + "if _g == '" + ev + "':\n" + PY.INDENT + PY.INDENT + PY.INDENT + 'on_game_' + i + '()').join('\n'));
+    }
     if (c.forever.length) { def('forever', c.forever); loop.push('forever()'); }
     let code = '# 꿈틀 마이크로비트 블록으로 만든 프로그램\nfrom microbit import *\n';
     const defsTxt = PY.finish('').trim();
@@ -189,21 +216,29 @@
     code += 'def _num(v):\n    try:\n        f = float(v)\n        return int(f) if f == int(f) else f\n    except Exception:\n        return 0\n\n';
     code += fns.join('\n') + (fns.length ? '\n' : '');
     if (c.start.length) code += 'on_start()\n';
-    if (loop.length) code += 'while True:\n' + loop.map(s => s.split('\n').map(l => PY.INDENT + l).join('\n')).join('\n') + '\n' + PY.INDENT + 'sleep(10)\n';
+    if (loop.length) code += 'while True:\n' + loop.map(s => s.split('\n').map(l => PY.INDENT + l).join('\n')).join('\n') + '\n' + PY.INDENT + 'sleep(' + (c.car ? 20 : 10) + ')\n';
     return code;
   };
   window.MB_toJS = function (ws) {
     JS.init(ws);
     const c = collect(ws), body = list => list.map(b => JS.statementToCode(b, 'DO')).join('');
-    let fns = 'const H = { start: null, forever: null, buttons: {}, gestures: {}, radio: null };\n';
+    let fns = 'const H = { start: null, forever: null, buttons: {}, gestures: {}, radio: null, game: {} };\n';
     if (c.start.length) fns += 'H.start = async () => {\n' + body(c.start) + '};\n';
     if (c.forever.length) fns += 'H.forever = async () => {\n' + body(c.forever) + '};\n';
     ['A', 'B', 'AB'].forEach(k => { if (c.buttons[k].length) fns += 'H.buttons.' + k + ' = async () => {\n' + body(c.buttons[k]) + '};\n'; });
     Object.keys(c.gestures).forEach(g => { fns += 'H.gestures[' + JSON.stringify(g) + '] = async () => {\n' + body(c.gestures[g]) + '};\n'; });
     if (c.radio.length) fns += 'H.radio = async () => {\n' + body(c.radio) + '};\n';
+    Object.keys(c.game).forEach(ev => { fns += 'H.game[' + JSON.stringify(ev) + '] = async () => {\n' + body(c.game[ev]) + '};\n'; });
     const defsTxt = JS.finish('');
     return defsTxt + '\n' + fns + 'return H;';
   };
+  const CAR_CAT = { kind: 'category', name: '🏎️ 자동차', colour: '#ff6d00', contents: [
+    { kind: 'block', type: 'mb_car_steer', inputs: { V: { block: { type: 'mb_accel', fields: { AX: 'x' } } } } },
+    { kind: 'block', type: 'mb_car_gas', inputs: { V: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
+    { kind: 'block', type: 'mb_car_brake' },
+    { kind: 'block', type: 'mb_car_action', fields: { A: 'boost' } }, { kind: 'block', type: 'mb_car_action', fields: { A: 'light' } },
+    { kind: 'block', type: 'mb_car_action', fields: { A: 'jump' } }, { kind: 'block', type: 'mb_car_action', fields: { A: 'horn' } },
+    { kind: 'block', type: 'mb_car_on', fields: { EV: 'coin' } }, { kind: 'block', type: 'mb_car_on', fields: { EV: 'crash' } }] };
   window.MB_TOOLBOX = {
     kind: 'categoryToolbox',
     contents: [
@@ -239,4 +274,5 @@
       { kind: 'category', name: '컴퓨터로', colour: C.serial, contents: [{ kind: 'block', type: 'mb_serial', inputs: { V: { shadow: { type: 'text', fields: { TEXT: 'hello' } } } } }] }
     ]
   };
+  window.MB_TOOLBOX_CAR = { kind: 'categoryToolbox', contents: [CAR_CAT].concat(window.MB_TOOLBOX.contents) };
 })();

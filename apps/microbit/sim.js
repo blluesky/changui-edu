@@ -101,7 +101,8 @@
         radioGroup(n) { S.group = n; },
         radioSend(v) { if (hooks.print) hooks.print('📡 무선으로 보냄: ' + v + '  (화면 속에서는 다른 마이크로비트가 없어요)', 'radio'); },
         num(v) { const f = parseFloat(v); return isNaN(f) ? 0 : f; },
-        print(v) { if (hooks.print) hooks.print(String(v)); }
+        print(v) { if (hooks.print) hooks.print(String(v)); },
+        game(k, v) { alive(g); if (hooks.game) hooks.game(k, v); }
       };
       Object.defineProperty(mb, 'received', { get: () => S.received });
       return mb;
@@ -142,6 +143,7 @@
       },
       setTemp(t) { S.temp = t; }, setLight(l) { S.light = l; }, mute(m) { S.muted = m; },
       radio(v) { S.received = String(v); if (S.H && S.H.radio) fire(S.H.radio, 'radio'); else if (hooks.print) hooks.print('📡 받았지만 "무선으로 받으면" 블록이 없어요', 'radio'); },
+      gameEvent(name) { if (S.H && S.H.game && S.H.game[name]) fire(S.H.game[name], 'ge_' + name); },
       isRunning: () => S.running, grid: () => S.px.slice()
     };
     /* 버튼: 마우스·터치·키보드 */
