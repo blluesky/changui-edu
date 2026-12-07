@@ -103,6 +103,11 @@ td.num{text-align:right}
 td.err{color:#c62828;font-weight:600}
 #cursor{position:absolute;z-index:2;border:2px solid var(--green);pointer-events:none}
 #rangebox{position:absolute;z-index:1;border:1px solid var(--green);pointer-events:none;display:none}
+#fillh{position:absolute;z-index:4;width:9px;height:9px;background:var(--green);border:2px solid #fff;box-sizing:border-box;cursor:crosshair;touch-action:none}
+#fillh::before{content:'';position:absolute;inset:-6px}
+#fillh.off{display:none}
+#fillbox{position:absolute;z-index:2;border:2px dashed var(--green);pointer-events:none;display:none}
+body.filling,body.filling *{cursor:crosshair!important}
 #editor{position:absolute;z-index:3;border:2px solid var(--green);padding:0 5px;font-size:14px;outline:none;background:#fff;opacity:0;pointer-events:none;caret-color:transparent;color:var(--ink)}
 #editor.on{opacity:1;pointer-events:auto;caret-color:auto;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 
@@ -263,6 +268,8 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid #cfd6de
       <table id="grid"></table>
       <div id="rangebox"></div>
       <div id="cursor"></div>
+      <div id="fillbox"></div>
+      <div id="fillh" title="끌어서 복사하기"></div>
       <input id="editor" spellcheck="false" autocomplete="off" aria-label="칸 입력">
     </div>
   </div>
@@ -298,6 +305,7 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid #cfd6de
       <li><code>Ctrl+Z</code> 되돌리기, <code>Ctrl+Y</code> 다시 하기</li>
       <li><code>Ctrl+B</code> 굵게, <code>Delete</code> 지우기, <code>F2</code> 고치기</li>
       <li><code>Ctrl+D</code> 아래로 채우기, <code>Alt+=</code> 자동 합계</li>
+      <li>고른 칸 오른쪽 아래 <b>초록 점</b>을 끌면 복사돼요 (두 번 누르면 옆 칸 끝까지)</li>
       <li>전체 목록은 <b>⌨️ 단축키</b> 버튼이나 <code>F1</code></li>
       <li>열 이름(A, B…) 오른쪽 끝을 끌면 칸 너비가 바뀌어요.</li>
     </ul>
@@ -340,7 +348,7 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid #cfd6de
 <div class="modal" id="keysModal">
   <div class="mbox keys">
     <div class="mhead"><h3>⌨️ 꿈틀 셈판 단축키</h3><button class="mbtn" id="keysClose">닫기</button></div>
-    <div class="kgrid"><div class="kgroup"><h4>칸 이동·고르기</h4><div class="krow"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></span><b>한 칸씩 이동</b></div><div class="krow"><span><kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>여러 칸 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Home</kbd> <em>/</em> <kbd>End</kbd></span><b>맨 처음 칸 / 마지막 내용 칸</b></div><div class="krow"><span><kbd>Home</kbd></span><b>줄의 맨 앞 칸</b></div><div class="krow"><span><kbd>PgUp</kbd> <em>/</em> <kbd>PgDn</kbd></span><b>20줄씩 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>A</kbd></span><b>모두 고르기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>고르기 풀기</b></div></div><div class="kgroup"><h4>입력·고치기</h4><div class="krow"><span><kbd>Enter</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 아래 / 위로</b></div><div class="krow"><span><kbd>Tab</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Tab</kbd></span><b>저장하고 오른쪽 / 왼쪽으로</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 그 칸에 머물기</b></div><div class="krow"><span><kbd>F2</kbd> <em>·</em> <kbd>두</kbd> <kbd>번</kbd> <kbd>클릭</kbd></span><b>칸 내용 고치기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>입력 취소</b></div><div class="krow"><span><kbd>Delete</kbd> <em>·</em> <kbd>Backspace</kbd></span><b>고른 칸 지우기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>;</kbd></span><b>오늘 날짜 넣기</b></div><div class="krow"><span><kbd>Shift</kbd> <em>+</em> <kbd>F3</kbd></span><b>함수 고르기 (fx)</b></div></div><div class="kgroup"><h4>복사·채우기</h4><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>C</kbd> <em>/</em> <kbd>X</kbd> <em>/</em> <kbd>V</kbd></span><b>복사 / 잘라내기 / 붙여넣기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>D</kbd></span><b>위 칸을 아래로 채우기 (수식 자동 맞춤)</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>R</kbd></span><b>왼쪽 칸을 오른쪽으로 채우기</b></div><div class="krow"><span><kbd>Alt</kbd> <em>+</em> <kbd>=</kbd></span><b>자동 합계</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Z</kbd> <em>/</em> <kbd>Y</kbd></span><b>되돌리기 / 다시 하기</b></div></div><div class="kgroup"><h4>서식·파일</h4><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>B</kbd> <em>/</em> <kbd>I</kbd> <em>/</em> <kbd>U</kbd></span><b>굵게 / 기울임 / 밑줄</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>S</kbd></span><b>엑셀용(CSV)으로 저장</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>O</kbd></span><b>파일 열기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>P</kbd></span><b>인쇄</b></div><div class="krow"><span><kbd>F1</kbd> <em>·</em> <kbd>Ctrl</kbd> <em>+</em> <em>/</em></span><b>이 단축키 창 열기</b></div></div></div>
+    <div class="kgrid"><div class="kgroup"><h4>칸 이동·고르기</h4><div class="krow"><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></span><b>한 칸씩 이동</b></div><div class="krow"><span><kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>여러 칸 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Shift</kbd> <em>+</em> <kbd>화살표</kbd></span><b>내용 끝까지 한 번에 고르기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Home</kbd> <em>/</em> <kbd>End</kbd></span><b>맨 처음 칸 / 마지막 내용 칸</b></div><div class="krow"><span><kbd>Home</kbd></span><b>줄의 맨 앞 칸</b></div><div class="krow"><span><kbd>PgUp</kbd> <em>/</em> <kbd>PgDn</kbd></span><b>20줄씩 이동</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>A</kbd></span><b>모두 고르기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>고르기 풀기</b></div></div><div class="kgroup"><h4>입력·고치기</h4><div class="krow"><span><kbd>Enter</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 아래 / 위로</b></div><div class="krow"><span><kbd>Tab</kbd> <em>/</em> <kbd>Shift</kbd> <em>+</em> <kbd>Tab</kbd></span><b>저장하고 오른쪽 / 왼쪽으로</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Enter</kbd></span><b>저장하고 그 칸에 머물기</b></div><div class="krow"><span><kbd>F2</kbd> <em>·</em> <kbd>두</kbd> <kbd>번</kbd> <kbd>클릭</kbd></span><b>칸 내용 고치기</b></div><div class="krow"><span><kbd>Esc</kbd></span><b>입력 취소</b></div><div class="krow"><span><kbd>Delete</kbd> <em>·</em> <kbd>Backspace</kbd></span><b>고른 칸 지우기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>;</kbd></span><b>오늘 날짜 넣기</b></div><div class="krow"><span><kbd>Shift</kbd> <em>+</em> <kbd>F3</kbd></span><b>함수 고르기 (fx)</b></div></div><div class="kgroup"><h4>복사·채우기</h4><div class="krow"><span><kbd>초록</kbd> <kbd>점</kbd> <em>끌기</em></span><b>끈 만큼 복사하기 (수식 자동 맞춤)</b></div><div class="krow"><span><kbd>초록</kbd> <kbd>점</kbd> <em>두 번 클릭</em></span><b>옆 칸 내용 끝까지 아래로 채우기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>C</kbd> <em>/</em> <kbd>X</kbd> <em>/</em> <kbd>V</kbd></span><b>복사 / 잘라내기 / 붙여넣기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>D</kbd></span><b>위 칸을 아래로 채우기 (수식 자동 맞춤)</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>R</kbd></span><b>왼쪽 칸을 오른쪽으로 채우기</b></div><div class="krow"><span><kbd>Alt</kbd> <em>+</em> <kbd>=</kbd></span><b>자동 합계</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>Z</kbd> <em>/</em> <kbd>Y</kbd></span><b>되돌리기 / 다시 하기</b></div></div><div class="kgroup"><h4>서식·파일</h4><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>B</kbd> <em>/</em> <kbd>I</kbd> <em>/</em> <kbd>U</kbd></span><b>굵게 / 기울임 / 밑줄</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>S</kbd></span><b>엑셀용(CSV)으로 저장</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>O</kbd></span><b>파일 열기</b></div><div class="krow"><span><kbd>Ctrl</kbd> <em>+</em> <kbd>P</kbd></span><b>인쇄</b></div><div class="krow"><span><kbd>F1</kbd> <em>·</em> <kbd>Ctrl</kbd> <em>+</em> <em>/</em></span><b>이 단축키 창 열기</b></div></div></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -736,6 +744,7 @@ function drawSel() {
     place(editor, cb);
     editor.style.minWidth = '';
   }
+  placeFillHandle();
   updateTools();
   updateStatus();
 }
@@ -769,6 +778,7 @@ function growEditor() {
 }
 function beginEditing(mode) {
   editing = true; editMode = mode;
+  fillH.classList.add('off');
   editor.classList.add('on');
   place(editor, boxOf(act.r, act.c, act.r, act.c));
 }
@@ -1012,6 +1022,91 @@ addEventListener('mouseup', () => {
 wrap.addEventListener('dblclick', e => {
   const td = e.target.closest('td');
   if (td && !editing) { select(+td.dataset.r, +td.dataset.c); startEdit('edit'); }
+});
+
+/* ───────── 채우기 핸들 (오른쪽 아래 점을 끌어서 복사) ───────── */
+const fillH = $('#fillh'), fillBox = $('#fillbox');
+let fillDrag = null;
+function placeFillHandle() {
+  if (editing) { fillH.classList.add('off'); return; }
+  const R = rng(), b = boxOf(R.r0, R.c0, R.r1, R.c1);
+  fillH.classList.remove('off');
+  fillH.style.left = (b.left + b.width - 5) + 'px';
+  fillH.style.top = (b.top + b.height - 5) + 'px';
+}
+/* 끌고 있는 칸을 보고 채울 범위 정하기 (세로·가로 중 더 많이 벗어난 쪽) */
+function fillTarget(src, r, c) {
+  const dr = r < src.r0 ? r - src.r0 : r > src.r1 ? r - src.r1 : 0;
+  const dc = c < src.c0 ? c - src.c0 : c > src.c1 ? c - src.c1 : 0;
+  if (!dr && !dc) return null;
+  if (Math.abs(dr) >= Math.abs(dc)) return { r0: Math.min(src.r0, r), r1: Math.max(src.r1, r), c0: src.c0, c1: src.c1, vert: true };
+  return { r0: src.r0, r1: src.r1, c0: Math.min(src.c0, c), c1: Math.max(src.c1, c), vert: false };
+}
+function applyFill(src, T) {
+  const h = src.r1 - src.r0 + 1, w = src.c1 - src.c0 + 1;
+  const mod = (a, n) => ((a % n) + n) % n;
+  snapshot();
+  for (let r = T.r0; r <= T.r1; r++) for (let c = T.c0; c <= T.c1; c++) {
+    if (r >= src.r0 && r <= src.r1 && c >= src.c0 && c <= src.c1) continue;
+    const sr = src.r0 + mod(r - src.r0, h), sc = src.c0 + mod(c - src.c0, w);
+    copyCell(cells[keyOf(sr, sc)], keyOf(r, c), r - sr, c - sc);
+  }
+  act = { r: T.r0, c: T.c0 }; end = { r: T.r1, c: T.c1 };
+  refresh();
+}
+fillH.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  if (editing) commit();
+  fillDrag = { src: rng(), T: null, x: e.clientX, y: e.clientY };
+  document.body.classList.add('filling');
+  try { fillH.setPointerCapture(e.pointerId); } catch (_) {}
+  focusGrid();
+});
+fillH.addEventListener('mousedown', e => e.stopPropagation());
+function fillMove(x, y) {
+  const el = document.elementFromPoint(x, y), td = el && el.closest && el.closest('#grid td');
+  if (!td) return;
+  const T = fillTarget(fillDrag.src, +td.dataset.r, +td.dataset.c);
+  fillDrag.T = T;
+  if (T) { fillBox.style.display = 'block'; place(fillBox, boxOf(T.r0, T.c0, T.r1, T.c1)); }
+  else fillBox.style.display = 'none';
+}
+let fillScrollTimer = null;
+function fillAutoScroll() {
+  if (!fillDrag) { fillScrollTimer = null; return; }
+  const b = scroller.getBoundingClientRect(), m = 30, sp = 18;
+  let dx = 0, dy = 0;
+  if (fillDrag.y > b.bottom - m) dy = sp; else if (fillDrag.y < b.top + m + table.tHead.offsetHeight) dy = -sp;
+  if (fillDrag.x > b.right - m) dx = sp; else if (fillDrag.x < b.left + m + rowHeads[0].offsetWidth) dx = -sp;
+  if (dx || dy) { scroller.scrollTop += dy; scroller.scrollLeft += dx; fillMove(fillDrag.x, fillDrag.y); }
+  fillScrollTimer = requestAnimationFrame(fillAutoScroll);
+}
+fillH.addEventListener('pointermove', e => {
+  if (!fillDrag) return;
+  fillDrag.x = e.clientX; fillDrag.y = e.clientY;
+  fillMove(e.clientX, e.clientY);
+  if (!fillScrollTimer) fillScrollTimer = requestAnimationFrame(fillAutoScroll);
+});
+function fillEnd(ok) {
+  if (!fillDrag) return;
+  const d = fillDrag; fillDrag = null;
+  if (fillScrollTimer) { cancelAnimationFrame(fillScrollTimer); fillScrollTimer = null; }
+  fillBox.style.display = 'none';
+  document.body.classList.remove('filling');
+  if (ok && d.T) applyFill(d.src, d.T); else drawSel();
+}
+fillH.addEventListener('pointerup', () => fillEnd(true));
+fillH.addEventListener('pointercancel', () => fillEnd(false));
+fillH.addEventListener('dblclick', e => {
+  /* 두 번 누르면 왼쪽(또는 오른쪽) 옆 칸에 내용이 있는 곳까지 아래로 자동 채우기 */
+  e.preventDefault(); e.stopPropagation();
+  const src = rng(), filled = (r, c) => c >= 0 && c < COLS && rawOf(keyOf(r, c)) !== '';
+  const side = filled(src.r1 + 1, src.c0 - 1) ? src.c0 - 1 : filled(src.r1 + 1, src.c1 + 1) ? src.c1 + 1 : -1;
+  if (side < 0) return;
+  let r = src.r1 + 1;
+  while (r + 1 < ROWS && filled(r + 1, side)) r++;
+  applyFill(src, { r0: src.r0, r1: r, c0: src.c0, c1: src.c1 });
 });
 
 /* ───────── 복사 · 붙여넣기 ───────── */
