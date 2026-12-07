@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 설문판 - 우리 반 설문·투표</title>
+<meta name="description" content="질문을 만들고, 한 컴퓨터로 돌아가며 답하고, 결과를 그래프로 봐요. 여러 컴퓨터의 응답도 합칠 수 있어요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#be185d;--c2:#ec4899;--soft:#fdf2f8;--ink:#1d2433;--muted:#667085;--line:#ece3e8;--bg:#faf7f9}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button,select,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#831843,#be185d 55%,#f472b6);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+select.hbtn option{color:#000}
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:#fff;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;padding:10px 18px 12px;font-size:15.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tab.on{color:var(--c);border-bottom-color:var(--c)}
+.tab .cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--c);font-size:12.5px;margin-left:4px}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.card.head{border-top:6px solid var(--c)}
+.in{width:100%;border:1px solid transparent;border-bottom:1px solid var(--line);padding:8px 4px;font-size:16px;background:transparent;outline:none}
+.in:focus{border-bottom:2px solid var(--c)}
+.in.t{font-size:26px;font-weight:800}
+.qrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qrow .in{flex:1;min-width:200px;font-size:17px;font-weight:600}
+.sel{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:14px;background:#fff}
+.opts{margin:10px 0 0 4px}
+.opt{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.opt .mk{width:18px;height:18px;border:2px solid #c9bcc4;border-radius:50%;flex:none}
+.opt .mk.sq{border-radius:4px}
+.opt .in{font-size:15px;padding:5px 4px}
+.x{border:0;background:transparent;color:#a3a9b5;font-size:18px;width:30px;height:30px;border-radius:8px}
+.x:hover{background:#f6eef2;color:var(--c)}
+.addopt{border:0;background:transparent;color:var(--c);font-weight:700;padding:6px 4px;font-size:14px}
+.qfoot{display:flex;gap:6px;justify-content:flex-end;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;flex-wrap:wrap}
+.qfoot label{margin-right:auto;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.ib{height:34px;min-width:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:14px;padding:0 9px}
+.ib:hover{background:var(--soft)}
+.addq{width:100%;height:52px;border:2px dashed #e5c6d6;background:#fff;border-radius:14px;color:var(--c);font-size:16px;font-weight:800}
+.btn{height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.pri:hover{background:#9d174d}
+.btn.big{height:54px;font-size:18px;padding:0 30px}
+.center{text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+/* 응답 */
+.rq{font-size:19px;font-weight:700;margin-bottom:12px}
+.rq .req{color:var(--c);margin-left:4px}
+.choice{display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;font-size:17px;background:#fff;transition:all .1s}
+.choice:hover{border-color:#f3b6d2}
+.choice.on{border-color:var(--c);background:var(--soft);font-weight:700}
+.choice input{width:20px;height:20px;accent-color:var(--c)}
+.stars{display:flex;gap:6px}
+.stars button{font-size:40px;border:0;background:transparent;filter:grayscale(1);opacity:.35;transition:transform .1s}
+.stars button.on{filter:none;opacity:1}
+.stars button:hover{transform:scale(1.12)}
+.ox{display:flex;gap:12px}
+.ox button{flex:1;height:90px;font-size:44px;border:3px solid var(--line);border-radius:16px;background:#fff}
+.ox button.on{border-color:var(--c);background:var(--soft)}
+textarea.ans{width:100%;min-height:90px;border:2px solid var(--line);border-radius:12px;padding:12px;font-size:17px;resize:vertical;outline:none}
+textarea.ans:focus{border-color:var(--c)}
+.card.miss{border-color:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.2)}
+.thanks{text-align:center;padding:50px 20px}
+.thanks .big{font-size:70px}
+.thanks h2{font-size:28px;margin:10px 0}
+.exitbtn{position:fixed;right:14px;bottom:14px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;color:var(--muted);z-index:10}
+body.kiosk .app-head,body.kiosk .tabs{display:none}
+/* 결과 */
+.rbar{display:grid;grid-template-columns:minmax(80px,200px) 1fr 70px;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}
+.rbar .track{height:28px;background:#f6eef2;border-radius:8px;overflow:hidden}
+.rbar .fill{height:100%;background:linear-gradient(90deg,var(--c),var(--c2));border-radius:8px;transition:width .5s;min-width:2px}
+.rbar .fill.top{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.rbar b{text-align:right;font-variant-numeric:tabular-nums}
+.avg{font-size:30px;font-weight:800;color:var(--c)}
+.tlist{list-style:none;padding:0;margin:0;max-height:300px;overflow:auto}
+.tlist li{padding:9px 12px;border-radius:10px;background:#faf6f8;margin-bottom:6px;font-size:15px;white-space:pre-wrap}
+.muted{color:var(--muted)}
+.big-n{font-size:40px;font-weight:800;color:var(--c)}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.modal{position:fixed;inset:0;background:rgba(40,10,30,.45);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:18px;padding:22px;width:min(540px,100%);max-height:90vh;overflow:auto}
+.box h2{margin:0 0 12px}
+.box ul{padding-left:20px;line-height:1.8;margin:0}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+@media print{.app-head,.tabs,.bar,.exitbtn,#cmp-portal,#cmp-top{display:none!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🗳️ 꿈틀 설문판 <small>우리 반 설문 · 투표</small></h1>
+  <div class="head-btns">
+    <select class="hbtn" id="tplSel" title="예제 불러오기"><option value="">📋 예제 불러오기</option><option value="trip">현장체험학습 장소 투표</option><option value="lunch">급식 만족도 조사</option><option value="class">오늘 수업 소감</option></select>
+    <button class="hbtn" id="newBtn">📄 새 설문</button>
+    <button class="hbtn" id="openBtn">📂 열기·응답 합치기</button>
+    <button class="hbtn" id="saveBtn">💾 파일 저장</button>
+    <button class="hbtn" id="helpBtn">❓ 사용법</button>
+  </div>
+  <input type="file" id="fileIn" accept=".kks,.json" hidden>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-v="make">✏️ 만들기</button>
+  <button class="tab" data-v="answer">🙋 응답 받기</button>
+  <button class="tab" data-v="result">📊 결과 <span class="cnt" id="rcnt">0</span></button>
+</nav>
+<main class="wrap" id="view"></main>
+<button class="exitbtn" id="exitBtn" hidden>⚙️ 선생님 화면으로</button>
+
+<div class="modal" id="helpModal"><div class="box"><h2>❓ 사용법</h2><ul>
+  <li><b>✏️ 만들기</b>에서 질문을 만들어요. 한 개 고르기, 여러 개 고르기, O/X, 별점, 글로 답하기가 있어요.</li>
+  <li><b>🙋 응답 받기</b>에서 <b>응답 시작</b>을 누르면 학생용 화면만 보여요. 한 명이 제출하면 다음 친구가 이어서 답해요.</li>
+  <li><b>📊 결과</b>에서 그래프로 보고, 엑셀용(CSV)으로 저장하거나 인쇄할 수 있어요.</li>
+  <li><b>여러 컴퓨터에서 받기:</b> 설문을 💾 파일로 저장해 각 컴퓨터에서 열고 응답을 받은 뒤, 각자 💾 파일 저장 → 선생님 컴퓨터에서 📂 열기로 <b>응답을 합쳐요</b>.</li>
+  <li>내용은 이 컴퓨터에 자동 저장돼요. 이름을 묻지 않으면 누가 답했는지 남지 않아요.</li>
+</ul><div class="mbtns"><button class="btn pri" data-close>알겠어요</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-seolmun-v1';
+const TYPES = { one: '🔘 하나 고르기', many: '☑️ 여러 개 고르기', ox: '⭕ O / X', star: '⭐ 별점 (1~5)', text: '✍️ 글로 답하기' };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+const Q = (type, q, opts, req) => ({ id: uid(), type, q, opts: opts || [], req: req !== false });
+const TPL = {
+  trip: () => ({ title: '현장체험학습 장소 투표 🚌', desc: '가고 싶은 곳에 투표해 주세요!', qs: [Q('one', '가장 가고 싶은 곳은 어디인가요?', ['과학관', '놀이공원', '박물관', '동물원', '바닷가']), Q('many', '체험학습에서 하고 싶은 것을 모두 골라요.', ['만들기 체험', '공연 보기', '자연 관찰', '맛있는 간식 먹기']), Q('text', '그곳을 고른 까닭을 써 주세요.', [], false)] }),
+  lunch: () => ({ title: '급식 만족도 조사 🍱', desc: '이번 주 급식은 어땠나요?', qs: [Q('star', '이번 주 급식에 별점을 주세요.'), Q('one', '가장 맛있었던 메뉴는?', ['카레라이스', '불고기', '떡볶이', '비빔밥']), Q('ox', '급식을 남기지 않고 다 먹었나요?'), Q('text', '먹고 싶은 메뉴가 있으면 써 주세요.', [], false)] }),
+  class: () => ({ title: '오늘 수업 소감 📝', desc: '솔직하게 답해 주면 다음 수업에 도움이 돼요.', qs: [Q('star', '오늘 수업은 얼마나 재미있었나요?'), Q('one', '오늘 배운 내용은 이해가 되었나요?', ['아주 잘 됐어요', '대부분 됐어요', '조금 어려웠어요', '잘 모르겠어요']), Q('text', '가장 기억에 남는 것은?', [], false)] })
+};
+let S = null, view = 'make', ans = {}, kiosk = false;
+function fresh(t) { const s = t || { title: '새 설문', desc: '', qs: [Q('one', '질문을 쓰세요', ['보기 1', '보기 2'])] }; s.id = uid(); s.responses = []; return s; }
+try { S = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+if (!S || !S.qs) S = fresh(TPL.trip());
+let saveT; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { toast('저장 공간이 꽉 찼어요. 💾 파일로 저장해 주세요'); } }, 250); $('#rcnt').textContent = S.responses.length; }
+
+/* ───────── 만들기 ───────── */
+function renderMake() {
+  let h = '<div class="card head"><input class="in t" id="sTitle" value="' + esc(S.title) + '" placeholder="설문 제목"><input class="in" id="sDesc" value="' + esc(S.desc) + '" placeholder="설명 (없어도 돼요)"></div>';
+  if (S.responses.length) h += '<div class="card" style="background:#fff8e6;border-color:#fcd9a0">⚠️ 이미 응답이 ' + S.responses.length + '개 있어요. 질문을 바꾸면 결과가 맞지 않을 수 있어요.</div>';
+  S.qs.forEach((q, i) => {
+    h += '<div class="card" data-q="' + q.id + '"><div class="qrow"><b class="muted">' + (i + 1) + '</b><input class="in" data-f="q" value="' + esc(q.q) + '" placeholder="질문을 쓰세요"><select class="sel" data-f="type">' + Object.entries(TYPES).map(([k, v]) => '<option value="' + k + '"' + (k === q.type ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>';
+    if (q.type === 'one' || q.type === 'many') {
+      h += '<div class="opts">' + q.opts.map((o, j) => '<div class="opt"><span class="mk' + (q.type === 'many' ? ' sq' : '') + '"></span><input class="in" data-o="' + j + '" value="' + esc(o) + '" placeholder="보기 ' + (j + 1) + '"><button class="x" data-delo="' + j + '" title="보기 지우기">✕</button></div>').join('') + '<button class="addopt" data-addo>＋ 보기 추가</button></div>';
+    } else if (q.type === 'ox') h += '<p class="muted" style="margin:10px 4px 0">⭕ 또는 ❌ 로 답해요.</p>';
+    else if (q.type === 'star') h += '<p class="muted" style="margin:10px 4px 0">⭐ 1개부터 5개까지 골라요.</p>';
+    else h += '<p class="muted" style="margin:10px 4px 0">짧은 글로 답해요.</p>';
+    h += '<div class="qfoot"><label><input type="checkbox" data-f="req"' + (q.req ? ' checked' : '') + '> 꼭 답해야 해요</label><button class="ib" data-mv="-1" title="위로">▲</button><button class="ib" data-mv="1" title="아래로">▼</button><button class="ib" data-dup title="복제">⧉</button><button class="ib" data-del title="질문 지우기">🗑️</button></div></div>';
+  });
+  h += '<button class="addq" id="addQ">＋ 질문 추가</button><div class="center" style="margin-top:20px"><button class="btn pri big" id="goAnswer">🙋 응답 받으러 가기 →</button></div>';
+  $('#view').innerHTML = h;
+}
+$('#view').addEventListener('input', ev => {
+  if (view !== 'make') return;
+  const t = ev.target;
+  if (t.id === 'sTitle') S.title = t.value; else if (t.id === 'sDesc') S.desc = t.value;
+  else { const c = t.closest('[data-q]'); if (!c) return; const q = S.qs.find(x => x.id === c.dataset.q);
+    if (t.dataset.f === 'q') q.q = t.value; else if (t.dataset.o !== undefined) q.opts[+t.dataset.o] = t.value; }
+  save();
+});
+$('#view').addEventListener('change', ev => {
+  if (view !== 'make') return;
+  const t = ev.target, c = t.closest('[data-q]'); if (!c) return;
+  const q = S.qs.find(x => x.id === c.dataset.q);
+  if (t.dataset.f === 'type') { q.type = t.value; if ((q.type === 'one' || q.type === 'many') && !q.opts.length) q.opts = ['보기 1', '보기 2']; renderMake(); }
+  else if (t.dataset.f === 'req') q.req = t.checked;
+  save();
+});
+$('#view').addEventListener('click', ev => {
+  const t = ev.target;
+  if (view === 'make') {
+    if (t.id === 'addQ') { S.qs.push(Q('one', '', ['보기 1', '보기 2'])); renderMake(); save(); const ins = document.querySelectorAll('[data-f=q]'); ins[ins.length - 1].focus(); return; }
+    if (t.id === 'goAnswer') return setView('answer');
+    const c = t.closest('[data-q]'); if (!c) return;
+    const i = S.qs.findIndex(x => x.id === c.dataset.q), q = S.qs[i];
+    if (t.matches('[data-addo]')) { q.opts.push(''); renderMake(); const o = document.querySelectorAll('[data-q="' + q.id + '"] [data-o]'); o[o.length - 1].focus(); }
+    else if (t.matches('[data-delo]')) { if (q.opts.length <= 2) return toast('보기는 2개 이상 있어야 해요'); q.opts.splice(+t.dataset.delo, 1); renderMake(); }
+    else if (t.matches('[data-mv]')) { const j = i + +t.dataset.mv; if (j < 0 || j >= S.qs.length) return; [S.qs[i], S.qs[j]] = [S.qs[j], S.qs[i]]; renderMake(); }
+    else if (t.matches('[data-dup]')) { const cp = JSON.parse(JSON.stringify(q)); cp.id = uid(); S.qs.splice(i + 1, 0, cp); renderMake(); }
+    else if (t.matches('[data-del]')) { if (S.qs.length === 1) return toast('질문이 하나는 있어야 해요'); if (!confirm('이 질문을 지울까요?')) return; S.qs.splice(i, 1); renderMake(); }
+    else return;
+    save();
+  } else if (view === 'answer') answerClick(ev);
+  else if (view === 'result') resultClick(ev);
+});
+$('#view').addEventListener('keydown', ev => {
+  if (view === 'make' && ev.key === 'Enter' && ev.target.dataset.o !== undefined) { ev.preventDefault(); ev.target.closest('.opts').querySelector('[data-addo]').click(); }
+});
+
+/* ───────── 응답 ───────── */
+let answerStage = 'intro';
+function renderAnswer() {
+  const qs = S.qs.filter(q => q.q.trim());
+  if (answerStage === 'intro') {
+    $('#view').innerHTML = '<div class="card head center" style="padding:40px 20px"><div style="font-size:56px">🙋</div><h2 style="font-size:26px;margin:8px 0">' + esc(S.title) + '</h2><p class="muted">' + esc(S.desc) + '</p><p class="muted">질문 ' + qs.length + '개 · 지금까지 ' + S.responses.length + '명 응답</p><button class="btn pri big" data-act="start">응답 시작하기</button><p class="muted" style="font-size:13.5px;margin-top:16px">시작하면 학생용 화면만 보여요. 오른쪽 아래 <b>⚙️ 선생님 화면으로</b>를 누르면 돌아와요.</p></div>';
+    return;
+  }
+  if (answerStage === 'done') {
+    $('#view').innerHTML = '<div class="card thanks"><div class="big">🎉</div><h2>고마워요! 응답이 저장됐어요</h2><p class="muted">지금까지 ' + S.responses.length + '명이 답했어요.</p><button class="btn pri big" data-act="next">다음 친구 응답하기 →</button></div>';
+    return;
+  }
+  let h = '<div class="card head"><h2 style="margin:0 0 6px;font-size:24px">' + esc(S.title) + '</h2>' + (S.desc ? '<p class="muted" style="margin:0">' + esc(S.desc) + '</p>' : '') + '</div>';
+  qs.forEach((q, i) => {
+    const a = ans[q.id];
+    h += '<div class="card" data-aq="' + q.id + '"><div class="rq">' + (i + 1) + '. ' + esc(q.q) + (q.req ? '<span class="req">*</span>' : '') + '</div>';
+    if (q.type === 'one' || q.type === 'many') h += q.opts.map((o, j) => o.trim() ? '<label class="choice' + ((q.type === 'one' ? a === j : (a || []).includes(j)) ? ' on' : '') + '"><input type="' + (q.type === 'one' ? 'radio' : 'checkbox') + '" name="' + q.id + '" data-j="' + j + '"' + ((q.type === 'one' ? a === j : (a || []).includes(j)) ? ' checked' : '') + '>' + esc(o) + '</label>' : '').join('');
+    else if (q.type === 'ox') h += '<div class="ox"><button type="button" data-ox="O" class="' + (a === 'O' ? 'on' : '') + '">⭕</button><button type="button" data-ox="X" class="' + (a === 'X' ? 'on' : '') + '">❌</button></div>';
+    else if (q.type === 'star') h += '<div class="stars">' + [1, 2, 3, 4, 5].map(n => '<button type="button" data-star="' + n + '" class="' + (a >= n ? 'on' : '') + '" aria-label="별 ' + n + '개">⭐</button>').join('') + '<span class="muted" style="align-self:center;margin-left:8px;font-size:18px">' + (a ? a + '점' : '') + '</span></div>';
+    else h += '<textarea class="ans" data-txt placeholder="여기에 쓰세요">' + esc(a || '') + '</textarea>';
+    h += '</div>';
+  });
+  h += '<div class="center"><button class="btn pri big" data-act="submit">제출하기 ✔</button></div>';
+  $('#view').innerHTML = h;
+}
+function answerClick(ev) {
+  const t = ev.target, act = t.closest('[data-act]');
+  if (act) {
+    const a = act.dataset.act;
+    if (a === 'start' || a === 'next') { ans = {}; answerStage = 'form'; setKiosk(true); renderAnswer(); scrollTo(0, 0); }
+    else if (a === 'submit') submit();
+    return;
+  }
+  const c = t.closest('[data-aq]'); if (!c) return;
+  const q = S.qs.find(x => x.id === c.dataset.aq);
+  if (t.dataset.ox) { ans[q.id] = t.dataset.ox; c.classList.remove('miss'); c.querySelectorAll('[data-ox]').forEach(b => b.classList.toggle('on', b === t)); }
+  else if (t.closest('[data-star]')) { const n = +t.closest('[data-star]').dataset.star; ans[q.id] = n; c.classList.remove('miss'); c.querySelectorAll('[data-star]').forEach(b => b.classList.toggle('on', +b.dataset.star <= n)); c.querySelector('.stars span').textContent = n + '점'; }
+}
+$('#view').addEventListener('change', ev => {
+  if (view !== 'answer') return;
+  const t = ev.target, c = t.closest('[data-aq]'); if (!c || t.dataset.j === undefined) return;
+  const q = S.qs.find(x => x.id === c.dataset.aq), j = +t.dataset.j;
+  if (q.type === 'one') ans[q.id] = j;
+  else { const s = new Set(ans[q.id] || []); t.checked ? s.add(j) : s.delete(j); ans[q.id] = [...s].sort((a, b) => a - b); }
+  c.classList.remove('miss');
+  c.querySelectorAll('.choice').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+});
+$('#view').addEventListener('input', ev => {
+  if (view !== 'answer' || !ev.target.matches('[data-txt]')) return;
+  const c = ev.target.closest('[data-aq]'); ans[c.dataset.aq] = ev.target.value; c.classList.remove('miss');
+});
+function filled(q) { const a = ans[q.id]; return q.type === 'many' ? a && a.length : q.type === 'text' ? a && a.trim() : a !== undefined && a !== null; }
+function submit() {
+  const qs = S.qs.filter(q => q.q.trim()), miss = qs.filter(q => q.req && !filled(q));
+  if (miss.length) {
+    miss.forEach(q => document.querySelector('[data-aq="' + q.id + '"]').classList.add('miss'));
+    document.querySelector('[data-aq="' + miss[0].id + '"]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return toast('빨간 칸의 질문에 답해 주세요');
+  }
+  const r = { id: uid(), at: Date.now(), a: {} };
+  qs.forEach(q => { if (filled(q)) r.a[q.id] = q.type === 'text' ? ans[q.id].trim() : ans[q.id]; });
+  S.responses.push(r); save();
+  answerStage = 'done'; renderAnswer(); scrollTo(0, 0);
+}
+function setKiosk(on) { kiosk = on; document.body.classList.toggle('kiosk', on); $('#exitBtn').hidden = !on; const pb = document.getElementById('cmp-portal'); if (pb) pb.style.display = on ? 'none' : ''; }
+$('#exitBtn').onclick = () => { if (answerStage === 'form' && Object.keys(ans).length && !confirm('답하던 내용은 저장되지 않아요. 선생님 화면으로 갈까요?')) return; setKiosk(false); answerStage = 'intro'; setView('result'); };
+
+/* ───────── 결과 ───────── */
+function renderResult() {
+  const R = S.responses, n = R.length;
+  let h = '<div class="bar"><button class="btn" data-r="csv">📗 엑셀용(CSV) 저장</button><button class="btn" data-r="print">🖨️ 결과 인쇄</button><button class="btn" data-r="clear">🗑️ 응답 모두 지우기</button></div>';
+  h += '<div class="card head"><h2 style="margin:0 0 4px">' + esc(S.title) + '</h2><span class="big-n">' + n + '</span> <span class="muted">명 응답' + (n ? ' · 마지막 ' + new Date(R[n - 1].at).toLocaleString('ko-KR') : '') + '</span></div>';
+  if (!n) { $('#view').innerHTML = h + '<div class="card empty">아직 응답이 없어요.<br><br><button class="btn pri" data-r="go">🙋 응답 받으러 가기</button></div>'; return; }
+  S.qs.filter(q => q.q.trim()).forEach((q, i) => {
+    const vals = R.map(r => r.a[q.id]).filter(v => v !== undefined && v !== null && v !== '');
+    h += '<div class="card"><div class="rq">' + (i + 1) + '. ' + esc(q.q) + ' <span class="muted" style="font-size:14px;font-weight:500">(' + vals.length + '명 답함)</span></div>';
+    if (q.type === 'one' || q.type === 'many' || q.type === 'ox') {
+      const labels = q.type === 'ox' ? ['⭕ O', '❌ X'] : q.opts;
+      const cnt = labels.map(() => 0);
+      vals.forEach(v => { if (q.type === 'ox') cnt[v === 'O' ? 0 : 1]++; else if (q.type === 'one') { if (cnt[v] !== undefined) cnt[v]++; } else v.forEach(j => { if (cnt[j] !== undefined) cnt[j]++; }); });
+      const max = Math.max(...cnt), base = q.type === 'many' ? vals.length : cnt.reduce((a, b) => a + b, 0);
+      labels.forEach((l, j) => { if (!String(l).trim()) return; const p = base ? Math.round(cnt[j] / base * 100) : 0; h += '<div class="rbar"><span>' + (cnt[j] === max && max > 0 ? '🏆 ' : '') + esc(l) + '</span><div class="track"><div class="fill' + (cnt[j] === max && max > 0 ? ' top' : '') + '" style="width:' + p + '%"></div></div><b>' + cnt[j] + '명 ' + p + '%</b></div>'; });
+      if (q.type === 'many') h += '<p class="muted" style="font-size:13px;margin:6px 0 0">여러 개를 고를 수 있어서 합이 100%가 넘을 수 있어요.</p>';
+    } else if (q.type === 'star') {
+      const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      h += '<div style="margin-bottom:10px"><span class="avg">⭐ ' + avg.toFixed(1) + '</span> <span class="muted">/ 5점 평균</span></div>';
+      for (let s = 5; s >= 1; s--) { const c = vals.filter(v => v === s).length, p = vals.length ? Math.round(c / vals.length * 100) : 0; h += '<div class="rbar"><span>' + '⭐'.repeat(s) + '</span><div class="track"><div class="fill" style="width:' + p + '%"></div></div><b>' + c + '명</b></div>'; }
+    } else {
+      h += vals.length ? '<ul class="tlist">' + vals.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '<p class="muted">아직 글로 쓴 답이 없어요.</p>';
+    }
+    h += '</div>';
+  });
+  $('#view').innerHTML = h;
+}
+function resultClick(ev) {
+  const b = ev.target.closest('[data-r]'); if (!b) return;
+  const r = b.dataset.r;
+  if (r === 'go') setView('answer');
+  else if (r === 'print') print();
+  else if (r === 'clear') { if (!S.responses.length) return; if (!confirm('응답 ' + S.responses.length + '개를 모두 지울까요? 되돌릴 수 없어요.')) return; S.responses = []; save(); renderResult(); }
+  else if (r === 'csv') {
+    const qs = S.qs.filter(q => q.q.trim());
+    const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const fmt = (q, v) => v === undefined ? '' : q.type === 'one' ? q.opts[v] : q.type === 'many' ? v.map(j => q.opts[j]).join(', ') : v;
+    const rows = [['번호', '응답 시각', ...qs.map(q => q.q)].map(cell).join(',')];
+    S.responses.forEach((x, i) => rows.push([i + 1, new Date(x.at).toLocaleString('ko-KR'), ...qs.map(q => fmt(q, x.a[q.id]))].map(cell).join(',')));
+    download((S.title || '설문') + ' 결과.csv', new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv' }));
+    toast('엑셀에서 열 수 있는 파일로 저장했어요');
+  }
+}
+
+/* ───────── 화면 · 파일 ───────── */
+function setView(v) {
+  view = v;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  if (v === 'make') renderMake(); else if (v === 'answer') { if (!kiosk) answerStage = 'intro'; renderAnswer(); } else renderResult();
+  $('#rcnt').textContent = S.responses.length;
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => setView(t.dataset.v));
+function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+$('#saveBtn').onclick = () => { download((S.title || '설문').replace(/[\\/:*?"<>|]/g, '') + '.kks', new Blob([JSON.stringify(S)], { type: 'application/json' })); toast('설문 파일로 저장했어요 (응답 ' + S.responses.length + '개 포함)'); };
+$('#openBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try { d = JSON.parse(rd.result); if (!d.qs) throw 0; } catch (e) { return toast('설문판 파일이 아니에요'); }
+    d.responses = d.responses || [];
+    if (d.id && d.id === S.id) {
+      const have = new Set(S.responses.map(r => r.id)), add = d.responses.filter(r => !have.has(r.id));
+      S.responses.push(...add); S.responses.sort((a, b) => a.at - b.at); save(); setView('result');
+      toast('같은 설문이에요. 새 응답 ' + add.length + '개를 합쳤어요');
+    } else {
+      if (S.responses.length && !confirm('다른 설문을 열면 지금 설문과 응답이 바뀌어요. 먼저 💾 파일로 저장해 두었나요? 계속할까요?')) return;
+      S = d; if (!S.id) S.id = uid(); save(); setView('make'); toast('설문을 열었어요');
+    }
+  };
+  rd.readAsText(f);
+};
+$('#newBtn').onclick = () => { if (!confirm('새 설문을 만들까요? 지금 설문과 응답은 사라져요. (필요하면 먼저 💾 파일 저장)')) return; S = fresh(); save(); setView('make'); };
+$('#tplSel').onchange = e => { const k = e.target.value; e.target.value = ''; if (!k) return; if (S.responses.length && !confirm('예제를 불러오면 지금 설문과 응답이 바뀌어요. 계속할까요?')) return; S = fresh(TPL[k]()); save(); setView('make'); };
+$('#helpBtn').onclick = () => $('#helpModal').classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('open'); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); });
+setView('make');
+})();
+</script>
+</body>
+</html>

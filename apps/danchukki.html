@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 단축키 마스터 - 단축키 연습 게임</title>
+<meta name="description" content="복사, 붙여넣기, 되돌리기 같은 컴퓨터 단축키를 배우고, 타임어택 게임과 실전 미션으로 익혀요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#1d4ed8;--c2:#3b82f6;--soft:#eff6ff;--ink:#1d2433;--muted:#667085;--line:#e1e7f0;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#f6f8fc;min-height:100vh}
+button,select,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#1e3a8a,#1d4ed8 55%,#60a5fa);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+.os{font-size:13px;opacity:.9}
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 18px 12px;font-size:15.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--c);border-bottom-color:var(--c)}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid #cdd6e4;box-shadow:0 3px 0 #cdd6e4;font-weight:800;font-size:17px;color:#24324a}
+.kbd.sm{min-width:30px;height:30px;font-size:13px;padding:0 8px;border-radius:7px;box-shadow:0 2px 0 #cdd6e4}
+.kbd.big{min-width:80px;height:80px;font-size:28px;border-radius:16px;box-shadow:0 5px 0 #b9c5d8}
+.kbd.down{transform:translateY(4px);box-shadow:0 1px 0 #b9c5d8;background:var(--soft);border-color:var(--c2)}
+.plus{font-weight:800;color:#9aa6b8;margin:0 6px;font-size:20px}
+.combo{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:700}
+.pbar{flex:1;height:10px;background:#e4eaf3;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),var(--c2));transition:width .3s}
+.cat{margin:18px 0 8px;font-size:15px;color:var(--muted);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sc{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:8px;position:relative}
+.sc:hover{border-color:#bcd0f2}
+.sc.on{border-color:var(--c2);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.sc .nm{font-weight:800;font-size:16px}
+.sc .done{position:absolute;right:10px;top:8px;font-size:18px}
+.learn{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;margin-bottom:6px;position:sticky;top:8px;z-index:5;box-shadow:0 6px 18px rgba(30,60,120,.08)}
+.learn .em{font-size:44px}
+.learn h2{margin:4px 0 4px;font-size:26px}
+.learn p{margin:0 0 14px;color:var(--muted)}
+.learn .msg{margin-top:14px;font-size:18px;font-weight:800;min-height:26px}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.12)}}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+/* 타임어택 */
+.arena{background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 20px;text-align:center;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hud div{background:var(--soft);border-radius:12px;padding:8px 16px;font-weight:800;min-width:100px}
+.hud small{display:block;font-size:12px;color:var(--muted)}
+.hud b{font-size:24px;color:var(--c)}
+.task{font-size:44px;font-weight:900}
+.task .e{display:block;font-size:64px}
+.btn{height:42px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.btn.big{height:56px;font-size:19px;padding:0 34px}
+.timebar{width:100%;max-width:520px;height:12px;background:#e4eaf3;border-radius:99px;overflow:hidden}
+.timebar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);width:100%}
+/* 실전 */
+.missions{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.mlist{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;align-self:start}
+.mi{display:flex;gap:10px;padding:10px;border-radius:10px;margin-bottom:6px;align-items:flex-start;color:var(--muted)}
+.mi.cur{background:var(--soft);color:var(--ink);font-weight:700}
+.mi.done{color:var(--ok)}
+.mi .n{width:24px;height:24px;border-radius:50%;background:#e4eaf3;color:#55637a;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.mi.cur .n{background:var(--c);color:#fff}
+.mi.done .n{background:var(--ok);color:#fff}
+.mi small{display:block;font-weight:500;color:var(--muted);margin-top:3px}
+.editor{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.editor label{font-size:13px;font-weight:800;color:var(--muted);display:block;margin:6px 0}
+.editor textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:12px;font-size:17px;line-height:1.6;resize:vertical;outline:none}
+.editor textarea:focus{border-color:var(--c2)}
+.mbanner{background:linear-gradient(90deg,var(--soft),#fff);border:1px solid #cfe0fb;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:16px;font-weight:700}
+.info{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:14px 16px;margin-top:18px;font-size:14.5px;line-height:1.8}
+.info b{color:#92400e}
+.modal{position:fixed;inset:0;background:rgba(15,25,50,.45);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:18px;padding:24px;width:min(440px,100%);text-align:center}
+.box h2{margin:0 0 6px;font-size:26px}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+@media (max-width:760px){.missions{grid-template-columns:1fr}.task{font-size:32px}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>⌨️ 꿈틀 단축키 마스터 <small>컴퓨터 단축키 연습</small></h1>
+  <div class="head-btns">
+    <span class="os" id="osInfo"></span>
+    <button class="hbtn" id="osBtn">🔁 윈도우/맥 바꾸기</button>
+    <button class="hbtn" id="sndBtn">🔊 소리 켜짐</button>
+  </div>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-v="learn">📘 배우기</button>
+  <button class="tab" data-v="attack">⏱️ 60초 타임어택</button>
+  <button class="tab" data-v="real">🧩 실전 미션</button>
+</nav>
+<main class="wrap" id="view"></main>
+<div class="modal" id="resModal"><div class="box"><div style="font-size:56px" id="resEmo">🏆</div><h2 id="resTitle"></h2><p id="resText" style="color:var(--muted);font-size:16px;line-height:1.7"></p><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn" id="resClose">닫기</button><button class="btn pri" id="resAgain">다시 하기</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-danchukki-v1';
+let store = { learned: {}, best: 0, sound: true, os: null };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (e) {}
+const saveStore = () => { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) {} };
+let MAC = store.os ? store.os === 'mac' : /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* 단축키 목록: w = 윈도우, m = 맥  (C=Ctrl/⌘, S=Shift, A=Alt) */
+const SC = [
+  { id: 'copy', cat: '✂️ 복사 · 붙여넣기', e: '📋', n: '복사하기', d: '고른 것을 똑같이 하나 더 기억해 둬요.', w: 'C+KeyC', m: 'C+KeyC' },
+  { id: 'paste', cat: '✂️ 복사 · 붙여넣기', e: '📥', n: '붙여넣기', d: '복사하거나 잘라 둔 것을 지금 자리에 넣어요.', w: 'C+KeyV', m: 'C+KeyV' },
+  { id: 'cut', cat: '✂️ 복사 · 붙여넣기', e: '✂️', n: '잘라내기', d: '고른 것을 오려 내서 기억해 둬요. 붙여넣기로 옮길 수 있어요.', w: 'C+KeyX', m: 'C+KeyX' },
+  { id: 'all', cat: '✂️ 복사 · 붙여넣기', e: '🔲', n: '모두 선택', d: '글이나 파일을 한 번에 모두 골라요.', w: 'C+KeyA', m: 'C+KeyA' },
+  { id: 'undo', cat: '↩️ 되돌리기', e: '↩️', n: '되돌리기', d: '방금 한 일을 취소해요. 실수했을 때 최고!', w: 'C+KeyZ', m: 'C+KeyZ' },
+  { id: 'redo', cat: '↩️ 되돌리기', e: '↪️', n: '다시 하기', d: '되돌린 일을 다시 살려요.', w: 'C+KeyY', m: 'C+S+KeyZ' },
+  { id: 'save', cat: '📁 파일', e: '💾', n: '저장하기', d: '지금까지 한 작업을 저장해요. 자주 누르는 습관!', w: 'C+KeyS', m: 'C+KeyS' },
+  { id: 'open', cat: '📁 파일', e: '📂', n: '파일 열기', d: '저장해 둔 파일을 열어요.', w: 'C+KeyO', m: 'C+KeyO' },
+  { id: 'print', cat: '📁 파일', e: '🖨️', n: '인쇄하기', d: '종이로 뽑거나 PDF로 저장해요.', w: 'C+KeyP', m: 'C+KeyP' },
+  { id: 'find', cat: '📁 파일', e: '🔍', n: '찾기', d: '글 속에서 원하는 낱말을 찾아요.', w: 'C+KeyF', m: 'C+KeyF' },
+  { id: 'bold', cat: '🅱️ 글자 꾸미기', e: '🅱️', n: '굵게', d: '고른 글자를 굵게 만들어요.', w: 'C+KeyB', m: 'C+KeyB' },
+  { id: 'italic', cat: '🅱️ 글자 꾸미기', e: '📐', n: '기울이기', d: '고른 글자를 비스듬히 눕혀요.', w: 'C+KeyI', m: 'C+KeyI' },
+  { id: 'under', cat: '🅱️ 글자 꾸미기', e: '➖', n: '밑줄', d: '고른 글자 아래에 줄을 그어요.', w: 'C+KeyU', m: 'C+KeyU' },
+  { id: 'zin', cat: '🔎 화면', e: '🔎', n: '화면 크게', d: '화면 글자를 크게 해요.', w: 'C+Equal', m: 'C+Equal' },
+  { id: 'zout', cat: '🔎 화면', e: '🔍', n: '화면 작게', d: '화면 글자를 작게 해요.', w: 'C+Minus', m: 'C+Minus' },
+  { id: 'z0', cat: '🔎 화면', e: '💯', n: '원래 크기', d: '화면 크기를 처음대로 돌려요.', w: 'C+Digit0', m: 'C+Digit0' },
+  { id: 'reload', cat: '🔎 화면', e: '🔄', n: '새로고침', d: '웹 페이지를 다시 불러와요.', w: 'F5', m: 'C+KeyR' },
+  { id: 'lhome', cat: '🧭 글 속에서 이동', e: '⏮️', n: '줄 맨 앞으로', d: '글자 커서를 지금 줄의 맨 앞으로 옮겨요.', w: 'Home', m: 'C+ArrowLeft' },
+  { id: 'lend', cat: '🧭 글 속에서 이동', e: '⏭️', n: '줄 맨 끝으로', d: '글자 커서를 지금 줄의 맨 끝으로 옮겨요.', w: 'End', m: 'C+ArrowRight' },
+  { id: 'dhome', cat: '🧭 글 속에서 이동', e: '⏫', n: '글 맨 처음으로', d: '문서의 가장 처음으로 한 번에 가요.', w: 'C+Home', m: 'C+ArrowUp' },
+  { id: 'dend', cat: '🧭 글 속에서 이동', e: '⏬', n: '글 맨 끝으로', d: '문서의 가장 마지막으로 한 번에 가요.', w: 'C+End', m: 'C+ArrowDown' },
+  { id: 'selr', cat: '🧭 글 속에서 이동', e: '🖍️', n: '한 글자씩 고르기', d: 'Shift를 누른 채 화살표를 누르면 글자가 골라져요.', w: 'S+ArrowRight', m: 'S+ArrowRight' },
+  { id: 'rename', cat: '📁 파일', e: '🏷️', n: '이름 바꾸기', d: '파일 탐색기에서 고른 파일의 이름을 바꿔요.', w: 'F2', m: 'Enter' }
+];
+const LOOK = [
+  ['Ctrl+W', '⌘+W', '탭·창 닫기'], ['Ctrl+T', '⌘+T', '새 탭 열기'], ['Ctrl+Shift+T', '⌘+Shift+T', '닫은 탭 다시 열기'], ['Alt+Tab', '⌘+Tab', '다른 프로그램으로 바꾸기'],
+  ['Win+D', '⌘+F3', '바탕 화면 보기'], ['Win+Shift+S', '⌘+Shift+4', '화면 일부 캡처하기'], ['Win+L', 'Ctrl+⌘+Q', '컴퓨터 잠그기'], ['Win+E', '⌘+Space', '파일 탐색기 / 찾기 열기']
+];
+const spec = s => MAC ? s.m : s.w;
+const NAMES = { KeyC: 'C', KeyV: 'V', KeyX: 'X', KeyA: 'A', KeyZ: 'Z', KeyY: 'Y', KeyS: 'S', KeyO: 'O', KeyP: 'P', KeyF: 'F', KeyB: 'B', KeyI: 'I', KeyU: 'U', KeyR: 'R', Equal: '+', Minus: '−', Digit0: '0', Home: 'Home', End: 'End', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', F5: 'F5', F2: 'F2', Enter: 'Enter' };
+function parts(s) { return spec(s).split('+').map(p => p === 'C' ? (MAC ? '⌘ Cmd' : 'Ctrl') : p === 'S' ? 'Shift' : p === 'A' ? (MAC ? '⌥ Option' : 'Alt') : NAMES[p] || p); }
+function comboHtml(s, cls) { return '<span class="combo">' + parts(s).map(p => '<span class="kbd ' + (cls || '') + '">' + p + '</span>').join('<span class="plus">+</span>') + '</span>'; }
+/* 누른 키가 단축키와 같은지 */
+function match(s, e) {
+  const p = spec(s).split('+'), key = p[p.length - 1];
+  const needC = p.includes('C'), needS = p.includes('S'), needA = p.includes('A');
+  const c = MAC ? e.metaKey : e.ctrlKey;
+  if (c !== needC || e.shiftKey !== needS || e.altKey !== needA) return false;
+  if (MAC ? e.ctrlKey : e.metaKey) return false;
+  if (key === 'Equal') return e.code === 'Equal' || e.code === 'NumpadAdd';
+  if (key === 'Minus') return e.code === 'Minus' || e.code === 'NumpadSubtract';
+  if (key === 'Digit0') return e.code === 'Digit0' || e.code === 'Numpad0';
+  if (key.startsWith('Key') || key.startsWith('Digit')) return e.code === key;
+  return e.key === key || e.code === key;
+}
+const isModifierOnly = e => ['Control', 'Shift', 'Alt', 'Meta', 'CapsLock', 'HangulMode', 'Process'].includes(e.key);
+function pressedLabel(e) { const a = []; if (e.ctrlKey) a.push('Ctrl'); if (e.metaKey) a.push(MAC ? '⌘ Cmd' : 'Win'); if (e.altKey) a.push(MAC ? '⌥ Option' : 'Alt'); if (e.shiftKey) a.push('Shift'); const k = NAMES[e.code] || (e.code.startsWith('Key') ? e.code.slice(3) : e.code.startsWith('Digit') ? e.code.slice(5) : e.key); a.push(k); return a.join(' + '); }
+
+/* 소리 */
+let actx = null;
+function tone(f, d, type, v, w) { if (!store.sound) return; try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); const t = actx.currentTime + (w || 0), o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
+const okSnd = () => { tone(784, .12, 'triangle', .25); tone(1175, .18, 'triangle', .22, .08); };
+const badSnd = () => { tone(180, .18, 'square', .1); };
+const winSnd = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .22, i * .1));
+function drawOs() { $('#osInfo').textContent = MAC ? '🍎 맥(Mac) 키로 연습 중' : '🪟 윈도우 키로 연습 중'; $('#sndBtn').textContent = store.sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
+$('#osBtn').onclick = e => { e.currentTarget.blur(); MAC = !MAC; store.os = MAC ? 'mac' : 'win'; saveStore(); drawOs(); setView(view); };
+$('#sndBtn').onclick = e => { e.currentTarget.blur(); store.sound = !store.sound; saveStore(); drawOs(); if (store.sound) okSnd(); };
+
+/* ───────── 1. 배우기 ───────── */
+let view = 'learn', cur = SC[0];
+function renderLearn() {
+  const n = Object.keys(store.learned).filter(k => SC.find(s => s.id === k)).length;
+  let h = '<div class="progress">📘 익힌 단축키 <span>' + n + ' / ' + SC.length + '</span><div class="pbar"><i style="width:' + (n / SC.length * 100) + '%"></i></div></div>';
+  h += '<div class="learn" id="learnBox"></div>';
+  let lastCat = '';
+  SC.forEach(s => {
+    if (s.cat !== lastCat) { if (lastCat) h += '</div>'; h += '<div class="cat">' + s.cat + '</div><div class="grid">'; lastCat = s.cat; }
+    h += '<button class="sc' + (s === cur ? ' on' : '') + '" data-id="' + s.id + '">' + (store.learned[s.id] ? '<span class="done">✅</span>' : '') + '<span class="nm">' + s.e + ' ' + s.n + '</span>' + comboHtml(s, 'sm') + '</button>';
+  });
+  h += '</div><div class="info">👀 <b>눈으로만 익히는 단축키</b> (여기서 누르면 진짜로 창이 닫히거나 바뀌어서 연습에서 뺐어요)<br>' + LOOK.map(l => '<span class="kbd sm">' + (MAC ? l[1] : l[0]) + '</span> ' + l[2]).join(' &nbsp;·&nbsp; ') + '</div>';
+  $('#view').innerHTML = h; drawLearnBox();
+}
+function drawLearnBox(msg, cls) {
+  const b = $('#learnBox'); if (!b) return;
+  b.innerHTML = '<div class="em">' + cur.e + '</div><h2>' + cur.n + '</h2><p>' + cur.d + '</p>' + comboHtml(cur, 'big') + '<div class="msg ' + (cls || '') + '">' + (msg || '👆 키보드로 직접 눌러 보세요!') + '</div>';
+}
+function learnKey(e) {
+  if (match(cur, e)) {
+    e.preventDefault(); okSnd();
+    const first = !store.learned[cur.id]; store.learned[cur.id] = 1; saveStore();
+    $('#learnBox').querySelectorAll('.kbd').forEach(k => k.classList.add('down'));
+    drawLearnBox('🎉 정답! ' + (first ? '새 단축키를 익혔어요.' : '잘했어요.') + ' 다음 단축키로 넘어가요…', 'ok');
+    $('#learnBox').classList.add('pop'); setTimeout(() => $('#learnBox') && $('#learnBox').classList.remove('pop'), 400);
+    const i = SC.indexOf(cur), next = SC.slice(i + 1).find(s => !store.learned[s.id]) || SC[(i + 1) % SC.length];
+    setTimeout(() => { if (view === 'learn') { cur = next; renderLearn(); const on = document.querySelector('.sc.on'); if (on) on.scrollIntoView({ block: 'nearest' }); } }, 1100);
+  } else if (!isModifierOnly(e)) {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Home', 'End'].includes(e.key)) e.preventDefault();
+    badSnd(); drawLearnBox('🙅 ' + pressedLabel(e) + ' 을(를) 눌렀어요. 다시 해 봐요!', 'bad');
+    const lb = $('#learnBox'); lb.classList.remove('shake'); void lb.offsetWidth; lb.classList.add('shake');
+  }
+}
+
+/* ───────── 2. 타임어택 ───────── */
+let A = null;
+function renderAttack() {
+  $('#view').innerHTML = '<div class="arena" id="arena"><div style="font-size:60px">⏱️</div><h2 style="margin:0;font-size:28px">60초 타임어택</h2><p style="color:var(--muted);margin:0;font-size:16px;line-height:1.7">화면에 나오는 일을 단축키로 빠르게 해내요!<br>모르면 <b>💡 힌트</b>를 볼 수 있지만 점수가 조금 줄어요.</p><p style="margin:0;font-weight:800">🏆 최고 점수 ' + (store.best || 0) + '점</p><button class="btn pri big" id="startA">시작하기</button></div>';
+  $('#startA').onclick = startAttack;
+}
+function startAttack() {
+  A = { score: 0, combo: 0, right: 0, wrong: 0, end: performance.now() + 60000, task: null, hint: false, last: null, timer: 0 };
+  nextTask(); A.timer = requestAnimationFrame(tickA);
+}
+function nextTask() {
+  let t; do t = SC[Math.random() * SC.length | 0]; while (A.last && t.id === A.last.id);
+  A.task = t; A.last = t; A.hint = false; drawA();
+}
+function drawA(msg, cls) {
+  const left = Math.max(0, A.end - performance.now());
+  $('#view').innerHTML = '<div class="arena"><div class="hud"><div><small>점수</small><b>' + A.score + '</b></div><div><small>연속 성공</small><b>' + A.combo + '🔥</b></div><div><small>남은 시간</small><b id="tl">' + Math.ceil(left / 1000) + '초</b></div></div><div class="timebar"><i id="tb" style="width:' + (left / 600) + '%"></i></div>' +
+    '<div class="task" id="task"><span class="e">' + A.task.e + '</span>' + A.task.n + '</div>' +
+    (A.hint ? comboHtml(A.task) : '<button class="btn" id="hintBtn">💡 힌트 보기 (−3점)</button>') +
+    '<div class="msg ' + (cls || '') + '" style="font-weight:800;font-size:18px;min-height:26px">' + (msg || '') + '</div></div>';
+  const hb = $('#hintBtn'); if (hb) hb.onclick = e => { e.currentTarget.blur(); A.hint = true; A.score = Math.max(0, A.score - 3); drawA(); };
+}
+function tickA() {
+  if (!A || view !== 'attack') return;
+  const left = A.end - performance.now();
+  const tl = $('#tl'), tb = $('#tb'); if (tl) tl.textContent = Math.ceil(Math.max(0, left) / 1000) + '초'; if (tb) tb.style.width = Math.max(0, left / 600) + '%';
+  if (left <= 0) return endAttack();
+  A.timer = requestAnimationFrame(tickA);
+}
+function attackKey(e) {
+  if (!A) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startAttack(); } return; }
+  if (isModifierOnly(e)) return;
+  if (match(A.task, e)) {
+    e.preventDefault(); okSnd(); A.combo++; A.right++;
+    const pts = 10 + Math.min(A.combo - 1, 10) * 2; A.score += pts;
+    const prev = A.task; nextTask(); drawA('✅ ' + prev.n + ' 성공! +' + pts, 'ok');
+    const t = $('#task'); if (t) t.classList.add('pop');
+  } else {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || ['Home', 'End'].includes(e.key)) e.preventDefault();
+    badSnd(); A.combo = 0; A.wrong++;
+    drawA('🙅 ' + pressedLabel(e) + ' — 다시!', 'bad'); const t = $('#task'); if (t) t.classList.add('shake');
+  }
+}
+function endAttack() {
+  cancelAnimationFrame(A.timer);
+  const a = A; A = null; const rec = a.score > (store.best || 0); if (rec) { store.best = a.score; saveStore(); }
+  winSnd();
+  showRes(rec ? '🏆' : '⏱️', rec ? '새 최고 점수! ' + a.score + '점' : '끝! ' + a.score + '점', '성공 ' + a.right + '번 · 실수 ' + a.wrong + '번<br>최고 점수 ' + store.best + '점', () => startAttack());
+  renderAttack();
+}
+
+/* ───────── 3. 실전 미션 ───────── */
+const SAMPLE = '사과는 빨갛고 바나나는 노랗다.\n포도는 보라색이고 수박은 초록색이다.';
+const MISSIONS = [
+  { t: '위 칸을 누르고 <b>모두 선택</b>하세요', id: 'all', s: 'all' },
+  { t: '모두 고른 글을 <b>복사</b>하세요', id: 'copy', s: 'copy' },
+  { t: '아래 칸을 누르고 <b>붙여넣기</b>하세요', id: 'paste', s: 'paste' },
+  { t: '방금 붙인 글을 <b>되돌리기</b>로 없애세요', id: 'undo', s: 'undo' },
+  { t: '<b>다시 하기</b>로 글을 되살리세요', id: 'redo', s: 'redo' },
+  { t: '아래 칸에서 <b>글 맨 처음으로</b> 가세요', id: 'dhome', s: 'dhome' },
+  { t: '<b>한 글자씩 고르기</b>로 "사과"를 고르세요', id: 'selr', s: 'selr' },
+  { t: '고른 "사과"를 <b>잘라내기</b> 하세요', id: 'cut', s: 'cut' },
+  { t: '<b>글 맨 끝으로</b> 간 다음 <b>붙여넣기</b> 하세요', id: 'endpaste', s: 'dend' },
+  { t: '마지막! 작업을 <b>저장하기</b> 단축키를 누르세요', id: 'save', s: 'save' }
+];
+let M = 0;
+function renderReal() {
+  let h = '<div class="missions"><div class="mlist" id="mlist"></div>';
+  h += '<div class="editor"><div class="mbanner" id="mb"></div><label>📄 위 칸 (복사할 글)</label><textarea id="ta1" spellcheck="false">' + SAMPLE + '</textarea><label>📝 아래 칸 (붙여 넣을 곳)</label><textarea id="ta2" spellcheck="false" placeholder="여기에 붙여 넣어요"></textarea><div style="text-align:right;margin-top:8px"><button class="btn" id="resetM">↺ 처음부터</button></div></div></div>';
+  $('#view').innerHTML = h;
+  drawMissions();
+  $('#resetM').onclick = () => { M = 0; renderReal(); };
+  const t1 = $('#ta1'), t2 = $('#ta2');
+  t1.addEventListener('copy', () => { if (M === 1 && t1.selectionEnd - t1.selectionStart >= t1.value.length - 1) pass(); });
+  t2.addEventListener('paste', () => setTimeout(() => { if (M === 2 && t2.value.trim()) pass(); else if (M === 8 && /사과[.\s]*$/.test(t2.value.trim()) && t2.selectionStart === t2.value.length) pass(); }, 30));
+  t2.addEventListener('cut', () => setTimeout(() => { if (M === 7 && !/^사과/.test(t2.value)) pass(); }, 30));
+  t2.addEventListener('keyup', e => {
+    if (M === 6 && t2.value.slice(t2.selectionStart, t2.selectionEnd) === '사과' && e.shiftKey) pass();
+  });
+}
+function realKey(e) {
+  const tg = e.target, m = MISSIONS[M]; if (!m) return;
+  const sc = SC.find(s => s.id === m.s);
+  if (m.id === 'all' && tg.id === 'ta1' && match(sc, e)) setTimeout(pass, 30);
+  else if (m.id === 'undo' && tg.id === 'ta2' && match(sc, e)) setTimeout(() => { if (!$('#ta2').value.trim()) pass(); else toast('한 번 더 되돌려 보세요'); }, 40);
+  else if (m.id === 'redo' && tg.id === 'ta2' && match(sc, e)) setTimeout(() => { if ($('#ta2').value.trim()) pass(); }, 40);
+  else if (m.id === 'dhome' && tg.id === 'ta2' && match(sc, e)) setTimeout(() => { if ($('#ta2').selectionStart === 0) pass(); }, 30);
+  else if (m.id === 'save' && match(sc, e)) { e.preventDefault(); pass(); }
+  else if (match(SC.find(s => s.id === 'save'), e)) { e.preventDefault(); toast('지금은 저장 미션이 아니에요 😊'); }
+}
+function drawMissions() {
+  const sc = id => SC.find(s => s.id === id);
+  $('#mlist').innerHTML = MISSIONS.map((m, i) => '<div class="mi ' + (i < M ? 'done' : i === M ? 'cur' : '') + '"><span class="n">' + (i < M ? '✓' : i + 1) + '</span><div>' + m.t + (i === M ? '<small>' + comboHtml(sc(m.s), 'sm') + '</small>' : '') + '</div></div>').join('');
+  $('#mb').innerHTML = M < MISSIONS.length ? '🎯 미션 ' + (M + 1) + ': ' + MISSIONS[M].t : '🎉 모든 미션 성공!';
+}
+function pass() {
+  if (view !== 'real' || M >= MISSIONS.length) return;
+  okSnd(); M++;
+  drawMissions();
+  const mb = $('#mb'); mb.classList.remove('pop'); void mb.offsetWidth; mb.classList.add('pop');
+  if (M >= MISSIONS.length) { winSnd(); showRes('🏅', '실전 미션 완료!', '복사, 붙여넣기, 되돌리기, 잘라내기, 저장까지<br>진짜 컴퓨터 실력이 늘었어요!', () => { M = 0; renderReal(); }); }
+}
+
+/* ───────── 공통 ───────── */
+let again = null;
+function showRes(emo, title, text, fn) { $('#resEmo').textContent = emo; $('#resTitle').textContent = title; $('#resText').innerHTML = text; again = fn; $('#resModal').classList.add('open'); }
+$('#resClose').onclick = () => $('#resModal').classList.remove('open');
+$('#resAgain').onclick = () => { $('#resModal').classList.remove('open'); if (again) again(); };
+function setView(v) {
+  if (A) { cancelAnimationFrame(A.timer); A = null; }
+  view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  if (v === 'learn') renderLearn(); else if (v === 'attack') renderAttack(); else renderReal();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+$('#view').addEventListener('click', e => { const b = e.target.closest('.sc'); if (b && view === 'learn') { b.blur(); cur = SC.find(s => s.id === b.dataset.id); renderLearn(); $('#learnBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+document.addEventListener('keydown', e => {
+  if ($('#resModal').classList.contains('open')) { if (e.key === 'Escape') $('#resModal').classList.remove('open'); else if (e.key === 'Enter') { e.preventDefault(); $('#resAgain').click(); } return; }
+  if (view === 'learn') learnKey(e); else if (view === 'attack') attackKey(e); else realKey(e);
+}, true);
+drawOs(); setView('learn');
+})();
+</script>
+</body>
+</html>

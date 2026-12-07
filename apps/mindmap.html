@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 마인드맵 - 생각 정리하기</title>
+<meta name="description" content="가운데 주제에서 생각을 가지처럼 펼쳐 정리해요. 키보드로 빠르게 가지를 만들고 그림으로 저장해요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#0f766e;--c2:#14b8a6;--soft:#f0fdfa;--ink:#1d2433;--muted:#667085;--line:#dde8e6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#fbfdfc;display:flex;flex-direction:column;min-height:100vh}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#134e4a,#0f766e 55%,#2dd4bf);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+select.hbtn option{color:#000}
+.toolbar{display:flex;align-items:center;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.tb{height:34px;min-width:34px;padding:0 10px;border:1px solid transparent;background:transparent;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tb:hover{background:#eef6f5;border-color:var(--line)}
+.tb:disabled{opacity:.35;cursor:default;background:transparent;border-color:transparent}
+.tb.big{color:var(--c);font-weight:800}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.pal{display:inline-flex;gap:4px;margin-left:2px}
+.pal button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.board{flex:1;position:relative;overflow:hidden;background-color:#fbfdfc;background-image:radial-gradient(#d6e5e2 1px,transparent 1px);background-size:22px 22px;cursor:grab;touch-action:none}
+.board.panning{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+svg.links{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.node{position:absolute;white-space:pre-wrap;width:max-content;max-width:260px;padding:7px 14px;border-radius:12px;font-size:16px;line-height:1.35;cursor:pointer;user-select:none;background:#fff;border:2px solid var(--bc);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.06);outline:none;word-break:keep-all;overflow-wrap:break-word;min-width:30px;text-align:center}
+.node.d0{background:#1f2a37;border-color:#1f2a37;color:#fff;font-size:24px;font-weight:800;padding:14px 26px;border-radius:20px}
+.node.d1{background:var(--bc);color:#fff;font-weight:700;font-size:18px;border-color:var(--bc)}
+.node.d3{font-size:14.5px;padding:5px 11px}
+.node.sel{box-shadow:0 0 0 4px rgba(20,184,166,.45)}
+.node.editing{cursor:text;user-select:text;box-shadow:0 0 0 4px rgba(250,204,21,.7)}
+.node .fold{position:absolute;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#fff;border:2px solid var(--bc);color:var(--bc);font-size:12px;font-weight:800;line-height:16px;text-align:center}
+.node.d1 .fold{border-color:var(--bc)}
+.help-float{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--muted);line-height:1.7;pointer-events:none}
+.help-float kbd{background:#eef6f5;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px;color:var(--ink)}
+.zoominfo{position:absolute;right:12px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+@media (max-width:700px){.help-float{display:none}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🧠 꿈틀 마인드맵 <small>생각을 가지처럼 펼쳐요</small></h1>
+  <div class="head-btns">
+    <select class="hbtn" id="tplSel"><option value="">📋 예제 불러오기</option><option value="me">나를 소개해요</option><option value="trip">여름 방학 계획</option><option value="book">책 읽고 정리하기</option></select>
+    <button class="hbtn" id="newBtn">📄 새로 만들기</button>
+    <button class="hbtn" id="openBtn">📂 열기</button>
+    <button class="hbtn" id="saveBtn">💾 파일 저장</button>
+    <button class="hbtn" id="pngBtn">🖼️ 그림으로 저장</button>
+  </div>
+  <input type="file" id="fileIn" accept=".kkm,.json" hidden>
+</header>
+<div class="toolbar">
+  <button class="tb" id="undoBtn" title="되돌리기 (Ctrl+Z)">↶</button>
+  <button class="tb" id="redoBtn" title="다시 하기 (Ctrl+Y)">↷</button>
+  <span class="sep"></span>
+  <button class="tb big" id="childBtn" title="Tab">＋ 가지 뻗기 <small>(Tab)</small></button>
+  <button class="tb big" id="sibBtn" title="Enter">＋ 옆 가지 <small>(Enter)</small></button>
+  <button class="tb" id="editBtn" title="F2 · 두 번 클릭">✏️ 글 고치기</button>
+  <button class="tb" id="delBtn" title="Delete">🗑️ 지우기</button>
+  <button class="tb" id="foldBtn" title="Space">➖ 접기/펴기</button>
+  <span class="sep"></span>
+  <span style="font-size:13px;color:var(--muted);font-weight:600">가지 색</span><span class="pal" id="pal"></span>
+  <span class="sep"></span>
+  <button class="tb" id="emojiBtn" title="그림 문자 붙이기">😀 꾸미기</button>
+  <button class="tb" id="arrBtn" title="가지 위치 다시 정리">🧹 다시 정리</button>
+  <button class="tb" id="fitBtn" title="전체 보기">🔍 전체 보기</button>
+  <button class="tb" id="zoomIn">＋</button><button class="tb" id="zoomOut">－</button>
+</div>
+<div class="board" id="board">
+  <div class="world" id="world"><svg class="links" id="links"></svg></div>
+  <div class="help-float"><kbd>Tab</kbd> 가지 뻗기 · <kbd>Enter</kbd> 옆 가지 · 두 번 클릭 또는 <kbd>F2</kbd> 글 고치기 · <kbd>Delete</kbd> 지우기<br>가지를 끌어서 옮기기 · 빈 곳을 끌어서 화면 옮기기 · 마우스 휠로 확대/축소</div>
+  <div class="zoominfo" id="zoomInfo">100%</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-mindmap-v1';
+const PAL = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b'];
+const EMO = ['⭐', '❤️', '💡', '✅', '❓', '❗', '🔥', '📌', '😀', '🎯'];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const N = (text, kids) => ({ id: uid(), text, children: kids || [] });
+const TPL = {
+  me: () => N('나를 소개해요', [N('좋아하는 것', [N('축구'), N('떡볶이'), N('고양이')]), N('잘하는 것', [N('그림 그리기'), N('줄넘기')]), N('꿈', [N('과학자'), N('여행가')]), N('가족', [N('엄마'), N('아빠'), N('동생')])]),
+  trip: () => N('여름 방학 계획', [N('공부', [N('하루 책 30분'), N('수학 문제집')]), N('운동', [N('수영 배우기'), N('자전거')]), N('놀이', [N('바닷가 여행'), N('친구와 캠핑')]), N('집안일', [N('설거지 돕기')])]),
+  book: () => N('책 제목', [N('등장인물', [N('주인공'), N('친구')]), N('줄거리', [N('처음'), N('가운데'), N('끝')]), N('느낀 점'), N('기억에 남는 장면')])
+};
+let root, sel = null, editing = null, undoStack = [], redoStack = [];
+let view = { x: 0, y: 0, k: 1 };
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); }
+
+/* ───────── 나무 다루기 ───────── */
+function walk(n, fn, p, d) { fn(n, p || null, d || 0); (n.children || []).forEach(c => walk(c, fn, n, (d || 0) + 1)); }
+function find(id) { let r = null; walk(root, (n, p, d) => { if (n.id === id) r = { n, p, d }; }); return r; }
+function save() { try { localStorage.setItem(STORE, JSON.stringify(root)); } catch (e) {} }
+function snapshot() { undoStack.push(JSON.stringify(root)); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
+function undo() { if (!undoStack.length) return toast('되돌릴 작업이 없어요'); redoStack.push(JSON.stringify(root)); root = JSON.parse(undoStack.pop()); if (!find(sel)) sel = root.id; render(); save(); }
+function redo() { if (!redoStack.length) return toast('다시 할 작업이 없어요'); undoStack.push(JSON.stringify(root)); root = JSON.parse(redoStack.pop()); if (!find(sel)) sel = root.id; render(); save(); }
+
+/* ───────── 그리기 ───────── */
+const world = $('#world'), svg = $('#links'), board = $('#board');
+let els = {}, pos = {};
+function colorOf(n, p, d, branch) { return n.color || branch || '#475569'; }
+function render() {
+  // 노드 만들기
+  const keep = {};
+  const branchColor = {};
+  root.children.forEach((c, i) => branchColor[c.id] = PAL[i % PAL.length]);
+  walk(root, (n, p, d) => {
+    if (p && p !== root) branchColor[n.id] = branchColor[n.id] || branchColor[p.id];
+    if (n.color) branchColor[n.id] = n.color;
+    if (p && p !== root && !n.color) { const pc = find(p.id).n.color; if (pc) branchColor[n.id] = pc; }
+  });
+  // 접힌 가지 아래는 그리지 않음
+  const visible = [];
+  (function vis(n, p, d) { visible.push({ n, p, d }); if (!n.folded) n.children.forEach(c => vis(c, n, d + 1)); })(root, null, 0);
+  visible.forEach(({ n, d }) => {
+    let el = els[n.id];
+    if (!el) { el = document.createElement('div'); el.className = 'node'; el.dataset.id = n.id; world.appendChild(el); els[n.id] = el; }
+    keep[n.id] = 1;
+    el.className = 'node d' + Math.min(d, 3) + (n.id === sel ? ' sel' : '') + (n.id === editing ? ' editing' : '');
+    el.style.setProperty('--bc', d === 0 ? '#1f2a37' : branchColor[n.id]);
+    if (n.id !== editing) {
+      el.textContent = n.text || ' ';
+      if (n.children.length && d > 0) { const f = document.createElement('span'); f.className = 'fold'; f.dataset.fold = n.id; f.textContent = n.folded ? n.children.length : '−'; el.appendChild(f); }
+    }
+  });
+  for (const id in els) if (!keep[id]) { els[id].remove(); delete els[id]; }
+  layout(visible, branchColor);
+  applyView();
+  updateTools();
+}
+function layout(visible, branchColor) {
+  const size = {};
+  visible.forEach(({ n }) => { const e = els[n.id]; size[n.id] = { w: e.offsetWidth, h: e.offsetHeight }; });
+  const GX = 56, GY = 14;
+  const kids = n => n.folded ? [] : n.children;
+  const sh = {};
+  function subH(n) { const k = kids(n); const own = size[n.id].h; if (!k.length) return (sh[n.id] = own); const s = k.reduce((a, c) => a + subH(c), 0) + GY * (k.length - 1); return (sh[n.id] = Math.max(own, s)); }
+  pos = {};
+  pos[root.id] = { x: 0, y: 0, side: 0 };
+  const R = kids(root), half = Math.ceil(R.length / 2);
+  const right = R.filter((c, i) => (c.side ? c.side === 1 : i < half)), left = R.filter(c => !right.includes(c));
+  function place(list, parent, side) {
+    list.forEach(subH);
+    const total = list.reduce((a, c) => a + sh[c.id], 0) + GY * Math.max(0, list.length - 1);
+    let y = pos[parent.id].y - total / 2;
+    const pw = size[parent.id].w;
+    list.forEach(c => {
+      const cx = pos[parent.id].x + side * (pw / 2 + GX + size[c.id].w / 2) + (c.dx || 0);
+      const cy = y + sh[c.id] / 2 + (c.dy || 0);
+      pos[c.id] = { x: cx, y: cy, side };
+      place(kids(c), c, side);
+      y += sh[c.id] + GY;
+    });
+  }
+  place(right, root, 1); place(left, root, -1);
+  // 그리기
+  let paths = '';
+  visible.forEach(({ n, p, d }) => {
+    const e = els[n.id], P = pos[n.id], s = size[n.id];
+    e.style.left = (P.x - s.w / 2) + 'px'; e.style.top = (P.y - s.h / 2) + 'px';
+    const f = e.querySelector('.fold'); if (f) { f.style[P.side < 0 ? 'left' : 'right'] = '-12px'; f.style[P.side < 0 ? 'right' : 'left'] = 'auto'; }
+    if (!p) return;
+    const Q = pos[p.id], ps = size[p.id], side = P.side;
+    const x1 = Q.x + side * ps.w / 2 * (d === 1 ? 0.6 : 1), y1 = Q.y, x2 = P.x - side * s.w / 2, y2 = P.y, mx = (x1 + x2) / 2;
+    const col = branchColor[n.id], wdt = d === 1 ? 6 : d === 2 ? 3.5 : 2.2;
+    paths += '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2 + '" stroke="' + col + '" stroke-width="' + wdt + '" fill="none" stroke-linecap="round"/>';
+  });
+  svg.innerHTML = paths;
+}
+function applyView() { world.style.transform = 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.k + ')'; $('#zoomInfo').textContent = Math.round(view.k * 100) + '%'; }
+function bounds() { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const id in els) { const e = els[id], l = parseFloat(e.style.left), t = parseFloat(e.style.top); x0 = Math.min(x0, l); y0 = Math.min(y0, t); x1 = Math.max(x1, l + e.offsetWidth); y1 = Math.max(y1, t + e.offsetHeight); } return { x0, y0, x1, y1 }; }
+function fitView() {
+  const b = bounds(), W = board.clientWidth, H = board.clientHeight, pad = 60;
+  view.k = Math.max(0.3, Math.min(1.4, (W - pad * 2) / (b.x1 - b.x0), (H - pad * 2) / (b.y1 - b.y0)));
+  view.x = W / 2 - (b.x0 + b.x1) / 2 * view.k; view.y = H / 2 - (b.y0 + b.y1) / 2 * view.k; applyView();
+}
+function ensureVisible(id) {
+  const e = els[id]; if (!e) return;
+  const r = e.getBoundingClientRect(), b = board.getBoundingClientRect(), m = 40;
+  if (r.left < b.left + m) view.x += b.left + m - r.left; else if (r.right > b.right - m) view.x -= r.right - (b.right - m);
+  if (r.top < b.top + m) view.y += b.top + m - r.top; else if (r.bottom > b.bottom - m) view.y -= r.bottom - (b.bottom - m);
+  applyView();
+}
+function updateTools() { const f = sel && find(sel); $('#delBtn').disabled = !f || !f.p; $('#sibBtn').disabled = !f || !f.p; $('#foldBtn').disabled = !f || !f.p || !f.n.children.length; }
+
+/* ───────── 바꾸기 ───────── */
+function select(id) { if (editing && editing !== id) commitEdit(); sel = id; render(); if (id) ensureVisible(id); }
+function addChild() {
+  const f = find(sel); if (!f) return;
+  snapshot(); const c = N(''); f.n.folded = false; f.n.children.push(c);
+  if (f.n === root) { const r = root.children.filter(x => x.side === 1 || (!x.side && root.children.indexOf(x) < Math.ceil(root.children.length / 2))).length; }
+  sel = c.id; render(); save(); startEdit(c.id, true);
+}
+function addSibling() {
+  const f = find(sel); if (!f || !f.p) return addChild();
+  snapshot(); const c = N(''); const a = f.p.children; a.splice(a.indexOf(f.n) + 1, 0, c);
+  sel = c.id; render(); save(); startEdit(c.id, true);
+}
+function delNode() {
+  const f = find(sel); if (!f || !f.p) return;
+  snapshot(); const a = f.p.children, i = a.indexOf(f.n); a.splice(i, 1);
+  sel = (a[i] || a[i - 1] || f.p).id; render(); save();
+}
+function toggleFold(id) { const f = find(id || sel); if (!f || !f.p || !f.n.children.length) return; snapshot(); f.n.folded = !f.n.folded; render(); save(); }
+let editOrig = '', editNew = false;
+function startEdit(id, isNew, initial) {
+  const e = els[id]; if (!e) return;
+  editing = id; editNew = !!isNew; const n = find(id).n; editOrig = n.text;
+  e.classList.add('editing'); e.textContent = initial !== undefined ? initial : n.text;
+  e.contentEditable = 'plaintext-only'; if (e.contentEditable !== 'plaintext-only') e.contentEditable = 'true';
+  e.focus();
+  const r = document.createRange(); r.selectNodeContents(e); if (initial !== undefined || !isNew) r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  if (!isNew && initial === undefined) { r.selectNodeContents(e); s.removeAllRanges(); s.addRange(r); }
+  e.addEventListener('input', relayout);
+}
+function relayout() { if (editing) { const keepSel = editing; layout(visibleList(), currentColors()); editing = keepSel; } }
+function visibleList() { const v = []; (function vis(n, p, d) { v.push({ n, p, d }); if (!n.folded) n.children.forEach(c => vis(c, n, d + 1)); })(root, null, 0); return v; }
+function currentColors() { const bc = {}; root.children.forEach((c, i) => bc[c.id] = PAL[i % PAL.length]); walk(root, (n, p) => { if (n.color) bc[n.id] = n.color; else if (p && p !== root) bc[n.id] = bc[p.id]; }); return bc; }
+function commitEdit(cancel) {
+  if (!editing) return;
+  const id = editing, e = els[id], f = find(id); editing = null;
+  if (e) { e.contentEditable = 'false'; e.removeEventListener('input', relayout); }
+  if (!f) return render();
+  const t = cancel ? editOrig : (e ? e.innerText.replace(/\n+$/, '').trim() : f.n.text);
+  if (editNew && !t && f.p) { f.p.children.splice(f.p.children.indexOf(f.n), 1); undoStack.pop(); sel = f.p.id; render(); save(); return; }
+  if (!editNew && t !== editOrig && !cancel) snapshot();
+  f.n.text = t || (f.p ? '새 가지' : '중심 주제');
+  render(); save();
+}
+
+/* ───────── 마우스 ───────── */
+let drag = null;
+board.addEventListener('pointerdown', ev => {
+  if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+  const fold = ev.target.closest('[data-fold]');
+  if (fold) { ev.stopPropagation(); toggleFold(fold.dataset.fold); return; }
+  const nd = ev.target.closest('.node');
+  if (nd && nd.dataset.id === editing) return;
+  if (editing) commitEdit();
+  if (nd) {
+    const id = nd.dataset.id; sel = id; render();
+    const f = find(id);
+    drag = { mode: f.p ? 'node' : 'pan', id, sx: ev.clientX, sy: ev.clientY, ox: f.n.dx || 0, oy: f.n.dy || 0, vx: view.x, vy: view.y, moved: false };
+  } else drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, vx: view.x, vy: view.y, moved: false };
+});
+board.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+  if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+  if (!drag.moved) { drag.moved = true; try { board.setPointerCapture(ev.pointerId); } catch (e) {} if (drag.mode === 'node') snapshot(); else board.classList.add('panning'); }
+  if (drag.mode === 'pan') { view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); }
+  else { const n = find(drag.id).n; n.dx = drag.ox + dx / view.k; n.dy = drag.oy + dy / view.k; layout(visibleList(), currentColors()); }
+});
+board.addEventListener('pointerup', () => { if (drag && drag.moved && drag.mode === 'node') save(); drag = null; board.classList.remove('panning'); });
+board.addEventListener('dblclick', ev => { const nd = ev.target.closest('.node'); if (nd && !ev.target.closest('[data-fold]')) { sel = nd.dataset.id; render(); startEdit(sel); } else if (!nd) { sel = root.id; addChild(); } });
+board.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  const r = board.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const k2 = Math.max(0.25, Math.min(2.5, view.k * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)));
+  view.x = mx - (mx - view.x) * k2 / view.k; view.y = my - (my - view.y) * k2 / view.k; view.k = k2; applyView();
+}, { passive: false });
+function zoom(f) { const W = board.clientWidth / 2, H = board.clientHeight / 2, k2 = Math.max(0.25, Math.min(2.5, view.k * f)); view.x = W - (W - view.x) * k2 / view.k; view.y = H - (H - view.y) * k2 / view.k; view.k = k2; applyView(); }
+
+/* ───────── 키보드 ───────── */
+document.addEventListener('keydown', ev => {
+  if (editing) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); commitEdit(); }
+    else if (ev.key === 'Tab' && !ev.isComposing) { ev.preventDefault(); commitEdit(); addChild(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); commitEdit(true); }
+    return;
+  }
+  if (/input|select|textarea/i.test(document.activeElement.tagName)) return;
+  const c = ev.ctrlKey || ev.metaKey, k = ev.key;
+  if (c && k.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+  if (c && k.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
+  if (c && k.toLowerCase() === 's') { ev.preventDefault(); $('#saveBtn').click(); return; }
+  if (c || ev.altKey) return;
+  if (k === 'Tab' || k === 'Insert') { ev.preventDefault(); addChild(); }
+  else if (k === 'Enter') { ev.preventDefault(); addSibling(); }
+  else if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); delNode(); }
+  else if (k === 'F2') { ev.preventDefault(); startEdit(sel); }
+  else if (k === ' ') { ev.preventDefault(); toggleFold(); }
+  else if (k.startsWith('Arrow')) { ev.preventDefault(); nav(k); }
+  else if (k.length === 1 || ev.keyCode === 229 || k === 'Process') { if (sel) { startEdit(sel, false, ''); } }
+});
+function nav(k) {
+  const f = find(sel); if (!f) return;
+  const P = pos[sel];
+  let cand = Object.keys(pos).filter(id => id !== sel && els[id]);
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+  let best = null, bd = Infinity;
+  cand.forEach(id => { const Q = pos[id], dx = Q.x - P.x, dy = Q.y - P.y; const along = dx * dir[0] + dy * dir[1]; if (along <= 5) return; const across = Math.abs(dx * dir[1] - dy * dir[0]); const d = along + across * 2.5; if (d < bd) { bd = d; best = id; } });
+  if (best) select(best);
+}
+
+/* ───────── 도구 ───────── */
+$('#pal').innerHTML = PAL.map(c => '<button data-c="' + c + '" style="background:' + c + '" title="이 가지 색 바꾸기"></button>').join('') + '<button data-c="" title="원래 색으로" style="background:#fff;font-size:11px">↺</button>';
+$('#pal').onclick = ev => { const b = ev.target.closest('[data-c]'); if (!b) return; const f = find(sel); if (!f || !f.p) return toast('중심 주제가 아닌 가지를 먼저 고르세요'); snapshot(); if (b.dataset.c) f.n.color = b.dataset.c; else delete f.n.color; render(); save(); };
+let emoI = 0;
+$('#emojiBtn').onclick = () => { const f = find(sel); if (!f) return; snapshot(); const t = f.n.text.replace(/^(\p{Extended_Pictographic}️?\s)/u, ''); const cur = (f.n.text.match(/^(\p{Extended_Pictographic}️?)\s/u) || [])[1]; let i = cur ? EMO.indexOf(cur) + 1 : 0; if (i >= EMO.length) { f.n.text = t; } else f.n.text = EMO[i] + ' ' + t; render(); save(); };
+$('#childBtn').onclick = addChild; $('#sibBtn').onclick = addSibling; $('#delBtn').onclick = delNode;
+$('#editBtn').onclick = () => startEdit(sel); $('#foldBtn').onclick = () => toggleFold();
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+$('#fitBtn').onclick = fitView; $('#zoomIn').onclick = () => zoom(1.2); $('#zoomOut').onclick = () => zoom(1 / 1.2);
+$('#arrBtn').onclick = () => { snapshot(); walk(root, n => { delete n.dx; delete n.dy; }); render(); save(); fitView(); };
+function load(r, fit) { root = r; sel = root.id; for (const id in els) els[id].remove(); els = {}; render(); save(); if (fit) fitView(); }
+$('#tplSel').onchange = e => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; snapshot(); load(TPL[k](), true); };
+$('#newBtn').onclick = () => { if (!confirm('새 마인드맵을 만들까요? 지금 것은 되돌리기(↶)로 다시 불러올 수 있어요.')) return; snapshot(); load(N('중심 주제'), true); startEdit(root.id); };
+function download(name, href) { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); }
+const fname = () => (root.text || '마인드맵').replace(/[\\/:*?"<>|\n]/g, '').slice(0, 40);
+$('#saveBtn').onclick = () => { const u = URL.createObjectURL(new Blob([JSON.stringify(root)], { type: 'application/json' })); download(fname() + '.kkm', u); setTimeout(() => URL.revokeObjectURL(u), 2000); toast('마인드맵 파일로 저장했어요'); };
+$('#openBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const r = JSON.parse(rd.result); if (!r.id || !r.children) throw 0; snapshot(); load(r, true); toast('마인드맵을 열었어요'); } catch (e) { toast('마인드맵 파일이 아니에요'); } }; rd.readAsText(f); };
+
+/* 그림으로 저장 */
+$('#pngBtn').onclick = () => {
+  if (editing) commitEdit();
+  const b = bounds(), pad = 40, S = 2, W = b.x1 - b.x0 + pad * 2, H = b.y1 - b.y0 + pad * 2;
+  const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+  const g = cv.getContext('2d'); g.scale(S, S); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.translate(pad - b.x0, pad - b.y0);
+  svg.querySelectorAll('path').forEach(p => { g.strokeStyle = p.getAttribute('stroke'); g.lineWidth = +p.getAttribute('stroke-width'); g.lineCap = 'round'; g.stroke(new Path2D(p.getAttribute('d'))); });
+  for (const id in els) {
+    const e = els[id], cs = getComputedStyle(e), x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = e.offsetWidth, h = e.offsetHeight, r = parseFloat(cs.borderTopLeftRadius);
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+    g.fillStyle = cs.backgroundColor; g.fill(); g.lineWidth = 2; g.strokeStyle = cs.borderTopColor; g.stroke();
+    g.fillStyle = cs.color; g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const n = find(id).n, lines = wrapLines(g, n.text, (w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 1.12 + 4), lh = parseFloat(cs.fontSize) * 1.35;
+    lines.forEach((ln, i) => g.fillText(ln, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * lh));
+    const fd = e.querySelector('.fold');
+    if (fd && find(id).n.folded) { const fr = fd.getBoundingClientRect(), er = e.getBoundingClientRect(); const fx = x + (fr.left - er.left) / view.k + 10, fy = y + h / 2; g.beginPath(); g.arc(fx, fy, 10, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = cs.getPropertyValue('--bc'); g.stroke(); g.fillStyle = cs.getPropertyValue('--bc'); g.font = 'bold 12px sans-serif'; g.fillText(fd.textContent, fx, fy + 1); }
+  }
+  download(fname() + '.png', cv.toDataURL('image/png')); toast('그림(PNG)으로 저장했어요');
+};
+function wrapLines(g, text, maxW) {
+  const out = [];
+  String(text).split('\n').forEach(para => {
+    let line = '';
+    for (const ch of para) { if (g.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; }
+    out.push(line);
+  });
+  return out;
+}
+
+/* ───────── 시작 ───────── */
+try { root = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+if (!root || !root.id) root = TPL.me();
+sel = root.id;
+render();
+requestAnimationFrame(fitView);
+addEventListener('resize', () => applyView());
+})();
+</script>
+</body>
+</html>

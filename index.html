@@ -329,7 +329,7 @@
         <li class="dd"><a class="top" href="#ai"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ai"/></svg>누구나 인공지능 <span class="caret">▾</span></a><div class="drop"><a href="#ai-game">🎮 AI 놀이터 (게임)</a><a href="#ai-fun">🧸 반짝 AI 게임</a><a href="#ai-arcade">🕹️ AI 오락실</a><a href="#ai-sup">🧑‍🏫 지도학습</a><a href="#ai-uns">🧩 비지도학습</a><a href="#ai-nn">🧠 신경망</a></div></li>
         <li class="dd"><a class="top" href="#coding"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-code"/></svg>누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#roblox">🧱 로블록스 스튜디오</a><a href="#play">🏫 교실 놀이</a></div></li>
         <li class="dd"><a class="top" href="#media"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-media"/></svg>누구나 미디어 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a></div></li>
-        <li class="dd"><a class="top" href="#office"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg>누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#sheet">📊 표 · 계산</a><a href="#docs">📝 문서 · 학습 자료</a></div></li>
+        <li class="dd"><a class="top" href="#office"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg>누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#sheet">📊 표 · 계산 · 설문</a><a href="#docs">📝 문서 · 발표</a><a href="#practice">⌨️ 컴퓨터 연습</a><a href="#study">📚 학습 자료</a></div></li>
         <li><a class="top" href="#campaigns"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg>예방 캠페인</a></li>
         <li data-closed><a class="cta closed" href="#work" title="현재 강사 모집은 마감되었어요">강사 모집 <span class="cl-badge">마감</span></a></li>
       </ul>
@@ -406,8 +406,8 @@
     <div class="qc"><a href="#video">영상 · 미디어</a><a href="#design">디자인 · 이미지</a></div>
   </div>
   <div class="qm" style="--qc:#1d4ed8;--qb:#e8f0ff">
-    <a class="qh" href="#office"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg><span><b>누구나 오피스</b><small>표 계산과 문서 만들기</small></span><span class="go">›</span></a>
-    <div class="qc"><a href="#sheet">표 · 계산</a><a href="#docs">문서 · 학습 자료</a></div>
+    <a class="qh" href="#office"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg><span><b>누구나 오피스</b><small>표 계산 · 문서 · 발표 · 컴퓨터 연습</small></span><span class="go">›</span></a>
+    <div class="qc"><a href="#sheet">표 · 설문</a><a href="#docs">문서 · 발표</a><a href="#practice">컴퓨터 연습</a><a href="#study">학습 자료</a></div>
   </div>
   <div class="qm" style="--qc:#0f766e;--qb:#e3f7f2">
     <a class="qh" href="#campaigns"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg><span><b>예방 캠페인</b><small>게임으로 체험하는 예방 교육</small></span><span class="go">›</span></a>
@@ -617,29 +617,57 @@
 </div>
 
 <div class="group" id="office">
-  <div class="group-head"><span class="g-ic"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg></span><div><h2>누구나 오피스</h2><p>표 계산과 문서 작업, 누구나 쉽게 하는 사무 도구</p></div></div>
+  <div class="group-head"><span class="g-ic"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg></span><div><h2>누구나 오피스</h2><p>표 계산, 문서, 발표부터 타자·단축키 연습까지 누구나 쉽게 하는 사무 도구</p></div></div>
   <section class="cat" id="sheet">
     <div class="cat-head">
       <div class="cat-ic">📊</div>
-      <div><h2>표 · 계산</h2><p>엑셀처럼 표를 만들고 수식으로 계산해요</p></div>
+      <div><h2>표 · 계산 · 설문</h2><p>엑셀처럼 표를 만들어 계산하고, 우리 반 설문과 투표를 해요</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
       <a class="card" href="apps/sempan.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">📊</div><div class="t">꿈틀 셈판</div><div class="d">우리 반 표 계산기 · 수식·자동 합계·차트, 엑셀용 저장</div></a>
+      <a class="card" href="apps/seolmun.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🗳️</div><div class="t">꿈틀 설문판</div><div class="d">설문·투표 만들기 · 돌아가며 응답, 결과 그래프, 엑셀용 저장</div></a>
     </div>
   </section>
   <section class="cat" id="docs">
     <div class="cat-head">
       <div class="cat-ic">📝</div>
-      <div><h2>문서 · 학습 자료</h2><p>글쓰기, 타자 연습과 학습 자료</p></div>
+      <div><h2>문서 · 발표</h2><p>글쓰기, 발표 자료, 생각 정리와 상장 만들기</p></div>
       <span class="count"></span>
     </div>
     <div class="grid">
       <a class="card" href="apps/kkumteul.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">✏️</div><div class="t">꿈틀 글판</div><div class="d">우리 반 문서 편집기</div></a>
+      <a class="card" href="apps/balpyo.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎤</div><div class="t">꿈틀 발표판</div><div class="d">파워포인트처럼 슬라이드 만들고 전체 화면으로 발표</div></a>
+      <a class="card" href="apps/mindmap.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🧠</div><div class="t">꿈틀 마인드맵</div><div class="d">생각을 가지처럼 펼쳐 정리 · 그림으로 저장</div></a>
+      <a class="card" href="apps/sangjang.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🏅</div><div class="t">꿈틀 상장 공방</div><div class="d">상장·감사장·명함·초대장 · 여러 명 한 번에 인쇄</div></a>
+    </div>
+  </section>
+  <section class="cat" id="practice">
+    <div class="cat-head">
+      <div class="cat-ic">⌨️</div>
+      <div><h2>컴퓨터 연습</h2><p>타자와 단축키를 게임처럼 익혀요</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
       <a class="card" href="apps/tazza.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">⌨️</div><div class="t">꿈틀 타자연습</div><div class="d">자리·낱말·긴 글 연습과 낱말 비 게임 · 한/영 전환 없이 바로</div></a>
+      <a class="card" href="apps/danchukki.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎮</div><div class="t">꿈틀 단축키 마스터</div><div class="d">복사·붙여넣기·되돌리기 등 단축키 배우기 · 타임어택 · 실전 미션</div></a>
+    </div>
+  </section>
+  <section class="cat" id="study">
+    <div class="cat-head">
+      <div class="cat-ic">📚</div>
+      <div><h2>학습 자료</h2><p>함께 보는 학습 자료</p></div>
+      <span class="count"></span>
+    </div>
+    <div class="grid">
       <a class="card" href="apps/japanese-family.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🇯🇵</div><div class="t">일본어 가족 호칭</div><div class="d">가족 호칭 학습 자료</div></a>
     </div>

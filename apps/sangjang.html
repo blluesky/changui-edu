@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 상장 공방 - 상장·명함·초대장 만들기</title>
+<meta name="description" content="상장, 감사장, 명함, 초대장을 틀에 맞춰 만들고 여러 명 것을 한 번에 인쇄해요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#a16207;--c2:#eab308;--soft:#fefce8;--ink:#1d2433;--muted:#667085;--line:#ebe5d6;--bg:#f6f4ee}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button,select,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#713f12,#a16207 55%,#eab308);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+.hbtn.go{background:#fff;color:var(--c);border-color:#fff}
+.kinds{display:flex;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kind{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 16px;font-size:15px;font-weight:700}
+.kind.on{border-color:var(--c2);background:var(--soft);color:var(--c)}
+.main{display:grid;grid-template-columns:380px 1fr;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+.form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.f input,.f textarea,.f select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff;outline:none}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--c2);box-shadow:0 0 0 3px rgba(234,179,8,.18)}
+.f textarea{resize:vertical;min-height:70px;line-height:1.5}
+.f small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:0 0 0 3px var(--c2)}
+.preview{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.pnav{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--muted)}
+.pnav button{height:34px;min-width:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px}
+.pagebox{position:relative;box-shadow:0 10px 30px rgba(80,60,20,.18);background:#fff}
+.pagebox .page{position:absolute;left:0;top:0;transform-origin:0 0}
+.hint{color:var(--muted);font-size:13.5px;text-align:center}
+/* 공통 종이 */
+.page{background:#fff;position:relative;overflow:hidden;color:#1a1a1a}
+.serif{font-family:"Batang","바탕","AppleMyungjo","Noto Serif KR","Nanum Myeongjo",serif}
+/* 상장 */
+.cert{width:210mm;height:297mm;padding:12mm}
+.cert .frame{position:absolute;inset:10mm;border:3.2mm double var(--k);}
+.cert .frame2{position:absolute;inset:15.5mm;border:.5mm solid var(--k);}
+.cert .corner{position:absolute;font-size:9mm;color:var(--k);line-height:1}
+.cert .in{position:absolute;inset:22mm 24mm;display:flex;flex-direction:column}
+.cert .no{font-size:4.2mm;color:#444}
+.cert h2{margin:16mm 0 12mm;text-align:center;font-size:19mm;letter-spacing:9mm;padding-left:9mm;font-weight:700;color:var(--k2)}
+.cert .meta{font-size:6mm;line-height:1.9;margin-left:auto;margin-right:6mm;text-align:left}
+.cert .meta b{display:inline-block;min-width:24mm;font-weight:400;color:#555;text-align-last:justify;margin-right:3mm}
+.cert .meta .nm{font-size:7.5mm;font-weight:700;letter-spacing:1.5mm}
+.cert .award{font-size:7mm;font-weight:700;margin:8mm 0 0;text-align:center}
+.cert .body{font-size:6.6mm;line-height:2;margin:10mm 4mm 0;text-align:justify;white-space:pre-wrap;word-break:keep-all}
+.cert .date{margin-top:auto;text-align:center;font-size:6.2mm;letter-spacing:.6mm}
+.cert .giver{margin-top:10mm;text-align:center;font-size:7.4mm;font-weight:700;letter-spacing:1mm;position:relative;display:flex;align-items:center;justify-content:center;gap:4mm;min-height:22mm}
+.stamp{width:20mm;height:20mm;border:1mm solid #d32f2f;border-radius:50%;color:#d32f2f;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.05;transform:rotate(-8deg);opacity:.88;flex:none;letter-spacing:0;padding:1.5mm;word-break:break-all}
+.cert.k-flower .corner{font-size:11mm}
+/* 명함 */
+.sheet{width:210mm;height:297mm;padding:11mm 10mm;display:grid;grid-template-columns:repeat(2,90mm);grid-auto-rows:50mm;gap:5mm 10mm;justify-content:center;align-content:start}
+.ncard{width:90mm;height:50mm;border-radius:3mm;position:relative;overflow:hidden;outline:.2mm dashed #c9c9c9;outline-offset:1.5mm;padding:5mm 6mm;display:flex;flex-direction:column;background:#fff}
+.ncard .band{position:absolute;left:0;top:0;bottom:0;width:4mm;background:var(--k)}
+.ncard .emo{position:absolute;right:5mm;top:4mm;font-size:12mm;line-height:1}
+.ncard .role{font-size:3.4mm;color:var(--k2);font-weight:700}
+.ncard .nm{font-size:8mm;font-weight:800;letter-spacing:.6mm;margin-top:1mm}
+.ncard .intro{font-size:3.4mm;color:#444;margin-top:1.5mm;line-height:1.4}
+.ncard .ft{margin-top:auto;font-size:3mm;color:#555;line-height:1.5;display:flex;justify-content:space-between;align-items:flex-end;gap:3mm}
+.ncard .ft img{height:4.5mm;opacity:.9}
+/* 초대장 */
+.inv-sheet{width:210mm;height:297mm;display:flex;flex-direction:column}
+.inv{height:148.5mm;padding:10mm 14mm;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:.3mm dashed #c9c9c9;background:var(--bgk)}
+.inv:last-child{border-bottom:0}
+.inv .deco{font-size:11mm;letter-spacing:4mm;margin-top:1mm}
+.inv .to{font-size:5mm;color:#555;margin-top:3mm}
+.inv h2{font-size:12mm;margin:3mm 0 3mm;color:var(--k);line-height:1.2}
+.inv .body{font-size:4.6mm;line-height:1.75;white-space:pre-wrap;word-break:keep-all;max-width:150mm}
+.inv .info{margin-top:auto;display:flex;gap:6mm;justify-content:center;flex-wrap:wrap;font-size:4.4mm}
+.inv .info div{background:rgba(255,255,255,.75);border:.4mm solid var(--k);border-radius:3mm;padding:2mm 4mm}
+.inv .info b{color:var(--k)}
+.inv .from{margin-top:4mm;font-size:4.8mm;font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(40,30,10,.45);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:18px;padding:22px;width:min(520px,100%)}
+.box h2{margin:0 0 12px}
+.box ul{padding-left:20px;line-height:1.8;margin:0}
+.btn{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+#printArea{display:none}
+@media (max-width:860px){.main{grid-template-columns:1fr}.form{position:static;max-height:none}}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  #printArea .page{page-break-after:always;break-after:page}
+  #printArea .page:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ncard{outline-color:#bbb}
+}
+</style>
+<style id="pageSize">@page{size:A4 portrait;margin:0}</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🏅 꿈틀 상장 공방 <small>상장 · 명함 · 초대장 만들기</small></h1>
+  <div class="head-btns">
+    <button class="hbtn" id="resetBtn">↺ 처음 내용으로</button>
+    <button class="hbtn" id="helpBtn">❓ 사용법</button>
+    <button class="hbtn go" id="printBtn">🖨️ 모두 인쇄 · PDF</button>
+  </div>
+</header>
+<div class="kinds" id="kinds">
+  <button class="kind on" data-k="award">🏆 상장</button>
+  <button class="kind" data-k="thanks">💐 감사장</button>
+  <button class="kind" data-k="card">🪪 명함</button>
+  <button class="kind" data-k="invite">🎉 초대장</button>
+</div>
+<div class="main">
+  <form class="form" id="form" onsubmit="return false"></form>
+  <div class="preview">
+    <div class="pnav"><button type="button" id="prevP">◀</button><span id="pInfo">1 / 1</span><button type="button" id="nextP">▶</button></div>
+    <div class="pagebox" id="pagebox"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+<div id="printArea"></div>
+<div class="modal" id="helpModal"><div class="box"><h2>❓ 사용법</h2><ul>
+  <li>위에서 <b>상장·감사장·명함·초대장</b> 중 하나를 골라요.</li>
+  <li>왼쪽 칸에 내용을 쓰면 오른쪽에 바로 보여요.</li>
+  <li><b>받는 사람</b> 칸에 이름을 <b>한 줄에 한 명씩</b> 쓰면, 사람 수만큼 한 번에 만들어져요.</li>
+  <li>명함은 A4 한 장에 10장씩 나와요. 점선을 따라 잘라 쓰세요.</li>
+  <li><b>🖨️ 모두 인쇄 · PDF</b>를 누르고, PDF가 필요하면 프린터를 'PDF로 저장'으로 고르세요. 인쇄 창에서 <b>배경 그래픽</b>을 켜면 색이 예쁘게 나와요.</li>
+  <li>쓴 내용은 이 컴퓨터에 자동으로 저장돼요.</li>
+</ul><div style="text-align:right;margin-top:14px"><button class="btn pri" id="helpClose">알겠어요</button></div></div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-sangjang-v1';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+const COLORS = {
+  gold: { n: '금색', k: '#b8860b', k2: '#7a4f00', bg: '#fffdf3' }, navy: { n: '남색', k: '#1e3a8a', k2: '#172554', bg: '#f3f6ff' },
+  red: { n: '빨강', k: '#b91c1c', k2: '#7f1d1d', bg: '#fff5f5' }, green: { n: '초록', k: '#15803d', k2: '#14532d', bg: '#f2fbf5' },
+  purple: { n: '보라', k: '#7e22ce', k2: '#4c1d95', bg: '#faf5ff' }, pink: { n: '분홍', k: '#db2777', k2: '#9d174d', bg: '#fff1f7' },
+  sky: { n: '하늘', k: '#0284c7', k2: '#075985', bg: '#f0f9ff' }, black: { n: '검정', k: '#222', k2: '#000', bg: '#fafafa' }
+};
+const FIELDS = {
+  award: [
+    ['names', '받는 사람 (한 줄에 한 명)', 'area', '김하늘\n이바다\n박솔잎'],
+    ['title', '종류', 'text', '상 장'], ['award', '상 이름', 'text', '독서왕상'],
+    ['group', '소속', 'text', '5학년 2반'], ['noStart', '번호 (비우면 안 보여요)', 'text', '제 2026-001 호'],
+    ['body', '내용', 'area', '위 어린이는 평소 책을 즐겨 읽고 친구들에게 좋은 책을 소개하여 다른 어린이의 모범이 되었기에 이 상장을 주어 칭찬합니다.'],
+    ['date', '날짜', 'text', today()], ['giver', '주는 사람', 'text', '꿈틀초등학교 5학년 2반 담임 홍길동'],
+    ['stamp', '도장 글자 (비우면 안 보여요)', 'text', '인'], ['color', '색', 'color', 'gold'],
+    ['corner', '모서리 꾸미기', 'select', '✦|✦ 별,❀|❀ 꽃,◆|◆ 마름모,|없음']
+  ],
+  thanks: [
+    ['names', '받는 분 (한 줄에 한 명)', 'area', '김지혜 선생님'],
+    ['title', '종류', 'text', '감 사 장'], ['award', '', 'hidden', ''],
+    ['group', '소속', 'text', '도서관 봉사'], ['noStart', '번호 (비우면 안 보여요)', 'text', ''],
+    ['body', '내용', 'area', '귀하께서는 한 해 동안 우리 반 어린이들을 위해 따뜻한 마음으로 책을 읽어 주시고 도와주셨기에 우리 반 모두의 마음을 담아 이 감사장을 드립니다.'],
+    ['date', '날짜', 'text', today()], ['giver', '드리는 사람', 'text', '꿈틀초등학교 5학년 2반 어린이 일동'],
+    ['stamp', '도장 글자 (비우면 안 보여요)', 'text', ''], ['color', '색', 'color', 'green'],
+    ['corner', '모서리 꾸미기', 'select', '❀|❀ 꽃,✦|✦ 별,◆|◆ 마름모,|없음']
+  ],
+  card: [
+    ['names', '이름 (한 줄에 한 명 · 한 명당 A4 한 장)', 'area', '김하늘'],
+    ['role', '역할 · 직함', 'text', '꿈틀초 5학년 2반 · 우리 반 반장'],
+    ['intro', '한 줄 소개', 'text', '책 읽기와 그림 그리기를 좋아해요!'],
+    ['contact', '연락처 · 이메일 (비워도 돼요)', 'text', ''],
+    ['like', '좋아하는 것', 'text', '📚 독서 · 🎨 그림 · ⚽ 축구'],
+    ['emoji', '대표 그림 (이모지)', 'text', '🌟'], ['color', '색', 'color', 'sky'], ['logo', '아래에 창의미래교육 로고 넣기', 'check', '1']
+  ],
+  invite: [
+    ['names', '받는 분 (한 줄에 한 명 · 비워도 돼요)', 'area', '사랑하는 부모님께'],
+    ['title', '제목', 'text', '우리 반 학예회에 초대합니다'],
+    ['deco', '꾸미기 이모지', 'text', '🎈🎉🎶'],
+    ['body', '내용', 'area', '그동안 열심히 연습한 노래와 연극을 보여 드리고 싶어요.\n바쁘시더라도 꼭 오셔서 큰 박수로 응원해 주세요!'],
+    ['when', '언제', 'text', '12월 20일 (금) 오전 10시'], ['where', '어디서', 'text', '꿈틀초등학교 강당'],
+    ['from', '보내는 사람', 'text', '5학년 2반 어린이 일동 올림'], ['color', '색', 'color', 'pink']
+  ]
+};
+let kind = 'award', data = {}, page = 0;
+try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) { kind = s.kind || kind; data = s.data || {}; } } catch (e) {}
+function vals() {
+  if (!data[kind]) data[kind] = {};
+  const v = data[kind];
+  FIELDS[kind].forEach(([k, , , d]) => { if (v[k] === undefined) v[k] = d.includes('|') && FIELDS[kind].find(f => f[0] === k)[2] === 'select' ? d.split(',')[0].split('|')[0] : d; });
+  return v;
+}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ kind, data })); } catch (e) {} };
+
+function renderForm() {
+  const v = vals();
+  $('#form').innerHTML = FIELDS[kind].map(([k, label, type, d]) => {
+    if (type === 'hidden') return '';
+    let inp;
+    if (type === 'area') inp = '<textarea data-k="' + k + '" rows="' + (k === 'names' ? 4 : 4) + '">' + esc(v[k]) + '</textarea>';
+    else if (type === 'color') inp = '<div class="swatches">' + Object.entries(COLORS).map(([ck, c]) => '<button type="button" data-color="' + ck + '" title="' + c.n + '" style="background:' + c.k + '" class="' + (v[k] === ck ? 'on' : '') + '"></button>').join('') + '</div>';
+    else if (type === 'select') inp = '<select data-k="' + k + '">' + d.split(',').map(o => { const [val, lab] = o.split('|'); return '<option value="' + esc(val) + '"' + (v[k] === val ? ' selected' : '') + '>' + esc(lab) + '</option>'; }).join('') + '</select>';
+    else if (type === 'check') return '<div class="f"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" data-k="' + k + '" style="width:auto"' + (v[k] ? ' checked' : '') + '> ' + label + '</label></div>';
+    else inp = '<input data-k="' + k + '" value="' + esc(v[k]) + '">';
+    const note = k === 'names' ? '<small>' + countNames() + '명 · 사람 수만큼 만들어져요</small>' : '';
+    return '<div class="f"><label>' + label + '</label>' + inp + note + '</div>';
+  }).join('');
+}
+const names = () => { const n = (vals().names || '').split('\n').map(s => s.trim()).filter(Boolean); return n.length ? n : ['']; };
+const countNames = () => (vals().names || '').split('\n').map(s => s.trim()).filter(Boolean).length;
+
+function pageHtml(i) {
+  const v = vals(), c = COLORS[v.color] || COLORS.gold, nm = names()[i] || '';
+  const vars = '--k:' + c.k + ';--k2:' + c.k2 + ';--bgk:' + c.bg + ';';
+  if (kind === 'award' || kind === 'thanks') {
+    let no = v.noStart || '';
+    const m = no.match(/(\d+)(\D*)$/);
+    if (m && i) { const n = String(+m[1] + i).padStart(m[1].length, '0'); no = no.slice(0, m.index) + n + m[2]; }
+    const cr = v.corner;
+    const corners = cr ? ['left:13mm;top:12.5mm', 'right:13mm;top:12.5mm', 'left:13mm;bottom:12.5mm', 'right:13mm;bottom:12.5mm'].map(p => '<span class="corner" style="' + p + '">' + esc(cr) + '</span>').join('') : '';
+    const st = v.stamp ? '<span class="stamp" style="font-size:' + (v.stamp.length <= 1 ? 9 : v.stamp.length <= 2 ? 7 : v.stamp.length <= 4 ? 5 : 4) + 'mm">' + esc(v.stamp) + '</span>' : '';
+    return '<div class="page cert serif" style="' + vars + 'background:#fff">' + '<div class="frame"></div><div class="frame2"></div>' + corners +
+      '<div class="in"><div class="no">' + esc(no) + '</div><h2>' + esc(v.title) + '</h2>' +
+      (v.award ? '<div class="award">' + esc(v.award) + '</div>' : '') +
+      '<div class="meta">' + (v.group ? '<div><b>소 속</b>' + esc(v.group) + '</div>' : '') + '<div><b>' + (kind === 'thanks' ? '성 명' : '이 름') + '</b><span class="nm">' + esc(nm) + '</span></div></div>' +
+      '<div class="body">' + esc(v.body) + '</div><div class="date">' + esc(v.date) + '</div><div class="giver"><span>' + esc(v.giver) + '</span>' + st + '</div></div></div>';
+  }
+  if (kind === 'card') {
+    const one = '<div class="ncard" style="' + vars + '"><span class="band"></span><span class="emo">' + esc(v.emoji) + '</span><div class="role">' + esc(v.role) + '</div><div class="nm">' + esc(nm) + '</div><div class="intro">' + esc(v.intro) + '</div><div class="ft"><span>' + (v.like ? esc(v.like) : '') + (v.contact ? '<br>' + esc(v.contact) : '') + '</span>' + (v.logo ? '<img src="../img/logo.png" alt="">' : '') + '</div></div>';
+    return '<div class="page sheet" style="' + vars + '">' + one.repeat(10) + '</div>';
+  }
+  const half = n => '<div class="inv" style="' + vars + '"><div class="deco">' + esc(v.deco) + '</div>' + (n ? '<div class="to">' + esc(n) + '</div>' : '') + '<h2>' + esc(v.title) + '</h2><div class="body">' + esc(v.body) + '</div><div class="info">' + (v.when ? '<div><b>📅 언제</b> ' + esc(v.when) + '</div>' : '') + (v.where ? '<div><b>📍 어디서</b> ' + esc(v.where) + '</div>' : '') + '</div><div class="from">' + esc(v.from) + '</div></div>';
+  const ns = names(), a = ns[i * 2] ?? '', b = ns[i * 2 + 1];
+  return '<div class="page inv-sheet">' + half(a) + half(b === undefined ? a : b) + '</div>';
+}
+function pageCount() { const n = names().length; return kind === 'invite' ? Math.ceil(n / 2) : n; }
+const PAGE_MM = { w: 210, h: 297 };
+function renderPreview() {
+  const total = pageCount(); page = Math.min(page, total - 1);
+  const box = $('#pagebox'), avail = Math.min(box.parentElement.clientWidth - 10, 720);
+  const pxW = PAGE_MM.w * 96 / 25.4, pxH = PAGE_MM.h * 96 / 25.4, k = avail / pxW;
+  box.style.width = pxW * k + 'px'; box.style.height = pxH * k + 'px';
+  box.innerHTML = pageHtml(page);
+  box.firstChild.style.transform = 'scale(' + k + ')';
+  $('#pInfo').textContent = (page + 1) + ' / ' + total + '쪽';
+  $('#hint').textContent = kind === 'card' ? 'A4 한 장에 명함 10장 · 점선을 따라 자르세요' : kind === 'invite' ? 'A4 한 장에 초대장 2장 · 가운데 점선을 따라 자르세요' : '받는 사람마다 한 장씩 만들어져요';
+}
+function renderAll() { document.querySelectorAll('.kind').forEach(b => b.classList.toggle('on', b.dataset.k === kind)); renderForm(); renderPreview(); }
+
+$('#form').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  vals()[k] = e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value;
+  if (k === 'names') { const s = e.target.parentElement.querySelector('small'); if (s) s.textContent = countNames() + '명 · 사람 수만큼 만들어져요'; }
+  save(); renderPreview();
+});
+$('#form').addEventListener('change', e => { if (e.target.tagName === 'SELECT' || e.target.type === 'checkbox') { const k = e.target.dataset.k; vals()[k] = e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value; save(); renderPreview(); } });
+$('#form').addEventListener('click', e => { const b = e.target.closest('[data-color]'); if (!b) return; vals().color = b.dataset.color; save(); renderForm(); renderPreview(); });
+$('#kinds').onclick = e => { const b = e.target.closest('.kind'); if (!b) return; kind = b.dataset.k; page = 0; save(); renderAll(); };
+$('#prevP').onclick = () => { if (page > 0) { page--; renderPreview(); } };
+$('#nextP').onclick = () => { if (page < pageCount() - 1) { page++; renderPreview(); } };
+$('#resetBtn').onclick = () => { if (!confirm('이 틀의 내용을 처음 예시로 되돌릴까요?')) return; delete data[kind]; save(); renderAll(); };
+$('#printBtn').onclick = () => {
+  const pa = $('#printArea'), n = pageCount(); let h = '';
+  for (let i = 0; i < n; i++) h += pageHtml(i);
+  pa.innerHTML = h;
+  setTimeout(() => print(), 150);
+};
+addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
+$('#helpBtn').onclick = () => $('#helpModal').classList.add('open');
+$('#helpClose').onclick = () => $('#helpModal').classList.remove('open');
+$('#helpModal').addEventListener('mousedown', e => { if (e.target.id === 'helpModal') e.target.classList.remove('open'); });
+addEventListener('resize', renderPreview);
+renderAll();
+})();
+</script>
+</body>
+</html>
