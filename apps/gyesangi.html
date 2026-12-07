@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 계산기 - 계산기 · 분수 · 단위 바꾸기</title>
+<meta name="description" content="괄호와 공학 기능이 있는 계산기, 풀이 과정을 보여 주는 분수 계산기, 길이·무게·넓이·온도 단위 바꾸기.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#4338ca;--soft:#eef2ff;--ink:#1d2433;--muted:#667085;--line:#e3e6ee;--bg:#f5f6fa}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,#312e81,#4338ca 55%,#818cf8);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 18px 12px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--c);border-bottom-color:var(--c)}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 50px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px}
+/* 계산기 */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.disp{background:#0f172a;color:#fff;border-radius:16px;padding:14px 18px;margin-bottom:12px;text-align:right;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.disp .ex{font-size:20px;color:#94a3b8;min-height:28px;word-break:break-all;font-family:"D2Coding","Consolas",monospace}
+.disp .ex .cur{display:inline-block;width:2px;height:20px;background:#a5b4fc;vertical-align:middle;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.disp .rs{font-size:clamp(34px,5vw,54px);font-weight:800;word-break:break-all;font-variant-numeric:tabular-nums;line-height:1.15}
+.disp .rs.prev{color:#a5b4fc}
+.disp .rs.err{color:#fca5a5;font-size:24px}
+.sci{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.k{height:58px;border:0;border-radius:14px;background:#fff;box-shadow:0 2px 0 #d7dbe6;font-size:22px;font-weight:700;color:var(--ink)}
+.k:active{transform:translateY(2px);box-shadow:none}
+.k.op{background:#eef2ff;color:#4338ca}
+.k.fn{background:#f1f5f9;font-size:17px;color:#334155}
+.k.eq{background:#4338ca;color:#fff;box-shadow:0 2px 0 #312e81}
+.k.cl{background:#fee2e2;color:#b91c1c}
+.sci .k{height:44px;font-size:15px}
+.angle{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.seg{display:inline-flex;background:#f1f5f9;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:5px 10px;font-weight:700;color:var(--muted);font-size:13px}
+.seg button.on{background:#fff;color:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hist h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.hist ul{list-style:none;margin:0;padding:0;max-height:460px;overflow:auto}
+.hist li{padding:8px 10px;border-radius:10px;cursor:pointer;text-align:right;border-bottom:1px solid #f1f5f9}
+.hist li:hover{background:var(--soft)}
+.hist li small{display:block;color:var(--muted);font-family:"D2Coding","Consolas",monospace;word-break:break-all}
+.hist li b{font-size:19px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+/* 분수 */
+.frow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0 18px}
+.mixed{display:flex;align-items:center;gap:6px}
+.mixed input{width:62px;height:48px;border:2px solid var(--line);border-radius:10px;text-align:center;font-size:22px;font-weight:800;outline:none}
+.mixed input:focus{border-color:var(--c)}
+.mixed .whole{width:58px}
+.stack{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stack hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.opsel{display:flex;gap:6px}
+.opsel button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:26px;font-weight:800}
+.opsel button.on{border-color:var(--c);background:var(--soft);color:var(--c)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px;font-weight:800;line-height:1.15}
+.fr .n{border-bottom:2.5px solid currentColor;padding:0 4px}
+.fr .d{padding:0 4px}
+.steps{background:var(--soft);border-radius:16px;padding:16px 20px;font-size:20px;line-height:2.4}
+.steps .t{font-size:14px;color:#4338ca;font-weight:800;display:block;line-height:1.6;margin-top:6px}
+.answer{text-align:center;font-size:30px;margin:16px 0 0}
+.answer b{color:#4338ca}
+/* 단위 */
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.cats button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700}
+.cats button.on{border-color:var(--c);background:var(--soft);color:var(--c)}
+.uin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:18px;font-weight:700}
+.uin input{width:200px;height:52px;border:2px solid var(--line);border-radius:12px;font-size:24px;font-weight:800;padding:0 12px;outline:none}
+.uin input:focus{border-color:var(--c)}
+.uin select{height:52px;border:2px solid var(--line);border-radius:12px;font-size:17px;padding:0 10px;font-weight:700}
+.utable{width:100%;border-collapse:collapse;margin-top:16px}
+.utable td{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-size:18px}
+.utable td:first-child{color:var(--muted);font-weight:700;width:40%}
+.utable td b{font-variant-numeric:tabular-nums}
+.utable tr.me{background:var(--soft)}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+@media (max-width:860px){.calc{grid-template-columns:1fr}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🧮 꿈틀 계산기 <small>계산기 · 분수 · 단위 바꾸기</small></h1>
+</header>
+<nav class="tabs"><button class="tab on" data-v="calc">🧮 계산기</button><button class="tab" data-v="frac">½ 분수 계산</button><button class="tab" data-v="unit">📏 단위 바꾸기</button></nav>
+<main class="wrap">
+  <section id="v-calc" class="calc">
+    <div class="card">
+      <div class="disp"><div class="ex" id="ex"></div><div class="rs" id="rs">0</div></div>
+      <div class="angle"><div class="seg" id="mode"><button data-m="basic" class="on">기본</button><button data-m="sci">공학</button></div><div class="seg" id="ang" hidden><button data-a="deg" class="on">도(°)</button><button data-a="rad">라디안</button></div></div>
+      <div class="sci" id="sci" hidden></div>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="card hist"><h3>🕘 계산 기록 <button class="mini" id="hclear">지우기</button></h3><ul id="hist"></ul><p class="note">기록을 누르면 그 식을 다시 불러와요.<br>⌨️ 키보드로도 계산해요: 숫자 · + - * / ^ ( ) · Enter = · Backspace · Esc</p></div>
+  </section>
+
+  <section id="v-frac" class="card" hidden>
+    <p class="note" style="margin-top:0;text-align:center">대분수는 왼쪽 칸에 자연수를 써요. 진분수·가분수면 왼쪽 칸은 비워 두세요.</p>
+    <div class="frow">
+      <div class="mixed" id="fa"><input class="whole" data-k="w" placeholder="" inputmode="numeric"><div class="stack"><input data-k="n" value="1" inputmode="numeric"><hr><input data-k="d" value="2" inputmode="numeric"></div></div>
+      <div class="opsel" id="fop"><button data-o="+" class="on">+</button><button data-o="-">−</button><button data-o="*">×</button><button data-o="/">÷</button></div>
+      <div class="mixed" id="fb"><input class="whole" data-k="w" placeholder="" inputmode="numeric"><div class="stack"><input data-k="n" value="1" inputmode="numeric"><hr><input data-k="d" value="3" inputmode="numeric"></div></div>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="answer" id="fans"></div>
+  </section>
+
+  <section id="v-unit" class="card" hidden>
+    <div class="cats" id="ucats"></div>
+    <div class="uin"><input id="uval" type="number" value="1" step="any"><select id="ufrom"></select><span class="muted">은(는)</span></div>
+    <table class="utable" id="utab"></table>
+    <p class="note" id="unote"></p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1800); };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/* ───────── 수 보여 주기 ───────── */
+function fmt(x) {
+  if (!isFinite(x)) return x > 0 ? '∞' : x < 0 ? '−∞' : '계산할 수 없어요';
+  if (Object.is(x, -0)) x = 0;
+  const r = parseFloat(x.toPrecision(12));
+  const a = Math.abs(r);
+  if (a !== 0 && (a >= 1e15 || a < 1e-9)) return r.toExponential(8).replace(/\.?0+e/, 'e').replace('e+', ' × 10^').replace('e-', ' × 10^-');
+  const [i, d] = String(r).includes('e') ? [r.toFixed(12), ''] : String(r).split('.');
+  return (i.startsWith('-') ? '−' : '') + Number(i.replace('-', '')).toLocaleString('en-US') + (d ? '.' + d : '');
+}
+
+/* ───────── 식 계산 (직접 해석해요) ───────── */
+let angle = 'deg';
+function evaluate(src) {
+  const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '');
+  let i = 0;
+  const peek = () => s[i], eat = c => { if (s.startsWith(c, i)) { i += c.length; return true; } return false; };
+  const fail = m => { throw new Error(m); };
+  const toRad = v => angle === 'deg' ? v * Math.PI / 180 : v;
+  const FN = {
+    sin: v => { const r = Math.sin(toRad(v)); return Math.abs(r) < 1e-12 ? 0 : r; }, cos: v => { const r = Math.cos(toRad(v)); return Math.abs(r) < 1e-12 ? 0 : r; },
+    tan: v => { if (angle === 'deg' && Math.abs(((v % 180) + 180) % 180 - 90) < 1e-9) fail('tan 90°는 계산할 수 없어요'); const r = Math.tan(toRad(v)); return Math.abs(r) < 1e-12 ? 0 : r; },
+    log: v => { if (v <= 0) fail('log는 0보다 큰 수만 돼요'); return Math.log10(v); }, ln: v => { if (v <= 0) fail('ln은 0보다 큰 수만 돼요'); return Math.log(v); },
+    '√': v => { if (v < 0) fail('음수의 제곱근은 계산할 수 없어요'); return Math.sqrt(v); }
+  };
+  /* 200+10% → 220 처럼, 더하기·빼기 뒤의 %는 앞 수의 몇 %로 계산해요 */
+  const pct = () => { const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)%(?=$|[+\-)])/); if (m) { i += m[0].length; return parseFloat(m[1]) / 100; } return null; };
+  function expr() { let v = term(); for (;;) { let p; if (eat('+')) { p = pct(); v = p !== null ? v + v * p : v + term(); } else if (eat('-')) { p = pct(); v = p !== null ? v - v * p : v - term(); } else return v; } }
+  function term() {
+    let v = unary();
+    for (;;) {
+      if (eat('*')) v *= unary();
+      else if (eat('/')) { const d = unary(); if (d === 0) fail('0으로 나눌 수 없어요'); v /= d; }
+      else if (i < s.length && /^([0-9.(π√e]|sin|cos|tan|log|ln)/.test(s.slice(i))) v *= unary();
+      else return v;
+    }
+  }
+  function unary() { if (eat('-')) return -unary(); if (eat('+')) return unary(); return power(); }
+  function power() { const b = postfix(); if (eat('^')) { const e = unary(); return Math.pow(b, e); } return b; }
+  function postfix() {
+    let v = primary();
+    for (;;) {
+      if (eat('!')) { if (v < 0 || v !== Math.floor(v)) fail('팩토리얼(!)은 0 이상의 정수만 돼요'); if (v > 170) fail('수가 너무 커요'); let r = 1; for (let k = 2; k <= v; k++) r *= k; v = r; }
+      else if (eat('²')) v = v * v;
+      else if (eat('%')) v = v / 100;
+      else return v;
+    }
+  }
+  function primary() {
+    if (eat('(')) { const v = expr(); if (!eat(')') && i < s.length) fail('괄호가 맞지 않아요'); return v; }
+    if (eat('π')) return Math.PI;
+    for (const f of ['sin', 'cos', 'tan', 'log', 'ln', '√']) if (eat(f)) return FN[f](f === '√' && peek() !== '(' ? postfix() : primary());
+    if (s[i] === 'e' && !/[0-9]/.test(s[i - 1] || '')) { i++; return Math.E; }
+    const m = s.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/);
+    if (m) { i += m[0].length; return parseFloat(m[0]); }
+    if (i >= s.length) fail('식이 끝나지 않았어요');
+    fail('"' + s[i] + '"을(를) 계산할 수 없어요');
+  }
+  if (!s) return 0;
+  const v = expr();
+  if (i < s.length) { if (s[i] === ')') fail('괄호가 맞지 않아요'); fail('"' + s[i] + '"을(를) 계산할 수 없어요'); }
+  return v;
+}
+
+/* ───────── 계산기 화면 ───────── */
+let ex = '', justDone = false, last = null, hist = load('kkumteul-calc-hist', []);
+const BASIC = [['C', 'cl', 'clear'], ['(', 'fn'], [')', 'fn'], ['⌫', 'fn', 'back'], ['÷', 'op'], ['7'], ['8'], ['9'], ['%', 'fn'], ['×', 'op'], ['4'], ['5'], ['6'], ['x²', 'fn', '²'], ['−', 'op'], ['1'], ['2'], ['3'], ['√', 'fn'], ['+', 'op'], ['±', 'fn', 'neg'], ['0'], ['.'], ['ANS', 'fn', 'ans'], ['=', 'eq', 'eq']];
+const SCI = [['sin', 'fn', 'sin('], ['cos', 'fn', 'cos('], ['tan', 'fn', 'tan('], ['log', 'fn', 'log('], ['ln', 'fn', 'ln('], ['n!', 'fn', '!'], ['xʸ', 'fn', '^'], ['π', 'fn'], ['e', 'fn'], ['1/x', 'fn', 'inv'], ['|x|', 'fn', 'abs'], ['10ˣ', 'fn', '10^']];
+const keyHtml = list => list.map(([l, c, a]) => '<button class="k ' + (c || '') + '" data-a="' + esc(a || l) + '">' + l + '</button>').join('');
+$('#keys').innerHTML = keyHtml(BASIC); $('#sci').innerHTML = keyHtml(SCI);
+function preview() {
+  $('#ex').innerHTML = esc(ex) + '<span class="cur"></span>';
+  const rs = $('#rs'); rs.classList.remove('err');
+  if (!ex) { rs.textContent = last !== null && justDone ? fmt(last) : '0'; rs.classList.toggle('prev', false); return; }
+  try { const open = (ex.match(/\(/g) || []).length - (ex.match(/\)/g) || []).length; const v = evaluate(ex + ')'.repeat(Math.max(0, open))); rs.textContent = fmt(v); rs.classList.add('prev'); }
+  catch (e) { rs.textContent = '…'; rs.classList.add('prev'); }
+}
+function press(a) {
+  const isOp = /^[+−×÷^]$/.test(a);
+  if (a === 'clear') { ex = ''; justDone = false; preview(); $('#rs').textContent = '0'; return; }
+  if (a === 'back') { if (justDone) { ex = ''; justDone = false; } else ex = ex.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|.)$/, ''); preview(); return; }
+  if (a === 'eq') return equals();
+  if (justDone) { ex = isOp || a === '%' || a === '²' || a === '!' ? fmtRaw(last) : ''; justDone = false; }
+  if (a === 'ans') { if (last === null) return; a = fmtRaw(last); }
+  if (a === 'neg') { const m = ex.match(/(\d+\.?\d*|\))$/); if (!m) { ex += '−'; } else if (m[1] === ')') { const k = matchOpen(ex); ex = ex.slice(0, k) + '−' + ex.slice(k); } else { const k = ex.length - m[1].length; ex = ex[k - 1] === '−' && (k === 1 || /[(+−×÷^]/.test(ex[k - 2])) ? ex.slice(0, k - 1) + ex.slice(k) : ex.slice(0, k) + '(−' + ex.slice(k) + ')'; } preview(); return; }
+  if (a === 'inv') { ex = '1÷(' + (ex || '0') + ')'; preview(); return; }
+  if (a === 'abs') { try { ex = fmtRaw(Math.abs(evaluate(closeP(ex)))); } catch (e) {} preview(); return; }
+  if (isOp && /[+−×÷^]$/.test(ex)) ex = ex.slice(0, -1);
+  if (isOp && !ex && a !== '−') ex = '0';
+  if (a === '.') { const m = ex.match(/[\d.]*$/)[0]; if (m.includes('.')) return; if (!m) a = '0.'; }
+  ex += a; preview();
+}
+const fmtRaw = v => { const r = parseFloat(v.toPrecision(12)); return (r < 0 ? '(−' + String(-r) + ')' : String(r)).replace('e+', 'e'); };
+function matchOpen(s) { let d = 0; for (let k = s.length - 1; k >= 0; k--) { if (s[k] === ')') d++; else if (s[k] === '(') { d--; if (d === 0) return k; } } return 0; }
+const closeP = s => s + ')'.repeat(Math.max(0, (s.match(/\(/g) || []).length - (s.match(/\)/g) || []).length));
+function equals() {
+  if (!ex) return;
+  const full = closeP(ex);
+  try {
+    const v = evaluate(full); if (!isFinite(v)) throw new Error('수가 너무 커요');
+    last = v; hist.unshift({ e: full, v }); hist = hist.slice(0, 50); save('kkumteul-calc-hist', hist); drawHist();
+    $('#ex').textContent = full + ' ='; const rs = $('#rs'); rs.classList.remove('prev', 'err'); rs.textContent = fmt(v);
+    ex = ''; justDone = true;
+  } catch (e) { const rs = $('#rs'); rs.classList.remove('prev'); rs.classList.add('err'); rs.textContent = '⚠️ ' + e.message; }
+}
+function drawHist() { $('#hist').innerHTML = hist.length ? hist.map((h, k) => '<li data-k="' + k + '"><small>' + esc(h.e) + ' =</small><b>' + fmt(h.v) + '</b></li>').join('') : '<li style="cursor:default;color:#94a3b8;text-align:center">아직 계산한 것이 없어요</li>'; }
+$('#hist').onclick = e => { const li = e.target.closest('[data-k]'); if (!li) return; ex = hist[+li.dataset.k].e; justDone = false; preview(); };
+$('#hclear').onclick = () => { hist = []; save('kkumteul-calc-hist', hist); drawHist(); };
+document.querySelectorAll('.keys, .sci').forEach(k => k.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; b.blur(); press(b.dataset.a); }));
+$('#mode').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === b)); const sci = b.dataset.m === 'sci'; $('#sci').hidden = !sci; $('#ang').hidden = !sci; save('kkumteul-calc-mode', b.dataset.m); };
+$('#ang').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; angle = b.dataset.a; document.querySelectorAll('#ang button').forEach(x => x.classList.toggle('on', x === b)); preview(); };
+if (load('kkumteul-calc-mode', 'basic') === 'sci') $('#mode [data-m=sci]').click();
+addEventListener('keydown', e => {
+  if (view !== 'calc' || /input|select|textarea/i.test(document.activeElement.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key === 'c' && $('#rs').textContent) { navigator.clipboard && navigator.clipboard.writeText($('#rs').textContent.replace(/,/g, '').replace('−', '-')); toast('결과를 복사했어요'); } return; }
+  const m = { '*': '×', 'x': '×', 'X': '×', '/': '÷', '-': '−', '+': '+', '^': '^', '(': '(', ')': ')', '.': '.', ',': '.', '%': '%', '!': '!', 'p': 'π' };
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (m[e.key]) { e.preventDefault(); press(m[e.key]); }
+  else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); press('eq'); }
+  else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
+  else if (e.key === 'Escape' || e.key === 'Delete') press('clear');
+  else return;
+  const b = [...document.querySelectorAll('.k')].find(k => k.dataset.a === (m[e.key] || (e.key === 'Enter' ? 'eq' : e.key))); if (b) { b.style.transform = 'translateY(2px)'; setTimeout(() => b.style.transform = '', 90); }
+});
+
+/* ───────── 분수 ───────── */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+let fop = '+';
+const F = (n, d) => '<span class="fr"><span class="n">' + n + '</span><span class="d">' + d + '</span></span>';
+function mixedHtml(n, d) {
+  if (d === 1) return String(n);
+  const sg = n < 0 ? '−' : '', a = Math.abs(n), w = Math.floor(a / d), r = a % d;
+  return sg + (w ? w : '') + (r ? F(r, d) : '');
+}
+function readF(id) {
+  const g = k => $('#' + id + ' [data-k="' + k + '"]').value.trim();
+  const w = g('w') === '' ? 0 : parseInt(g('w'), 10), n = parseInt(g('n'), 10), d = parseInt(g('d'), 10);
+  if ([w, n, d].some(v => isNaN(v)) || d <= 0 || n < 0 || w < 0) return null;
+  return { w, n, d, top: w * d + n, txt: (w ? w : '') + F(n, d) };
+}
+function fracCalc() {
+  const a = readF('fa'), b = readF('fb'), st = $('#steps'), an = $('#fans');
+  if (!a || !b) { st.innerHTML = '<span class="t">⚠️ 칸에 0 이상의 정수를 넣어 주세요. 분모는 0이 될 수 없어요.</span>'; an.innerHTML = ''; return; }
+  const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[fop];
+  let h = '<span class="t">① 문제</span>' + a.txt + ' ' + sym + ' ' + b.txt;
+  if (a.w || b.w) h += '<span class="t">② 대분수를 가분수로 바꿔요</span>' + F(a.top, a.d) + ' ' + sym + ' ' + F(b.top, b.d);
+  let n, d, k = a.w || b.w ? 3 : 2;
+  const no = () => '<span class="t">' + '①②③④⑤⑥'[k++ - 1] + ' ';
+  if (fop === '+' || fop === '-') {
+    const L = lcm(a.d, b.d), an1 = a.top * (L / a.d), bn1 = b.top * (L / b.d);
+    if (a.d !== b.d) h += no() + '통분해요 (분모를 ' + L + '로 같게)</span>' + F(a.top + ' × ' + L / a.d, a.d + ' × ' + L / a.d) + ' ' + sym + ' ' + F(b.top + ' × ' + L / b.d, b.d + ' × ' + L / b.d) + ' = ' + F(an1, L) + ' ' + sym + ' ' + F(bn1, L);
+    n = fop === '+' ? an1 + bn1 : an1 - bn1; d = L;
+    h += no() + '분자끼리 계산해요</span>' + F(an1 + ' ' + sym + ' ' + bn1, L) + ' = ' + F(n, d);
+  } else if (fop === '*') {
+    n = a.top * b.top; d = a.d * b.d;
+    h += no() + '분자는 분자끼리, 분모는 분모끼리 곱해요</span>' + F(a.top + ' × ' + b.top, a.d + ' × ' + b.d) + ' = ' + F(n, d);
+  } else {
+    if (b.top === 0) { st.innerHTML = h + '<span class="t">⚠️ 0으로 나눌 수 없어요.</span>'; an.innerHTML = ''; return; }
+    h += no() + '나누는 수를 뒤집어서 곱해요</span>' + F(a.top, a.d) + ' × ' + F(b.d, b.top);
+    n = a.top * b.d; d = a.d * b.top;
+    h += ' = ' + F(a.top + ' × ' + b.d, a.d + ' × ' + b.top) + ' = ' + F(n, d);
+  }
+  const G = gcd(n, d), rn = n / G, rd = d / G;
+  if (G > 1 && n !== 0) h += no() + '약분해요 (분자와 분모를 ' + G + '로 나눠요)</span>' + F(n + ' ÷ ' + G, d + ' ÷ ' + G) + ' = ' + (rd === 1 ? rn : F(rn, rd));
+  if (rd !== 1 && Math.abs(rn) > rd) h += no() + '대분수로 나타내요</span>' + F(rn, rd) + ' = ' + mixedHtml(rn, rd);
+  st.innerHTML = h;
+  an.innerHTML = '정답: <b>' + (n === 0 ? '0' : mixedHtml(rn, rd)) + '</b> <span class="note" style="font-size:16px">(소수로 ' + fmt(rn / rd) + ')</span>';
+}
+$('#fop').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; fop = b.dataset.o; document.querySelectorAll('#fop button').forEach(x => x.classList.toggle('on', x === b)); fracCalc(); };
+document.querySelectorAll('#fa input, #fb input').forEach(inp => inp.addEventListener('input', () => { inp.value = inp.value.replace(/[^0-9]/g, ''); fracCalc(); }));
+
+/* ───────── 단위 ───────── */
+const UNITS = {
+  len: { n: '📏 길이', base: 'm', u: [['mm', '밀리미터', 0.001], ['cm', '센티미터', 0.01], ['m', '미터', 1], ['km', '킬로미터', 1000], ['in', '인치', 0.0254], ['ft', '피트', 0.3048], ['자', '자 (尺)', 10 / 33], ['리', '리 (里, 약 393m)', 4000 / 10.18]] },
+  wt: { n: '⚖️ 무게', base: 'g', u: [['mg', '밀리그램', 0.001], ['g', '그램', 1], ['kg', '킬로그램', 1000], ['t', '톤', 1e6], ['돈', '돈 (3.75g)', 3.75], ['근', '근 (600g)', 600], ['lb', '파운드', 453.59237], ['oz', '온스', 28.349523125]] },
+  vol: { n: '🥛 들이', base: 'mL', u: [['mL', '밀리리터', 1], ['L', '리터', 1000], ['kL', '킬로리터', 1e6], ['cm³', '세제곱센티미터', 1], ['m³', '세제곱미터', 1e6], ['컵', '컵 (200mL)', 200], ['되', '되 (약 1.8L)', 1803.9]] },
+  area: { n: '🟩 넓이', base: 'm²', u: [['cm²', '제곱센티미터', 1e-4], ['m²', '제곱미터', 1], ['a', '아르', 100], ['ha', '헥타르', 1e4], ['km²', '제곱킬로미터', 1e6], ['평', '평 (약 3.3m²)', 400 / 121]] },
+  time: { n: '⏰ 시간', base: '초', u: [['초', '초', 1], ['분', '분', 60], ['시간', '시간', 3600], ['일', '일', 86400], ['주', '주', 604800]] },
+  temp: { n: '🌡️ 온도', base: '°C', u: [['°C', '섭씨', 0], ['°F', '화씨', 0], ['K', '켈빈', 0]] },
+  speed: { n: '🚗 속력', base: 'm/s', u: [['m/s', '초속 (m/s)', 1], ['km/h', '시속 (km/h)', 1000 / 3600], ['m/min', '분속 (m/분)', 1 / 60]] }
+};
+let ucat = load('kkumteul-unit-cat', 'len');
+$('#ucats').innerHTML = Object.entries(UNITS).map(([k, c]) => '<button data-c="' + k + '">' + c.n + '</button>').join('');
+function setCat(k) {
+  ucat = k; save('kkumteul-unit-cat', k);
+  document.querySelectorAll('#ucats button').forEach(b => b.classList.toggle('on', b.dataset.c === k));
+  const c = UNITS[k]; $('#ufrom').innerHTML = c.u.map(u => '<option value="' + u[0] + '"' + (u[0] === c.base ? ' selected' : '') + '>' + u[1] + ' (' + u[0] + ')</option>').join('');
+  convert();
+}
+function tempTo(v, from, to) { const c = from === '°C' ? v : from === '°F' ? (v - 32) * 5 / 9 : v - 273.15; return to === '°C' ? c : to === '°F' ? c * 9 / 5 + 32 : c + 273.15; }
+function convert() {
+  const c = UNITS[ucat], v = parseFloat($('#uval').value), from = $('#ufrom').value;
+  if (isNaN(v)) { $('#utab').innerHTML = '<tr><td colspan="2">숫자를 넣어 주세요</td></tr>'; return; }
+  const f = c.u.find(u => u[0] === from);
+  $('#utab').innerHTML = c.u.map(u => { const r = ucat === 'temp' ? tempTo(v, from, u[0]) : v * f[2] / u[2]; return '<tr class="' + (u[0] === from ? 'me' : '') + '"><td>' + u[1] + '</td><td><b>' + fmt(r) + '</b> ' + u[0] + '</td></tr>'; }).join('');
+  $('#unote').textContent = { len: '1 km = 1,000 m · 1 m = 100 cm · 1 cm = 10 mm', wt: '1 t = 1,000 kg · 1 kg = 1,000 g', vol: '1 L = 1,000 mL · 1 mL = 1 cm³', area: '1 m² = 10,000 cm² · 1 a = 100 m² · 1 ha = 100 a', time: '1분 = 60초 · 1시간 = 60분 · 1일 = 24시간', temp: '화씨 = 섭씨 × 9 ÷ 5 + 32 · 켈빈 = 섭씨 + 273.15', speed: '시속 36 km = 초속 10 m' }[ucat] + ' · 옛 단위(자·리·돈·근·되·평)는 대략 값이에요.';
+}
+$('#ucats').onclick = e => { const b = e.target.closest('[data-c]'); if (b) setCat(b.dataset.c); };
+$('#uval').oninput = convert; $('#ufrom').onchange = convert;
+
+/* ───────── 탭 ───────── */
+let view = 'calc';
+function setView(v) { view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['calc', 'frac', 'unit'].forEach(k => $('#v-' + k).hidden = k !== v); }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+drawHist(); preview(); fracCalc(); setCat(UNITS[ucat] ? ucat : 'len');
+})();
+</script>
+</body>
+</html>
