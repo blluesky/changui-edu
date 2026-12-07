@@ -342,7 +342,7 @@
 
 <header>
   <div class="bar">
-    <a class="logo" href="#top" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"><span class="sub">EDU PORTAL<b>교육포털</b></span></a>
+    <a class="logo" href="#ap" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"><span class="sub">EDU PORTAL<b>교육포털</b></span></a>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
@@ -356,6 +356,288 @@
     </nav>
   </div>
 </header>
+
+<!-- ═══════════ 소개 구간 (첫 화면 · 대표 프로그램 쇼케이스) ═══════════ -->
+<div class="ap" id="ap">
+<style>
+  .ap{--ap-blue:#0a84ff;font-family:inherit;-webkit-font-smoothing:antialiased}
+  .ap section{position:relative;overflow:hidden;padding:120px 22px;text-align:center}
+  .ap-dark{background:#000;color:#f5f5f7}
+  .ap-light{background:#fbfbfd;color:#1d1d1f}
+  .ap-eyebrow{margin:0;font-size:clamp(16px,1.8vw,21px);font-weight:700;letter-spacing:-.01em}
+  .ap h2{margin:14px 0 18px;font-size:clamp(40px,7vw,92px);line-height:1.04;letter-spacing:-.045em;font-weight:900}
+  .ap-sub{margin:0 auto 30px;max-width:740px;font-size:clamp(17px,2vw,23px);line-height:1.5;color:#86868b;font-weight:500}
+  .ap-cta{display:flex;gap:26px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .ap-btn{display:inline-block;padding:14px 28px;border-radius:999px;background:var(--ap-blue);color:#fff;font-weight:700;font-size:17px;text-decoration:none;transition:transform .2s,background .2s}
+  .ap-btn:hover{background:#0077ed;transform:scale(1.04)}
+  .ap-link{color:#2997ff;font-size:18px;font-weight:600;text-decoration:none}
+  .ap-light .ap-link{color:#0066cc}
+  .ap-link:hover{text-decoration:underline}
+  .ap-grad{background:linear-gradient(90deg,#7fd0ff,#a78bfa,#f472b6,#facc15,#7fd0ff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* 첫 화면 */
+  .ap-hero{min-height:calc(100vh - 76px);min-height:calc(100svh - 76px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff}
+  .ap-orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+  .ap-orb.o1{width:520px;height:520px;background:#2563eb;left:-140px;top:-120px;animation:apOrb 14s ease-in-out infinite alternate}
+  .ap-orb.o2{width:460px;height:460px;background:#9333ea;right:-120px;bottom:-140px;animation:apOrb 17s ease-in-out infinite alternate-reverse}
+  .ap-orb.o3{width:300px;height:300px;background:#db2777;left:55%;top:8%;opacity:.35;animation:apOrb 12s ease-in-out infinite alternate}
+  @keyframes apOrb{to{transform:translate(80px,60px) scale(1.15)}}
+  .ap-fl{position:absolute;width:76px;height:76px;padding:9px;border-radius:24px;background:rgba(255,255,255,.08);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);animation:apFloat 7s ease-in-out infinite}
+  .ap-fl svg{width:100%;height:100%;display:block}
+  @keyframes apFloat{50%{transform:translateY(-18px) rotate(4deg)}}
+  .ap-fl.f1{left:9%;top:20%}.ap-fl.f2{right:10%;top:17%;animation-delay:-2s}.ap-fl.f3{left:14%;bottom:16%;animation-delay:-4s}
+  .ap-fl.f4{right:13%;bottom:19%;animation-delay:-1s}.ap-fl.f5{left:3%;top:52%;animation-delay:-3s;width:60px;height:60px}.ap-fl.f6{right:4%;top:50%;animation-delay:-5s;width:60px;height:60px}
+  .ap-hero .ap-eyebrow{color:#a1a1a6;position:relative;opacity:0;animation:apUp .9s .05s cubic-bezier(.2,.8,.2,1) forwards}
+  .ap-title{position:relative;margin:18px 0 0;font-size:clamp(48px,10vw,132px);line-height:1.02;letter-spacing:-.05em;font-weight:900}
+  .ap-title span{display:inline-block;opacity:0;transform:translateY(50px);animation:apUp 1s cubic-bezier(.2,.8,.2,1) forwards}
+  .ap-title span:nth-child(1){animation-delay:.15s}.ap-title span:nth-child(2){animation-delay:.35s}
+  .ap-title .ap-grad{animation:apUp 1s .6s cubic-bezier(.2,.8,.2,1) forwards,apShine 7s linear 1.6s infinite}
+  @keyframes apUp{to{opacity:1;transform:none}}
+  @keyframes apShine{to{background-position:-250% 0}}
+  .ap-hero .ap-sub{position:relative;margin:26px auto 36px;color:#a1a1a6;opacity:0;animation:apUp 1s .9s forwards}
+  .ap-hero .ap-cta{position:relative;opacity:0;animation:apUp 1s 1.1s forwards}
+  .ap-down{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);color:#6e6e73;font-size:13px;font-weight:600;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .ap-down i{width:22px;height:34px;border:2px solid #6e6e73;border-radius:12px;position:relative}
+  .ap-down i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:#a1a1a6;animation:apWheel 1.6s infinite}
+  @keyframes apWheel{70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+  /* 숫자 */
+  .ap-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1180px;margin:0 auto;padding:90px 22px!important}
+  .ap-stat{padding:10px 18px;border-left:1px solid #e5e5ea}
+  .ap-stat:first-child{border-left:0}
+  .ap-stat b{display:block;white-space:nowrap;font-size:clamp(46px,6vw,76px);font-weight:900;letter-spacing:-.04em;line-height:1.1}
+  .ap-stat span{display:block;margin-top:8px;color:#6e6e73;font-size:16px;font-weight:600}
+  .ap-stats-wrap{background:#fbfbfd}
+
+  /* 기기 화면 */
+  .ap-device{max-width:1040px;margin:64px auto 0;border-radius:30px;border:12px solid #1c1c1e;background:#1c1c1e;
+    box-shadow:0 50px 120px -20px rgba(124,58,237,.55);transform:perspective(1600px) rotateX(var(--rx,16deg)) scale(var(--sc,.86));will-change:transform}
+  .ap-device img{display:block;width:100%;border-radius:18px}
+  .ap-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:44px}
+  .ap-chips a{padding:10px 18px;border-radius:999px;background:#1c1c1e;color:#f5f5f7;font-weight:700;font-size:15px;text-decoration:none;border:1px solid #2c2c2e;transition:.2s}
+  .ap-chips a:hover{background:#2c2c2e;transform:translateY(-2px)}
+  .ap-light .ap-chips a{background:#fff;color:#1d1d1f;border-color:#e5e5ea}
+
+  /* 사목 판 */
+  .ap-arc{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;max-width:1180px;margin:0 auto;text-align:left}
+  .ap-arc .ap-cta{justify-content:flex-start}
+  .ap-arc .ap-sub{margin-left:0}
+  .ap-c4{background:linear-gradient(160deg,#3b82f6,#1d4ed8);border-radius:28px;padding:18px;display:grid;grid-template-columns:repeat(7,1fr);gap:10px;box-shadow:0 40px 90px -25px rgba(29,78,216,.6);transform:rotate(-2deg)}
+  .ap-c4 i{aspect-ratio:1;border-radius:50%;background:#dbeafe;position:relative;box-shadow:inset 0 4px 8px rgba(0,0,0,.18)}
+  .ap-c4 i.y,.ap-c4 i.r{animation:apDrop .45s cubic-bezier(.4,1.4,.6,1)}
+  .ap-c4 i.y{background:radial-gradient(circle at 35% 30%,#fde68a,#facc15 55%,#eab308)}
+  .ap-c4 i.r{background:radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 55%,#dc2626)}
+  .ap-c4 i.w{box-shadow:0 0 0 4px #fff,0 0 22px #fde047}
+  @keyframes apDrop{from{transform:translateY(var(--d))}}
+  .ap-games{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1180px;margin:60px auto 0}
+  .ap-game{display:block;padding:26px 18px;border-radius:24px;background:#fff;border:1px solid #e5e5ea;text-decoration:none;color:#1d1d1f;transition:transform .25s,box-shadow .25s}
+  .ap-game:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(0,0,0,.1)}
+  .ap-game em{display:block;font-style:normal;font-size:44px}
+  .ap-game b{display:block;margin-top:10px;font-size:19px}
+  .ap-game small{display:block;margin-top:4px;color:#6e6e73;font-size:14px}
+
+  /* 코딩 갤러리 */
+  .ap-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1220px;margin:60px auto 0;text-align:left}
+  .ap-card{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:#1c1c1e;color:#f5f5f7;text-decoration:none;transition:transform .3s}
+  .ap-card:hover{transform:scale(1.03)}
+  .ap-card .im{aspect-ratio:16/10;overflow:hidden;background:#2c2c2e;display:grid;place-items:center}
+  .ap-card .im img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+  .ap-card:hover .im img{transform:scale(1.06)}
+  .ap-card .im svg{width:84px;height:84px}
+  .ap-card .tx{padding:18px 20px 22px}
+  .ap-card b{display:block;font-size:19px}
+  .ap-card small{display:block;margin-top:5px;color:#a1a1a6;font-size:14px;line-height:1.45}
+
+  /* 벤토 */
+  .ap-bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:230px;gap:16px;max-width:1220px;margin:60px auto 0;text-align:left}
+  .ap-tile{position:relative;border-radius:28px;overflow:hidden;text-decoration:none;color:#fff;background:#1d1d1f;display:block;transition:transform .3s}
+  .ap-tile:hover{transform:scale(1.02)}
+  .ap-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+  .ap-tile:hover img{transform:scale(1.06)}
+  .ap-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.72))}
+  .ap-tile .tx{position:absolute;left:22px;right:22px;bottom:20px;z-index:1}
+  .ap-tile b{display:block;font-size:22px;letter-spacing:-.02em}
+  .ap-tile small{display:block;margin-top:3px;font-size:14px;opacity:.85}
+  .ap-tile.big{grid-column:span 2;grid-row:span 2}
+  .ap-tile.big b{font-size:32px}
+  .ap-tile.wide{grid-column:span 2}
+  .ap-tile.solid::after{display:none}
+  .ap-tile.solid{display:flex;align-items:flex-start;padding:22px}
+  .ap-tile.solid svg{width:64px;height:64px}
+
+  /* 마무리 */
+  .ap-end{padding:140px 22px!important}
+  .ap-end h2{font-size:clamp(40px,7.5vw,100px)}
+
+  /* 나타나기 */
+  .ap .rv{opacity:0;transform:translateY(48px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+  .ap .rv.in{opacity:1;transform:none}
+  .ap .rv.d1{transition-delay:.12s}.ap .rv.d2{transition-delay:.24s}.ap .rv.d3{transition-delay:.36s}
+
+  @media (max-width:900px){
+    .ap section{padding:90px 18px}
+    .ap-stats{grid-template-columns:repeat(2,1fr);row-gap:30px;padding:70px 18px!important}
+    .ap-stat:nth-child(3){border-left:0}
+    .ap-arc{grid-template-columns:1fr;text-align:center}
+    .ap-arc .ap-cta{justify-content:center}.ap-arc .ap-sub{margin-left:auto}
+    .ap-games,.ap-gal{grid-template-columns:repeat(2,1fr)}
+    .ap-bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:190px}
+    .ap-fl{display:none}
+    .ap-device{border-width:7px;border-radius:20px}
+  }
+  @media (max-width:520px){
+    .ap-gal{grid-template-columns:1fr}
+    .ap-bento{grid-template-columns:1fr}
+    .ap-tile.big,.ap-tile.wide{grid-column:auto;grid-row:auto}
+    .ap-cta{gap:16px}
+    .ap-stat{padding:6px 10px}.ap-stat span{font-size:13.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .ap *,.ap *::before,.ap *::after{animation:none!important;transition:none!important}
+    .ap .rv,.ap-title span,.ap-hero .ap-eyebrow,.ap-hero .ap-sub,.ap-hero .ap-cta{opacity:1!important;transform:none!important}
+    .ap-device{transform:none!important}
+  }
+</style>
+
+<section class="ap-hero" aria-label="창의미래교육 교육포털 소개">
+  <i class="ap-orb o1"></i><i class="ap-orb o2"></i><i class="ap-orb o3"></i>
+  <span class="ap-fl f1" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-ai"/></svg></span>
+  <span class="ap-fl f2" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-arcade"/></svg></span>
+  <span class="ap-fl f3" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-code"/></svg></span>
+  <span class="ap-fl f4" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-media"/></svg></span>
+  <span class="ap-fl f5" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-office"/></svg></span>
+  <span class="ap-fl f6" aria-hidden="true"><svg viewBox="0 0 64 64" class="ico"><use href="#i-shield"/></svg></span>
+  <p class="ap-eyebrow">창의미래교육 교육포털</p>
+  <h1 class="ap-title"><span>배우고,</span> <span>만들고,</span><br><span class="ap-grad">함께 자란다.</span></h1>
+  <p class="ap-sub">AI · 코딩 · 미디어 · 오피스.<br>설치 없이, 무료로, 지금 바로.</p>
+  <div class="ap-cta"><a class="ap-btn" href="#top">프로그램 둘러보기</a><a class="ap-link" href="apps/ai-lab.html">AI 실습실 열기 ›</a></div>
+  <a class="ap-down" href="#ap-stats" aria-label="아래로"><i></i></a>
+</section>
+
+<div class="ap-stats-wrap" id="ap-stats">
+<section class="ap-stats ap-light" aria-label="포털 한눈에 보기">
+  <div class="ap-stat rv"><b class="ap-grad" data-count="0" id="apCount">0</b><span>개의 수업 프로그램</span></div>
+  <div class="ap-stat rv d1"><b>0원</b><span>모두 무료로 써요</span></div>
+  <div class="ap-stat rv d2"><b>설치 0</b><span>브라우저만 있으면 끝</span></div>
+  <div class="ap-stat rv d3"><b>4개</b><span>분야 · AI · 코딩 · 미디어 · 오피스</span></div>
+</section>
+</div>
+
+<section class="ap-dark" aria-label="꿈틀 AI 실습실">
+  <div class="rv">
+    <p class="ap-eyebrow" style="color:#c084fc">꿈틀 AI 실습실</p>
+    <h2>AI를 가르치면,<br><span class="ap-grad">AI가 배웁니다.</span></h2>
+    <p class="ap-sub">음악 기분 분류기, 그림 맞히기, 신경망 놀이터, AI 작곡까지.<br>수업 모드로 가르치고, 혼자 학습 모드로 스스로 익혀요.</p>
+    <div class="ap-cta"><a class="ap-btn" href="apps/ai-lab.html">실습실 열기</a><a class="ap-link" href="#ai">모든 AI 프로그램 ›</a></div>
+  </div>
+  <div class="ap-device"><img src="img/promo/ai.webp" alt="꿈틀 AI 실습실 신경망 놀이터 화면" loading="lazy"></div>
+  <div class="ap-chips rv"><a href="apps/ai-lab.html#g1">✊ 가위바위보 마음 읽기</a><a href="apps/ai-lab.html#k1">🐶 강아지 훈련소</a><a href="apps/ai-lab.html#g4">🐤 점프 병아리 진화</a><a href="apps/ai-lab.html#nn2">🧠 신경망 놀이터</a><a href="apps/ai-lab.html#uns3">🎼 AI 작곡</a></div>
+</section>
+
+<section class="ap-light" aria-label="AI 오락실">
+  <div class="ap-arc">
+    <div class="rv">
+      <p class="ap-eyebrow" style="color:#db2777">AI 오락실</p>
+      <h2>AI와<br>한판 붙자.</h2>
+      <p class="ap-sub">틱택토, 사목, 핑퐁, 오목. 쉬움부터 어려움까지,<br>생각하는 AI를 이길 수 있을까요?</p>
+      <div class="ap-cta"><a class="ap-btn" href="apps/ai-arcade.html">오락실 입장</a><a class="ap-link" href="#ai-arcade">게임 목록 ›</a></div>
+    </div>
+    <div class="ap-c4 rv d1" id="apC4" aria-hidden="true"></div>
+  </div>
+  <div class="ap-games">
+    <a class="ap-game rv" href="apps/ai-arcade.html#ttt"><em>⭕</em><b>틱택토</b><small>어려움 AI는 지지 않아요</small></a>
+    <a class="ap-game rv d1" href="apps/ai-arcade.html#c4"><em>🔴</em><b>사목 떨어뜨리기</b><small>4개를 먼저 이어요</small></a>
+    <a class="ap-game rv d2" href="apps/ai-arcade.html#pong"><em>🏓</em><b>AI 핑퐁</b><small>5점 먼저 내기</small></a>
+    <a class="ap-game rv d3" href="apps/ai-arcade.html#omok"><em>⚫</em><b>AI 오목</b><small>공격도 수비도 하는 AI</small></a>
+  </div>
+</section>
+
+<section class="ap-dark" aria-label="누구나 코딩">
+  <div class="rv">
+    <p class="ap-eyebrow" style="color:#38bdf8">누구나 코딩</p>
+    <h2>블록 하나로,<br>세상을 움직여요.</h2>
+    <p class="ap-sub">블록 코딩 레이스부터 로블록스, 마이크로비트까지.<br>만든 코드가 바로 움직이는 걸 눈으로 봐요.</p>
+    <div class="ap-cta"><a class="ap-link" href="#coding">모든 코딩 프로그램 ›</a></div>
+  </div>
+  <div class="ap-gal">
+    <a class="ap-card rv" href="https://blluesky.github.io/blockbot-race/play.html?room=class1" target="_blank" rel="noopener"><span class="im"><img src="img/promo/blockbot.webp" alt="" loading="lazy"></span><span class="tx"><b>블록봇 레이스</b><small>블록 코딩으로 친구들과 겨뤄요</small></span></a>
+    <a class="ap-card rv d1" href="apps/roblox-playground.html"><span class="im"><img src="img/promo/roblox.webp" alt="" loading="lazy"></span><span class="tx"><b>로블록스 코딩 놀이터</b><small>Luau로 나만의 게임 월드 만들기</small></span></a>
+    <a class="ap-card rv d2" href="https://blluesky.github.io/halocode-blocks/" target="_blank" rel="noopener"><span class="im"><img src="img/promo/halocode.webp" alt="" loading="lazy"></span><span class="tx"><b>헤일로코드 블록</b><small>블록으로 움직이는 피지컬 컴퓨팅</small></span></a>
+    <a class="ap-card rv d3" href="apps/microbit.html"><span class="im" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)"><svg viewBox="0 0 64 64" class="ico" aria-hidden="true"><use href="#i-code"/></svg></span><span class="tx"><b>마이크로비트 블록코딩</b><small>시뮬레이터와 파이썬, 기기에 바로 넣기</small></span></a>
+  </div>
+</section>
+
+<section class="ap-light" aria-label="오피스와 미디어">
+  <div class="rv">
+    <p class="ap-eyebrow" style="color:#2563eb">오피스 · 미디어 · 교실</p>
+    <h2>수업에 필요한 건,<br>다 여기에.</h2>
+    <p class="ap-sub">표 계산, 문서, 발표, 영상, 퀴즈, 타이머까지.<br>우리 반에 딱 맞는 도구를 골라 쓰세요.</p>
+  </div>
+  <div class="ap-bento">
+    <a class="ap-tile big rv" href="apps/sempan.html"><img src="img/promo/sempan.webp" alt="" loading="lazy"><span class="tx"><b>꿈틀 셈판</b><small>엑셀처럼 쉬운 우리 반 표 계산기</small></span></a>
+    <a class="ap-tile wide rv d1" href="apps/kkumteul.html"><img src="img/promo/kkumteul.webp" alt="" loading="lazy"><span class="tx"><b>꿈틀 글판</b><small>한글처럼 쓰는 문서 편집기</small></span></a>
+    <a class="ap-tile rv d2" href="https://blluesky.github.io/changui-media/" target="_blank" rel="noopener"><img src="img/promo/media.webp" alt="" loading="lazy"><span class="tx"><b>미디어</b><small>상상한 장면을 영상으로</small></span></a>
+    <a class="ap-tile rv d3" href="https://blluesky.github.io/nonsense-quiz/" target="_blank" rel="noopener"><img src="img/promo/quiz.webp" alt="" loading="lazy"><span class="tx"><b>넌센스 퀴즈</b><small>머리가 말랑말랑</small></span></a>
+  </div>
+</section>
+
+<section class="ap-dark ap-end" aria-label="시작하기">
+  <i class="ap-orb o1" style="left:20%;top:30%;opacity:.35"></i><i class="ap-orb o2" style="right:15%;bottom:-60%;opacity:.35"></i>
+  <div class="rv" style="position:relative">
+    <h2>오늘 수업,<br><span class="ap-grad">여기서 시작하세요.</span></h2>
+    <p class="ap-sub">선생님과 학생 모두를 위한 무료 교육 도구.</p>
+    <div class="ap-cta"><a class="ap-btn" href="#top">전체 프로그램 보기</a></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const root = document.getElementById('ap'); if (!root) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 프로그램 수 (마감 제외)
+  const cnt = document.getElementById('apCount');
+  const setCount = () => { cnt.dataset.count = document.querySelectorAll('main a.card:not(.closed)').length; };
+  function countUp(el) {
+    const to = +el.dataset.count; if (still) { el.textContent = to; return; }
+    const t0 = performance.now(), f = now => { const p = Math.min(1, (now - t0) / 1500); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  // 나타나기
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target);
+    if (e.target.querySelector && e.target.querySelector('#apCount')) { setCount(); countUp(cnt); }
+  }), { threshold: .18, rootMargin: '0px 0px -40px 0px' });
+  root.querySelectorAll('.rv').forEach(el => io.observe(el));
+  // 기기 화면: 스크롤하면 세워지며 커져요
+  const devs = [...root.querySelectorAll('.ap-device')]; let tick = false;
+  const onScroll = () => { tick = false; devs.forEach(d => {
+    const r = d.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight * .85)));
+    d.style.setProperty('--sc', (.86 + .14 * p).toFixed(3)); d.style.setProperty('--rx', (16 * (1 - p)).toFixed(2) + 'deg'); }); };
+  if (!still) { addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
+  // 사목 판: 화면에 보일 때 공이 떨어지는 연출을 되풀이
+  const c4 = document.getElementById('apC4'), cells = [];
+  for (let i = 0; i < 42; i++) { const d = document.createElement('i'); c4.appendChild(d); cells.push(d); }
+  const MOVES = [3, 3, 4, 4, 2, 2, 1, 5, 5], WIN = [[5, 1], [5, 2], [5, 3], [5, 4]];
+  let k = 0, h, seen = false, timer = null;
+  function reset() { cells.forEach(c => c.className = ''); h = [0, 0, 0, 0, 0, 0, 0]; k = 0; }
+  function step() {
+    const rc = c4.getBoundingClientRect(); seen = rc.bottom > 0 && rc.top < innerHeight && !document.hidden;
+    if (!seen) { timer = null; return; }
+    if (k === MOVES.length - 2) { // 노랑이 1번 칸에 두면 가로 4개 완성
+      WIN.forEach(([r, c]) => cells[r * 7 + c].classList.add('w'));
+      timer = setTimeout(() => { reset(); step(); }, 2600); return;
+    }
+    const c = MOVES[k], r = 5 - h[c]++; const cell = cells[r * 7 + c];
+    cell.style.setProperty('--d', `-${(r + 1) * 115}%`); cell.className = k % 2 ? 'r' : 'y'; k++;
+    timer = setTimeout(step, 650);
+  }
+  reset();
+  if (still) { [[5,3,'y'],[4,3,'r'],[5,4,'y'],[4,4,'r'],[5,2,'y'],[4,2,'r'],[5,1,'y']].forEach(([r,c,p]) => cells[r*7+c].className = p); WIN.forEach(([r, c]) => cells[r * 7 + c].classList.add('w')); }
+  else new IntersectionObserver(es => { if (es[es.length - 1].isIntersecting && !timer) step(); }, { threshold: .3 }).observe(c4);
+})();
+</script>
+</div>
+<!-- ═══════════ 소개 구간 끝 ═══════════ -->
 
 <section class="promo" id="promo" aria-roledescription="carousel" aria-label="창의미래교육 추천 프로그램">
   <div class="promo-view">
