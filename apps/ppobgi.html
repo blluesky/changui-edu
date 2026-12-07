@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 뽑기 상자 - 룰렛·번호 뽑기·모둠 나누기·사다리</title>
+<meta name="description" content="우리 반 명단으로 룰렛 뽑기, 번호 뽑기, 모둠 나누기, 사다리 타기를 해요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#9d174d;--c2:#db2777;--c3:#f9a8d4;--soft:#fdf2f8}
+.rbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rbar .who{font-weight:800}
+.roul{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.wheelbox{position:relative;display:flex;justify-content:center;align-items:center}
+#wheel{width:min(100%,560px);aspect-ratio:1;display:block}
+.pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:44px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3));z-index:2}
+.result{font-size:54px;font-weight:900;text-align:center;min-height:76px;color:var(--c2);margin-top:6px}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist span{background:var(--soft);color:var(--c1);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14.5px}
+.slot{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+.slot div{min-width:180px;height:200px;padding:0 20px;border-radius:24px;background:#fff;border:4px solid var(--c3);display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:var(--c1);font-variant-numeric:tabular-nums;box-shadow:0 8px 20px rgba(157,23,77,.12)}
+.slot div.spin{color:#d1a3bb}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.grp{background:#fff;border-radius:16px;border:3px solid var(--gc);overflow:hidden}
+.grp h3{margin:0;padding:8px 12px;background:var(--gc);color:#fff;font-size:18px;display:flex;justify-content:space-between}
+.grp ol{margin:0;padding:10px 12px 12px 34px;font-size:19px;line-height:1.7;font-weight:600}
+.grp li.lead::after{content:" ⭐";}
+.ladwrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ladtop,.ladbot{display:grid;gap:6px;width:100%;max-width:1000px}
+.ladtop input,.ladbot input{width:100%;text-align:center;font-weight:800;font-size:16px;padding:8px 4px}
+.ladtop input{cursor:pointer}
+.ladbot input.hide{color:transparent;text-shadow:0 0 0 transparent;background:repeating-linear-gradient(45deg,#f3e8ef 0 8px,#fbf3f8 8px 16px)}
+#ladder{width:100%;max-width:1000px;height:auto;display:block}
+.notice{background:#fff8e6;border:1px solid #fcd9a0;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+@media (max-width:860px){.roul{grid-template-columns:1fr}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🎁 꿈틀 뽑기 상자 <small>룰렛 · 번호 뽑기 · 모둠 나누기 · 사다리</small></h1>
+  <div class="head-btns"><button class="hbtn" id="rosterBtn">👩‍🎓 우리 반 명단</button><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<nav class="tabs">
+  <button class="tab on" data-v="roul">🎡 룰렛 뽑기</button>
+  <button class="tab" data-v="num">🎰 번호 뽑기</button>
+  <button class="tab" data-v="grp">👥 모둠 나누기</button>
+  <button class="tab" data-v="lad">🪜 사다리 타기</button>
+</nav>
+<main class="wrap">
+  <div class="rbar"><span class="who" id="who"></span><button class="btn" id="rosterBtn2" style="height:36px">✏️ 명단 고치기</button><span class="muted" style="font-size:13.5px">명단은 이 컴퓨터에 저장되고, 다른 교실 놀이에서도 같이 써요.</span></div>
+
+  <section id="v-roul">
+    <div class="roul">
+      <div class="card"><div class="wheelbox"><span class="pin">🔻</span><canvas id="wheel" width="1000" height="1000"></canvas></div><div class="result" id="rResult"></div></div>
+      <div class="card">
+        <button class="btn pri huge" id="spin" style="width:100%">🎡 돌리기!</button>
+        <label class="row" style="margin-top:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="rRemove" checked style="width:20px;height:20px"> 뽑힌 사람은 다음에 빼기</label>
+        <div class="row" style="margin-top:6px"><span class="muted" id="rLeft"></span><button class="btn" id="rReset" style="height:34px;font-size:14px">↺ 모두 다시 넣기</button></div>
+        <h3 style="margin:16px 0 8px;font-size:16px">🎉 뽑힌 순서</h3><div class="hist" id="rHist"></div>
+        <p class="muted" style="font-size:13px;margin-top:14px"><b>Space</b> 또는 <b>Enter</b>로도 돌릴 수 있어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-num" hidden>
+    <div class="card center">
+      <div class="row" style="justify-content:center;font-size:18px;font-weight:700">
+        <input class="inp" id="nMin" type="number" value="1" style="width:90px;font-size:20px;text-align:center"> 번부터
+        <input class="inp" id="nMax" type="number" value="25" style="width:90px;font-size:20px;text-align:center"> 번까지에서
+        <select class="inp" id="nCnt" style="font-size:18px"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select> 개 뽑기
+      </div>
+      <label class="row" style="justify-content:center;margin-top:10px;font-weight:700;cursor:pointer"><input type="checkbox" id="nNoDup" checked style="width:20px;height:20px"> 한 번 나온 번호는 다시 안 나오게</label>
+      <div class="slot" id="slot"><div>?</div></div>
+      <button class="btn pri huge" id="nGo">🎰 뽑기!</button>
+      <div class="row" style="justify-content:center;margin-top:16px"><span class="muted" id="nLeft"></span><button class="btn" id="nReset" style="height:34px;font-size:14px">↺ 처음부터</button></div>
+      <div class="hist" id="nHist" style="justify-content:center;margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="v-grp" hidden>
+    <div class="card">
+      <div class="row" style="font-size:17px;font-weight:700">
+        <select class="inp" id="gMode" style="font-size:16px"><option value="count">모둠 수로 나누기</option><option value="size">모둠당 사람 수로 나누기</option></select>
+        <input class="inp" id="gN" type="number" min="2" max="20" value="4" style="width:80px;font-size:18px;text-align:center"><span id="gUnit">모둠</span>
+        <label class="row" style="cursor:pointer"><input type="checkbox" id="gLead" checked style="width:20px;height:20px"> 모둠장 ⭐ 뽑기</label>
+        <span style="flex:1"></span>
+        <button class="btn pri big" id="gGo">🔀 섞어서 나누기</button>
+        <button class="btn" id="gPrint">🖨️ 인쇄</button>
+      </div>
+      <div class="groups" id="groups"></div>
+    </div>
+  </section>
+
+  <section id="v-lad" hidden>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;font-weight:700">
+        <span>사람 수</span><select class="inp" id="lN"></select>
+        <select class="inp" id="lPreset"><option value="">아래 결과 빨리 채우기…</option><option value="win1">당첨 1개 · 나머지 꽝</option><option value="order">1등, 2등, 3등…</option><option value="jobs">청소 · 칠판 · 우유 · 정리…</option><option value="blank">모두 비우기</option></select>
+        <button class="btn" id="lFromRoster">👩‍🎓 명단에서 뽑아 넣기</button>
+        <span style="flex:1"></span>
+        <button class="btn pri big" id="lNew">🪜 사다리 새로 만들기</button>
+        <button class="btn" id="lAll">🎬 모두 보기</button>
+      </div>
+      <div class="notice">위 이름 칸을 누르면 그 사람의 길이 내려가요. 아래 결과는 내려가기 전까지 가려져 있어요. 칸은 눌러서 고칠 수 있어요(두 번 클릭).</div>
+      <div class="ladwrap"><div class="ladtop" id="lTop"></div><canvas id="ladder" width="1000" height="520"></canvas><div class="ladbot" id="lBot"></div></div>
+    </div>
+  </section>
+</main>
+<script src="kkplay.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, shuffle, toast, snd, roster, load, save } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#64748b'];
+let view = 'roul';
+function people() { const r = roster.get(); return r.length ? r : Array.from({ length: 10 }, (_, i) => (i + 1) + '번'); }
+function drawWho() { const r = roster.get(); $('#who').textContent = r.length ? '👩‍🎓 우리 반 ' + r.length + '명' : '👩‍🎓 명단이 없어서 1번~10번으로 해요'; }
+const editRoster = () => roster.edit(() => { drawWho(); resetRoul(); resetLadderNames(); });
+$('#rosterBtn').onclick = editRoster; $('#rosterBtn2').onclick = editRoster;
+
+/* ───────── 룰렛 ───────── */
+const wc = $('#wheel'), wg = wc.getContext('2d');
+let pool = [], angle = 0, spinning = false, rHist = [];
+function resetRoul() { pool = people().slice(); rHist = []; drawWheel(); drawRoulInfo(); $('#rResult').textContent = ''; }
+function drawRoulInfo() { $('#rLeft').textContent = '남은 사람 ' + pool.length + '명'; $('#rHist').innerHTML = rHist.map((n, i) => '<span>' + (i + 1) + '. ' + esc(n) + '</span>').join(''); }
+function drawWheel(hi) {
+  const W = wc.width, R = W / 2 - 14, n = Math.max(pool.length, 1), seg = Math.PI * 2 / n;
+  wg.clearRect(0, 0, W, W); wg.save(); wg.translate(W / 2, W / 2);
+  wg.beginPath(); wg.arc(0, 0, R + 10, 0, Math.PI * 2); wg.fillStyle = '#1d2433'; wg.fill();
+  if (!pool.length) { wg.fillStyle = '#fff'; wg.beginPath(); wg.arc(0, 0, R, 0, 7); wg.fill(); wg.fillStyle = '#999'; wg.font = 'bold 44px sans-serif'; wg.textAlign = 'center'; wg.fillText('모두 뽑혔어요!', 0, 14); wg.restore(); return; }
+  wg.rotate(angle);
+  const fs = Math.max(16, Math.min(56, 900 / n + 8));
+  pool.forEach((p, i) => {
+    wg.beginPath(); wg.moveTo(0, 0); wg.arc(0, 0, R, i * seg - Math.PI / 2, (i + 1) * seg - Math.PI / 2); wg.closePath();
+    wg.fillStyle = i === hi ? '#fff' : COLORS[i % COLORS.length]; if (n % COLORS.length === 1 && i === n - 1 && n > 1) wg.fillStyle = COLORS[5];
+    wg.fill(); wg.strokeStyle = 'rgba(255,255,255,.7)'; wg.lineWidth = 3; wg.stroke();
+    wg.save(); wg.rotate((i + 0.5) * seg - Math.PI / 2); wg.textAlign = 'right'; wg.textBaseline = 'middle';
+    wg.fillStyle = i === hi ? COLORS[i % COLORS.length] : '#fff'; wg.font = 'bold ' + fs + 'px "Pretendard","Malgun Gothic",sans-serif';
+    const t = p.length > 8 ? p.slice(0, 8) + '…' : p; wg.fillText(t, R - 24, 0); wg.restore();
+  });
+  wg.rotate(-angle);
+  wg.beginPath(); wg.arc(0, 0, 54, 0, Math.PI * 2); wg.fillStyle = '#fff'; wg.fill(); wg.lineWidth = 8; wg.strokeStyle = '#1d2433'; wg.stroke();
+  wg.fillStyle = '#1d2433'; wg.font = 'bold 34px sans-serif'; wg.textAlign = 'center'; wg.textBaseline = 'middle'; wg.fillText('🎁', 0, 2);
+  wg.restore();
+}
+function indexAtPointer() { const n = pool.length, seg = Math.PI * 2 / n; let a = (-angle) % (Math.PI * 2); if (a < 0) a += Math.PI * 2; return Math.floor(a / seg) % n; }
+function spin() {
+  if (spinning) return;
+  if (!pool.length) { toast('모두 뽑혔어요. ↺ 모두 다시 넣기를 눌러 주세요'); return; }
+  spinning = true; $('#rResult').textContent = ''; $('#spin').disabled = true;
+  const start = angle, total = Math.PI * 2 * (5 + Math.random() * 3) + Math.random() * Math.PI * 2, dur = 4200 + Math.random() * 1200, t0 = performance.now();
+  let lastIdx = indexAtPointer();
+  (function frame(now) {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    angle = start + total * e; drawWheel();
+    const idx = indexAtPointer(); if (idx !== lastIdx) { snd.tick(); lastIdx = idx; }
+    if (p < 1) return requestAnimationFrame(frame);
+    const i = indexAtPointer(), who = pool[i];
+    drawWheel(i); snd.win();
+    $('#rResult').textContent = '🎉 ' + who + '!'; $('#rResult').classList.remove('pop'); void $('#rResult').offsetWidth; $('#rResult').classList.add('pop');
+    rHist.push(who);
+    setTimeout(() => { if ($('#rRemove').checked) { pool.splice(i, 1); drawWheel(); } drawRoulInfo(); spinning = false; $('#spin').disabled = false; }, 1600);
+  })(t0);
+}
+$('#spin').onclick = e => { e.currentTarget.blur(); spin(); };
+$('#rReset').onclick = () => { resetRoul(); toast('모두 다시 넣었어요'); };
+
+/* ───────── 번호 뽑기 ───────── */
+let nUsed = new Set(), nHist = [], nBusy = false;
+function nRange() { let a = parseInt($('#nMin').value, 10), b = parseInt($('#nMax').value, 10); if (isNaN(a)) a = 1; if (isNaN(b)) b = a; if (b < a) [a, b] = [b, a]; return [a, Math.min(b, a + 9999)]; }
+function nInfo() { const [a, b] = nRange(), left = b - a + 1 - ($('#nNoDup').checked ? [...nUsed].filter(x => x >= a && x <= b).length : 0); $('#nLeft').textContent = '남은 번호 ' + left + '개'; $('#nHist').innerHTML = nHist.map(x => '<span>' + x + '</span>').join(''); }
+function nDraw() {
+  if (nBusy) return;
+  const [a, b] = nRange(), k = +$('#nCnt').value, noDup = $('#nNoDup').checked;
+  let cand = []; for (let x = a; x <= b; x++) if (!noDup || !nUsed.has(x)) cand.push(x);
+  if (cand.length < k) { toast(cand.length ? '남은 번호가 ' + cand.length + '개뿐이에요' : '번호를 다 뽑았어요. ↺ 처음부터를 눌러 주세요'); if (!cand.length) return; }
+  const pick = shuffle(cand).slice(0, k).sort((x, y) => x - y);
+  const slot = $('#slot'); slot.innerHTML = pick.map(() => '<div class="spin">?</div>').join('');
+  nBusy = true; $('#nGo').disabled = true;
+  const boxes = [...slot.children], t0 = performance.now(), dur = 1500;
+  (function roll(now) {
+    const p = (now - t0) / dur;
+    boxes.forEach((bx, i) => { if (p < 1 + i * 0.25) { bx.textContent = a + Math.floor(Math.random() * (b - a + 1)); } else if (bx.classList.contains('spin')) { bx.classList.remove('spin'); bx.textContent = pick[i]; bx.classList.add('pop'); snd.ding(); } });
+    if (p < 1 + (boxes.length - 1) * 0.25 + 0.05) { setTimeout(() => requestAnimationFrame(roll), 50); snd.tick(); return; }
+    pick.forEach(x => { nUsed.add(x); nHist.push(x); }); nInfo(); nBusy = false; $('#nGo').disabled = false; snd.win();
+  })(t0);
+}
+$('#nGo').onclick = e => { e.currentTarget.blur(); nDraw(); };
+$('#nReset').onclick = () => { nUsed.clear(); nHist = []; $('#slot').innerHTML = '<div>?</div>'; nInfo(); };
+['#nMin', '#nMax', '#nNoDup'].forEach(s => $(s).addEventListener('change', nInfo));
+
+/* ───────── 모둠 나누기 ───────── */
+let lastGroups = load('kkumteul-ppobgi-groups', null);
+$('#gMode').onchange = () => { $('#gUnit').textContent = $('#gMode').value === 'count' ? '모둠' : '명씩'; };
+function makeGroups() {
+  const ppl = shuffle(people()), n = Math.max(1, parseInt($('#gN').value, 10) || 1);
+  let k = $('#gMode').value === 'count' ? Math.min(n, ppl.length) : Math.max(1, Math.round(ppl.length / n));
+  const groups = Array.from({ length: k }, () => []);
+  ppl.forEach((p, i) => groups[i % k].push(p));
+  lastGroups = { groups, lead: $('#gLead').checked }; save('kkumteul-ppobgi-groups', lastGroups);
+  drawGroups(true); snd.win();
+}
+function drawGroups(anim) {
+  if (!lastGroups) { $('#groups').innerHTML = '<p class="muted">🔀 섞어서 나누기를 눌러 주세요.</p>'; return; }
+  $('#groups').innerHTML = lastGroups.groups.map((g, i) => '<div class="grp' + (anim ? ' pop' : '') + '" style="--gc:' + COLORS[(i * 3) % COLORS.length] + ';animation-delay:' + i * 0.08 + 's"><h3><span>' + (i + 1) + '모둠</span><span>' + g.length + '명</span></h3><ol>' + g.map((p, j) => '<li' + (lastGroups.lead && j === 0 ? ' class="lead"' : '') + '>' + esc(p) + '</li>').join('') + '</ol></div>').join('');
+}
+$('#gGo').onclick = e => { e.currentTarget.blur(); makeGroups(); };
+$('#gPrint').onclick = () => print();
+
+/* ───────── 사다리 ───────── */
+const lc = $('#ladder'), lg = lc.getContext('2d');
+let L = load('kkumteul-ppobgi-ladder', null), drawn = {};
+const LEVELS = 14;
+$('#lN').innerHTML = Array.from({ length: 11 }, (_, i) => '<option value="' + (i + 2) + '">' + (i + 2) + '명</option>').join('');
+function newRungs(n) { const r = []; for (let lv = 0; lv < LEVELS; lv++) { const row = []; for (let i = 0; i < n - 1; i++) row.push(!row[i - 1] && Math.random() < 0.45); r.push(row); } for (let i = 0; i < n - 1; i++) if (!r.some(row => row[i])) { const lv = Math.random() * LEVELS | 0; r[lv][i] = true; if (r[lv][i - 1]) r[lv][i - 1] = false; if (r[lv][i + 1]) r[lv][i + 1] = false; } return r; }
+function freshLadder(n, keep) {
+  const top = keep ? keep.top.slice(0, n) : [], bot = keep ? keep.bot.slice(0, n) : [];
+  const ppl = people();
+  while (top.length < n) top.push(ppl[top.length] || (top.length + 1) + '번');
+  while (bot.length < n) bot.push(bot.length === 0 ? '당첨 🎉' : '꽝');
+  L = { n, top, bot, rungs: newRungs(n) }; drawn = {}; save('kkumteul-ppobgi-ladder', L);
+}
+function geom() { const W = lc.width, H = lc.height, n = L.n, gap = W / n; return { W, H, n, x: i => gap * (i + 0.5), y: lv => 30 + (H - 60) * (lv + 0.5) / LEVELS }; }
+function pathOf(start) {
+  const G = geom(); let col = start; const pts = [[G.x(col), 0]];
+  for (let lv = 0; lv < LEVELS; lv++) {
+    const y = G.y(lv);
+    if (L.rungs[lv][col]) { pts.push([G.x(col), y], [G.x(col + 1), y]); col++; }
+    else if (col > 0 && L.rungs[lv][col - 1]) { pts.push([G.x(col), y], [G.x(col - 1), y]); col--; }
+  }
+  pts.push([G.x(col), G.H]); return { pts, end: col };
+}
+function drawLadder(anim) {
+  const G = geom(); lg.clearRect(0, 0, G.W, G.H);
+  lg.lineCap = 'round'; lg.strokeStyle = '#cbd2dc'; lg.lineWidth = 8;
+  for (let i = 0; i < G.n; i++) { lg.beginPath(); lg.moveTo(G.x(i), 0); lg.lineTo(G.x(i), G.H); lg.stroke(); }
+  for (let lv = 0; lv < LEVELS; lv++) L.rungs[lv].forEach((r, i) => { if (r) { lg.beginPath(); lg.moveTo(G.x(i), G.y(lv)); lg.lineTo(G.x(i + 1), G.y(lv)); lg.stroke(); } });
+  Object.entries(drawn).forEach(([s, prog]) => strokePath(+s, prog));
+}
+function strokePath(s, prog) {
+  const { pts } = pathOf(s); let total = 0; const segs = [];
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(d); total += d; }
+  let left = total * prog; lg.strokeStyle = COLORS[s % COLORS.length]; lg.lineWidth = 10; lg.beginPath(); lg.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length && left > 0; i++) { const d = segs[i - 1], f = Math.min(1, left / d); lg.lineTo(pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f); left -= d; }
+  lg.stroke();
+}
+function renderLadderInputs() {
+  $('#lN').value = L.n;
+  const cols = 'repeat(' + L.n + ',1fr)'; $('#lTop').style.gridTemplateColumns = cols; $('#lBot').style.gridTemplateColumns = cols;
+  $('#lTop').innerHTML = L.top.map((t, i) => '<input class="inp" readonly data-i="' + i + '" value="' + esc(t) + '" style="border-color:' + COLORS[i % COLORS.length] + ';border-width:2px" title="누르면 출발, 두 번 누르면 고치기">').join('');
+  const revealed = new Set(Object.keys(drawn).filter(s => drawn[s] >= 1).map(s => pathOf(+s).end));
+  $('#lBot').innerHTML = L.bot.map((t, i) => '<input class="inp' + (revealed.has(i) ? '' : ' hide') + '" readonly data-i="' + i + '" value="' + esc(t) + '" title="두 번 누르면 고치기">').join('');
+  drawLadder();
+}
+function runPath(s, done) {
+  if (drawn[s] !== undefined && drawn[s] >= 1) { done && done(); return; }
+  const t0 = performance.now(), dur = 1800; snd.drum();
+  (function f(now) { drawn[s] = Math.min(1, (now - t0) / dur); drawLadder(); if (drawn[s] < 1) return requestAnimationFrame(f);
+    const end = pathOf(s).end, inp = $('#lBot').children[end]; inp.classList.remove('hide'); inp.classList.add('pop');
+    snd.ding(); toast(L.top[s] + ' → ' + L.bot[end]); done && done(); })(t0);
+}
+$('#lTop').addEventListener('click', e => { const i = e.target.dataset.i; if (i === undefined || !e.target.readOnly) return; runPath(+i); });
+['#lTop', '#lBot'].forEach(sel => {
+  $(sel).addEventListener('dblclick', e => { const t = e.target; if (t.dataset.i === undefined) return; t.readOnly = false; t.classList.remove('hide'); t.select(); });
+  $(sel).addEventListener('focusout', e => { const t = e.target; if (t.dataset.i === undefined || t.readOnly) return; t.readOnly = true; (sel === '#lTop' ? L.top : L.bot)[+t.dataset.i] = t.value.trim() || '?'; save('kkumteul-ppobgi-ladder', L); renderLadderInputs(); });
+  $(sel).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+});
+$('#lN').onchange = () => { freshLadder(+$('#lN').value, L); renderLadderInputs(); $('#lN').blur(); };
+$('#lNew').onclick = e => { e.currentTarget.blur(); freshLadder(L.n, L); renderLadderInputs(); snd.pass(); toast('사다리를 새로 만들었어요. 결과가 다시 가려졌어요'); };
+$('#lAll').onclick = e => { e.currentTarget.blur(); let i = 0; const go = () => { if (i < L.n) runPath(i++, () => setTimeout(go, 250)); }; go(); };
+$('#lPreset').onchange = e => {
+  const v = e.target.value; e.target.value = ''; e.target.blur(); if (!v) return;
+  const jobs = ['청소', '칠판', '우유', '정리', '화분', '분리수거', '복도', '창문', '책장', '쉬기 😎', '도우미', '불 끄기'];
+  L.bot = L.bot.map((_, i) => v === 'win1' ? (i === 0 ? '당첨 🎉' : '꽝') : v === 'order' ? (i + 1) + '등' : v === 'jobs' ? jobs[i % jobs.length] : '');
+  L.bot = shuffle(L.bot); drawn = {}; save('kkumteul-ppobgi-ladder', L); renderLadderInputs();
+};
+$('#lFromRoster').onclick = e => { e.currentTarget.blur(); const r = roster.get(); if (!r.length) { editRoster(); return; } L.top = shuffle(r).slice(0, L.n); while (L.top.length < L.n) L.top.push((L.top.length + 1) + '번'); drawn = {}; save('kkumteul-ppobgi-ladder', L); renderLadderInputs(); };
+function resetLadderNames() { if (!L) return; }
+
+/* ───────── 탭 · 키보드 ───────── */
+function setView(v) {
+  view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  ['roul', 'num', 'grp', 'lad'].forEach(k => $('#v-' + k).hidden = k !== v);
+  if (v === 'lad') renderLadderInputs();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+addEventListener('keydown', e => {
+  if (KK.typing() || document.querySelector('.modal.open')) return;
+  if (e.key === 'f' || e.key === 'F') { $('#fullBtn').click(); return; }
+  if (e.key !== ' ' && e.key !== 'Enter') return;
+  e.preventDefault();
+  if (view === 'roul') spin(); else if (view === 'num') nDraw(); else if (view === 'grp') makeGroups();
+});
+
+drawWho(); resetRoul(); nInfo(); drawGroups();
+if (!L || !L.rungs) freshLadder(Math.min(6, people().length) || 4); setView('roul');
+})();
+</script>
+</body>
+</html>

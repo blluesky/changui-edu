@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 교실 타이머 · 소음 측정기</title>
+<meta name="description" content="큰 화면 타이머, 스톱워치, 마이크로 교실 소리를 재서 조용하면 별이 쌓이는 소음 측정기.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#0f766e;--c2:#0d9488;--c3:#5eead4;--soft:#f0fdfa}
+.big{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;text-align:center;position:relative;overflow:hidden}
+.digits{font-size:clamp(90px,19vw,260px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.02em;color:#134e4a;margin:10px 0}
+.digits.end{color:#dc2626;animation:kkpop .5s}
+.digits.hurry{color:#ea580c}
+.tbar{height:22px;background:#e2f3f1;border-radius:99px;overflow:hidden;margin:6px auto 16px;max-width:900px}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#22c55e);transition:width .2s linear}
+.tbar i.hurry{background:linear-gradient(90deg,#f97316,#ef4444)}
+.presets{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.presets button{min-width:72px}
+.setrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;font-weight:700;font-size:18px;margin-bottom:16px}
+.setrow input{width:84px;font-size:22px;text-align:center}
+.ctrl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.endflash{position:absolute;inset:0;background:rgba(239,68,68,.15);display:flex;align-items:center;justify-content:center;font-size:clamp(60px,10vw,140px);font-weight:900;color:#dc2626;animation:blink 1s steps(1) 4}
+@keyframes blink{50%{opacity:0}}
+.laps{max-width:520px;margin:14px auto 0;text-align:left;max-height:30vh;overflow:auto}
+.laps div{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font-size:19px;font-variant-numeric:tabular-nums}
+/* 소음 */
+.noise{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.face{font-size:clamp(90px,14vw,170px);line-height:1;transition:transform .2s}
+.meter{position:relative;height:56px;border-radius:99px;background:linear-gradient(90deg,#22c55e 0,#22c55e var(--th),#f59e0b var(--th),#f59e0b calc(var(--th) + 15%),#ef4444 calc(var(--th) + 15%));overflow:hidden;margin:18px 0 6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.15)}
+.meter i{position:absolute;right:0;top:0;bottom:0;background:#e5e7eb;transition:left .08s linear}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:5px;background:#111827;border-radius:3px;left:var(--th);transform:translateX(-2px)}
+.msg{font-size:clamp(26px,4vw,46px);font-weight:900;margin:8px 0}
+.stars{font-size:clamp(30px,4.5vw,52px);letter-spacing:4px;min-height:1.2em;word-break:break-all}
+.ring{height:14px;background:#e2f3f1;border-radius:99px;overflow:hidden;max-width:520px;margin:8px auto}
+.ring i{display:block;height:100%;background:#facc15;transition:width .2s}
+.note{background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px;text-align:left}
+label.rng{display:grid;grid-template-columns:1fr;gap:4px;font-weight:700;margin-top:12px}
+label.rng input{width:100%;accent-color:var(--c2)}
+.loud .face{animation:kkshake .4s}
+@media (max-width:860px){.noise{grid-template-columns:1fr}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>⏰ 꿈틀 교실 타이머 <small>타이머 · 스톱워치 · 소음 측정기</small></h1>
+  <div class="head-btns"><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<nav class="tabs"><button class="tab on" data-v="timer">⏳ 타이머</button><button class="tab" data-v="watch">⏱️ 스톱워치</button><button class="tab" data-v="noise">🤫 소음 측정기</button></nav>
+<main class="wrap">
+  <section id="v-timer" class="big">
+    <div class="presets" id="presets"></div>
+    <div class="setrow"><input class="inp" id="tm" type="number" min="0" max="180" value="5"> 분 <input class="inp" id="ts" type="number" min="0" max="59" value="0"> 초 <button class="btn" id="tset">맞추기</button></div>
+    <div class="digits" id="tdig">05:00</div>
+    <div class="tbar"><i id="tbar" style="width:100%"></i></div>
+    <div class="ctrl"><button class="btn pri huge" id="tgo">▶ 시작</button><button class="btn huge" id="treset">↺ 처음으로</button><button class="btn huge" id="tplus">＋1분</button></div>
+    <p class="muted" style="margin:14px 0 0;font-size:14px">⌨️ <b>Space</b> 시작/멈춤 · <b>R</b> 처음으로 · <b>F</b> 전체 화면 · 끝나면 알람이 울려요</p>
+  </section>
+
+  <section id="v-watch" class="big" hidden>
+    <div class="digits" id="wdig">00:00.0</div>
+    <div class="ctrl"><button class="btn pri huge" id="wgo">▶ 시작</button><button class="btn huge" id="wlap">🏁 기록</button><button class="btn huge" id="wreset">↺ 0으로</button></div>
+    <div class="laps" id="laps"></div>
+  </section>
+
+  <section id="v-noise" hidden>
+    <div class="noise">
+      <div class="big">
+        <div class="face" id="face">🎤</div>
+        <div class="msg" id="nmsg">마이크를 켜 주세요</div>
+        <div class="meter" id="meter" style="--th:45%"><i id="mfill" style="left:0"></i><b></b></div>
+        <div class="row" style="justify-content:space-between;font-weight:700;color:var(--muted);font-size:14px"><span>조용 😊</span><span>보통 😐</span><span>시끄러움 😱</span></div>
+        <div style="margin-top:16px;font-weight:800;font-size:20px">⭐ 조용히 모은 별 <span id="scount">0</span> / <span id="sgoal">10</span></div>
+        <div class="stars" id="stars"></div>
+        <div class="ring"><i id="sprog" style="width:0"></i></div>
+        <p class="muted" style="margin:4px 0 0;font-size:14px" id="shint"></p>
+      </div>
+      <div class="card">
+        <button class="btn pri big" id="mic" style="width:100%">🎤 마이크 켜기</button>
+        <label class="rng">🎚️ 조용 기준 (검은 선) <input type="range" id="th" min="10" max="85" value="45"></label>
+        <label class="rng">⏱️ 별 하나 모으는 시간 <select class="inp" id="every"><option value="5">5초</option><option value="10" selected>10초</option><option value="20">20초</option><option value="30">30초</option><option value="60">1분</option></select></label>
+        <label class="rng">🎯 목표 별 개수 <select class="inp" id="goal"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label>
+        <label class="row" style="margin-top:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="warnSnd" style="width:18px;height:18px"> 시끄러우면 '삐' 소리 내기</label>
+        <div class="row" style="margin-top:12px"><button class="btn" id="sreset">↺ 별 0개로</button></div>
+        <div class="note">🔒 소리는 크기만 재고 <b>녹음하거나 어디로 보내지 않아요.</b> 브라우저가 마이크 사용을 물어보면 '허용'을 눌러 주세요.</div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="kkplay.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, toast, snd, load, save } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn'));
+const STORE = 'kkumteul-timer-v1';
+let S = Object.assign({ total: 300, th: 45, every: 10, goal: 10, warn: false }, load(STORE, {}));
+const persist = () => save(STORE, S);
+let view = 'timer';
+const fmt = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); };
+
+/* ───────── 타이머 ───────── */
+let T = { total: S.total, left: S.total, run: false, last: 0, raf: 0, lastSec: -1 };
+$('#presets').innerHTML = [[30, '30초'], [60, '1분'], [180, '3분'], [300, '5분'], [600, '10분'], [900, '15분'], [1200, '20분'], [2400, '40분']].map(([s, l]) => '<button class="btn" data-s="' + s + '">' + l + '</button>').join('');
+$('#presets').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; b.blur(); setTimer(+b.dataset.s); };
+function setTimer(sec) { stopT(); T.total = T.left = Math.max(1, sec); S.total = T.total; persist(); $('#tm').value = Math.floor(sec / 60); $('#ts').value = sec % 60; drawT(); clearEnd(); }
+$('#tset').onclick = e => { e.currentTarget.blur(); setTimer((+$('#tm').value || 0) * 60 + (+$('#ts').value || 0)); };
+function drawT() {
+  const d = $('#tdig'), f = T.left / T.total; d.textContent = fmt(T.left);
+  d.classList.toggle('hurry', T.left > 0 && T.left <= 10); d.classList.toggle('end', T.left <= 0);
+  $('#tbar').style.width = (f * 100) + '%'; $('#tbar').classList.toggle('hurry', f < 0.2);
+  document.title = (T.run ? '⏳ ' + fmt(T.left) + ' · ' : '') + '꿈틀 교실 타이머';
+}
+function tick(now) {
+  if (!T.run) return;
+  T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now; drawT();
+  const sec = Math.ceil(T.left); if (sec !== T.lastSec) { T.lastSec = sec; if (sec <= 5 && sec > 0) snd.beep(); }
+  if (T.left <= 0) { stopT(); snd.alarm(); const f = document.createElement('div'); f.className = 'endflash'; f.id = 'endflash'; f.textContent = '⏰ 끝!'; $('#v-timer').appendChild(f); $('#tgo').textContent = '▶ 시작'; return; }
+  T.raf = requestAnimationFrame(tick);
+}
+function clearEnd() { const f = $('#endflash'); if (f) f.remove(); }
+function startT() { if (T.left <= 0) { T.left = T.total; clearEnd(); } T.run = true; T.last = performance.now(); T.lastSec = Math.ceil(T.left); $('#tgo').textContent = '⏸ 멈춤'; snd.tock(); T.raf = requestAnimationFrame(tick); }
+function stopT() { T.run = false; cancelAnimationFrame(T.raf); $('#tgo').textContent = '▶ 계속'; drawT(); }
+$('#tgo').onclick = e => { e.currentTarget.blur(); T.run ? stopT() : startT(); };
+$('#treset').onclick = e => { e.currentTarget.blur(); stopT(); T.left = T.total; $('#tgo').textContent = '▶ 시작'; clearEnd(); drawT(); };
+$('#tplus').onclick = e => { e.currentTarget.blur(); T.left += 60; T.total = Math.max(T.total, T.left); clearEnd(); drawT(); };
+
+/* ───────── 스톱워치 ───────── */
+let W = { t: 0, run: false, last: 0, raf: 0, laps: [] };
+const wfmt = s => { const m = Math.floor(s / 60), r = s - m * 60; return String(m).padStart(2, '0') + ':' + r.toFixed(1).padStart(4, '0'); };
+function wtick(now) { if (!W.run) return; W.t += (now - W.last) / 1000; W.last = now; $('#wdig').textContent = wfmt(W.t); W.raf = requestAnimationFrame(wtick); }
+$('#wgo').onclick = e => { e.currentTarget.blur(); W.run = !W.run; if (W.run) { W.last = performance.now(); W.raf = requestAnimationFrame(wtick); snd.tock(); } else cancelAnimationFrame(W.raf); $('#wgo').textContent = W.run ? '⏸ 멈춤' : '▶ 계속'; };
+$('#wlap').onclick = e => { e.currentTarget.blur(); if (!W.t) return; W.laps.unshift(W.t); snd.tick(); drawLaps(); };
+$('#wreset').onclick = e => { e.currentTarget.blur(); W.run = false; cancelAnimationFrame(W.raf); W.t = 0; W.laps = []; $('#wdig').textContent = wfmt(0); $('#wgo').textContent = '▶ 시작'; drawLaps(); };
+function drawLaps() { const n = W.laps.length; $('#laps').innerHTML = W.laps.map((t, i) => '<div><b>🏁 ' + (n - i) + '번째</b><span>' + wfmt(t) + '</span></div>').join(''); }
+
+/* ───────── 소음 측정기 ───────── */
+let N = { stream: null, ctx: null, an: null, buf: null, level: 0, raf: 0, stars: 0, quiet: 0, last: 0, loudT: 0, beepAt: 0 };
+$('#th').value = S.th; $('#every').value = S.every; $('#goal').value = S.goal; $('#warnSnd').checked = S.warn;
+function noiseUI() { $('#meter').style.setProperty('--th', S.th + '%'); $('#sgoal').textContent = S.goal; $('#scount').textContent = N.stars; $('#stars').textContent = '⭐'.repeat(N.stars); $('#shint').textContent = S.every + '초 동안 검은 선보다 조용하면 별 하나!'; }
+$('#th').oninput = e => { S.th = +e.target.value; persist(); noiseUI(); };
+$('#every').onchange = e => { S.every = +e.target.value; persist(); N.quiet = 0; noiseUI(); e.target.blur(); };
+$('#goal').onchange = e => { S.goal = +e.target.value; persist(); noiseUI(); e.target.blur(); };
+$('#warnSnd').onchange = e => { S.warn = e.target.checked; persist(); };
+$('#sreset').onclick = e => { e.currentTarget.blur(); N.stars = 0; N.quiet = 0; noiseUI(); };
+$('#mic').onclick = async e => {
+  e.currentTarget.blur();
+  if (N.stream) { stopMic(); return; }
+  try {
+    N.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    N.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = N.ctx.createMediaStreamSource(N.stream); N.an = N.ctx.createAnalyser(); N.an.fftSize = 1024; src.connect(N.an);
+    N.buf = new Float32Array(N.an.fftSize); N.last = performance.now(); N.quiet = 0;
+    $('#mic').textContent = '⏹ 마이크 끄기'; $('#mic').classList.remove('pri');
+    N.raf = requestAnimationFrame(nloop);
+  } catch (err) {
+    $('#nmsg').textContent = '마이크를 쓸 수 없어요';
+    toast(err && err.name === 'NotAllowedError' ? '마이크 사용이 막혀 있어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요' : '마이크를 찾지 못했어요. 마이크가 연결되어 있는지 확인해 주세요');
+  }
+};
+function stopMic() { cancelAnimationFrame(N.raf); if (N.stream) N.stream.getTracks().forEach(t => t.stop()); if (N.ctx) N.ctx.close(); N.stream = N.ctx = null; $('#mic').textContent = '🎤 마이크 켜기'; $('#mic').classList.add('pri'); $('#face').textContent = '🎤'; $('#nmsg').textContent = '마이크를 켜 주세요'; $('#mfill').style.left = '0'; }
+function nloop(now) {
+  N.an.getFloatTimeDomainData(N.buf);
+  let sum = 0; for (let i = 0; i < N.buf.length; i++) sum += N.buf[i] * N.buf[i];
+  const rms = Math.sqrt(sum / N.buf.length), db = 20 * Math.log10(rms + 1e-8);
+  const lv = Math.max(0, Math.min(100, (db + 70) * (100 / 60)));
+  N.level = N.level * 0.8 + lv * 0.2;
+  $('#mfill').style.left = N.level + '%';
+  const dt = (now - N.last) / 1000; N.last = now;
+  const loud = N.level > S.th, veryLoud = N.level > S.th + 15;
+  $('#face').textContent = veryLoud ? '😱' : loud ? '😐' : '😊';
+  $('#nmsg').textContent = veryLoud ? '쉿! 너무 시끄러워요' : loud ? '조금만 더 조용히~' : '아주 조용해요 👍';
+  document.querySelector('#v-noise .big').classList.toggle('loud', veryLoud);
+  if (loud) { N.quiet = 0; if (veryLoud && S.warn && now - N.beepAt > 2500) { N.beepAt = now; snd.bad(); } }
+  else if (N.stars < S.goal) {
+    N.quiet += dt;
+    if (N.quiet >= S.every) { N.quiet = 0; N.stars++; snd.star(); noiseUI(); const st = $('#stars'); st.classList.remove('pop'); void st.offsetWidth; st.classList.add('pop'); if (N.stars >= S.goal) { snd.win(); $('#nmsg').textContent = '🎉 목표 달성! 모두 최고예요'; toast('🎉 별 ' + S.goal + '개를 모았어요!'); } }
+  }
+  $('#sprog').style.width = (N.stars >= S.goal ? 100 : N.quiet / S.every * 100) + '%';
+  N.raf = requestAnimationFrame(nloop);
+}
+
+/* ───────── 공통 ───────── */
+function setView(v) { view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); ['timer', 'watch', 'noise'].forEach(k => $('#v-' + k).hidden = k !== v); }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+addEventListener('keydown', e => {
+  if (KK.typing()) return;
+  if (e.key === 'f' || e.key === 'F') return $('#fullBtn').click();
+  if (view === 'timer') { if (e.key === ' ') { e.preventDefault(); $('#tgo').click(); } else if (e.code === 'KeyR') $('#treset').click(); }
+  else if (view === 'watch') { if (e.key === ' ') { e.preventDefault(); $('#wgo').click(); } else if (e.code === 'KeyL' || e.key === 'Enter') $('#wlap').click(); else if (e.code === 'KeyR') $('#wreset').click(); }
+});
+setTimer(S.total); $('#tgo').textContent = '▶ 시작'; noiseUI();
+})();
+</script>
+</body>
+</html>

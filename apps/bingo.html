@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 빙고 - 빙고판 만들기와 추첨</title>
+<meta name="description" content="숫자·주제 낱말·선생님 낱말로 학생마다 다른 빙고판을 만들어 인쇄하고, 큰 화면에서 추첨해요.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#1e40af;--c2:#2563eb;--c3:#93c5fd;--soft:#eff6ff}
+.setgrid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-weight:700}
+.seg button.on{border-color:var(--c2);background:var(--soft);color:var(--c1)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cat{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.cat.on{border-color:var(--c2);background:var(--soft);color:var(--c1)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px;cursor:pointer}
+.chk input{width:18px;height:18px}
+.pv{display:flex;justify-content:center}
+.pvpage{transform-origin:top center}
+/* 종이 */
+.sheet{width:210mm;height:297mm;background:#fff;padding:10mm;display:grid;gap:8mm;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.sheet.two{grid-template-rows:1fr 1fr}
+.sheet.four{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.board{border:.6mm solid var(--c1);border-radius:4mm;padding:4mm;display:flex;flex-direction:column;gap:2.5mm;min-height:0;overflow:hidden}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--c1);font-size:5mm}
+.bhead span{font-size:3.6mm;color:#444;font-weight:600}
+.bgrid{flex:1;display:grid;border-top:.4mm solid #333;border-left:.4mm solid #333;min-height:0}
+.bgrid div{border-right:.4mm solid #333;border-bottom:.4mm solid #333;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;word-break:keep-all;line-height:1.15;padding:1mm;overflow:hidden}
+.bgrid div.free{background:#dbeafe;color:var(--c1)}
+.wlist{font-size:3.2mm;color:#333;line-height:1.5;border-top:.3mm dashed #999;padding-top:2mm}
+/* 추첨 */
+.callgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.ball{width:min(100%,420px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfdbfe 45%,#2563eb);display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(40px,7vw,96px);font-weight:900;color:#0f2a6b;box-shadow:0 18px 40px rgba(37,99,235,.35),inset 0 -14px 30px rgba(0,0,0,.15);padding:30px;word-break:keep-all;line-height:1.1}
+.ball.roll{animation:roll .12s infinite}
+@keyframes roll{50%{transform:rotate(6deg) scale(.97)}}
+.board-all{display:grid;gap:5px}
+.board-all span{background:#f1f5f9;border-radius:8px;padding:6px 4px;text-align:center;font-weight:700;font-size:14px;color:#94a3b8;word-break:keep-all}
+.board-all span.on{background:var(--c2);color:#fff}
+.board-all span.last{background:#f59e0b;color:#fff;transform:scale(1.08)}
+.calllist{display:flex;flex-wrap:wrap;gap:6px}
+.calllist b{background:var(--soft);color:var(--c1);border-radius:99px;padding:4px 10px;font-size:15px}
+#printArea{display:none}
+@media (max-width:900px){.setgrid,.callgrid{grid-template-columns:1fr}}
+@media print{@page{size:A4 portrait;margin:0} body>*:not(#printArea){display:none!important} #printArea{display:block} #printArea .sheet{box-shadow:none;page-break-after:always;break-after:page} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🎱 꿈틀 빙고 <small>빙고판 만들기 · 큰 화면 추첨</small></h1>
+  <div class="head-btns"><button class="hbtn" id="rosterBtn">👩‍🎓 우리 반 명단</button><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<nav class="tabs"><button class="tab on" data-v="make">🖨️ 빙고판 만들기</button><button class="tab" data-v="call">🎱 추첨하기</button></nav>
+<main class="wrap" id="main"></main>
+<div id="printArea"></div>
+<script src="kkplay.js"></script>
+<script src="kkwords.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, toast, snd, load, save, shuffle, roster } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+const STORE = 'kkumteul-bingo-v1';
+let S = Object.assign({ size: 5, src: 'num', numMax: 50, cats: ['animal'], custom: '', free: true, blank: false, names: true, count: 10, called: [] }, load(STORE, {}));
+const persist = () => save(STORE, S);
+let view = 'make';
+$('#rosterBtn').onclick = () => roster.edit(() => { if (view === 'make') renderMake(); });
+
+function pool() {
+  if (S.src === 'num') return Array.from({ length: Math.max(1, S.numMax) }, (_, i) => String(i + 1));
+  if (S.src === 'cat') return KKWORDS_LIST(S.cats.filter(k => k !== 'proverb')).map(x => x.w);
+  return KKWORDS_LIST([], S.custom).map(x => x.w);
+}
+const need = () => S.size * S.size - (S.free && S.size % 2 === 1 ? 1 : 0);
+function players() { const r = roster.get(); return S.names && r.length ? r : Array.from({ length: S.count }, () => ''); }
+
+/* ───────── 만들기 ───────── */
+function renderMake() {
+  const r = roster.get();
+  $('#main').innerHTML = '<div class="setgrid"><div class="card">' +
+    '<span class="lbl" style="margin-top:0">📐 칸 수</span><div class="seg" id="size">' + [3, 4, 5].map(n => '<button data-n="' + n + '" class="' + (S.size === n ? 'on' : '') + '">' + n + ' × ' + n + '</button>').join('') + '</div>' +
+    '<span class="lbl">🔤 무엇으로 채울까요?</span><div class="seg" id="src"><button data-s="num" class="' + (S.src === 'num' ? 'on' : '') + '">🔢 숫자</button><button data-s="cat" class="' + (S.src === 'cat' ? 'on' : '') + '">🐶 주제 낱말</button><button data-s="custom" class="' + (S.src === 'custom' ? 'on' : '') + '">✍️ 선생님 낱말</button></div>' +
+    (S.src === 'num' ? '<div class="row" style="margin-top:8px;font-weight:700">1부터 <input class="inp" id="numMax" type="number" min="9" max="999" value="' + S.numMax + '" style="width:90px"> 까지</div>' : '') +
+    (S.src === 'cat' ? '<div class="cats" id="cats">' + Object.entries(KKWORDS).filter(([k]) => k !== 'proverb').map(([k, c]) => '<button class="cat' + (S.cats.includes(k) ? ' on' : '') + '" data-k="' + k + '">' + c.n + '</button>').join('') + '</div>' : '') +
+    (S.src === 'custom' ? '<textarea class="inp" id="custom" rows="6" style="margin-top:8px" placeholder="배운 낱말을 한 줄에 하나씩 (또는 쉼표로)">' + esc(S.custom) + '</textarea>' : '') +
+    '<p class="muted" id="pinfo" style="font-size:13.5px;margin:8px 0 0"></p>' +
+    (S.size % 2 === 1 ? '<label class="chk"><input type="checkbox" id="free"' + (S.free ? ' checked' : '') + '> 가운데 칸은 ⭐ 자유 칸</label>' : '') +
+    '<label class="chk"><input type="checkbox" id="blank"' + (S.blank ? ' checked' : '') + '> 빈칸으로 인쇄 (학생이 아래 낱말 중에서 골라 직접 쓰기)</label>' +
+    '<span class="lbl">👩‍🎓 몇 장 만들까요?</span><label class="chk" style="margin-top:0"><input type="checkbox" id="names"' + (S.names ? ' checked' : '') + '> 우리 반 명단으로 (' + (r.length ? r.length + '명, 이름이 적혀요' : '명단 없음') + ')</label>' +
+    (!S.names || !r.length ? '<div class="row" style="margin-top:6px;font-weight:700"><input class="inp" id="count" type="number" min="1" max="100" value="' + S.count + '" style="width:80px"> 장</div>' : '') +
+    '<div class="row" style="margin-top:16px"><button class="btn pri big" id="printB">🖨️ 인쇄 · PDF</button><button class="btn" id="reroll">🔀 다시 섞기</button></div>' +
+    '<p class="muted" style="font-size:12.5px;margin-top:8px">' + (S.size === 5 ? 'A4 한 장에 2개씩' : 'A4 한 장에 4개씩') + ' 나와요. 사람마다 칸 배치가 달라요.</p></div>' +
+    '<div class="card"><div class="row" style="margin-bottom:8px"><b>미리보기</b><span class="muted" id="pvinfo"></span></div><div class="pv" id="pv"></div></div></div>';
+  pinfo(); drawPreview();
+}
+let seed = 1;
+function boards() {
+  const P = pool(), n = need(), ppl = players();
+  return ppl.map(name => { const pick = shuffle(P).slice(0, n); return { name, cells: S.blank ? Array(n).fill('') : pick }; });
+}
+let cache = null;
+function sheetsHtml(bs) {
+  const per = S.size === 5 ? 2 : 4, out = [], P = pool();
+  for (let k = 0; k < bs.length; k += per) {
+    out.push('<div class="sheet ' + (per === 2 ? 'two' : 'four') + '">' + bs.slice(k, k + per).map(b => boardHtml(b, P)).join('') + '</div>');
+  }
+  return out.join('');
+}
+function boardHtml(b, P) {
+  const n = S.size, mid = (n * n - 1) / 2, free = S.free && n % 2 === 1, fs = S.src === 'num' ? (n === 5 ? 10 : n === 4 ? 9 : 11) : (n === 5 ? 5 : n === 4 ? 5.2 : 6.5);
+  let cells = [], j = 0;
+  for (let c = 0; c < n * n; c++) {
+    if (free && c === mid) cells.push('<div class="free" style="font-size:' + fs * 0.9 + 'mm">⭐</div>');
+    else { const t = b.cells[j++] || ''; cells.push('<div style="font-size:' + (t.length > 4 ? fs * 0.75 : fs) + 'mm">' + esc(t) + '</div>'); }
+  }
+  return '<div class="board"><div class="bhead">🎱 꿈틀 빙고<span>이름: ' + (b.name ? esc(b.name) : '______________') + '</span></div><div class="bgrid" style="grid-template-columns:repeat(' + n + ',1fr);grid-template-rows:repeat(' + n + ',1fr)">' + cells.join('') + '</div>' +
+    (S.blank ? '<div class="wlist">👉 이 중에서 골라 쓰세요: ' + P.map(esc).join(' · ') + '</div>' : '') + '</div>';
+}
+function pinfo() { const P = pool(), n = need(); $('#pinfo').innerHTML = '낱말 ' + P.length + '개 · 한 판에 ' + n + '칸 필요' + (P.length < n ? ' <b style="color:#dc2626">→ ' + (n - P.length) + '개가 모자라요</b>' : ''); }
+function drawPreview() {
+  if (pool().length < need()) { $('#pv').innerHTML = '<p class="muted">낱말이 모자라서 만들 수 없어요.</p>'; return; }
+  cache = boards();
+  const html = sheetsHtml(cache.slice(0, S.size === 5 ? 2 : 4));
+  const pv = $('#pv'); pv.innerHTML = '<div class="pvpage">' + html + '</div>';
+  const w = pv.clientWidth || 600, k = Math.min(1, w / (210 * 96 / 25.4)); const pg = pv.firstChild; pg.style.transform = 'scale(' + k + ')'; pg.style.height = (297 * 96 / 25.4 * k) + 'px';
+  $('#pvinfo').textContent = '· 모두 ' + cache.length + '장, 종이 ' + Math.ceil(cache.length / (S.size === 5 ? 2 : 4)) + '장';
+}
+$('#main').addEventListener('click', e => {
+  if (view !== 'make') return; const t = e.target;
+  const sz = t.closest('#size [data-n]'); if (sz) { S.size = +sz.dataset.n; persist(); return renderMake(); }
+  const sr = t.closest('#src [data-s]'); if (sr) { S.src = sr.dataset.s; S.called = []; persist(); return renderMake(); }
+  const c = t.closest('.cat'); if (c) { const k = c.dataset.k; S.cats = S.cats.includes(k) ? S.cats.filter(x => x !== k) : S.cats.concat(k); S.called = []; persist(); c.classList.toggle('on'); pinfo(); drawPreview(); return; }
+  if (t.id === 'reroll') { drawPreview(); snd.pass(); }
+  if (t.id === 'printB') { if (pool().length < need()) return toast('낱말이 모자라요'); cache = boards(); $('#printArea').innerHTML = sheetsHtml(cache); setTimeout(() => print(), 150); }
+});
+$('#main').addEventListener('change', e => {
+  if (view !== 'make') return; const t = e.target;
+  if (t.id === 'free' || t.id === 'blank' || t.id === 'names') { S[t.id] = t.checked; persist(); return renderMake(); }
+  if (t.id === 'numMax') { S.numMax = Math.max(9, Math.min(999, +t.value || 50)); S.called = []; persist(); pinfo(); drawPreview(); }
+  if (t.id === 'count') { S.count = Math.max(1, Math.min(100, +t.value || 10)); persist(); drawPreview(); }
+});
+$('#main').addEventListener('input', e => { if (view === 'make' && e.target.id === 'custom') { S.custom = e.target.value; S.called = []; persist(); pinfo(); clearTimeout(window._pvT); window._pvT = setTimeout(drawPreview, 300); } });
+addEventListener('afterprint', () => { $('#printArea').innerHTML = ''; });
+
+/* ───────── 추첨 ───────── */
+let busy = false;
+function renderCall() {
+  const P = pool();
+  if (!P.length) { $('#main').innerHTML = '<div class="card center">🖨️ 빙고판 만들기에서 무엇으로 채울지 먼저 골라 주세요.</div>'; return; }
+  const cols = S.src === 'num' ? 10 : 6;
+  $('#main').innerHTML = '<div class="callgrid"><div class="card center"><div class="ball" id="ball">' + (S.called.length ? esc(S.called[S.called.length - 1]) : '🎱') + '</div>' +
+    '<div class="row" style="justify-content:center;margin-top:20px"><button class="btn pri huge" id="draw">🎱 뽑기!</button></div>' +
+    '<div class="row" style="justify-content:center;margin-top:12px"><span class="muted" id="cinfo"></span><button class="btn" id="undo" style="height:36px">↶ 방금 것 취소</button><button class="btn" id="reset" style="height:36px">↺ 처음부터</button></div>' +
+    '<p class="muted" style="font-size:13px">⌨️ <b>Space</b>나 <b>Enter</b>로도 뽑아요 · <b>F</b> 전체 화면</p></div>' +
+    '<div class="card"><b>📋 지금까지 나온 것</b><div class="calllist" id="clist" style="margin:8px 0 14px"></div><b>🗂️ 전체 판</b><div class="board-all" id="all" style="grid-template-columns:repeat(' + cols + ',1fr);margin-top:8px"></div></div></div>';
+  $('#draw').onclick = e => { e.currentTarget.blur(); draw(); };
+  $('#undo').onclick = () => { if (!S.called.length) return; S.called.pop(); persist(); drawCalled(); $('#ball').textContent = S.called.length ? S.called[S.called.length - 1] : '🎱'; };
+  $('#reset').onclick = () => { if (S.called.length && !confirm('추첨을 처음부터 다시 할까요?')) return; S.called = []; persist(); drawCalled(); $('#ball').textContent = '🎱'; };
+  drawCalled();
+}
+function drawCalled() {
+  const P = pool(), set = new Set(S.called), last = S.called[S.called.length - 1];
+  $('#cinfo').textContent = S.called.length + ' / ' + P.length + '개 나옴';
+  $('#clist').innerHTML = S.called.length ? S.called.map((c, i) => '<b>' + (i + 1) + '. ' + esc(c) + '</b>').join('') : '<span class="muted">아직 없어요</span>';
+  $('#all').innerHTML = P.map(p => '<span class="' + (p === last ? 'last' : set.has(p) ? 'on' : '') + '">' + esc(p) + '</span>').join('');
+}
+function draw() {
+  if (busy) return;
+  const P = pool(), left = P.filter(p => !S.called.includes(p));
+  if (!left.length) return toast('모두 뽑았어요!');
+  const pick = left[Math.random() * left.length | 0], ball = $('#ball');
+  busy = true; ball.classList.add('roll'); $('#draw').disabled = true;
+  let k = 0; const iv = setInterval(() => { ball.textContent = left[Math.random() * left.length | 0]; snd.tick(); if (++k > 16) { clearInterval(iv); ball.classList.remove('roll'); ball.textContent = pick; ball.classList.remove('pop'); void ball.offsetWidth; ball.classList.add('pop'); snd.ding(); S.called.push(pick); persist(); drawCalled(); busy = false; $('#draw').disabled = false; } }, 70);
+}
+function setView(v) { view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v)); v === 'make' ? renderMake() : renderCall(); }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); setView(t.dataset.v); });
+addEventListener('keydown', e => {
+  if (KK.typing() || document.querySelector('.modal.open')) return;
+  if (e.key === 'f' || e.key === 'F') return $('#fullBtn').click();
+  if (view === 'call' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); draw(); }
+});
+addEventListener('resize', () => { if (view === 'make') drawPreview(); });
+setView('make');
+})();
+</script>
+</body>
+</html>

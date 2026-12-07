@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 초성 퀴즈 - ㅊㅅ ㅋㅈ</title>
+<meta name="description" content="초성을 보고 낱말을 맞히는 교실 퀴즈. 주제 고르기, 힌트, 타이머, 모둠 점수판.">
+<link rel="icon" href="../img/favicon.png">
+<link rel="stylesheet" href="kkplay.css">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c1:#065f46;--c2:#059669;--c3:#6ee7b7;--soft:#ecfdf5}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15.5px}
+.cat.on{border-color:var(--c2);background:var(--soft);color:var(--c1)}
+.stage{background:linear-gradient(160deg,#064e3b,#047857 60%,#10b981);border-radius:24px;padding:22px;color:#fff;min-height:58vh;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.stop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.qno{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 16px;font-weight:900;font-size:20px}
+.catlbl{background:#fff;color:var(--c1);border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px}
+.catlbl.hide{background:rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+.timer{margin-left:auto;font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;min-width:90px;text-align:right}
+.timer.hurry{color:#fde047;animation:kkshake .5s infinite}
+.tiles{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin:auto 0;padding:10px 0}
+.tile{width:clamp(70px,11vw,150px);aspect-ratio:1;background:#fff;color:#064e3b;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,7.5vw,104px);font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.2);transition:all .3s}
+.tile.open{background:#fde047}
+.tile.sm{width:clamp(44px,6vw,80px);font-size:clamp(28px,4vw,54px);border-radius:14px}
+.gap{width:clamp(14px,2vw,30px)}
+.answer{text-align:center;font-size:clamp(34px,5vw,70px);font-weight:900;color:#fde047;min-height:1.3em}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.timeup{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,10vw,130px);font-weight:900;color:#fde047;background:rgba(0,0,0,.35);pointer-events:none;animation:kkpop .5s}
+</style>
+<script src="../portal-bar.js" defer></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🔤 꿈틀 초성 퀴즈 <small>ㅊㅅ ㅋㅈ</small></h1>
+  <div class="head-btns"><button class="hbtn" id="sndBtn"></button><button class="hbtn" id="fullBtn"></button></div>
+</header>
+<nav class="tabs"><button class="tab on" data-v="set">⚙️ 준비</button><button class="tab" data-v="play">🎮 퀴즈 진행</button></nav>
+<main class="wrap" id="main"></main>
+<script src="kkplay.js"></script>
+<script src="kkwords.js"></script>
+<script>
+(() => {
+'use strict';
+const { $, esc, toast, snd, load, save, shuffle } = KK;
+KK.soundButton($('#sndBtn')); KK.fullButton($('#fullBtn')); KK.modals();
+const STORE = 'kkumteul-choseong-v1';
+let S = Object.assign({ cats: ['animal', 'fruit', 'food'], custom: '', count: 10, time: 20 }, load(STORE, {}));
+const persist = () => save(STORE, S);
+let view = 'set', list = [], i = 0, left = 0, timer = 0, running = false, opened = new Set(), revealed = false, catShown = false, sb;
+
+function renderSet() {
+  $('#main').innerHTML = '<div class="card"><h2 style="margin:0 0 10px">1. 주제 고르기 <span class="muted" style="font-size:14px;font-weight:500">(여러 개 골라도 돼요)</span></h2><div class="cats">' +
+    Object.entries(KKWORDS).map(([k, c]) => '<button class="cat' + (S.cats.includes(k) ? ' on' : '') + '" data-k="' + k + '">' + c.n + '</button>').join('') + '</div>' +
+    '<label class="lbl">✍️ 선생님 낱말 (한 줄에 하나, 또는 쉼표로 · 배운 내용으로 퀴즈를 내요)</label><textarea class="inp" id="custom" rows="3" placeholder="광합성&#10;민주주의&#10;세종대왕">' + esc(S.custom) + '</textarea>' +
+    '<h2 style="margin:18px 0 10px">2. 진행 방법</h2><div class="row" style="font-weight:700">문제 수 <select class="inp" id="count">' + [5, 10, 15, 20, 30, 999].map(n => '<option value="' + n + '"' + (S.count === n ? ' selected' : '') + '>' + (n === 999 ? '모두' : n + '문제') + '</option>').join('') + '</select>' +
+    '&nbsp; 한 문제 시간 <select class="inp" id="time">' + [0, 10, 15, 20, 30, 45, 60].map(n => '<option value="' + n + '"' + (S.time === n ? ' selected' : '') + '>' + (n ? n + '초' : '시간 제한 없음') + '</option>').join('') + '</select></div>' +
+    '<p class="muted" id="poolInfo" style="margin:12px 0 0"></p><div class="center" style="margin-top:18px"><button class="btn pri big" id="start">🎮 퀴즈 시작!</button></div></div>';
+  poolInfo();
+}
+function pool() { return KKWORDS_LIST(S.cats, S.custom); }
+function poolInfo() { const n = pool().length; $('#poolInfo').textContent = '고른 낱말 ' + n + '개 중에서 ' + (S.count === 999 ? '모두' : Math.min(S.count, n) + '문제') + '를 섞어서 내요.'; }
+$('#main').addEventListener('click', e => {
+  if (view !== 'set') return;
+  const c = e.target.closest('.cat'); if (c) { const k = c.dataset.k; S.cats = S.cats.includes(k) ? S.cats.filter(x => x !== k) : S.cats.concat(k); c.classList.toggle('on'); persist(); poolInfo(); return; }
+  if (e.target.id === 'start') start();
+});
+$('#main').addEventListener('input', e => { if (e.target.id === 'custom') { S.custom = e.target.value; persist(); poolInfo(); } });
+$('#main').addEventListener('change', e => { if (e.target.id === 'count' || e.target.id === 'time') { S[e.target.id] = +e.target.value; persist(); poolInfo(); } });
+
+function start() {
+  const p = pool(); if (!p.length) return toast('주제를 하나 이상 고르거나 낱말을 넣어 주세요');
+  list = shuffle(p).slice(0, S.count); i = 0; setView('play');
+}
+function renderPlay() {
+  if (!list.length) { list = shuffle(pool()).slice(0, S.count); i = 0; }
+  if (!list.length) { $('#main').innerHTML = '<div class="card center">⚙️ 준비에서 주제를 골라 주세요.</div>'; return; }
+  $('#main').innerHTML = '<div class="stage" id="stage"></div><div class="card" style="margin-top:14px" id="sb"></div><p class="muted center" style="font-size:13.5px">⌨️ <b>Space</b> 타이머 · <b>H</b> 한 글자 힌트 · <b>C</b> 주제 보기 · <b>Enter</b> 정답 공개 → 다음 · <b>1~8</b> 그 모둠 +1점 · <b>F</b> 전체 화면</p>';
+  sb = KK.scoreboard($('#sb')); showQ();
+}
+function showQ() {
+  clearInterval(timer); running = false; revealed = false; catShown = false; opened = new Set(); left = S.time;
+  const st = $('#stage'); if (!st) return;
+  if (i >= list.length) {
+    st.innerHTML = '<div style="margin:auto;text-align:center"><div style="font-size:80px">🎉</div><h2 style="font-size:46px;margin:6px 0">퀴즈 끝!</h2><p style="font-size:20px;opacity:.9">' + list.length + '문제를 모두 풀었어요</p><div class="ctrl" style="margin-top:16px"><button class="btn big" id="again">🔁 새 문제로 다시</button></div></div>';
+    $('#again').onclick = () => { list = shuffle(pool()).slice(0, S.count); i = 0; showQ(); }; snd.win(); return;
+  }
+  const w = list[i].w, long = w.replace(/\s/g, '').length > 7;
+  st.innerHTML = '<div class="stop"><span class="qno">' + (i + 1) + ' / ' + list.length + '</span><span class="catlbl hide" id="cat">💡 주제는?</span><span class="timer" id="tmr">' + (S.time ? S.time : '') + '</span></div>' +
+    '<div class="tiles" id="tiles">' + [...w].map((ch, k) => ch === ' ' ? '<span class="gap"></span>' : '<span class="tile' + (long ? ' sm' : '') + ' pop" data-k="' + k + '" style="animation-delay:' + k * 0.05 + 's">' + esc(KKCHO(ch)) + '</span>').join('') + '</div>' +
+    '<div class="answer" id="ans"></div>' +
+    '<div class="ctrl"><button class="btn" id="prev">◀</button>' + (S.time ? '<button class="btn big" id="tGo">▶ 타이머</button>' : '') + '<button class="btn big" id="hint">💡 한 글자 보기</button><button class="btn big" id="catB">🏷️ 주제 보기</button><button class="btn ok big" id="rev">✅ 정답</button><button class="btn big" id="next">다음 ▶</button></div>';
+  $('#prev').onclick = () => { if (i > 0) { i--; showQ(); } }; $('#next').onclick = () => { i++; showQ(); };
+  $('#hint').onclick = e => { e.currentTarget.blur(); hint(); }; $('#catB').onclick = e => { e.currentTarget.blur(); showCat(); }; $('#rev').onclick = e => { e.currentTarget.blur(); reveal(); };
+  const tg = $('#tGo'); if (tg) tg.onclick = e => { e.currentTarget.blur(); toggle(); };
+  snd.ding();
+}
+function showCat() { catShown = true; const c = $('#cat'); c.textContent = list[i].cat; c.classList.remove('hide'); c.classList.add('pop'); snd.pass(); }
+function hint() {
+  const w = list[i].w, idx = [...w].map((c, k) => k).filter(k => w[k] !== ' ' && !opened.has(k));
+  if (idx.length <= 1) return toast('마지막 글자는 정답으로 확인해요');
+  const k = idx[Math.random() * idx.length | 0]; opened.add(k);
+  const t = document.querySelector('.tile[data-k="' + k + '"]'); t.textContent = w[k]; t.classList.add('open', 'pop'); snd.pass();
+}
+function reveal() {
+  if (revealed) { i++; return showQ(); }
+  clearInterval(timer); running = false; revealed = true;
+  const w = list[i].w; document.querySelectorAll('.tile').forEach(t => { t.textContent = w[+t.dataset.k]; t.classList.add('open'); });
+  $('#ans').textContent = '정답: ' + w; $('#ans').classList.add('pop'); snd.win();
+}
+function toggle() {
+  if (!S.time || revealed) return;
+  if (running) { clearInterval(timer); running = false; $('#tGo').textContent = '▶ 계속'; return; }
+  if (left <= 0) return;
+  running = true; $('#tGo').textContent = '⏸ 멈춤';
+  let last = performance.now(), ls = Math.ceil(left);
+  timer = setInterval(() => {
+    const now = performance.now(); left = Math.max(0, left - (now - last) / 1000); last = now;
+    const sec = Math.ceil(left), t = $('#tmr'); if (!t) return clearInterval(timer);
+    t.textContent = sec; t.classList.toggle('hurry', sec <= 5);
+    if (sec !== ls) { ls = sec; sec <= 5 && sec > 0 ? snd.beep() : sec > 0 && snd.tick(); }
+    if (left <= 0) { clearInterval(timer); running = false; snd.alarm(); const d = document.createElement('div'); d.className = 'timeup'; d.textContent = '⏰ 시간 끝!'; $('#stage').appendChild(d); setTimeout(() => d.remove(), 1500); }
+  }, 100);
+}
+function setView(v) {
+  clearInterval(timer); view = v; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  v === 'set' ? renderSet() : renderPlay();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { t.blur(); if (t.dataset.v === 'play' && view === 'set') { start(); } else setView(t.dataset.v); });
+addEventListener('keydown', e => {
+  if (KK.typing() || document.querySelector('.modal.open')) return;
+  if (e.key === 'f' || e.key === 'F') return $('#fullBtn').click();
+  if (view !== 'play' || i >= list.length) return;
+  if (e.key === ' ') { e.preventDefault(); toggle(); }
+  else if (e.key === 'Enter') { e.preventDefault(); reveal(); }
+  else if (e.code === 'KeyH') hint();
+  else if (e.code === 'KeyC') showCat();
+  else if (e.key === 'ArrowRight') { i++; showQ(); }
+  else if (e.key === 'ArrowLeft' && i > 0) { i--; showQ(); }
+  else if (/^[1-8]$/.test(e.key)) sb.add(+e.key - 1, 1);
+});
+setView('set');
+})();
+</script>
+</body>
+</html>

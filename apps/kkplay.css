@@ -1,0 +1,66 @@
+/* 꿈틀 교실 놀이 공용 모양 */
+:root{--ink:#1d2433;--muted:#667085;--line:#e3e6ee;--bg:#f6f7fb;--c1:#3730a3;--c2:#4f46e5;--c3:#a5b4fc;--soft:#eef2ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+button,select,input,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(120deg,var(--c1),var(--c2) 55%,var(--c3));color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+select.hbtn option{color:#000}
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:0;background:transparent;padding:10px 18px 12px;font-size:16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--c2);border-bottom-color:var(--c2)}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:15.5px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--c3)}
+.btn.pri{background:var(--c2);border-color:var(--c2);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.big{height:60px;font-size:21px;padding:0 32px;border-radius:16px}
+.btn.huge{height:84px;font-size:30px;padding:0 48px;border-radius:22px}
+.btn.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn.no{background:#f97316;border-color:#f97316;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.inp,select.inp,textarea.inp{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15px;background:#fff;outline:none}
+.inp:focus{border-color:var(--c2);box-shadow:0 0 0 3px var(--soft)}
+textarea.inp{width:100%;resize:vertical;line-height:1.55}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);display:block;margin:10px 0 5px}
+/* 모둠 점수판 */
+.kk-score{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kk-team{background:#fff;border:3px solid var(--tc);border-radius:16px;padding:14px 10px 8px;text-align:center;position:relative;transition:transform .15s}
+.kk-team.active{background:color-mix(in srgb,var(--tc) 14%,#fff);transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.kk-team .tn{font-weight:800;color:var(--tc);font-size:16px;cursor:text;outline:none;min-height:22px}
+.kk-team .ts{font-size:40px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.kk-team .tb{display:flex;gap:6px;justify-content:center}
+.kk-team .tb button{width:40px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:800}
+.kk-team .tb button:first-child{color:var(--muted)}
+.kk-team .tb button:last-child{background:var(--tc);border-color:var(--tc);color:#fff}
+.kk-team.bump .ts{animation:kkbump .4s}
+@keyframes kkbump{40%{transform:scale(1.35)}}
+.kk-team .crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:22px}
+.kk-scorebar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.kk-scorebar b{font-size:15px}
+/* 창 */
+.modal{position:fixed;inset:0;background:rgba(15,20,40,.5);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.box h2{margin:0 0 12px;font-size:22px}
+.box ul{padding-left:20px;line-height:1.8;margin:0}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:11px 20px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601}
+.toast.show{opacity:1}
+.pop{animation:kkpop .45s}
+@keyframes kkpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.shake{animation:kkshake .35s}
+@keyframes kkshake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+/* 큰 화면 모드 */
+body.big-screen #cmp-portal,body.big-screen .app-head{display:none!important}
+@media print{.app-head,.tabs,#cmp-portal,#cmp-top,.noprint{display:none!important}body{background:#fff}}
