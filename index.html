@@ -366,6 +366,8 @@
 
 <!-- ═══════════ 소개 구간 (첫 화면 · 대표 프로그램 쇼케이스) ═══════════ -->
 <div class="ap" id="ap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nanum+Myeongjo:wght@700;800&display=swap">
 <style>
   .ap{--ap-blue:#0a84ff;font-family:inherit;-webkit-font-smoothing:antialiased}
   .ap section{position:relative;overflow:hidden;padding:120px 22px;text-align:center}
@@ -514,6 +516,33 @@
   @keyframes lxDrip{to{top:46px}}
   .lx-br{display:none}
   @media (max-width:600px){.lx-br{display:inline}.lx-dash{display:none}.lx-eye{letter-spacing:.25em;font-size:11px}.lx-eye span{width:22px}.lx-grid{background-size:44px 44px}}
+
+  /* ── 첫 화면 v3: 더 밝고 우아하게 ── */
+  .ap-hero{background:radial-gradient(ellipse 120% 80% at 50% -10%,#2a3866 0%,#141b38 42%,#0b1022 78%,#080b17 100%)}
+  .lx-glow{background:radial-gradient(ellipse 60% 45% at 50% 0%,rgba(170,190,255,.32),transparent 70%),radial-gradient(ellipse 55% 40% at 50% 105%,rgba(233,200,140,.22),transparent 70%)}
+  .lx-spot{background:radial-gradient(640px circle at var(--mx) var(--my),rgba(246,231,200,.13),transparent 60%)}
+  .lx-grid{opacity:.8}
+  .lx-ff{position:absolute;inset:0;width:100%;height:100%}
+  .lx-word{position:absolute;left:0;right:0;top:50%;margin-top:-.62em;text-align:center;z-index:-1;pointer-events:none;white-space:nowrap;
+    font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(56px,8.6vw,150px);line-height:1.2;letter-spacing:.01em;
+    color:transparent;-webkit-text-stroke:1px rgba(246,231,200,.16);opacity:0;animation:lxFade 3s .3s forwards}
+  .lx-eye{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(15px,1.4vw,19px);font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:#cdb98f}
+  .lx-eye span{background:linear-gradient(90deg,transparent,#cdb98f)!important}
+  .lx-eye span:last-child{background:linear-gradient(270deg,transparent,#cdb98f)!important}
+  .ap-hero .ap-title span:not(.lx-gold){background-image:linear-gradient(180deg,#ffffff 35%,#c5cad6)}
+  .lx-gold{font-family:"Nanum Myeongjo","Batang",serif;font-weight:800;letter-spacing:-.04em;padding:0 .04em;
+    filter:drop-shadow(0 6px 30px rgba(233,200,140,.28))}
+  .lx-flo{display:block;width:min(600px,82vw);margin:10px auto 0;overflow:visible}
+  .lx-flo path:first-of-type{stroke-dasharray:900;stroke-dashoffset:900;animation:lxDraw 2.2s 1.2s cubic-bezier(.6,.1,.2,1) forwards}
+  .lx-flo path:last-of-type{opacity:0;animation:lxFade 1s 2.6s forwards}
+  @keyframes lxDraw{to{stroke-dashoffset:0}}
+  .ap-hero .ap-sub{color:#b4b8c6}
+  .lx-orbit circle{filter:drop-shadow(0 0 10px #ffe9b8) drop-shadow(0 0 4px #fff)}
+  @media (max-width:600px){
+    .lx-eye{letter-spacing:.2em;font-size:13px;white-space:nowrap}.lx-eye span{width:22px}
+    .lx-word{white-space:normal;font-size:23vw;line-height:.95;margin-top:0;transform:translateY(-50%);-webkit-text-stroke:1px rgba(246,231,200,.09)}
+  }
+  @media (prefers-reduced-motion:reduce){.lx-word{opacity:1}.lx-flo path{stroke-dashoffset:0!important;opacity:1!important}}
   @media (max-width:900px){
     .ap section{padding:90px 18px}
     .ap-stats{grid-template-columns:repeat(2,1fr);row-gap:30px;padding:70px 18px!important}
@@ -540,7 +569,8 @@
 </style>
 
 <section class="ap-hero" aria-label="창의미래교육 교육포털 소개">
-  <div class="lx-bg" aria-hidden="true"><i class="lx-spot"></i><i class="lx-glow"></i><i class="lx-grid"></i><i class="lx-grain"></i></div>
+  <div class="lx-bg" aria-hidden="true"><i class="lx-spot"></i><i class="lx-glow"></i><i class="lx-grid"></i><i class="lx-grain"></i><canvas class="lx-ff"></canvas></div>
+  <div class="lx-word" aria-hidden="true">Learn · Create · Grow</div>
   <svg class="lx-orbit" viewBox="0 0 1000 1000" aria-hidden="true">
     <defs><linearGradient id="lxLine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#e9d8b4" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
     <g transform="rotate(-10 500 500)">
@@ -552,8 +582,11 @@
       <circle r="2.6" fill="#cfe3ff"><animateMotion dur="38s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#lxP2"/></animateMotion></circle>
     </g>
   </svg>
-  <p class="lx-eye"><span></span>CHANGUI FUTURE EDUCATION<span></span></p>
+  <p class="lx-eye"><span></span>Changui Future Education<span></span></p>
   <h1 class="ap-title"><span>배우고,</span> <span>만들고,</span><br><span class="lx-gold">함께 자란다.</span></h1>
+  <svg class="lx-flo" viewBox="0 0 640 44" aria-hidden="true"><defs><linearGradient id="lxFlo" x1="0" x2="1"><stop offset="0" stop-color="#c9a96e" stop-opacity="0"/><stop offset=".2" stop-color="#f6e7c8"/><stop offset=".5" stop-color="#d9bb83"/><stop offset=".8" stop-color="#f6e7c8"/><stop offset="1" stop-color="#c9a96e" stop-opacity="0"/></linearGradient></defs>
+    <path d="M8 30C120 8 230 6 300 22c34 8 50 12 70 4M370 26c60-24 160-22 262-6" fill="none" stroke="url(#lxFlo)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M320 14l6 8-6 8-6-8z" fill="#f6e7c8"/></svg>
   <p class="ap-sub">AI · 코딩 · 미디어 · 오피스<span class="lx-dash"> — </span><br class="lx-br">설치 없이, 무료로, 지금 바로.</p>
   <div class="ap-cta"><a class="lx-btn" href="#top">프로그램 둘러보기</a><a class="lx-ghost" href="apps/ai-lab.html">AI 실습실 열기 <b>›</b></a></div>
   <a class="lx-down" href="#ap-stats" aria-label="아래로"><span>SCROLL</span><i></i></a>
@@ -639,6 +672,34 @@
 (() => {
   const root = document.getElementById('ap'); if (!root) return;
   const hero = root.querySelector('.ap-hero');
+  // 반딧불
+  (() => {
+    const cv = hero && hero.querySelector('.lx-ff'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const g = cv.getContext('2d'); let W = 0, H = 0, run = false, raf = 0, flies = [];
+    const zoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
+    function size() {
+      const d = (devicePixelRatio || 1) * zoom(); W = hero.clientWidth; H = hero.clientHeight;
+      cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+      const n = W < 600 ? 22 : W < 1100 ? 34 : 46;
+      flies = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, a: Math.random() * 6.28, sp: .15 + Math.random() * .35,
+        r: 1 + Math.random() * 1.9, ph: Math.random() * 6.28, tw: .6 + Math.random() * 1.4, hue: Math.random() < .8 ? 44 : 205 }));
+    }
+    function draw(t) {
+      g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      for (const f of flies) {
+        f.a += (Math.random() - .5) * .18; f.x += Math.cos(f.a) * f.sp; f.y += Math.sin(f.a) * f.sp - .05;
+        if (f.x < -20) f.x = W + 20; if (f.x > W + 20) f.x = -20; if (f.y < -20) f.y = H + 20; if (f.y > H + 20) f.y = -20;
+        const b = Math.pow(Math.max(0, Math.sin(t / 1000 * f.tw + f.ph)), 2) * .85 + .15, R = f.r * 9;
+        const gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+        gr.addColorStop(0, `hsla(${f.hue},100%,82%,${.55 * b})`); gr.addColorStop(.25, `hsla(${f.hue},95%,65%,${.22 * b})`); gr.addColorStop(1, `hsla(${f.hue},90%,55%,0)`);
+        g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, R, 0, 6.29); g.fill();
+        g.fillStyle = `hsla(${f.hue},100%,94%,${.9 * b})`; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.29); g.fill();
+      }
+      if (run) raf = requestAnimationFrame(draw);
+    }
+    size(); addEventListener('resize', () => { size(); });
+    new IntersectionObserver(es => { const on = es[es.length - 1].isIntersecting; if (on && !run) { run = true; raf = requestAnimationFrame(draw); } else if (!on) { run = false; cancelAnimationFrame(raf); } }).observe(hero);
+  })();
   if (hero && matchMedia('(pointer:fine)').matches) hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); hero.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 프로그램 수 (마감 제외)
