@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 마이크로비트 블록코딩</title>
+<meta name="description" content="블록으로 마이크로비트를 코딩하고, 화면 속 마이크로비트로 바로 실행해 본 뒤 USB로 연결한 진짜 마이크로비트에 넣어요. 파이썬 코드도 함께 보여 줘요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--c:#1f8fe0;--ink:#1d2433;--muted:#667085;--line:#e1e6ee;--bg:#f3f6fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:100vh}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.app-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(120deg,#0b3a5b,#1f8fe0 60%,#5cc1ff);color:#fff;flex-wrap:wrap}
+.app-head h1{margin:0;font-size:20px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.app-head h1 small{font-size:12.5px;font-weight:500;opacity:.85}
+.head-btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;padding:7px 11px;border-radius:10px;font-size:14px;font-weight:600}
+.hbtn:hover{background:rgba(255,255,255,.26)}
+select.hbtn option{color:#000}
+.hbtn.go{background:#fff;color:#0b5fa5;border-color:#fff;font-weight:800}
+.hbtn.go:disabled{opacity:.6}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.chip i{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.chip.on i{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.3)}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+#blockly{position:relative;min-height:420px}
+.side{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:auto}
+.simbox{padding:12px 14px 6px}
+.mbsvg{width:100%;display:block;user-select:none}
+.mbsvg .btn{cursor:pointer;outline:none}
+.mbsvg .btn:focus-visible rect{stroke:#facc15;stroke-width:4}
+.simbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.sbtn{height:36px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:700;font-size:14px}
+.sbtn:hover{border-color:#93c5fd}
+.sbtn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.sensors{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);background:#f8fafc;border-radius:12px;padding:8px 10px}
+.sensors input{width:100%;accent-color:var(--c)}
+.sensors b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.radio-row{display:flex;gap:6px;margin-top:6px}
+.radio-row input{flex:1;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px;margin-top:6px}
+.tab{border:0;background:transparent;padding:9px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;font-size:14px}
+.tab.on{color:var(--c);border-bottom-color:var(--c)}
+.pane{padding:10px 14px 16px;flex:1;min-height:180px}
+pre.code{margin:0;background:#0f172a;color:#cbd5e1;border-radius:12px;padding:12px;font:13px/1.55 "D2Coding","Consolas","Menlo",monospace;white-space:pre;overflow:auto;max-height:42vh}
+pre.code .k{color:#93c5fd}pre.code .s{color:#86efac}pre.code .c{color:#64748b}pre.code .n{color:#fca5a5}
+#serial{background:#0f172a;color:#a7f3d0;border-radius:12px;padding:10px;font:13px/1.55 "D2Coding","Consolas",monospace;white-space:pre-wrap;word-break:break-all;height:30vh;overflow:auto}
+#serial .radio{color:#f9a8d4}#serial .err{color:#fca5a5}#serial .dev{color:#fde68a}
+.err-bar{display:none;background:#fef2f2;color:#b91c1c;border-top:1px solid #fecaca;padding:6px 14px;font-size:13px;font-weight:700}
+.err-bar.show{display:block}
+.progress{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:12px 18px;z-index:2147483400;min-width:300px;display:none}
+.progress.show{display:block}
+.progress .bar{height:10px;background:#e5edf7;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f8fe0,#4ade80);transition:width .2s}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
+.modal.open{display:flex}
+.box{background:#fff;border-radius:18px;padding:22px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.box h2{margin:0 0 12px;font-size:21px}
+.box ol,.box ul{padding-left:22px;line-height:1.85;margin:0}
+.box kbd{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:13px}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:700}
+.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+.note{font-size:12.5px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2147483601;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.blocklyToolboxDiv{background:#f8fafc!important;border-right:1px solid var(--line)}
+.blocklyTreeLabel{font-family:"Pretendard","Malgun Gothic",sans-serif!important;font-weight:700!important;font-size:14px!important}
+@media (max-width:980px){.main{grid-template-columns:1fr}.side{border-left:0;border-top:1px solid var(--line)}#blockly{min-height:60vh}}
+</style>
+<script src="../portal-bar.js" defer></script>
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/javascript_compressed.js"></script>
+<script src="vendor/blockly/python_compressed.js"></script>
+<script src="vendor/blockly/msg/ko.js"></script>
+<script src="microbit/mbkit.js"></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🟦 꿈틀 마이크로비트 <small>블록코딩 · 화면 속 실행 · 진짜 마이크로비트로 보내기</small></h1>
+  <div class="head-btns">
+    <select class="hbtn" id="exSel" title="예제 불러오기"><option value="">📋 예제</option></select>
+    <button class="hbtn" id="newBtn">📄 새로</button>
+    <button class="hbtn" id="openBtn">📂 열기</button>
+    <button class="hbtn" id="saveBtn">💾 저장</button>
+    <button class="hbtn" id="helpBtn">❓ 사용법</button>
+    <span class="chip" id="chip"><i></i><span id="chipTxt">연결 안 됨</span></span>
+    <button class="hbtn" id="connBtn">🔌 연결하기</button>
+    <button class="hbtn go" id="flashBtn">⬇️ 마이크로비트에 넣기</button>
+  </div>
+  <input type="file" id="fileIn" accept=".kkmb,.json" hidden>
+</header>
+<div class="main">
+  <div id="blockly"></div>
+  <aside class="side">
+    <div class="simbox">
+      <div id="sim"></div>
+      <div class="simbar">
+        <button class="sbtn pri" id="runBtn">▶ 다시 실행</button>
+        <button class="sbtn" id="stopBtn">⏹ 멈춤</button>
+        <button class="sbtn" id="abBtn" title="A와 B를 함께 누르기">A+B</button>
+        <button class="sbtn" id="shakeBtn">👋 흔들기</button>
+        <button class="sbtn" id="muteBtn">🔊</button>
+      </div>
+      <div class="sensors">
+        <span>↔️ 좌우 기울기</span><input type="range" id="sx" min="-1024" max="1024" value="0"><b id="sxv">0</b>
+        <span>↕️ 앞뒤 기울기</span><input type="range" id="sy" min="-1024" max="1024" value="0"><b id="syv">0</b>
+        <span>🌡️ 온도</span><input type="range" id="st" min="-5" max="50" value="21"><b id="stv">21°C</b>
+        <span>💡 빛 밝기</span><input type="range" id="sl" min="0" max="255" value="128"><b id="slv">128</b>
+      </div>
+      <div class="radio-row"><input id="radioIn" placeholder="📡 받은 값 흉내 내기 (예: 1)"><button class="sbtn" id="radioBtn">받기</button></div>
+    </div>
+    <div class="tabs"><button class="tab on" data-p="py">🐍 파이썬 코드</button><button class="tab" data-p="serial">🖥️ 시리얼 출력</button></div>
+    <div class="pane" id="p-py"><pre class="code" id="pycode"></pre><div class="row" style="display:flex;gap:6px;margin-top:8px;align-items:center"><button class="sbtn" id="copyPy">📋 코드 복사</button><button class="sbtn" id="hexBtn">💾 .hex 파일 받기</button></div><p class="note" style="margin:8px 0 0">블록이 이 파이썬(MicroPython) 코드로 바뀌어 마이크로비트에 들어가요.</p></div>
+    <div class="pane" id="p-serial" hidden><div id="serial"></div><div style="display:flex;gap:6px;margin-top:8px"><button class="sbtn" id="clearSerial">🧹 지우기</button></div><p class="note" style="margin:8px 0 0">'컴퓨터로' 블록이 보낸 값이 여기에 나와요. 진짜 마이크로비트가 연결되어 있으면 그 값도 보여요.</p></div>
+  </aside>
+</div>
+<div class="err-bar" id="errBar"></div>
+<div class="progress" id="prog"><b id="progTxt">마이크로비트에 넣는 중…</b><div class="bar"><i id="progBar"></i></div></div>
+
+<div class="modal" id="helpModal"><div class="box"><h2>❓ 사용법</h2>
+  <ol>
+    <li>왼쪽 묶음(기본·입력·LED·소리…)에서 블록을 끌어와 <b>시작하면</b>, <b>무한 반복</b>, <b>버튼을 누르면</b> 같은 블록 안에 끼워요.</li>
+    <li>블록을 바꾸면 오른쪽 <b>화면 속 마이크로비트</b>가 바로 실행돼요. A·B 버튼을 누르고, 흔들기·기울기·온도·빛도 바꿔 보세요.</li>
+    <li><b>진짜 마이크로비트에 넣기</b> (크롬 · 엣지 · 웨일):
+      <ul>
+        <li>USB 선으로 마이크로비트를 컴퓨터에 꽂아요.</li>
+        <li><b>🔌 연결하기</b> → 목록에서 <b>BBC micro:bit</b>를 고르고 '연결'을 눌러요.</li>
+        <li><b>⬇️ 마이크로비트에 넣기</b>를 누르면 끝! 처음 한 번은 조금 오래 걸려요.</li>
+      </ul></li>
+    <li>연결이 안 되면 <b>💾 .hex 파일 받기</b>로 파일을 받아서, 파일 탐색기의 <b>MICROBIT</b> 드라이브로 끌어다 놓아도 돼요.</li>
+    <li>V1은 소리를 들으려면 0번 핀과 GND에 스피커(이어폰)를 연결해야 해요. V2는 보드에 스피커가 있어요.</li>
+    <li>글자 보이기는 <b>영어와 숫자</b>만 돼요. 한글은 마이크로비트 화면에 나오지 않아요.</li>
+  </ol>
+  <p class="note" style="margin-top:12px">이 앱은 Micro:bit Educational Foundation과 관련 없는 개인 제작 앱이에요. 블록 도구 Blockly(Apache 2.0), MicroPython·micro:bit 라이브러리(MIT)를 사용해요. <a href="microbit/LICENSES.txt" target="_blank">라이선스</a></p>
+  <div class="mbtns"><button class="btn pri" data-close>알겠어요</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="microbit/blocks.js?v=2"></script>
+<script src="microbit/sim.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'kkumteul-microbit-v1';
+let toastT; const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600); };
+
+/* ───────── 블록 작업판 ───────── */
+const ws = Blockly.inject('blockly', {
+  toolbox: MB_TOOLBOX, renderer: 'zelos', media: 'vendor/blockly/media/', trashcan: true, sounds: true,
+  zoom: { controls: true, wheel: true, startScale: 0.85, maxScale: 2, minScale: 0.4 },
+  grid: { spacing: 24, length: 2, colour: '#e3e8f0', snap: true }, move: { scrollbars: true, drag: true, wheel: false }
+});
+const X = s => Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom('<xml xmlns="https://developers.google.com/blockly/xml">' + s + '</xml>'), ws);
+const num = (n, v) => '<value name="' + n + '"><shadow type="math_number"><field name="NUM">' + v + '</field></shadow></value>';
+const icon = i => '<block type="mb_show_icon"><field name="ICON">' + i + '</field>';
+const pause = ms => '<block type="mb_pause">' + num('MS', ms);
+const EX = {
+  smile: ['😀 웃는 얼굴', '<block type="mb_on_start" x="40" y="40"><statement name="DO">' + icon('HAPPY') + '</block></statement></block>'],
+  heart: ['💓 두근두근 하트', '<block type="mb_forever" x="40" y="40"><statement name="DO">' + icon('HEART') + '<next>' + pause(500) + '<next>' + icon('HEART_SMALL') + '<next>' + pause(500) + '</block></next></block></next></block></next></block></statement></block>'],
+  buttons: ['🅰️ 버튼 놀이', '<block type="mb_on_button" x="40" y="40"><field name="BTN">A</field><statement name="DO">' + icon('YES') + '</block></statement></block><block type="mb_on_button" x="40" y="170"><field name="BTN">B</field><statement name="DO">' + icon('NO') + '</block></statement></block><block type="mb_on_button" x="40" y="300"><field name="BTN">AB</field><statement name="DO"><block type="mb_show_string"><value name="T"><shadow type="text"><field name="TEXT">Hi!</field></shadow></value></block></statement></block>'],
+  dice: ['🎲 흔들면 주사위', '<block type="mb_on_gesture" x="40" y="40"><field name="G">shake</field><statement name="DO"><block type="mb_show_number"><value name="N"><block type="math_random_int">' + num('FROM', 1) + num('TO', 6) + '</block></value></block></statement></block>'],
+  thermo: ['🌡️ 온도계', '<block type="mb_forever" x="40" y="40"><statement name="DO"><block type="mb_show_number"><value name="N"><block type="mb_temperature"></block></value><next>' + pause(1000) + '</block></next></block></statement></block>'],
+  music: ['🎵 버튼 피아노', '<block type="mb_on_button" x="40" y="40"><field name="BTN">A</field><statement name="DO">' + icon('MUSIC_QUAVER') + '<next><block type="mb_melody"><field name="M">BIRTHDAY</field></block></next></block></statement></block><block type="mb_on_button" x="40" y="190"><field name="BTN">B</field><statement name="DO"><block type="mb_tone"><field name="NOTE">262</field><field name="BEAT">250</field><next><block type="mb_tone"><field name="NOTE">330</field><field name="BEAT">250</field><next><block type="mb_tone"><field name="NOTE">392</field><field name="BEAT">500</field></block></next></block></next></block></statement></block>'],
+  tilt: ['↔️ 기울이면 화살표', '<block type="mb_forever" x="40" y="40"><statement name="DO"><block type="controls_if"><mutation elseif="1" else="1"></mutation><value name="IF0"><block type="logic_compare"><field name="OP">GT</field><value name="A"><block type="mb_accel"><field name="AX">x</field></block></value>' + num('B', 300) + '</block></value><statement name="DO0">' + icon('ARROW_E') + '</block></statement><value name="IF1"><block type="logic_compare"><field name="OP">LT</field><value name="A"><block type="mb_accel"><field name="AX">x</field></block></value>' + num('B', -300) + '</block></value><statement name="DO1">' + icon('ARROW_W') + '</block></statement><statement name="ELSE">' + icon('DIAMOND') + '</block></statement></block></statement></block>'],
+  counter: ['🔢 숫자 세기', '<variables><variable id="cnt">count</variable></variables><block type="mb_on_start" x="40" y="40"><statement name="DO"><block type="variables_set"><field name="VAR" id="cnt">count</field><value name="VALUE"><block type="math_number"><field name="NUM">0</field></block></value></block></statement></block><block type="mb_on_button" x="40" y="150"><field name="BTN">A</field><statement name="DO"><block type="math_change"><field name="VAR" id="cnt">count</field>' + num('DELTA', 1) + '<next><block type="mb_show_number"><value name="N"><block type="variables_get"><field name="VAR" id="cnt">count</field></block></value></block></next></block></statement></block><block type="mb_on_button" x="40" y="300"><field name="BTN">B</field><statement name="DO"><block type="variables_set"><field name="VAR" id="cnt">count</field><value name="VALUE"><block type="math_number"><field name="NUM">0</field></block></value><next><block type="mb_show_number"><value name="N"><block type="variables_get"><field name="VAR" id="cnt">count</field></block></value></block></next></block></statement></block>'],
+  radio: ['📡 무선 하트 보내기', '<block type="mb_on_start" x="40" y="40"><statement name="DO"><block type="mb_radio_group"><field name="G">1</field></block></statement></block><block type="mb_on_button" x="40" y="140"><field name="BTN">A</field><statement name="DO"><block type="mb_radio_send"><value name="V"><shadow type="text"><field name="TEXT">heart</field></shadow></value></block></statement></block><block type="mb_on_radio" x="40" y="260"><statement name="DO">' + icon('HEART') + '<next>' + pause(1000) + '<next><block type="mb_clear"></block></next></block></next></block></statement></block>'],
+  pixel: ['✨ 반짝이는 별똥별', '<block type="mb_forever" x="40" y="40"><statement name="DO"><block type="mb_toggle"><value name="X"><block type="math_random_int">' + num('FROM', 0) + num('TO', 4) + '</block></value><value name="Y"><block type="math_random_int">' + num('FROM', 0) + num('TO', 4) + '</block></value><next>' + pause(100) + '</block></next></block></statement></block>']
+};
+$('#exSel').innerHTML += Object.entries(EX).map(([k, v]) => '<option value="' + k + '">' + v[0] + '</option>').join('');
+function loadEx(k) { ws.clear(); X(EX[k][1]); ws.scrollCenter(); }
+
+/* ───────── 저장 · 변환 · 실행 ───────── */
+let py = '', jsCode = '';
+const sim = MBSim($('#sim'), {
+  print: (t, cls) => serial(t, cls || ''),
+  error: m => showErr('⚠️ 화면 속 실행 중 문제가 생겼어요: ' + m),
+  warn: m => { if (!warned) { warned = true; toast('ℹ️ ' + m, 4000); } }
+});
+let warned = false;
+function showErr(m) { const e = $('#errBar'); e.textContent = m; e.classList.toggle('show', !!m); }
+function hl(code) {
+  return code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(#.*$)|('[^'\n]*'|"[^"\n]*")|\b(from|import|def|while|if|else|elif|for|in|return|and|or|not|True|False|None|global|pass|try|except|range)\b|\b(\d+(?:\.\d+)?)\b/gm, (m, c, s, k, n) => c ? '<span class="c">' + c + '</span>' : s ? '<span class="s">' + s + '</span>' : k ? '<span class="k">' + k + '</span>' : '<span class="n">' + n + '</span>');
+}
+function rebuild(run) {
+  try { py = MB_toPython(ws); jsCode = MB_toJS(ws); showErr(''); }
+  catch (e) { showErr('⚠️ 코드를 만들지 못했어요: ' + e.message); return; }
+  $('#pycode').innerHTML = hl(py);
+  if (run) { warned = false; sim.run(jsCode); }
+}
+let saveT, runT;
+ws.addChangeListener(e => {
+  if (e.isUiEvent) return;
+  clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(Blockly.serialization.workspaces.save(ws))); } catch (x) {} }, 400);
+  clearTimeout(runT); runT = setTimeout(() => rebuild(true), 450);
+});
+$('#runBtn').onclick = () => rebuild(true);
+$('#stopBtn').onclick = () => sim.reset();
+$('#abBtn').addEventListener('pointerdown', () => { sim.press('A', true); sim.press('B', true); });
+['pointerup', 'pointerleave'].forEach(ev => $('#abBtn').addEventListener(ev, () => { sim.press('A', false); sim.press('B', false); }));
+$('#shakeBtn').onclick = () => { sim.gesture('shake'); const s = $('#sim'); s.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { duration: 300 }); };
+let muted = false; $('#muteBtn').onclick = () => { muted = !muted; sim.mute(muted); $('#muteBtn').textContent = muted ? '🔇' : '🔊'; };
+const bindR = (id, fn, fmt) => { const r = $('#' + id); r.oninput = () => { fn(+r.value); $('#' + id + 'v').textContent = fmt ? fmt(r.value) : r.value; }; };
+bindR('sx', v => sim.tilt(v, +$('#sy').value)); bindR('sy', v => sim.tilt(+$('#sx').value, v)); bindR('st', v => sim.setTemp(v), v => v + '°C'); bindR('sl', v => sim.setLight(v));
+$('#radioBtn').onclick = () => { const v = $('#radioIn').value.trim(); if (!v) return toast('받은 값으로 쓸 글자나 숫자를 넣어 주세요'); sim.radio(v); serial('📡 받음: ' + v, 'radio'); };
+function serial(t, cls) { const s = $('#serial'), d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; s.appendChild(d); while (s.childNodes.length > 400) s.firstChild.remove(); s.scrollTop = s.scrollHeight; if (cls !== 'radio' && cls !== 'dev') flashTab(); }
+let tabFlashT; function flashTab() { const t = document.querySelector('[data-p=serial]'); if (t.classList.contains('on')) return; t.textContent = '🖥️ 시리얼 출력 •'; clearTimeout(tabFlashT); tabFlashT = setTimeout(() => t.textContent = '🖥️ 시리얼 출력', 3000); }
+$('#clearSerial').onclick = () => $('#serial').innerHTML = '';
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); $('#p-py').hidden = t.dataset.p !== 'py'; $('#p-serial').hidden = t.dataset.p !== 'serial'; if (t.dataset.p === 'serial') t.textContent = '🖥️ 시리얼 출력'; Blockly.svgResize(ws); });
+$('#copyPy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(py).then(() => toast('파이썬 코드를 복사했어요'), () => toast('복사하지 못했어요')); };
+
+/* ───────── hex 만들기 ───────── */
+let fw = null;
+async function firmware() {
+  if (fw) return fw;
+  const [v1, v2] = await Promise.all(['microbit/micropython-v1.hex', 'microbit/micropython-v2.hex'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('펌웨어를 받지 못했어요'); return r.text(); })));
+  return (fw = { v1, v2 });
+}
+async function buildFs() {
+  rebuild(false);
+  const f = await firmware();
+  const fs = new MBKit.MicropythonFsHex([{ hex: f.v1, boardId: MBKit.microbitBoardId.V1 }, { hex: f.v2, boardId: MBKit.microbitBoardId.V2 }]);
+  fs.write('main.py', py);
+  return fs;
+}
+function prog(show, txt, p) { $('#prog').classList.toggle('show', show); if (txt) $('#progTxt').textContent = txt; if (p !== undefined) $('#progBar').style.width = p + '%'; }
+$('#hexBtn').onclick = async () => {
+  try { prog(true, '.hex 파일 만드는 중…', 40); const fs = await buildFs(); const hex = fs.getUniversalHex(); prog(true, '.hex 파일 만드는 중…', 100);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([hex], { type: 'application/octet-stream' })); a.download = '꿈틀마이크로비트.hex'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('파일을 받았어요. 파일 탐색기에서 MICROBIT 드라이브로 끌어다 놓으세요', 4500);
+  } catch (e) { toast('⚠️ ' + e.message); } finally { setTimeout(() => prog(false), 500); }
+};
+
+/* ───────── 진짜 마이크로비트 (WebUSB) ───────── */
+let usb = null, busy = false;
+function setChip(st) {
+  const on = st === 'Connected' || st === 'CONNECTED' || st === 'connected';
+  $('#chip').classList.toggle('on', on);
+  $('#chipTxt').textContent = on ? '마이크로비트 연결됨' : st === 'Paused' ? '잠시 멈춤' : '연결 안 됨';
+  $('#connBtn').textContent = on ? '🔌 연결 끊기' : '🔌 연결하기';
+}
+async function connect() {
+  if (!navigator.usb) { toast('이 브라우저는 USB 연결을 못 해요. 크롬·엣지·웨일에서 열거나 💾 .hex 파일 받기를 써 주세요', 5000); return false; }
+  if (!usb) {
+    usb = MBKit.createUSBConnection();
+    usb.addEventListener('status', e => setChip(e.status));
+    usb.addEventListener('serialdata', e => { String(e.data).split(/\r?\n/).forEach((l, i, a) => { if (l || i < a.length - 1) serial('🟦 ' + l, 'dev'); }); });
+    usb.addEventListener('serialreset', () => serial('— 마이크로비트 프로그램이 새로 시작했어요 —', 'dev'));
+  }
+  try { await usb.connect(); setChip(usb.status); toast('마이크로비트에 연결했어요! ⬇️ 마이크로비트에 넣기를 눌러 보세요'); return true; }
+  catch (e) { setChip('x'); const m = String(e && (e.message || e.code) || e); toast(/no-device|No device|cancel/i.test(m) ? '마이크로비트를 고르지 않았어요. USB 선을 꽂고 목록에서 BBC micro:bit를 골라 주세요' : '연결하지 못했어요: ' + m, 5000); return false; }
+}
+$('#connBtn').onclick = async () => {
+  if (usb && (usb.status === 'Connected' || usb.status === 'CONNECTED')) { try { await usb.disconnect(); } catch (e) {} setChip('x'); toast('연결을 끊었어요'); return; }
+  connect();
+};
+$('#flashBtn').onclick = async () => {
+  if (busy) return;
+  if (!usb || !(usb.status === 'Connected' || usb.status === 'CONNECTED')) { const ok = await connect(); if (!ok) return; }
+  busy = true; $('#flashBtn').disabled = true;
+  try {
+    prog(true, '프로그램 준비 중…', 5);
+    const fs = await buildFs();
+    await usb.flash(async bv => fs.getIntelHex(MBKit.microbitBoardId[bv]), {
+      partial: true,
+      progress: (stage, p) => { const pct = p === undefined ? 50 : Math.round((p > 1 ? p : p * 100)); prog(true, (/partial/i.test(String(stage)) ? '바뀐 부분만 넣는 중…' : /full/i.test(String(stage)) ? '전체를 넣는 중… (처음엔 1분쯤 걸려요)' : '마이크로비트에 넣는 중…') + ' ' + pct + '%', pct); }
+    });
+    prog(true, '완료!', 100); toast('🎉 마이크로비트에 넣었어요! 진짜 마이크로비트를 확인해 보세요', 4000);
+  } catch (e) { toast('⚠️ 넣지 못했어요: ' + (e && (e.message || e.code) || e) + ' · USB를 다시 꽂고 해 보거나 💾 .hex 파일 받기를 써 주세요', 6500); }
+  finally { busy = false; $('#flashBtn').disabled = false; setTimeout(() => prog(false), 900); }
+};
+
+/* ───────── 파일 ───────── */
+$('#saveBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Blockly.serialization.workspaces.save(ws))], { type: 'application/json' })); a.download = '마이크로비트작품.kkmb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('블록 파일로 저장했어요'); };
+$('#openBtn').onclick = () => $('#fileIn').click();
+$('#fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); ws.clear(); Blockly.serialization.workspaces.load(d, ws); toast('작품을 열었어요'); } catch (x) { toast('꿈틀 마이크로비트 파일이 아니에요'); } }; r.readAsText(f); };
+$('#newBtn').onclick = () => { if (ws.getAllBlocks(false).length && !confirm('지금 블록을 모두 지우고 새로 시작할까요?')) return; ws.clear(); X('<block type="mb_on_start" x="40" y="40"></block><block type="mb_forever" x="40" y="160"></block>'); };
+$('#exSel').onchange = e => { const k = e.target.value; e.target.value = ''; if (!k) return; if (ws.getAllBlocks(false).length > 2 && !confirm('예제를 불러오면 지금 블록이 바뀌어요. 계속할까요?')) return; loadEx(k); };
+$('#helpBtn').onclick = () => $('#helpModal').classList.add('open');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('open'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.classList.remove('open'); }));
+addEventListener('resize', () => Blockly.svgResize(ws));
+
+/* ───────── 시작 ───────── */
+let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+if (saved) { try { Blockly.serialization.workspaces.load(saved, ws); } catch (e) { loadEx('smile'); } } else loadEx('heart');
+rebuild(true);
+if (!navigator.usb) $('#connBtn').title = '이 브라우저는 USB 연결을 지원하지 않아요 (크롬·엣지·웨일 권장)';
+})();
+</script>
+</body>
+</html>
