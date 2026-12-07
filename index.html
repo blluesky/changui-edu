@@ -367,7 +367,7 @@
 <!-- ═══════════ 소개 구간 (첫 화면 · 대표 프로그램 쇼케이스) ═══════════ -->
 <div class="ap" id="ap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nanum+Myeongjo:wght@700;800&family=Gaegu:wght@700&display=swap">
 <style>
   .ap{--ap-blue:#0a84ff;font-family:inherit;-webkit-font-smoothing:antialiased}
   .ap section{position:relative;overflow:hidden;padding:120px 22px;text-align:center}
@@ -538,6 +538,22 @@
   @keyframes lxDraw{to{stroke-dashoffset:0}}
   .ap-hero .ap-sub{color:#b4b8c6}
   .lx-orbit circle{filter:drop-shadow(0 0 10px #ffe9b8) drop-shadow(0 0 4px #fff)}
+
+  /* ── 제목 캘리그래피 · 금속 사진 질감 ── */
+  .ap-hero .ap-title{font-family:"Gaegu","Nanum Myeongjo",cursive;font-weight:700;letter-spacing:-.02em;line-height:1;
+    font-size:clamp(76px,12.5vw,180px);margin-top:14px}
+  .ap-hero .ap-title span{padding:0 .06em}
+  .ap-hero .ap-title span:not(.lx-gold){
+    background-image:linear-gradient(176deg,#ffffff 0%,#f4f6fb 28%,#aab1c2 46%,#ffffff 54%,#d7dbe4 70%,#8e95a6 100%);
+    filter:drop-shadow(0 2px 0 rgba(255,255,255,.12)) drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+  .ap-hero .ap-title span:nth-child(1){rotate:-3deg}.ap-hero .ap-title span:nth-child(2){rotate:2.5deg}
+  .ap-hero .lx-gold{font-family:"Gaegu",cursive;font-weight:700;letter-spacing:0;font-size:1.1em;rotate:-2deg;margin-top:-.08em;
+    background-image:linear-gradient(172deg,#fff9e6 0%,#f3d58f 18%,#b67d2c 36%,#fbe7b0 50%,#9c6a24 64%,#e9c378 80%,#fff3cf 100%);
+    background-size:100% 100%;
+    filter:drop-shadow(0 1px 0 rgba(255,240,200,.5)) drop-shadow(0 3px 0 rgba(90,55,15,.55)) drop-shadow(0 16px 34px rgba(233,190,110,.35))}
+  .ap-hero .ap-title{text-shadow:none}
+  .ap-hero .ap-title span{white-space:nowrap}
+  @media (max-width:600px){.ap-hero .ap-title{font-size:16.5vw}}
   @media (max-width:600px){
     .lx-eye{letter-spacing:.2em;font-size:13px;white-space:nowrap}.lx-eye span{width:22px}
     .lx-word{white-space:normal;font-size:23vw;line-height:.95;margin-top:0;transform:translateY(-50%);-webkit-text-stroke:1px rgba(246,231,200,.09)}
