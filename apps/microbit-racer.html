@@ -109,7 +109,20 @@ button{cursor:pointer}
 #ctrlCard{position:absolute;right:12px;bottom:12px;width:226px;background:rgba(255,255,255,.95);border-radius:16px;padding:8px 10px 8px;z-index:4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #ctrlCard .h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;margin-bottom:4px}
 #ctrlCard .h button{border:0;background:#f1f5f9;border-radius:8px;font-size:12px;font-weight:800;padding:3px 7px}
-#ctrlCard.mini #sim,#ctrlCard.mini .tiltrow,#ctrlCard.mini .live{display:none}
+#ctrlCard.mini #simWrap,#ctrlCard.mini #padWrap,#ctrlCard.mini .live{display:none!important}
+.modesw{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.modesw button{flex:1;min-width:230px;border:3px solid #e2e8f0;background:#fff;border-radius:16px;padding:12px 16px;text-align:left;font-weight:900;font-size:17px}
+.modesw button small{display:block;font-weight:600;font-size:13px;color:#64748b;margin-top:3px}
+.modesw button.on{border-color:#f72585;background:#fff0f7;box-shadow:0 4px 14px rgba(247,37,133,.18)}
+#padWrap{display:none}
+body.gen #padWrap{display:block} body.gen #simWrap{display:none}
+body.gen .mbonly,body.gen #pyPane{display:none!important}
+body:not(.gen) .genonly{display:none!important}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:2px}
+.pad button{height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:900;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button.on{background:#ffedd5;border-color:#fb923c;transform:scale(.96)}
+.pad button small{display:block;font-size:10.5px;color:#64748b;font-weight:700;line-height:1}
+#modeSel option{color:#000}
 #sim svg{width:100%;display:block}
 .tiltrow{display:flex;gap:4px;margin-top:4px}
 .tiltrow button{flex:1;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:900;font-size:13px;touch-action:none;user-select:none}
@@ -158,10 +171,11 @@ button{cursor:pointer}
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🏎️ 꿈틀 마이크로비트 레이서 <small>내가 코딩한 조종기로 달려요</small></h1>
   <div class="head-btns">
     <button class="hbtn" id="mapBtn">🗺️ 단계 고르기</button>
+    <select class="hbtn" id="modeSel" title="코딩 방식 고르기"><option value="mb">🟦 마이크로비트 코딩</option><option value="gen">⌨️ 일반 코딩</option></select>
     <button class="hbtn go" id="codeBtn">🧩 조종기 코딩</button>
-    <span class="chip" id="chip"><i></i><span id="chipTxt">마이크로비트 연결 안 됨</span></span>
-    <button class="hbtn" id="connBtn">🔌 연결하기</button>
-    <button class="hbtn" id="flashBtn">⬇️ 조종기 넣기</button>
+    <span class="chip mbonly" id="chip"><i></i><span id="chipTxt">마이크로비트 연결 안 됨</span></span>
+    <button class="hbtn mbonly" id="connBtn">🔌 연결하기</button>
+    <button class="hbtn mbonly" id="flashBtn">⬇️ 조종기 넣기</button>
     <button class="hbtn" id="sndBtn" title="소리">🔊</button>
     <button class="hbtn" id="fullBtn" title="전체 화면">⛶</button>
     <button class="hbtn" id="helpBtn">❓</button>
@@ -183,9 +197,15 @@ button{cursor:pointer}
   <!-- 단계 고르기 -->
   <div class="ov" id="mapOv"><div class="panel">
     <h2>🏁 꿈틀 마이크로비트 레이서</h2>
-    <p class="sub">마이크로비트 조종기를 내가 블록으로 코딩하고, 멋진 길을 달리며 미션을 깨요! 단계마다 새 코딩 미션이 있어요.</p>
+    <p class="sub">내가 블록으로 코딩한 자동차로 멋진 길을 달리며 미션을 깨요! 단계마다 새 코딩 미션이 있어요. 먼저 코딩 방식을 골라요.</p>
+    <div class="modesw"><button data-mode="gen">⌨️ 일반 코딩<small>마이크로비트 없이! 키보드 키를 누르면 움직이게 블록으로 코딩해요</small></button><button data-mode="mb">🟦 마이크로비트 코딩<small>마이크로비트를 기울이고 버튼을 눌러 조종하는 조종기를 코딩해요</small></button></div>
     <div class="stages" id="stages"></div>
-    <div class="steps3">
+    <div class="steps3 genonly">
+      <div><b>① 🧩 자동차 코딩</b><b style="display:inline;font-size:14px">⌨️ ← 키를 누르고 있으면</b> 핸들 왼쪽… 키보드로 움직이는 자동차를 블록으로 만들어요.</div>
+      <div><b>② 🏁 내 코드로 달리기</b>코딩한 키를 눌러 운전해요. 화면 오른쪽 아래 키 버튼(태블릿용)도 있어요.</div>
+      <div><b>③ 🧠 더 멋지게!</b>단계마다 부스터·라이트·점프 같은 새 블록을 코딩해서 미션을 깨요.</div>
+    </div>
+    <div class="steps3 mbonly">
       <div><b>① 🧩 조종기 코딩</b>기울이면 핸들, 버튼 B는 부스터… 내 조종기를 블록으로 만들어요.</div>
       <div><b>② 🎮 화면 속 마이크로비트로 시험</b>키보드 <span class="kbd">←</span><span class="kbd">→</span> 기울이기 · <span class="kbd">Z</span>=A · <span class="kbd">X</span>=B · <span class="kbd">스페이스</span>=흔들기</div>
       <div><b>③ 🟦 진짜 마이크로비트로!</b>🔌 연결하기 → ⬇️ 조종기 넣기. 진짜 마이크로비트를 기울여서 운전해요.</div>
@@ -227,9 +247,14 @@ button{cursor:pointer}
 
   <!-- 조종기 -->
   <div id="ctrlCard">
-    <div class="h"><span>🎮 내 조종기</span><button id="miniBtn">접기</button></div>
-    <div id="sim"></div>
-    <div class="tiltrow"><button data-tilt="-1">◀ 기울기</button><button data-tilt="1">기울기 ▶</button></div>
+    <div class="h"><span id="ccTitle">🎮 내 조종기</span><button id="miniBtn">접기</button></div>
+    <div id="simWrap"><div id="sim"></div>
+    <div class="tiltrow"><button data-tilt="-1">◀ 기울기</button><button data-tilt="1">기울기 ▶</button></div></div>
+    <div id="padWrap"><div class="pad">
+      <button data-k="b">B<small>부스터</small></button><button data-k="ArrowUp">▲</button><button data-k="l">L<small>라이트</small></button>
+      <button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button>
+      <button data-k="h">H<small>경적</small></button><button data-k="space" style="grid-column:span 2">스페이스<small>점프</small></button>
+    </div></div>
     <div class="live"><span id="liveS">핸들 0</span><span id="liveG">가속 0</span></div>
     <div id="srcTxt">화면 속 마이크로비트가 조종 중</div>
   </div>
@@ -237,12 +262,12 @@ button{cursor:pointer}
   <!-- 코딩 서랍 -->
   <div id="drawer">
     <div class="dbar">
-      <b>🧩 내 조종기 코딩</b>
-      <select class="sbtn" id="exSel"><option value="">📋 예제 조종기</option><option value="basic">🙂 기본 조종기 (핸들+가속)</option><option value="brake">🛑 브레이크 조종기</option><option value="full">😎 완성 조종기 (모든 기능)</option><option value="tiltgas">🏁 앞으로 기울여 가속하기</option></select>
-      <button class="sbtn" id="pyBtn">🐍 파이썬</button>
+      <b id="drawerTitle">🧩 내 조종기 코딩</b>
+      <select class="sbtn" id="exSel"></select>
+      <button class="sbtn mbonly" id="pyBtn">🐍 파이썬</button>
       <button class="sbtn" id="saveBtn">💾 저장</button>
       <button class="sbtn" id="openBtn">📂 열기</button>
-      <button class="sbtn pri" id="flash2Btn">⬇️ 진짜 마이크로비트에 넣기</button>
+      <button class="sbtn pri mbonly" id="flash2Btn">⬇️ 진짜 마이크로비트에 넣기</button>
       <button class="sbtn run" id="closeDrawer" style="margin-left:auto">▶ 닫고 달리기</button>
       <input type="file" id="fileIn" accept=".kkmb,.json" hidden>
     </div>
@@ -276,7 +301,7 @@ const easeIn = (a, b, t) => a + (b - a) * t * t;
 const easeInOut = (a, b, t) => a + (b - a) * ((-Math.cos(t * Math.PI) / 2) + 0.5);
 let toastT; const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2600); };
 const rngOf = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const SAVE = 'kk-mbracer-v1', WSKEY = 'kk-mbracer-ws-v1';
+const SAVE = 'kk-mbracer-v1', WSKEYS = { mb: 'kk-mbracer-ws-v1', gen: 'kk-mbracer-ws-gen-v1' };
 let prog = { stars: {}, unlocked: 1, color: 0 };
 try { prog = Object.assign(prog, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) {}
 const saveProg = () => { try { localStorage.setItem(SAVE, JSON.stringify(prog)); } catch (e) {} };
@@ -344,6 +369,19 @@ const STAGES = [
     goals: [{ k: 'rival', t: '⚡ 번개보다 먼저 골인' }, { k: 'coins', n: 15, t: '🪙 코인 15개 모으기' }, { k: 'signal', t: '⭐ 보너스: 게임 신호 블록 쓰기', opt: true }],
     need: { t: '🏎️ 게임에서 신호가 오면', has: ['mb_car_on'], snip: 'signal', tip: '<b>🏎️ 게임에서 🪙코인을 먹었다는 신호가 오면</b> → 하트 아이콘 보이기. 게임 속 일이 마이크로비트로 전해져요! (보너스 미션)' } }
 ];
+const NEED_G = [
+  { t: '🏎️ 핸들 꺾기 + 🏎️ 가속 페달', tip: '<b>🔁 게임 중 계속 반복하기</b> 안에서 <b>만약 ⌨️ ← 키를 누르고 있나?</b> 이면 <b>🏎️ 핸들 꺾기 -1024</b>, → 키면 <b>1024</b>, 아니면 <b>0</b>. 그리고 <b>🏎️ 가속 페달 100</b>. 기본 코드가 이미 들어 있어요!' },
+  { t: '🏎️ 브레이크 밟기', tip: '<b>만약 ⌨️ ↓ 키를 누르고 있나?</b> 이면 <b>🏎️ 브레이크 밟기</b>, 아니면 <b>🏎️ 가속 페달 100</b>. 커브에서 ↓ 키로 속도를 줄여요.' },
+  { t: '🏎️ 🚀 부스터 쓰기', tip: '<b>⌨️ B 키를 누르면</b> → <b>🏎️ 🚀 부스터 쓰기</b>. 부스터는 2초 동안 엄청 빨라지고, 조금 뒤에 다시 쓸 수 있어요.' },
+  { t: '🏎️ 💡 라이트 켜기/끄기 쓰기', tip: '<b>⌨️ L 키를 누르면</b> → <b>🏎️ 💡 라이트 켜기/끄기 쓰기</b>.' },
+  { t: '🏎️ 🦘 점프 쓰기', tip: '<b>⌨️ 스페이스 키를 누르면</b> → <b>🏎️ 🦘 점프 쓰기</b>. "지금 점프!"가 나오면 스페이스!' },
+  { t: '🏎️ 게임에서 신호가 오면', tip: '<b>🏎️ 게임에서 🪙코인을 먹었다는 신호가 오면</b> → <b>🔊 띵동 소리 내기</b>, <b>💬 화면에 "냠냠!" 보이기</b>. 게임 속 일에 내 코드가 반응해요! (보너스 미션)' }
+];
+let MODE = 'mb';
+const needT = st => MODE === 'gen' ? NEED_G[STAGES.indexOf(st)].t : st.need.t;
+const needTip = st => MODE === 'gen' ? NEED_G[STAGES.indexOf(st)].tip : st.need.tip;
+const HINT = { jump: ['코딩: 흔들면 → 🦘 점프 쓰기 (키보드 스페이스)', '코딩: ⌨️ 스페이스 키를 누르면 → 🦘 점프 쓰기'], light: ['코딩: 버튼 A+B를 누르면 → 💡 라이트 켜기/끄기 쓰기', '코딩: ⌨️ L 키를 누르면 → 💡 라이트 켜기/끄기 쓰기'], boost: ['코딩: 버튼 B를 누르면 → 🚀 부스터 쓰기', '코딩: ⌨️ B 키를 누르면 → 🚀 부스터 쓰기'] };
+const hint = k => HINT[k][MODE === 'gen' ? 1 : 0];
 const PARTS_OK = (ws) => { const s = new Set(); ws.getAllBlocks(false).forEach(b => { if (!b.isEnabled()) return; s.add(b.type); if (b.type === 'mb_car_action') s.add('mb_car_action:' + b.getFieldValue('A')); }); return s; };
 
 /* ═════════════ 테마 ═════════════ */
@@ -621,15 +659,16 @@ function render(dt) {
 }
 
 /* ═════════════ 게임 진행 ═════════════ */
-const IN = { sim: { S: 0, G: 0, brakeT: 0 }, real: { S: 0, G: 0, brakeT: 0, last: 0 } };
+const IN = { code: { S: 0, G: 0, brakeT: 0 }, sim: { S: 0, G: 0, brakeT: 0 }, real: { S: 0, G: 0, brakeT: 0, last: 0 } };
 const realOn = () => performance.now() - IN.real.last < 900;
 function control(src, k, v) {
+  if ((src === 'code') !== (MODE === 'gen')) return;
   const o = IN[src]; if (src === 'real') o.last = performance.now();
   if (k === 'S') o.S = clamp(+v || 0, -1024, 1024);
   else if (k === 'G') { v = +v || 0; if (v < 0) o.brakeT = performance.now(); o.G = clamp(v, -100, 100); }
   else if (k === 'E') { if (src === 'sim' && realOn()) return; action(String(v)); }
 }
-function curIn() { const o = realOn() ? IN.real : IN.sim; const br = performance.now() - o.brakeT < 120; return { S: o.S, G: br ? -100 : o.G, src: realOn() ? 'real' : 'sim' }; }
+function curIn() { if (MODE === 'gen') { const o = IN.code, br = performance.now() - o.brakeT < 120; return { S: o.S, G: br ? -100 : o.G, src: 'code' }; } const o = realOn() ? IN.real : IN.sim; const br = performance.now() - o.brakeT < 120; return { S: o.S, G: br ? -100 : o.G, src: realOn() ? 'real' : 'sim' }; }
 function action(a) {
   if (G.state !== 'play') return;
   if (a === 'boost') { if (G.boostCd > 0) { flash('🚀 부스터 충전 중…', '', 600); return; } G.boostT = 2; G.boostCd = 5; G.boosts++; sfx.boost(); flash('🚀 부스터!', '', 800); }
@@ -638,7 +677,7 @@ function action(a) {
   else if (a === 'horn') { sfx.horn(); G.cars.forEach(c => { if (!c.rival && c.z > G.pos && c.z - G.pos < SEG * 45) c.tgt = G.x > 0 ? -0.75 : 0.75; }); flash('📯 빵빵!', '비켜 주세요~', 700); }
 }
 let msgT; function flash(t, sub, ms) { const m = $('#msg'); m.innerHTML = t + (sub ? '<small>' + sub + '</small>' : ''); m.classList.add('show'); clearTimeout(msgT); msgT = setTimeout(() => m.classList.remove('show'), ms || 1400); }
-function gameSignal(ev) { sim.gameEvent(ev); if (usb && usbStatus === 'Connected') { try { usb.serialWrite(ev + '\n'); } catch (e) {} } }
+function gameSignal(ev) { if (MODE === 'gen') { if (GEN.H && GEN.H.game[ev]) genFire(GEN.H.game[ev], 'ge_' + ev); return; } sim.gameEvent(ev); if (usb && usbStatus === 'Connected') { try { usb.serialWrite(ev + '\n'); } catch (e) {} } }
 
 function resetRun(si) {
   G.stage = si; buildTrack(si); const st = STAGES[si];
@@ -699,7 +738,7 @@ function update(dt) {
       else if (s.t === 'pad' && !s.used && Math.abs(s.o - G.x) < 0.35) { s.used = true; G.boostT = Math.max(G.boostT, 1.3); sfx.pad(); flash('⚡ 대시!', '', 500); }
       else if (!s.item && G.offroad && Math.abs(s.o - G.x) < (SIZE[s.t][0] / ROADW + 0.26) / 2 * 0.8 && G.inv <= 0) { crash(0.25, ''); G.x += (G.x > 0 ? -0.25 : 0.25); }
     }
-    if (sg.wall && !sg.wallDone) { sg.wallDone = true; if (air || G.jumpT > 0) { G.jumps++; flash('🦘 점프 성공! ' + G.jumps, '', 900); burst(W / 2, H * 0.7, 18, ['#ffffff', '#b3e5fc'], 380, 6); } else { crash(0.25, '바위벽에 쾅!'); G.pos = sg.i * SEG - PLAYERZ + SEG; if (!G.hintGiven.jump) { G.hintGiven.jump = 1; setTimeout(() => flash('🦘 점프가 필요해요!', '코딩: 흔들면 → 🦘 점프 쓰기 (키보드 스페이스)', 3200), 700); } } }
+    if (sg.wall && !sg.wallDone) { sg.wallDone = true; if (air || G.jumpT > 0) { G.jumps++; flash('🦘 점프 성공! ' + G.jumps, '', 900); burst(W / 2, H * 0.7, 18, ['#ffffff', '#b3e5fc'], 380, 6); } else { crash(0.25, '바위벽에 쾅!'); G.pos = sg.i * SEG - PLAYERZ + SEG; if (!G.hintGiven.jump) { G.hintGiven.jump = 1; setTimeout(() => flash('🦘 점프가 필요해요!', hint('jump'), 3200), 700); } } }
     if (sg.arch === 'check' && !sg.passed) { sg.passed = true; G.checks++; sfx.check(); gameSignal('check'); if (st.checkAdd) { G.timeLeft += st.checkAdd; flash('🚩 체크포인트!', '+' + st.checkAdd + '초', 1300); } else flash('🚩 체크포인트!', '', 1000); }
   }
   for (const sg of segsNear) for (const car of sg.cars) {
@@ -711,8 +750,8 @@ function update(dt) {
   G.warn = 0; for (let k = 1; k < 90; k++) { const sg = segs[pSeg.i + k]; if (sg && sg.wall && !sg.wallDone) { const tt = k * SEG / Math.max(G.speed, MAXSPD * 0.25); G.warn = tt < 0.9 ? 2 : tt < 2.6 ? 1 : 0; break; } }
   // 힌트
   if (G.speed < 10 && curIn().G <= 0) { G.idleT += dt; if (G.idleT > 3 && !G.hintGiven.gas) { G.hintGiven.gas = 1; flash('🏎️ 차가 움직이지 않아요!', '🧩 조종기 코딩에 🏎️ 가속 페달 블록이 있나요?', 3500); } } else G.idleT = 0;
-  if (st.dark && !G.light && G.time > 4 && !G.hintGiven.light) { G.hintGiven.light = 1; flash('💡 너무 깜깜해요!', '코딩: 버튼 A+B를 누르면 → 💡 라이트 켜기/끄기 쓰기', 3500); }
-  if (st.goals.some(g => g.k === 'boosts') && G.boosts === 0 && G.time > 12 && !G.hintGiven.boost) { G.hintGiven.boost = 1; flash('🚀 부스터를 써 보세요!', '코딩: 버튼 B를 누르면 → 🚀 부스터 쓰기', 3500); }
+  if (st.dark && !G.light && G.time > 4 && !G.hintGiven.light) { G.hintGiven.light = 1; flash('💡 너무 깜깜해요!', hint('light'), 3500); }
+  if (st.goals.some(g => g.k === 'boosts') && G.boosts === 0 && G.time > 12 && !G.hintGiven.boost) { G.hintGiven.boost = 1; flash('🚀 부스터를 써 보세요!', hint('boost'), 3500); }
   // 결승
   if (G.pos + PLAYERZ >= G.finishZ) { G.finished = true; endRun(true); }
 }
@@ -741,7 +780,7 @@ function hud(dt) {
   $('#pMe').style.left = clamp((G.pos + PLAYERZ) / G.finishZ * 100, 0, 100) + '%'; if (G.rival) $('#pRival').style.left = clamp(G.rival.z / G.finishZ * 100, 0, 100) + '%';
   $('#abBoost').classList.toggle('on', G.boostT > 0); $('#abBoostCd').style.height = (G.boostCd > 0 ? G.boostCd / 5 * 100 : 0) + '%';
   $('#abLight').classList.toggle('on', G.light); $('#abJump').classList.toggle('on', G.jumpT > 0);
-  const r = realOn(); $('#ctrlHint').innerHTML = r ? '🟦 진짜 마이크로비트로 조종 중' : '🎮 화면 속 마이크로비트 · <span class="kbd">←</span><span class="kbd">→</span> 기울이기 <span class="kbd">Z</span> A버튼 <span class="kbd">X</span> B버튼 <span class="kbd">스페이스</span> 흔들기';
+  const r = realOn(); $('#ctrlHint').innerHTML = MODE === 'gen' ? '⌨️ 일반 코딩 · 내가 코딩한 키로 운전해요 (예: <span class="kbd">←</span><span class="kbd">→</span> 핸들 <span class="kbd">↓</span> 브레이크 <span class="kbd">B</span> 부스터 <span class="kbd">L</span> 라이트 <span class="kbd">스페이스</span> 점프)' : r ? '🟦 진짜 마이크로비트로 조종 중' : '🎮 화면 속 마이크로비트 · <span class="kbd">←</span><span class="kbd">→</span> 기울이기 <span class="kbd">Z</span> A버튼 <span class="kbd">X</span> B버튼 <span class="kbd">스페이스</span> 흔들기';
 }
 function endRun(ok, why) {
   if (G.state !== 'play') return;
@@ -760,14 +799,14 @@ function showResult() {
   $('#resGoals').innerHTML = st.goals.map(g => '<li>' + (goalDone(g) ? '✅ ' : '❌ ') + g.t + goalProg(g) + '</li>').join('') + (G.failed ? '<li>⚠️ ' + G.failed + '</li>' : '');
   $('#resStats').innerHTML = '<div><b>' + G.time.toFixed(1) + '초</b>걸린 시간</div><div><b>' + G.coins + '/' + G.totalCoins + '</b>코인</div><div><b>' + G.crashes + '</b>부딪힘</div><div><b>' + G.overtakes + '</b>추월</div>';
   const nx = STAGES[G.stage + 1];
-  $('#resNext').innerHTML = success && nx ? '<h3 style="margin:0 0 4px">🧩 다음 단계 코딩 미션: ' + nx.need.t + '</h3><p style="margin:0">' + nx.need.tip + '</p>' : !success ? '<h3 style="margin:0 0 4px">💡 도움말</h3><p style="margin:0">' + st.need.tip + '<br>★ 조종기 코드를 고치면 더 쉬워질 수도 있어요! (예: 핸들 값을 기울기 x × 2 로 바꾸면 핸들이 더 잘 꺾여요)</p>' : '<h3 style="margin:0 0 4px">🏆 모든 단계를 깼어요!</h3><p style="margin:0">★3개에 도전하거나, 나만의 조종기를 더 멋지게 코딩해 보세요. (예: 부딪히면 마이크로비트로 소리 내기)</p>';
+  $('#resNext').innerHTML = success && nx ? '<h3 style="margin:0 0 4px">🧩 다음 단계 코딩 미션: ' + needT(nx) + '</h3><p style="margin:0">' + needTip(nx) + '</p>' : !success ? '<h3 style="margin:0 0 4px">💡 도움말</h3><p style="margin:0">' + needTip(st) + '<br>★ ' + (MODE === 'gen' ? '내 코드를 고치면 더 쉬워질 수도 있어요! (예: 커브에서 ↓ 키로 브레이크를 밟도록 코딩해 보세요)' : '조종기 코드를 고치면 더 쉬워질 수도 있어요! (예: 핸들 값을 기울기 x × 2 로 바꾸면 핸들이 더 잘 꺾여요)') + '</p>' : '<h3 style="margin:0 0 4px">🏆 모든 단계를 깼어요!</h3><p style="margin:0">★3개에 도전하거나, 나만의 코드를 더 멋지게 만들어 보세요. (예: 부딪히면 소리 내기, 코인을 먹으면 말 띄우기)</p>';
   $('#resNextBtn').hidden = !(success && nx); $('#resOv').classList.add('open');
 }
 
 /* ═════════════ 화면 전환 ═════════════ */
 function openMap() {
   G.state = 'map'; ['#introOv', '#resOv'].forEach(s => $(s).classList.remove('open')); $('#hud').hidden = true; $('#count').textContent = '';
-  $('#stages').innerHTML = STAGES.map((s, i) => { const lock = i + 1 > prog.unlocked, sr = prog.stars[i] || 0; return '<button class="scard" data-s="' + i + '" style="background:' + s.bg + '"' + (lock ? ' disabled' : '') + '><span class="n">' + (i + 1) + '단계</span><span class="stars">' + (sr ? '★'.repeat(sr) + '☆'.repeat(3 - sr) : '') + '</span><span class="e">' + s.emo + '</span><span class="t">' + s.name + '</span><span class="m">🧩 ' + s.need.t + '</span>' + (lock ? '<span class="lock">🔒</span>' : '') + '</button>'; }).join('');
+  $('#stages').innerHTML = STAGES.map((s, i) => { const lock = i + 1 > prog.unlocked, sr = prog.stars[i] || 0; return '<button class="scard" data-s="' + i + '" style="background:' + s.bg + '"' + (lock ? ' disabled' : '') + '><span class="n">' + (i + 1) + '단계</span><span class="stars">' + (sr ? '★'.repeat(sr) + '☆'.repeat(3 - sr) : '') + '</span><span class="e">' + s.emo + '</span><span class="t">' + s.name + '</span><span class="m">🧩 ' + needT(s) + '</span>' + (lock ? '<span class="lock">🔒</span>' : '') + '</button>'; }).join('');
   $('#stages').querySelectorAll('.scard').forEach(b => { b.onclick = () => openIntro(+b.dataset.s); b.onmouseenter = () => { if (G.stage !== +b.dataset.s) { resetRun(+b.dataset.s); G.state = 'map'; } }; });
   $('#colors').innerHTML = CAR_COLORS.map((c, i) => '<button style="background:' + c[0] + '" data-c="' + i + '" class="' + (i === prog.color ? 'on' : '') + '" title="차 색깔"></button>').join('');
   $('#colors').querySelectorAll('button').forEach(b => b.onclick = () => { prog.color = +b.dataset.c; saveProg(); $('#colors').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -777,12 +816,12 @@ function openIntro(i) {
   ac(); resetRun(i); G.state = 'intro'; $('#mapOv').classList.remove('open'); $('#resOv').classList.remove('open');
   const st = STAGES[i]; $('#inNum').textContent = (i + 1) + '단계 / 6'; $('#inTitle').textContent = st.emo + ' ' + st.name; $('#inStory').textContent = st.story;
   $('#inGoals').innerHTML = st.goals.map(g => '<li>' + g.t + '</li>').join('') + (st.time ? '<li>⏱ 처음 시간 ' + st.time + '초 (체크포인트마다 +' + st.checkAdd + '초)</li>' : '');
-  $('#inNeed').innerHTML = '<b>필요한 블록: ' + st.need.t + '</b><br>' + st.need.tip; refreshHave(); $('#introOv').classList.add('open');
+  $('#inNeed').innerHTML = '<b>필요한 블록: ' + needT(st) + '</b><br>' + needTip(st); refreshHave(); $('#introOv').classList.add('open');
 }
-function refreshHave() { if (G.state !== 'intro') return; const st = STAGES[G.stage], has = PARTS_OK(ws), ok = st.need.has.every(h => has.has(h)); $('#inHave').innerHTML = ok ? '<span class="ok">✅ 내 조종기에 필요한 블록이 있어요! 출발해도 좋아요.</span>' : '<span class="no">⚠️ 아직 내 조종기에 이 블록이 없어요. 🪄 넣어 주기를 누르거나 직접 코딩해 보세요.</span>'; $('#magicBtn').hidden = ok; }
+function refreshHave() { if (G.state !== 'intro') return; const st = STAGES[G.stage], has = PARTS_OK(ws), ok = st.need.has.every(h => has.has(h)); $('#inHave').innerHTML = ok ? '<span class="ok">✅ 내 ' + (MODE === 'gen' ? '코드' : '조종기') + '에 필요한 블록이 있어요! 출발해도 좋아요.</span>' : '<span class="no">⚠️ 아직 내 ' + (MODE === 'gen' ? '코드' : '조종기') + '에 이 블록이 없어요. 🪄 넣어 주기를 누르거나 직접 코딩해 보세요.</span>'; $('#magicBtn').hidden = ok; }
 function startRace() {
   $('#introOv').classList.remove('open'); resetRun(G.stage); G.state = 'count'; $('#hud').hidden = false; hudT = 0; hud(1);
-  let n = 3; const tick = () => { if (G.state !== 'count') return; if (n > 0) { $('#count').textContent = n; sfx.count(false); n--; setTimeout(tick, 800); } else { $('#count').textContent = 'GO!'; sfx.count(true); G.state = 'play'; setTimeout(() => { if ($('#count').textContent === 'GO!') $('#count').textContent = ''; }, 700); } };
+  let n = 3; const tick = () => { if (G.state !== 'count') return; if (n > 0) { $('#count').textContent = n; sfx.count(false); n--; setTimeout(tick, 800); } else { $('#count').textContent = 'GO!'; sfx.count(true); G.state = 'play'; if (MODE === 'gen' && GEN.H && GEN.H.start) genFire(GEN.H.start, 'start'); setTimeout(() => { if ($('#count').textContent === 'GO!') $('#count').textContent = ''; }, 700); } };
   tick();
 }
 $('#startBtn').onclick = startRace; $('#inBack').onclick = openMap; $('#mapBtn').onclick = () => { if (G.state === 'play' && !confirm('달리던 경주를 그만두고 단계 고르기로 갈까요?')) return; openMap(); };
@@ -792,6 +831,39 @@ $('#goCodeBtn').onclick = () => openDrawer();
 $('#magicBtn').onclick = () => { addSnip(STAGES[G.stage].need.snip); refreshHave(); toast('🪄 블록을 넣었어요! 🧩 조종기 코딩에서 확인해 보세요', 3200); };
 
 /* ═════════════ 조종기 코딩 (Blockly + 화면 속 마이크로비트) ═════════════ */
+const KEYS_OPT = [['← 왼쪽 화살표', 'ArrowLeft'], ['→ 오른쪽 화살표', 'ArrowRight'], ['↑ 위쪽 화살표', 'ArrowUp'], ['↓ 아래쪽 화살표', 'ArrowDown'], ['스페이스', 'space'], ['B', 'b'], ['L', 'l'], ['H', 'h'], ['J', 'j'], ['W', 'w'], ['A', 'a'], ['S', 's'], ['D', 'd'], ['Z', 'z'], ['X', 'x'], ['1', '1'], ['2', '2'], ['3', '3']];
+Blockly.common.defineBlocksWithJsonArray([
+  { type: 'gen_on_start', message0: '🏁 게임이 시작되면 %1 %2', args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], colour: '#ffab19', tooltip: 'GO! 하고 출발할 때 한 번 실행해요' },
+  { type: 'gen_forever', message0: '🔁 게임 중 계속 반복하기 %1 %2', args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], colour: '#ffab19', tooltip: '계속해서 되풀이해요' },
+  { type: 'gen_key_on', message0: '⌨️ %1 키를 누르면 %2 %3', args0: [{ type: 'field_dropdown', name: 'K', options: KEYS_OPT.concat([['아무', 'any']]) }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], colour: '#4c97ff', tooltip: '키를 누를 때마다 한 번 실행해요' },
+  { type: 'gen_key_pressed', message0: '⌨️ %1 키를 누르고 있나?', args0: [{ type: 'field_dropdown', name: 'K', options: KEYS_OPT }], output: 'Boolean', colour: '#4c97ff' },
+  { type: 'gen_info', message0: '🎮 %1', args0: [{ type: 'field_dropdown', name: 'I', options: [['속도 (km/h)', 'speed'], ['모은 코인 수', 'coins'], ['부딪힌 횟수', 'crashes'], ['달린 시간 (초)', 'time'], ['차 위치 (왼쪽 -100 ~ 오른쪽 100)', 'x'], ['지금 길이 굽은 정도', 'curve']] }], output: 'Number', colour: '#59c059', tooltip: '게임 속 값을 알려 줘요' },
+  { type: 'gen_say', message0: '💬 화면에 %1 보이기', args0: [{ type: 'input_value', name: 'T' }], previousStatement: null, nextStatement: null, colour: '#9966ff', inputsInline: true },
+  { type: 'gen_sound', message0: '🔊 %1 소리 내기', args0: [{ type: 'field_dropdown', name: 'S', options: [['띵동', 'ding'], ['빰빠밤', 'fanfare'], ['뿅', 'pop'], ['쿵', 'drum'], ['빵빵', 'horn']] }], previousStatement: null, nextStatement: null, colour: '#cf63cf' }
+]);
+{ const JG = javascript.javascriptGenerator, O = javascript.Order;
+  ['gen_on_start', 'gen_forever', 'gen_key_on'].forEach(t => JG.forBlock[t] = () => '');
+  JG.forBlock.gen_key_pressed = b => ['mb.key(' + JSON.stringify(b.getFieldValue('K')) + ')', O.FUNCTION_CALL];
+  JG.forBlock.gen_info = b => ['mb.info(' + JSON.stringify(b.getFieldValue('I')) + ')', O.FUNCTION_CALL];
+  JG.forBlock.gen_say = b => 'mb.say(' + (JG.valueToCode(b, 'T', O.NONE) || "''") + ');\n';
+  JG.forBlock.gen_sound = b => 'mb.sound(' + JSON.stringify(b.getFieldValue('S')) + ');\n'; }
+const STD_CATS = MB_TOOLBOX.contents.filter(c => ['반복', '논리', '변수', '수학', '글자'].includes(c.name));
+const nshadow = v => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
+const GEN_TOOLBOX = { kind: 'categoryToolbox', contents: [
+  { kind: 'category', name: '🏎️ 자동차', colour: '#ff6d00', contents: [
+    { kind: 'block', type: 'mb_car_steer', inputs: { V: nshadow(-1024) } }, { kind: 'block', type: 'mb_car_steer', inputs: { V: nshadow(1024) } }, { kind: 'block', type: 'mb_car_steer', inputs: { V: nshadow(0) } },
+    { kind: 'block', type: 'mb_car_gas', inputs: { V: nshadow(100) } }, { kind: 'block', type: 'mb_car_brake' },
+    { kind: 'block', type: 'mb_car_action', fields: { A: 'boost' } }, { kind: 'block', type: 'mb_car_action', fields: { A: 'light' } }, { kind: 'block', type: 'mb_car_action', fields: { A: 'jump' } }, { kind: 'block', type: 'mb_car_action', fields: { A: 'horn' } }] },
+  { kind: 'category', name: '⌨️ 이벤트·키보드', colour: '#4c97ff', contents: [
+    { kind: 'block', type: 'gen_on_start' }, { kind: 'block', type: 'gen_forever' },
+    { kind: 'block', type: 'gen_key_on', fields: { K: 'b' } }, { kind: 'block', type: 'gen_key_on', fields: { K: 'space' } },
+    { kind: 'block', type: 'gen_key_pressed', fields: { K: 'ArrowLeft' } }, { kind: 'block', type: 'gen_key_pressed', fields: { K: 'ArrowRight' } }, { kind: 'block', type: 'gen_key_pressed', fields: { K: 'ArrowDown' } },
+    { kind: 'block', type: 'mb_car_on', fields: { EV: 'coin' } }, { kind: 'block', type: 'mb_car_on', fields: { EV: 'crash' } }, { kind: 'block', type: 'mb_car_on', fields: { EV: 'finish' } }] },
+  { kind: 'category', name: '🎮 게임 정보', colour: '#59c059', contents: ['speed', 'coins', 'crashes', 'time', 'x', 'curve'].map(i => ({ kind: 'block', type: 'gen_info', fields: { I: i } })) },
+  { kind: 'category', name: '💬 효과', colour: '#9966ff', contents: [
+    { kind: 'block', type: 'gen_say', inputs: { T: { shadow: { type: 'text', fields: { TEXT: '야호!' } } } } }, { kind: 'block', type: 'gen_sound' },
+    { kind: 'block', type: 'mb_pause', inputs: { MS: nshadow(500) } }] }
+].concat(STD_CATS) };
 const ws = Blockly.inject('blockly', { toolbox: MB_TOOLBOX_CAR, renderer: 'zelos', media: 'vendor/blockly/media/', trashcan: true, zoom: { controls: true, wheel: true, startScale: 0.8 }, grid: { spacing: 24, length: 2, colour: '#eceff4', snap: true }, move: { scrollbars: true, drag: true, wheel: false } });
 const XML = s => Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom('<xml xmlns="https://developers.google.com/blockly/xml">' + s + '</xml>'), ws);
 const num = (n, v) => '<value name="' + n + '"><shadow type="math_number"><field name="NUM">' + v + '</field></shadow></value>';
@@ -813,47 +885,145 @@ const EXAMPLES = {
   full: '<block type="mb_on_start" x="30" y="30"><statement name="DO"><block type="mb_show_icon"><field name="ICON">FABULOUS</field></block></statement></block><block type="mb_forever" x="30" y="140"><statement name="DO">' + steerB + '<next>' + ifBrake + '</next></block></statement></block>' + SNIP.boost.replace('x="420" y="200"', 'x="470" y="30"') + SNIP.light.replace('x="420" y="320"', 'x="470" y="150"') + SNIP.jump.replace('x="420" y="440"', 'x="470" y="270"') + '<block type="mb_on_gesture" x="470" y="390"><field name="G">up</field><statement name="DO">' + act('horn') + '</statement></block>' + SNIP.signal.replace('x="30" y="420"', 'x="30" y="400"').replace('x="30" y="540"', 'x="30" y="520"') + '<block type="mb_car_on" x="470" y="510"><field name="EV">finish</field><statement name="DO"><block type="mb_melody"><field name="M">WIN</field></block></statement></block>',
   tiltgas: '<block type="mb_forever" x="30" y="30"><statement name="DO">' + steerB + '<next><block type="mb_car_gas"><value name="V"><block type="math_arithmetic"><field name="OP">DIVIDE</field><value name="A"><block type="math_single"><field name="OP">NEG</field><value name="NUM"><block type="mb_accel"><field name="AX">y</field></block></value></block></value>' + num('B', 5) + '</block></value></block></next></block></statement></block><block type="mb_on_button" x="30" y="260"><field name="BTN">B</field><statement name="DO">' + act('boost') + '</statement></block>'
 };
+const kp = k => '<block type="gen_key_pressed"><field name="K">' + k + '</field></block>';
+const steerN = v => '<block type="mb_car_steer">' + num('V', v);
+const steerIf = (L, Rk) => '<block type="controls_if"><mutation elseif="1" else="1"></mutation><value name="IF0">' + kp(L) + '</value><statement name="DO0">' + steerN(-1024) + '</block></statement><value name="IF1">' + kp(Rk) + '</value><statement name="DO1">' + steerN(1024) + '</block></statement><statement name="ELSE">' + steerN(0) + '</block></statement>';
+const ifBrakeG = '<block type="controls_if"><mutation else="1"></mutation><value name="IF0">' + kp('ArrowDown') + '</value><statement name="DO0"><block type="mb_car_brake"></block></statement><statement name="ELSE">' + gasB(100) + '</block></statement></block>';
+const keyOn = (k, inner, x, y) => '<block type="gen_key_on" x="' + x + '" y="' + y + '"><field name="K">' + k + '</field><statement name="DO">' + inner + '</statement></block>';
+const sayB = t => '<block type="gen_say"><value name="T"><shadow type="text"><field name="TEXT">' + t + '</field></shadow></value>';
+const sndB = k => '<block type="gen_sound"><field name="S">' + k + '</field>';
+const startG = '<block type="gen_on_start" x="30" y="30"><statement name="DO">' + sayB('출발!') + '</block></statement></block>';
+const SNIP_G = {
+  basic: startG + '<block type="gen_forever" x="30" y="130"><statement name="DO">' + steerIf('ArrowLeft', 'ArrowRight') + '<next>' + gasB(100) + '</block></next></block></statement></block>',
+  brake: '<block type="gen_forever" x="470" y="30"><statement name="DO">' + ifBrakeG + '</statement></block>',
+  boost: keyOn('b', act('boost'), 470, 210),
+  light: keyOn('l', act('light'), 470, 320),
+  jump: keyOn('space', act('jump'), 470, 430),
+  signal: '<block type="mb_car_on" x="30" y="640"><field name="EV">coin</field><statement name="DO">' + sndB('ding') + '<next>' + sayB('냠냠!') + '</block></next></block></statement></block><block type="mb_car_on" x="30" y="790"><field name="EV">crash</field><statement name="DO">' + sndB('drum') + '<next>' + sayB('아야!') + '</block></next></block></statement></block>'
+};
+const EXAMPLES_G = {
+  basic: SNIP_G.basic,
+  brake: startG + '<block type="gen_forever" x="30" y="130"><statement name="DO">' + steerIf('ArrowLeft', 'ArrowRight') + '<next>' + ifBrakeG + '</next></block></statement></block>',
+  full: startG + '<block type="gen_forever" x="30" y="130"><statement name="DO">' + steerIf('ArrowLeft', 'ArrowRight') + '<next>' + ifBrakeG + '</next></block></statement></block>' + keyOn('b', act('boost'), 520, 30) + keyOn('l', act('light'), 520, 140) + keyOn('space', act('jump'), 520, 250) + keyOn('h', act('horn'), 520, 360) + SNIP_G.signal + '<block type="mb_car_on" x="520" y="480"><field name="EV">finish</field><statement name="DO">' + sndB('fanfare') + '<next>' + sayB('골인! 최고!') + '</block></next></block></statement></block>',
+  wasd: startG + '<block type="gen_forever" x="30" y="130"><statement name="DO">' + steerIf('a', 'd') + '<next><block type="controls_if"><mutation elseif="1" else="1"></mutation><value name="IF0">' + kp('w') + '</value><statement name="DO0">' + gasB(100) + '</block></statement><value name="IF1">' + kp('s') + '</value><statement name="DO1"><block type="mb_car_brake"></block></statement><statement name="ELSE">' + gasB(40) + '</block></statement></block></next></block></statement></block>' + keyOn('space', act('jump'), 520, 30) + keyOn('b', act('boost'), 520, 140),
+  smooth: '<variables><variable id="hd">핸들</variable></variables><block type="gen_on_start" x="30" y="30"><statement name="DO"><block type="variables_set"><field name="VAR" id="hd">핸들</field><value name="VALUE"><block type="math_number"><field name="NUM">0</field></block></value></block></statement></block>' +
+    '<block type="gen_forever" x="30" y="150"><statement name="DO"><block type="controls_if"><mutation elseif="1" else="1"></mutation><value name="IF0">' + kp('ArrowLeft') + '</value><statement name="DO0"><block type="math_change"><field name="VAR" id="hd">핸들</field>' + num('DELTA', -60) + '</block></statement><value name="IF1">' + kp('ArrowRight') + '</value><statement name="DO1"><block type="math_change"><field name="VAR" id="hd">핸들</field>' + num('DELTA', 60) + '</block></statement>' +
+    '<statement name="ELSE"><block type="variables_set"><field name="VAR" id="hd">핸들</field><value name="VALUE"><block type="math_arithmetic"><field name="OP">MULTIPLY</field><value name="A"><block type="variables_get"><field name="VAR" id="hd">핸들</field></block></value>' + num('B', 0.8) + '</block></value></block></statement>' +
+    '<next><block type="mb_car_steer"><value name="V"><block type="math_constrain"><value name="VALUE"><block type="variables_get"><field name="VAR" id="hd">핸들</field></block></value>' + num('LOW', -1024) + num('HIGH', 1024) + '</block></value><next>' + gasB(100) + '</block></next></block></next></block></statement></block>'
+};
 function addSnip(k) {
-  if (k === 'basic') { const has = PARTS_OK(ws); if (has.has('mb_car_steer') && has.has('mb_car_gas')) return; ws.clear(); XML(SNIP.basic); return; }
+  const SN = MODE === 'gen' ? SNIP_G : SNIP;
+  if (k === 'basic') { const has = PARTS_OK(ws); if (has.has('mb_car_steer') && has.has('mb_car_gas')) return; ws.clear(); XML(SN.basic); return; }
   if (k === 'brake') {
     // 무한 반복 속 가속 페달을 브레이크 조건으로 바꾸기
-    const gas = ws.getAllBlocks(false).find(b => b.type === 'mb_car_gas' && b.getRootBlock().type === 'mb_forever');
-    if (gas) { const xml = Blockly.utils.xml.textToDom(ifBrake), nb = Blockly.Xml.domToBlock(xml, ws), prev = gas.previousConnection.targetConnection, next = gas.nextConnection.targetConnection; gas.dispose(false); if (prev) prev.connect(nb.previousConnection); if (next) nb.nextConnection.connect(next); return; }
+    const gas = ws.getAllBlocks(false).find(b => b.type === 'mb_car_gas' && /forever$/.test(b.getRootBlock().type));
+    if (gas) { const xml = Blockly.utils.xml.textToDom(MODE === 'gen' ? ifBrakeG : ifBrake), nb = Blockly.Xml.domToBlock(xml, ws), prev = gas.previousConnection.targetConnection, next = gas.nextConnection.targetConnection; gas.dispose(false); if (prev) prev.connect(nb.previousConnection); if (next) nb.nextConnection.connect(next); return; }
   }
-  XML(SNIP[k]);
+  XML(SN[k]);
 }
 const sim = MBSim($('#sim'), { game: (k, v) => control('sim', k, v), print: t => devLog('🎮 ' + t), error: m => toast('⚠️ 조종기 코드 문제: ' + m, 4000), warn: () => {} });
 let pyTxt = '';
-function rebuild() { try { pyTxt = MB_toPython(ws); const js = MB_toJS(ws); $('#pyCode').textContent = pyTxt; IN.sim.S = 0; IN.sim.G = 0; sim.run(js); } catch (e) { toast('⚠️ 코드를 만들지 못했어요: ' + e.message); } refreshHave(); }
-let rbT; ws.addChangeListener(e => { if (e.isUiEvent) return; clearTimeout(rbT); rbT = setTimeout(() => { rebuild(); try { localStorage.setItem(WSKEY, JSON.stringify(Blockly.serialization.workspaces.save(ws))); } catch (x) {} }, 400); });
-let saved = null; try { saved = JSON.parse(localStorage.getItem(WSKEY) || 'null'); } catch (e) {}
-if (saved) { try { Blockly.serialization.workspaces.load(saved, ws); } catch (e) { XML(SNIP.basic); } } else XML(SNIP.basic);
-rebuild();
+function rebuild() { if (MODE === 'gen') { sim.reset(); IN.code.S = 0; IN.code.G = 0; try { genRun(GEN_toJS(ws)); } catch (e) { toast('⚠️ 코드를 만들지 못했어요: ' + e.message); } refreshHave(); return; } GEN.gen++; try { pyTxt = MB_toPython(ws); const js = MB_toJS(ws); $('#pyCode').textContent = pyTxt; IN.sim.S = 0; IN.sim.G = 0; sim.run(js); } catch (e) { toast('⚠️ 코드를 만들지 못했어요: ' + e.message); } refreshHave(); }
+let rbT; ws.addChangeListener(e => { if (e.isUiEvent) return; clearTimeout(rbT); rbT = setTimeout(() => { rebuild(); try { localStorage.setItem(WSKEYS[MODE], JSON.stringify(Blockly.serialization.workspaces.save(ws))); } catch (x) {} }, 400); });
+function loadWs() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(WSKEYS[MODE]) || 'null'); } catch (e) {}
+  const SN = MODE === 'gen' ? SNIP_G : SNIP;
+  if (saved) { try { Blockly.serialization.workspaces.load(saved, ws); } catch (e) { ws.clear(); XML(SN.basic); } } else XML(SN.basic);
+}
+function fillExamples() {
+  $('#exSel').innerHTML = MODE === 'gen'
+    ? '<option value="">📋 예제 코드</option><option value="basic">🙂 기본 (← → 핸들 + 가속)</option><option value="brake">🛑 ↓ 브레이크 추가</option><option value="full">😎 완성 코드 (모든 기능)</option><option value="wasd">🎮 W A S D 로 조종하기</option><option value="smooth">🧈 살살 꺾이는 핸들 (변수)</option>'
+    : '<option value="">📋 예제 조종기</option><option value="basic">🙂 기본 조종기 (핸들+가속)</option><option value="brake">🛑 브레이크 조종기</option><option value="full">😎 완성 조종기 (모든 기능)</option><option value="tiltgas">🏁 앞으로 기울여 가속하기</option>';
+}
+function setMode(m, init) {
+  if (!init) { if (m === MODE) return; try { localStorage.setItem(WSKEYS[MODE], JSON.stringify(Blockly.serialization.workspaces.save(ws))); } catch (e) {} }
+  MODE = m; prog.mode = m; saveProg();
+  document.body.classList.toggle('gen', m === 'gen'); $('#modeSel').value = m;
+  document.querySelectorAll('.modesw button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  ws.updateToolbox(m === 'gen' ? GEN_TOOLBOX : MB_TOOLBOX_CAR); ws.clear(); loadWs(); fillExamples();
+  $('#codeBtn').textContent = m === 'gen' ? '🧩 자동차 코딩' : '🧩 조종기 코딩';
+  $('#drawerTitle').textContent = m === 'gen' ? '🧩 내 자동차 코딩 (일반 코딩)' : '🧩 내 조종기 코딩 (마이크로비트)';
+  $('#ccTitle').textContent = m === 'gen' ? '⌨️ 키보드 · 내 코드' : '🎮 내 조종기';
+  rebuild();
+  if (!init && G.state === 'map') openMap(); else if (!init && G.state === 'intro') openIntro(G.stage);
+  if (!init) toast(m === 'gen' ? '⌨️ 일반 코딩: 키보드로 움직이는 자동차를 코딩해요' : '🟦 마이크로비트 코딩: 마이크로비트 조종기를 코딩해요', 3000);
+}
+$('#modeSel').onchange = e => setMode(e.target.value);
+document.querySelectorAll('.modesw button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
 let prevState = null;
 function openDrawer() { $('#drawer').classList.add('open'); if (G.state === 'play') { prevState = 'play'; G.state = 'paused'; flash('⏸ 잠시 멈춤', '코딩을 마치면 ▶ 닫고 달리기', 1500); } setTimeout(() => Blockly.svgResize(ws), 280); }
 function closeDrawer() { $('#drawer').classList.remove('open'); if (G.state === 'paused' && prevState === 'play') { G.state = 'play'; prevState = null; } refreshHave(); }
 $('#codeBtn').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
 $('#closeDrawer').onclick = closeDrawer;
-$('#exSel').onchange = e => { const k = e.target.value; e.target.value = ''; if (!k) return; if (ws.getAllBlocks(false).length && !confirm('예제 조종기로 바꿀까요? 지금 블록은 지워져요.')) return; ws.clear(); XML(EXAMPLES[k]); ws.scrollCenter(); };
+$('#exSel').onchange = e => { const k = e.target.value; e.target.value = ''; if (!k) return; if (ws.getAllBlocks(false).length && !confirm('예제로 바꿀까요? 지금 블록은 지워져요.')) return; ws.clear(); XML((MODE === 'gen' ? EXAMPLES_G : EXAMPLES)[k]); ws.scrollCenter(); };
 $('#pyBtn').onclick = () => { $('#pyPane').classList.toggle('open'); setTimeout(() => Blockly.svgResize(ws), 50); };
-$('#saveBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Blockly.serialization.workspaces.save(ws))], { type: 'application/json' })); a.download = '내조종기.kkmb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('조종기를 파일로 저장했어요'); };
+$('#saveBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Blockly.serialization.workspaces.save(ws))], { type: 'application/json' })); a.download = MODE === 'gen' ? '내자동차코드.kkmb' : '내조종기.kkmb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('조종기를 파일로 저장했어요'); };
 $('#openBtn').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { try { ws.clear(); Blockly.serialization.workspaces.load(JSON.parse(r.result), ws); toast('조종기를 열었어요'); } catch (x) { toast('조종기 파일이 아니에요'); } }; r.readAsText(f); };
 $('#miniBtn').onclick = () => { const c = $('#ctrlCard'); c.classList.toggle('mini'); $('#miniBtn').textContent = c.classList.contains('mini') ? '펼치기' : '접기'; };
 function devLog(t) { const d = $('#devLog'), l = document.createElement('div'); l.textContent = t; d.appendChild(l); while (d.childNodes.length > 120) d.firstChild.remove(); d.scrollTop = d.scrollHeight; }
 
+/* ═════════════ 일반 코딩 (키보드 블록코딩) ═════════════ */
+const GEN = { gen: 0, H: null, keys: {}, busy: {} }, STOPG = { stopg: 1 };
+const keyOf = e => e.code === 'Space' ? 'space' : /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : /^Digit\d$/.test(e.code) ? e.code.slice(5) : /^Arrow/.test(e.code) ? e.code : e.key === 'Enter' ? 'Enter' : String(e.key || '').toLowerCase();
+const GSND = { ding: () => sfx.coin(), fanfare: () => sfx.win(), pop: () => beep(660, 0.14, 'sine', 0.18, 1500), drum: () => { noise(0.18, 0.5); beep(90, 0.2, 'sine', 0.3, 50); }, horn: () => sfx.horn() };
+function genApi(g) {
+  const alive = () => { if (g !== GEN.gen) throw STOPG; };
+  return {
+    async tick() { alive(); await new Promise(r => setTimeout(r, 0)); alive(); },
+    async pause(ms) { alive(); await new Promise(r => setTimeout(r, Math.max(0, +ms || 0))); alive(); },
+    game(k, v) { alive(); control('code', k, v); },
+    key(k) { return !!GEN.keys[k]; },
+    info(k) { return k === 'speed' ? Math.round(G.speed / MAXSPD * 200) : k === 'coins' ? G.coins : k === 'crashes' ? G.crashes : k === 'time' ? Math.round((G.time || 0) * 10) / 10 : k === 'x' ? Math.round(G.x * 100) : k === 'curve' ? Math.round(findSeg(G.pos + PLAYERZ).curve * 10) / 10 : 0; },
+    say(t) { alive(); if (G.state === 'play' || G.state === 'finish') flash('💬 ' + t, '', 1300); else toast('💬 ' + t, 1500); },
+    sound(k) { alive(); (GSND[k] || GSND.ding)(); }
+  };
+}
+function genErr(e) { if (e === STOPG) return; console.error(e); toast('⚠️ 내 코드 문제: ' + (e && e.message || e), 4000); }
+function genFire(fn, key) { if (!fn || GEN.busy[key]) return; const g = GEN.gen; GEN.busy[key] = 1; fn().catch(genErr).finally(() => { if (g === GEN.gen) GEN.busy[key] = 0; }); }
+function genRun(code) {
+  const g = ++GEN.gen; GEN.busy = {}; let H;
+  try { H = new Function('mb', '"use strict";\n' + code)(genApi(g)); } catch (e) { genErr(e); return; }
+  GEN.H = H;
+  (async () => { try { while (g === GEN.gen) { if (H.forever) await H.forever(); await new Promise(r => setTimeout(r, 16)); } } catch (e) { genErr(e); } })();
+}
+function genKey(k, down, repeat) {
+  if (!k) return; GEN.keys[k] = down;
+  document.querySelectorAll('.pad [data-k="' + k + '"]').forEach(b => b.classList.toggle('on', down));
+  if (down && !repeat && GEN.H) { if (GEN.H.keys[k]) genFire(GEN.H.keys[k], 'k_' + k); if (GEN.H.keys.any) genFire(GEN.H.keys.any, 'k_any'); }
+}
+document.querySelectorAll('.pad [data-k]').forEach(b => { const k = b.dataset.k, on = v => e => { e.preventDefault(); if (v && GEN.keys[k]) return; if (!v && !GEN.keys[k]) return; genKey(k, v, false); ac(); }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, on(false))); });
+function GEN_toJS(ws) {
+  const JS = javascript.javascriptGenerator; JS.init(ws);
+  const L = { start: [], forever: [], keys: {}, game: {} };
+  ws.getTopBlocks(true).forEach(b => { if (!b.isEnabled()) return;
+    if (b.type === 'gen_on_start') L.start.push(b); else if (b.type === 'gen_forever') L.forever.push(b);
+    else if (b.type === 'gen_key_on') (L.keys[b.getFieldValue('K')] = L.keys[b.getFieldValue('K')] || []).push(b);
+    else if (b.type === 'mb_car_on') (L.game[b.getFieldValue('EV')] = L.game[b.getFieldValue('EV')] || []).push(b); });
+  const body = l => l.map(b => JS.statementToCode(b, 'DO')).join('');
+  let f = 'const H = { start: null, forever: null, keys: {}, game: {} };\n';
+  if (L.start.length) f += 'H.start = async () => {\n' + body(L.start) + '};\n';
+  if (L.forever.length) f += 'H.forever = async () => {\n' + body(L.forever) + '};\n';
+  Object.keys(L.keys).forEach(k => { f += 'H.keys[' + JSON.stringify(k) + '] = async () => {\n' + body(L.keys[k]) + '};\n'; });
+  Object.keys(L.game).forEach(k => { f += 'H.game[' + JSON.stringify(k) + '] = async () => {\n' + body(L.game[k]) + '};\n'; });
+  return JS.finish('') + '\n' + f + 'return H;';
+}
+
 /* 키보드 · 터치 → 화면 속 마이크로비트 */
 const KEY = { l: 0, r: 0, u: 0, d: 0, tl: 0, tr: 0 }; let tx = 0, ty = 0;
 const typing = () => { const a = document.activeElement; return $('#drawer').classList.contains('open') || (a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA')); };
 addEventListener('keydown', e => {
-  if (typing()) return; const k = e.key;
+  if (typing()) return;
+  if (MODE === 'gen') { const k = keyOf(e); if (k === 'Enter') { if (G.state === 'intro') startRace(); return; } genKey(k, true, e.repeat); if (/^Arrow|^space$/.test(k)) e.preventDefault(); ac(); return; }
+  const k = e.key;
   if (k === 'ArrowLeft') KEY.l = 1; else if (k === 'ArrowRight') KEY.r = 1; else if (k === 'ArrowUp') KEY.u = 1; else if (k === 'ArrowDown') KEY.d = 1;
   else if ((k === 'z' || k === 'Z' || k === 'ㅋ') && !e.repeat) sim.press('A', true); else if ((k === 'x' || k === 'X' || k === 'ㅌ') && !e.repeat) sim.press('B', true);
   else if (k === ' ' && !e.repeat) { sim.gesture('shake'); } else if (k === 'Enter' && G.state === 'intro') startRace(); else return;
   e.preventDefault(); ac();
 });
-addEventListener('keyup', e => { const k = e.key; if (k === 'ArrowLeft') KEY.l = 0; else if (k === 'ArrowRight') KEY.r = 0; else if (k === 'ArrowUp') KEY.u = 0; else if (k === 'ArrowDown') KEY.d = 0; else if (k === 'z' || k === 'Z' || k === 'ㅋ') sim.press('A', false); else if (k === 'x' || k === 'X' || k === 'ㅌ') sim.press('B', false); });
-addEventListener('blur', () => { Object.keys(KEY).forEach(k => KEY[k] = 0); sim.press('A', false); sim.press('B', false); });
+addEventListener('keyup', e => { if (MODE === 'gen') { genKey(keyOf(e), false); return; } const k = e.key; if (k === 'ArrowLeft') KEY.l = 0; else if (k === 'ArrowRight') KEY.r = 0; else if (k === 'ArrowUp') KEY.u = 0; else if (k === 'ArrowDown') KEY.d = 0; else if (k === 'z' || k === 'Z' || k === 'ㅋ') sim.press('A', false); else if (k === 'x' || k === 'X' || k === 'ㅌ') sim.press('B', false); });
+addEventListener('blur', () => { GEN.keys = {}; document.querySelectorAll('.pad button.on').forEach(b => b.classList.remove('on')); Object.keys(KEY).forEach(k => KEY[k] = 0); sim.press('A', false); sim.press('B', false); });
 document.querySelectorAll('[data-tilt]').forEach(b => { const d = +b.dataset.tilt, on = v => e => { e.preventDefault(); KEY[d < 0 ? 'tl' : 'tr'] = v; ac(); }; b.addEventListener('pointerdown', on(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, on(0))); });
 function tiltStep(dt) {
   const gx = ((KEY.r || KEY.tr) - (KEY.l || KEY.tl)) * 760, gy = (KEY.d - KEY.u) * 700, rate = 3200 * dt;
@@ -906,9 +1076,10 @@ function frame(now) {
   tiltStep(dt);
   if (G.state !== 'paused') update(dt);
   render(G.state === 'paused' ? 0 : dt); hud(dt); engine(G.speed / MAXSPD, G.boostT > 0);
-  const ci = curIn(); $('#liveS').textContent = '핸들 ' + Math.round(ci.S); $('#liveG').textContent = ci.G < 0 ? '브레이크!' : '가속 ' + Math.round(ci.G); $('#srcTxt').textContent = ci.src === 'real' ? '🟦 진짜 마이크로비트가 조종 중' : '화면 속 마이크로비트가 조종 중';
+  const ci = curIn(); $('#liveS').textContent = '핸들 ' + Math.round(ci.S); $('#liveG').textContent = ci.G < 0 ? '브레이크!' : '가속 ' + Math.round(ci.G); $('#srcTxt').textContent = ci.src === 'code' ? '⌨️ 내 코드가 운전 중' : ci.src === 'real' ? '🟦 진짜 마이크로비트가 조종 중' : '화면 속 마이크로비트가 조종 중';
   requestAnimationFrame(frame);
 }
+{ const q = new URLSearchParams(location.search).get('mode'); setMode(q === 'gen' || q === 'mb' ? q : (prog.mode || 'mb'), true); }
 resetRun(Math.min(prog.unlocked - 1, 5)); G.state = 'map'; openMap();
 requestAnimationFrame(frame);
 window.__G = G; window.__action = action;
