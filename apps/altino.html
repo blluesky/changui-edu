@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알티노 코딩 스튜디오</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/altino.html">
+<meta property="og:title" content="알티노 코딩 스튜디오">
+<meta property="og:description" content="알티노 라이트 자율주행 코딩 로봇을 태블릿·노트북에서 블루투스로 조종하고 블록코딩으로 프로그램을 만들어요. 로봇이 없어도 가상 로봇으로 연습!">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="알티노 라이트 자율주행 코딩 로봇을 태블릿·노트북에서 블루투스로 조종하고 블록코딩으로 프로그램을 만들어요. 로봇이 없어도 가상 로봇으로 연습!">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 책상 위 장난감 로봇처럼 밝고 단단하게, 아이 손가락에 맞는 큼직함
+   IDEA: 로봇 조종기와 블록 상자 — 몸체 빨강, 버튼은 눌리는 플라스틱
+   PICTURE: 가상 로봇 경기장(위에서 본 트랙)이 언제나 같이 움직인다
+   COLOUR and TYPE: 흰 바탕, 토마토 빨강 몸체, 청록 보조, 노랑 포인트 / Jua 제목 + Noto Sans KR
+   LAYOUT: 메뉴 카드 → 조종(패드|경기장) → 코딩(블록|경기장), 태블릿은 크게, 노트북은 촘촘히 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161b);--ink:light-dark(#15171c,#f1f2f4);--sub:light-dark(#5d6470,#a4abb6);--line:light-dark(#e6e8ec,#2a2e36);--card:light-dark(#ffffff,#1c1f26);--red:#ff4d2e;--teal:#0fa3a3;--yel:#ffc933;--soft:light-dark(#fff3ef,#2a1c19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:light-dark(#f0f1f4,#262a33);font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="m-tab">
+
+<style>
+.top{position:sticky;top:0;align-items:center;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px max(3vw,12px);background:var(--red);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;background:none;padding:0;color:#fff}
+.brand h1{font-size:26px}
+.brand svg{width:38px;height:38px}
+.top .sp{flex:1}
+.pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.dotc{width:10px;height:10px;border-radius:50%;background:#ffd9d0}
+.pill.on .dotc{background:#7dff9a;box-shadow:0 0 0 3px rgba(125,255,154,.35)}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:14px;padding:3px}
+.seg button{background:none;color:#fff;min-height:38px;padding:0 12px;border-radius:11px;font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--red)}
+.top .btn-w{background:#fff;color:var(--red)}
+.top .btn-g{background:rgba(255,255,255,.18);color:#fff}
+.note{margin:0;padding:10px max(3vw,12px);background:var(--soft);font-size:14px;color:var(--ink)}
+</style>
+<header class="top">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
+  <button class="brand" id="goHome" aria-label="처음 메뉴로">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="28" height="22" rx="7" fill="#fff"/><rect x="11" y="13" width="18" height="10" rx="3" fill="#ff4d2e"/><circle cx="16" cy="18" r="2" fill="#ffc933"/><circle cx="24" cy="18" r="2" fill="#ffc933"/><rect x="3" y="26" width="9" height="8" rx="3" fill="#15171c"/><rect x="28" y="26" width="9" height="8" rx="3" fill="#15171c"/></svg>
+    <h1>알티노 코딩 스튜디오</h1>
+  </button>
+  <span class="sp"></span>
+  <span class="pill" id="pill"><span class="dotc"></span><span id="pillTxt">연결 안 됨 · 가상 로봇</span></span>
+  <div class="seg" role="group" aria-label="화면 모드">
+    <button id="mTab" aria-pressed="true">태블릿</button><button id="mLap" aria-pressed="false">노트북</button>
+  </div>
+  <button class="btn-w" id="btnConn">로봇 연결</button>
+  <button class="btn-g" id="btnSet" aria-label="설정">설정</button>
+</header>
+<p class="note hide" id="bleNote"></p>
+
+<style>
+.home{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+.home h2{font-size:clamp(32px,5vw,48px)}
+.home .lead{color:var(--sub);margin:10px 0 28px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.card{text-align:left;display:grid;gap:14px;padding:22px;border-radius:24px;background:var(--card);border:2px solid var(--line);min-height:0;box-shadow:0 6px 0 var(--line)}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.card .pic{height:150px;border-radius:16px;display:grid;place-items:center}
+.card h3{font-size:30px}
+.card p{margin:0;color:var(--sub);font-weight:400}
+.card.c1 .pic{background:var(--red)}.card.c2 .pic{background:var(--teal)}.card.c3 .pic{background:var(--yel)}
+.howto{margin-top:28px;display:grid;gap:6px;font-size:15px;color:var(--sub)}
+.howto b{color:var(--ink)}
+</style>
+<main id="vHome" class="home">
+  <h2>무엇을 해 볼까요?</h2>
+  <p class="lead">로봇을 연결하지 않아도 화면 속 가상 로봇으로 먼저 연습할 수 있어요. 연결은 위쪽 <b>로봇 연결</b> 단추로 해요.</p>
+  <div class="cards">
+    <button class="card c1" data-go="control">
+      <div class="pic"><svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true"><circle cx="80" cy="60" r="50" fill="#fff" opacity=".2"/><g fill="#fff"><rect x="66" y="14" width="28" height="28" rx="8"/><rect x="66" y="78" width="28" height="28" rx="8"/><rect x="24" y="46" width="28" height="28" rx="8"/><rect x="108" y="46" width="28" height="28" rx="8"/></g><g fill="#ff4d2e"><path d="M80 20l8 12H72z"/><path d="M80 100l8-12H72z"/><path d="M30 60l12-8v16z"/><path d="M130 60l-12-8v16z"/></g></svg></div>
+      <h3>일반 조종</h3><p>방향 버튼으로 운전하고, 속도·불빛·소리·도트 그림을 바꿔요.</p>
+    </button>
+    <button class="card c2" data-go="coding">
+      <div class="pic"><svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true"><g><rect x="30" y="18" width="90" height="24" rx="6" fill="#ffc933"/><rect x="42" y="48" width="90" height="24" rx="6" fill="#fff"/><rect x="42" y="78" width="70" height="24" rx="6" fill="#ff4d2e"/><path d="M30 42v66h12" stroke="#ffc933" stroke-width="12" fill="none"/></g></svg></div>
+      <h3>코딩 프로그램</h3><p>블록을 끼워 맞춰 로봇이 스스로 움직이는 프로그램을 만들어요.</p>
+    </button>
+    <button class="card c3" data-go="check">
+      <div class="pic"><svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true"><g fill="#15171c"><rect x="24" y="70" width="14" height="30" rx="4"/><rect x="46" y="50" width="14" height="50" rx="4"/><rect x="68" y="30" width="14" height="70" rx="4"/><rect x="90" y="56" width="14" height="44" rx="4"/><rect x="112" y="40" width="14" height="60" rx="4"/></g></svg></div>
+      <h3>센서 · 점검</h3><p>센서 값을 보고, 로봇에 맞게 방향과 불빛 설정을 맞춰요.</p>
+    </button>
+  </div>
+  <div class="howto">
+    <div><b>안드로이드 · 노트북</b> — 크롬 브라우저에서 이 페이지를 열고 로봇 연결을 눌러요.</div>
+    <div><b>아이폰 · 아이패드</b> — 사파리는 블루투스를 지원하지 않아요. 무료 앱 Bluefy에서 이 페이지를 열어요.</div>
+  </div>
+</main>
+
+<style>
+.view{padding:16px max(3vw,12px) 28px;max-width:1400px;margin:auto}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.vhead h2{font-size:32px;margin-right:auto}
+.ctl{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px}
+.panel h3{font-size:20px;margin-bottom:10px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:380px;margin:4px auto 0;aspect-ratio:1}
+.pad button{border-radius:24px;background:var(--red);color:#fff;font-size:15px;display:grid;place-items:center;box-shadow:0 6px 0 #c2361d;min-height:0}
+.pad button.on,.pad button:active{transform:translateY(4px);box-shadow:0 2px 0 #c2361d;background:#ff6a4f}
+.pad button svg{width:46%;height:46%}
+.pad .stop{background:#15171c;box-shadow:0 6px 0 #000}
+.pad .blank{visibility:hidden}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sl{display:grid;grid-template-columns:5.5em 1fr 3.5em;gap:10px;align-items:center;margin:10px 0}
+.sl output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.tg[aria-pressed=true]{background:var(--yel);color:#15171c}
+.keys{font-size:13px;color:var(--sub);margin-top:10px}
+.keys kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font:600 12px "Noto Sans KR",sans-serif}
+.notes{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.notes button{padding:0;font-size:14px;background:light-dark(#fff,#2a2e36);border:2px solid var(--line)}
+.notes button:active{background:var(--yel)}
+.dg{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(100%,240px);aspect-ratio:1;background:#15171c;padding:8px;border-radius:14px}
+.dg i{border-radius:50%;background:#3a3030}
+.dg i.on{background:#ff5a3d;box-shadow:0 0 8px #ff5a3d}
+.dg.edit i{cursor:pointer}
+.icons{display:flex;flex-wrap:wrap;gap:8px}
+.icons button{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<section id="vControl" class="view hide">
+  <div class="vhead"><h2>일반 조종</h2><button id="cBack">처음 메뉴</button></div>
+  <div class="ctl">
+    <div class="panel">
+      <h3>운전</h3>
+      <div class="pad" id="pad">
+        <span class="blank"></span>
+        <button data-k="up" aria-label="앞으로"><svg viewBox="0 0 24 24"><path d="M12 3l9 12H3z" fill="#fff"/></svg></button>
+        <span class="blank"></span>
+        <button data-k="left" aria-label="왼쪽"><svg viewBox="0 0 24 24"><path d="M3 12l12-9v18z" fill="#fff"/></svg></button>
+        <button class="stop" id="padStop" aria-label="멈춤">멈춤</button>
+        <button data-k="right" aria-label="오른쪽"><svg viewBox="0 0 24 24"><path d="M21 12L9 3v18z" fill="#fff"/></svg></button>
+        <span class="blank"></span>
+        <button data-k="down" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M12 21l9-12H3z" fill="#fff"/></svg></button>
+        <span class="blank"></span>
+      </div>
+      <div class="sl"><label for="spd">속도</label><input type="range" id="spd" min="150" max="1000" step="10" value="500"><output id="spdO">500</output></div>
+      <div class="sl"><label for="str">꺾는 정도</label><input type="range" id="str" min="20" max="127" step="1" value="127"><output id="strO">127</output></div>
+      <div class="keys lapOnly">키보드: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 운전 · <kbd>Space</kbd> 멈춤 · <kbd>H</kbd> 경적 · <kbd>L</kbd> 전조등</div>
+      <h3 style="margin-top:18px">불빛 · 소리</h3>
+      <div class="row">
+        <button class="tg" data-light="head" aria-pressed="false">전조등</button>
+        <button class="tg" data-light="left" aria-pressed="false">왼쪽 깜빡이</button>
+        <button class="tg" data-light="right" aria-pressed="false">오른쪽 깜빡이</button>
+        <button class="tg" data-light="brake" aria-pressed="false">브레이크등</button>
+        <button id="horn">경적 (누르는 동안)</button>
+      </div>
+      <div class="notes" id="notes" style="margin-top:10px"></div>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="panel"><h3>가상 로봇</h3><div class="arena" id="arenaC"></div></div>
+      <div class="panel">
+        <h3>도트 그림 <small style="font:400 13px 'Noto Sans KR';color:var(--sub)">칸을 눌러 직접 그려요</small></h3>
+        <div class="row" style="align-items:flex-start;gap:16px">
+          <div class="dg edit" id="dotEdit"></div>
+          <div class="icons" id="iconBtns" style="flex:1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.arena{position:relative;height:300px;border-radius:16px;overflow:hidden;background:#20242c}
+.arena canvas{position:absolute;inset:0;width:100%;height:100%}
+.arena .rs{position:absolute;right:8px;bottom:8px;min-height:36px;font-size:13px;background:rgba(255,255,255,.9);color:#15171c}
+.sens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.sens div{background:light-dark(#f6f7f9,#262a33);border-radius:12px;padding:6px 10px}
+.sens small{display:block;color:var(--sub);font-size:12px}
+.sens b{font-variant-numeric:tabular-nums;font-size:17px}
+.code{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 360px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.run{background:#19b35a;color:#fff;min-width:110px;font-size:18px;box-shadow:0 5px 0 #0e8040}
+.run:active{transform:translateY(3px);box-shadow:0 2px 0 #0e8040}
+.halt{background:#15171c;color:#fff;min-width:96px;font-size:18px}
+select{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+#blk{height:calc(100vh - 230px);min-height:460px;border-radius:18px;overflow:hidden;border:2px solid var(--line)}
+.side{display:grid;gap:12px;align-content:start}
+.msg{font-size:14px;color:var(--sub);min-height:1.5em}
+pre#js{max-height:220px;overflow:auto;background:#15171c;color:#e6e6e6;border-radius:12px;padding:10px;font-size:12px;margin:8px 0 0}
+body.m-tab .lapOnly{display:none}
+body.m-tab .code{grid-template-columns:minmax(0,1fr) 300px}
+body.m-tab #blk{min-height:520px}
+body.m-tab .bar button,body.m-tab .bar select{min-height:54px}
+body.m-lap .pad{max-width:300px}
+body.m-lap button{min-height:40px}
+@media(max-width:900px){.ctl,.code,body.m-tab .code{grid-template-columns:minmax(0,1fr)}#blk{height:62vh}}
+@media(max-width:600px){.top h1{font-size:20px}.pill{order:9;width:100%;justify-content:center}.sens{grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:repeat(4,1fr)}}
+</style>
+<section id="vCoding" class="view hide">
+  <div class="vhead"><h2>코딩 프로그램</h2><button id="kBack">처음 메뉴</button></div>
+  <div class="bar">
+    <button class="run" id="run">▶ 실행</button>
+    <button class="halt" id="halt">■ 정지</button>
+    <select id="ex" aria-label="예제 불러오기">
+      <option value="">예제 불러오기…</option>
+      <option value="square">네모 그리며 돌기</option>
+      <option value="avoid">장애물 만나면 피하기</option>
+      <option value="song">불빛 반짝 · 학교종 노래</option>
+      <option value="patrol">앞뒤로 순찰하기</option>
+    </select>
+    <button id="clr">새로 만들기</button>
+    <button id="zIn" aria-label="블록 크게">크게 +</button><button id="zOut" aria-label="블록 작게">작게 −</button>
+    <button id="showJs" class="lapOnly">코드 보기</button>
+  </div>
+  <div class="code">
+    <div id="blk"><p style="padding:20px">블록 편집기를 불러오는 중이에요…</p></div>
+    <div class="side">
+      <div class="panel"><h3>가상 로봇</h3><div class="arena" id="arenaK"></div><div class="msg" id="runMsg">블록을 끼우고 ▶ 실행을 눌러요. 프로그램은 자동으로 저장돼요.</div></div>
+      <div class="panel"><h3>센서</h3><div class="sens" id="sensK"></div><div style="display:flex;gap:12px;margin-top:10px;align-items:center"><div class="dg" id="dotK" style="width:110px;padding:5px;gap:2px"></div><small style="color:var(--sub)">로봇 도트 화면</small></div></div>
+      <pre id="js" class="hide"></pre>
+    </div>
+  </div>
+</section>
+
+<style>
+.chk{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.big{font-size:44px;font-family:Jua,sans-serif;line-height:1}
+.irb{display:grid;grid-template-columns:3.5em 1fr 4em;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.irb span{height:16px;border-radius:8px;background:light-dark(#eef0f3,#262a33);overflow:hidden}
+.irb span i{display:block;height:100%;background:var(--teal);width:0}
+.irb b{text-align:right;font-variant-numeric:tabular-nums}
+.opt{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.opt label{flex:1}
+.opt input[type=checkbox]{width:26px;height:26px;accent-color:var(--red)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere;color:var(--sub)}
+</style>
+<section id="vCheck" class="view hide">
+  <div class="vhead"><h2>센서 · 점검</h2><button id="hBack">처음 메뉴</button></div>
+  <div class="chk">
+    <div class="panel">
+      <h3>센서 값</h3>
+      <div id="irBars"></div>
+      <div class="row" style="margin-top:12px;gap:24px">
+        <div><small style="color:var(--sub)">밝기(조도)</small><div class="big" id="cdsV">–</div></div>
+        <div><small style="color:var(--sub)">배터리</small><div class="big" id="batV">–</div></div>
+      </div>
+      <p class="mono" id="rxHex">받은 데이터 없음</p>
+    </div>
+    <div class="panel" id="setPanel">
+      <h3>로봇에 맞게 설정</h3>
+      <div class="opt"><label for="oModel">로봇 기종</label><select id="oModel"><option value="auto">자동(이름으로)</option><option value="lite">알티노 라이트</option><option value="neo">올뉴 알티노</option><option value="classic">구형 알티노</option></select></div>
+      <div class="opt"><label for="oSwap">왼쪽·오른쪽 바퀴 바꾸기</label><input type="checkbox" id="oSwap"></div>
+      <div class="opt"><label for="oRev">앞뒤 방향 반대로</label><input type="checkbox" id="oRev"></div>
+      <div class="opt"><label for="oSteer">핸들 방향 반대로</label><input type="checkbox" id="oSteer"></div>
+      <div class="opt"><label for="oRot">도트 그림 돌리기</label><select id="oRot"><option value="0">그대로</option><option value="1">90° 오른쪽</option><option value="2">180°</option><option value="3">90° 왼쪽</option></select></div>
+      <div class="opt"><label for="oTrim">직진 보정(핸들)</label><input type="range" id="oTrim" min="-30" max="30" value="0" style="width:150px"><output id="oTrimO">0</output></div>
+      <p style="font-size:14px;color:var(--sub)">로봇이 버튼과 반대로 움직이면 여기서 바로잡아요. 설정은 이 기기에 저장돼요.</p>
+    </div>
+  </div>
+</section>
+
+<script src="../portal-bar.js" defer></script>
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/javascript_compressed.js"></script>
+<script src="vendor/blockly/msg/ko.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), cl=(v,a,b)=>v<a?a:v>b?b:v, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem('altino.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('altino.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 설정 ---------- */
+const cfg=Object.assign({model:'auto',swap:false,rev:false,steer:false,rot:0,trim:0},store.get('cfg',{}));
+const saveCfg=()=>store.set('cfg',cfg);
+
+/* ---------- 로봇 상태 (보낼 값) ---------- */
+const S={left:0,right:0,steer:0,sound:0,lights:{head:0,brake:0,left:0,right:0},grid:Array.from({length:8},()=>Array(8).fill(0)),ch:0};
+const sens={ir1:0,ir2:0,ir3:0,ir4:0,ir5:0,ir6:0,cds:0,bat:0}, simSens={...sens};
+let live=false, lastRx=0;
+
+/* ---------- 통신 규격 (알티노 라이트 22바이트 / 올뉴 26 / 구형 28) ---------- */
+const m16=v=>{v=cl(Math.round(v),-1000,1000);const r=v<0?(~(-v))&0xFFFF:v;return[(r>>8)&255,r&255]};
+const st8=v=>{v=cl(Math.round(v),-127,127);return v<0?(~(-v))&255:v};
+function rotGrid(g,k){let o=g;for(let n=0;n<k;n++)o=o.map((_,r)=>o.map((__,c)=>o[7-c][r]));return o}
+function dotBytes(){const g=rotGrid(S.grid,cfg.rot),d=new Array(8).fill(0);let any=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(g[r][c]){d[7-c]|=1<<r;any=1}return any?d:null}
+function ledMask(m){const L=S.lights;if(m==='lite')return(L.head?1:0)|(L.brake?2:0)|(L.left?4:0)|(L.right?8:0);return(L.head?3:0)|(L.left?0xA0:0)|(L.right?0x50:0)|(L.brake&&m==='classic'?0xC000:0)}
+function outVals(){let l=S.left,r=S.right,s=S.steer;if(cfg.swap)[l,r]=[r,l];if(cfg.rev){l=-l;r=-r}if(cfg.steer)s=-s;s=cl(s+cfg.trim,-127,127);return{l,r,s}}
+function buildFrame(m){
+  const {l,r,s}=outVals(),d=dotBytes(),led=ledMask(m);
+  if(m==='classic'){
+    const b=new Uint8Array(28);b[0]=2;b[1]=0x1C;b[4]=0x0A;b[5]=s<0?((-s)|0x80):s;
+    const mo=(v,i)=>{v=cl(Math.round(v),-1000,1000);const a=Math.abs(v);b[i]=((a>>8)&0x7F)|(v<0?0x80:0);b[i+1]=a&255};
+    mo(r,7);mo(l,10);if(d)for(let i=0;i<8;i++)b[13+i]=d[i];
+    b[21]=0x0A|((led>>8)&0xF0);b[22]=S.sound;b[23]=led&255;b[24]=1;b[27]=3;
+    let sum=0;for(let i=1;i<=27;i++)if(i!==2)sum+=b[i];b[2]=sum&255;return b}
+  const lite=m==='lite',n=lite?22:26,b=new Uint8Array(n);
+  b[0]=2;b[1]=lite?0x10:0x14;b[3]=1;b[4]=1;b[5]=st8(s);[b[6],b[7]]=m16(r);[b[8],b[9]]=m16(l);
+  if(d){b[10]=255;for(let i=0;i<8;i++)b[11+i]=d[i]}else if(lite&&S.ch)b[10]=S.ch;
+  b[19]=S.sound;if(lite)b[20]=led&255;else{b[20]=(led>>8)&255;b[21]=led&255}
+  b[n-1]=3;let sum=0;for(let i=3;i<=n-2;i++)sum+=b[i];b[2]=sum&255;return b}
+const RXLEN={lite:22,neo:54,classic:56};
+function parseRx(m,f){
+  const u=i=>((f[i]<<8)|f[i+1]);
+  if(m==='lite'){if(f[3]!==1||f[4]!==1)return null;return{ir1:u(5),ir2:u(7),ir3:u(9),ir4:u(11),ir5:u(13),ir6:u(15),cds:u(17),bat:Math.min(100,Math.round(u(19)*1.17))}}
+  if(m==='neo'){if(f[1]!==0x30)return null;return{ir1:u(5),ir2:u(7),ir3:u(9),ir4:u(11),ir5:u(13),ir6:u(15),cds:u(47),bat:Math.min(100,Math.round(u(49)*1.17))}}
+  const v=0.0027*u(47)+5.8958;return{ir1:u(7),ir2:u(9),ir3:u(11),ir4:u(13),ir5:u(15),ir6:u(17),cds:u(43),bat:Math.round(cl((v-7)/1.3,0,1)*100)}}
+
+/* ---------- 블루투스 ---------- */
+const SVC='49535343-fe7d-4ae5-8fa9-9fafd205e455',WR='49535343-8841-43f4-a8d4-ecbe34729bb3',NT='49535343-1e4d-4bd9-ba61-23c647249616';
+const HINT=[WR,NT,'0000ffe1-0000-1000-8000-00805f9b34fb','6e400002-b5a3-f393-e0a9-e50e24dcca9e','6e400003-b5a3-f393-e0a9-e50e24dcca9e'];
+const OPT=[SVC,'0000ffe0-0000-1000-8000-00805f9b34fb','6e400001-b5a3-f393-e0a9-e50e24dcca9e'];
+const ble={dev:null,w:null,n:null,model:'lite',busy:false,rx:[],tries:0,since:0};
+function modelFromName(nm){nm=(nm||'').toUpperCase();if(nm.includes('ALTINO-L'))return'lite';if(nm.includes('ALTINO-N'))return'neo';if(/ALTINO|RN4678|RNBT/.test(nm))return'classic';return'lite'}
+const MLABEL={lite:'라이트',neo:'올뉴',classic:'구형'};
+function note(t){const e=$('bleNote');e.textContent=t||'';e.classList.toggle('hide',!t)}
+async function pick(server){
+  const svcs=await server.getPrimaryServices();let w=null,n=null;const W=[],N=[];
+  for(const sv of svcs){let cs=[];try{cs=await sv.getCharacteristics()}catch(e){continue}
+    for(const c of cs){const p=c.properties,id=c.uuid.toLowerCase(),cw=p.write||p.writeWithoutResponse,cn=p.notify||p.indicate;
+      if(cw)W.push(c);if(cn)N.push(c);if(id===WR)w=c;if(id===NT)n=c;if(!w&&cw&&HINT.includes(id))w=c;if(!n&&cn&&HINT.includes(id))n=c}}
+  return{w:w||W[0]||null,n:n||N[0]||null}}
+function onRx(e){
+  const dv=e.target.value;for(let i=0;i<dv.byteLength;i++)ble.rx.push(dv.getUint8(i));
+  const L=RXLEN[ble.model];if(ble.rx.length>400)ble.rx.splice(0,ble.rx.length-400);
+  for(let i=0;i+L<=ble.rx.length;i++){
+    if(ble.rx[i]===2&&ble.rx[i+L-1]===3){const f=ble.rx.slice(i,i+L),s=parseRx(ble.model,f);
+      if(s){Object.assign(sens,s);lastRx=Date.now();ble.tries=0;$('rxHex').textContent='받은 프레임: '+f.map(x=>x.toString(16).padStart(2,'0')).join(' ');ble.rx.splice(0,i+L);i=-1}}}
+}
+async function connect(){
+  if(ble.dev&&ble.dev.gatt.connected){disconnect();return}
+  if(!navigator.bluetooth){note('이 브라우저는 블루투스를 지원하지 않아요. 안드로이드·노트북은 크롬(또는 엣지), 아이폰·아이패드는 Bluefy 앱에서 이 페이지를 열어 주세요.');return}
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:['ALTINO','RN4678','RNBT'].map(p=>({namePrefix:p})),optionalServices:OPT});
+    ble.dev=d;d.addEventListener('gattserverdisconnected',onLost);
+    setPill('연결하는 중…',false);
+    const srv=await d.gatt.connect(),{w,n}=await pick(srv);
+    if(!w||!n)throw new Error('통신 통로를 찾지 못했어요');
+    ble.w=w;ble.n=n;n.addEventListener('characteristicvaluechanged',onRx);await n.startNotifications();
+    ble.model=cfg.model==='auto'?store.get('model.'+d.id,modelFromName(d.name)):cfg.model;
+    live=true;ble.since=Date.now();lastRx=0;note('');$('btnConn').textContent='연결 끊기';
+  }catch(e){
+    if(e&&e.name==='NotFoundError')return;
+    if(e&&(e.name==='SecurityError'||/permission|policy|iframe|disallowed/i.test(e.message)))note('이 미리보기 창에서는 블루투스가 막혀 있어요. 이 페이지 파일을 크롬(아이폰은 Bluefy)에서 직접 열면 연결돼요.');
+    else note('연결하지 못했어요: '+(e&&e.message||e)+' — 로봇 전원과 충전을 확인하고 다시 눌러 주세요.');
+    setPill('연결 안 됨 · 가상 로봇',false);
+  }}
+function onLost(){live=false;ble.w=null;$('btnConn').textContent='로봇 연결';setPill('연결 끊김 · 가상 로봇',false)}
+function disconnect(){try{allStop();send(true)}catch(e){}setTimeout(()=>{try{ble.dev.gatt.disconnect()}catch(e){}},150)}
+async function send(){
+  if(!live||!ble.w||ble.busy)return;ble.busy=true;
+  try{const f=buildFrame(ble.model),c=ble.w;for(let i=0;i<f.length;i+=20){const p=f.slice(i,i+20);if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(p);else await c.writeValueWithResponse(p)}}catch(e){}
+  ble.busy=false;
+  if(cfg.model==='auto'&&!lastRx&&Date.now()-ble.since>3000){const ms=['lite','neo','classic'];ble.model=ms[(ms.indexOf(ble.model)+1)%3];ble.since=Date.now();ble.rx=[];}
+  else if(lastRx&&ble.dev)store.set('model.'+ble.dev.id,ble.model);
+}
+setInterval(()=>{send();if(live)setPill((ble.dev.name||'알티노')+' · '+MLABEL[ble.model]+(lastRx?' · 배터리 '+sens.bat+'%':' · 응답 기다리는 중'),true)},100);
+function setPill(t,on){$('pillTxt').textContent=t;$('pill').classList.toggle('on',on)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();allStop()}});
+
+/* ---------- 가상 로봇 ---------- */
+const W={w:200,h:140},OB=[{x:120,y:20,w:22,h:40},{x:40,y:92,w:36,h:16}];
+const car={x:40,y:50,a:0,trail:[]};
+function inWall(x,y){if(x<0||y<0||x>W.w||y>W.h)return true;return OB.some(o=>x>o.x&&x<o.x+o.w&&y>o.y&&y<o.y+o.h)}
+function ray(ang,off){let sx=car.x+Math.cos(car.a)*off,sy=car.y+Math.sin(car.a)*off;for(let d=0;d<40;d+=1){if(inWall(sx+Math.cos(ang)*d,sy+Math.sin(ang)*d))return d}return 40}
+let tPrev=performance.now();
+function simStep(t){
+  const dt=Math.min(.05,(t-tPrev)/1000);tPrev=t;
+  const v=(S.left+S.right)/2/1000*50,ang=S.steer/127*0.5236,dv=(S.right-S.left)/1000*50;
+  car.a+=(v/14*Math.tan(ang)+dv/12)*dt;
+  const nx=car.x+Math.cos(car.a)*v*dt,ny=car.y+Math.sin(car.a)*v*dt;
+  if(!inWall(nx+Math.cos(car.a)*9*Math.sign(v||1),ny+Math.sin(car.a)*9*Math.sign(v||1))){car.x=nx;car.y=ny}
+  if(Math.abs(v)>0.1){car.trail.push([car.x,car.y]);if(car.trail.length>900)car.trail.shift()}
+  const val=d=>Math.round((40-d)/40*1000);
+  simSens.ir1=val(ray(car.a-0.6,8));simSens.ir2=val(ray(car.a,9));simSens.ir3=val(ray(car.a+0.6,8));
+  simSens.ir4=val(ray(car.a+Math.PI+0.6,-8));simSens.ir5=val(ray(car.a+Math.PI,-9));simSens.ir6=val(ray(car.a+Math.PI-0.6,-8));
+  simSens.cds=500;simSens.bat=100;
+  for(const c of cvs)draw(c);renderSens();requestAnimationFrame(simStep)}
+const cvs=[];
+function mkArena(host){const c=document.createElement('canvas');host.appendChild(c);const b=document.createElement('button');b.className='rs';b.textContent='제자리로';b.onclick=()=>{car.x=40;car.y=50;car.a=0;car.trail=[]};host.appendChild(b);
+  const ro=new ResizeObserver(()=>{const r=host.getBoundingClientRect(),p=devicePixelRatio||1;c.width=r.width*p;c.height=r.height*p});ro.observe(host);cvs.push(c)}
+function draw(c){
+  const g=c.getContext('2d'),Wp=c.width,Hp=c.height;if(!Wp)return;const k=Math.min(Wp/(W.w+10),Hp/(W.h+10)),ox=(Wp-W.w*k)/2,oy=(Hp-W.h*k)/2;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#20242c';g.fillRect(0,0,Wp,Hp);g.setTransform(k,0,0,k,ox,oy);
+  g.fillStyle='#f3efe6';g.fillRect(0,0,W.w,W.h);g.strokeStyle='#e2dccd';g.lineWidth=.4;
+  for(let x=20;x<W.w;x+=20){g.beginPath();g.moveTo(x,0);g.lineTo(x,W.h);g.stroke()}for(let y=20;y<W.h;y+=20){g.beginPath();g.moveTo(0,y);g.lineTo(W.w,y);g.stroke()}
+  g.fillStyle='#0fa3a3';for(const o of OB){g.fillRect(o.x,o.y,o.w,o.h)}g.fillStyle='rgba(0,0,0,.12)';for(const o of OB)g.fillRect(o.x+1.5,o.y+o.h,o.w,2);
+  if(car.trail.length>1){g.strokeStyle='rgba(255,77,46,.35)';g.lineWidth=1.2;g.beginPath();g.moveTo(...car.trail[0]);for(const p of car.trail)g.lineTo(...p);g.stroke()}
+  g.save();g.translate(car.x,car.y);g.rotate(car.a);
+  if(S.lights.head){g.fillStyle='rgba(255,230,120,.45)';g.beginPath();g.moveTo(9,-4);g.lineTo(26,-11);g.lineTo(26,11);g.lineTo(9,4);g.fill()}
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-8.5,-5,18,11);
+  g.fillStyle='#15171c';const sa=S.steer/127*0.5;
+  g.fillRect(-7,-6.5,5,2.2);g.fillRect(-7,4.3,5,2.2);
+  for(const yy of[-5.4,5.4]){g.save();g.translate(5,yy);g.rotate(sa);g.fillRect(-2.5,-1.1,5,2.2);g.restore()}
+  g.fillStyle='#ff4d2e';g.beginPath();g.roundRect(-9,-4.8,18,9.6,2.5);g.fill();
+  g.fillStyle='#15171c';g.fillRect(-2,-3,6,6);
+  const gr=S.grid;g.fillStyle='#ff9b85';for(let r=0;r<8;r++)for(let cc=0;cc<8;cc++)if(gr[r][cc])g.fillRect(-1.8+r*0.72,-2.8+cc*0.72,.6,.6);
+  g.fillStyle=S.lights.head?'#fff7b0':'#ffd2c8';g.fillRect(8,-4,1.2,2);g.fillRect(8,2,1.2,2);
+  g.fillStyle=S.lights.brake||(S.left===0&&S.right===0)?'#ff2a2a':'#7a1d12';g.fillRect(-9.2,-4,1,2);g.fillRect(-9.2,2,1,2);
+  const bl=Math.floor(performance.now()/350)%2;if(bl){g.fillStyle='#ffb000';if(S.lights.left){g.fillRect(6,-5.4,2,1.2);g.fillRect(-8,-5.4,2,1.2)}if(S.lights.right){g.fillRect(6,4.2,2,1.2);g.fillRect(-8,4.2,2,1.2)}}
+  g.restore();
+  if(S.sound){g.fillStyle='#15171c';g.font='8px Jua, sans-serif';g.fillText('♪',car.x+8,car.y-8)}
+  if(S.ch&&!dotBytes()){g.fillStyle='#15171c';g.font='9px Jua, sans-serif';g.fillText(String.fromCharCode(S.ch),car.x-3,car.y-9)}
+}
+const readSens=()=>live&&lastRx?sens:simSens;
+const SN=[['ir1','IR1'],['ir2','IR2'],['ir3','IR3'],['ir4','IR4'],['ir5','IR5'],['ir6','IR6'],['cds','조도'],['bat','배터리']];
+let sensEls=null,barEls=null,lastDotKey='';
+function renderSens(){
+  const s=readSens();
+  if(!sensEls){$('sensK').innerHTML=SN.map(([k,n])=>`<div><small>${n}</small><b id="sk_${k}">0</b></div>`).join('');sensEls=SN.map(([k])=>$('sk_'+k));
+    $('irBars').innerHTML=SN.slice(0,6).map(([k,n])=>`<div class="irb"><small>${n}</small><span><i id="bi_${k}"></i></span><b id="bv_${k}">0</b></div>`).join('');barEls=SN.slice(0,6).map(([k])=>[$('bi_'+k),$('bv_'+k)])}
+  SN.forEach(([k],i)=>{sensEls[i].textContent=s[k]+(k==='bat'?'%':'')});
+  barEls.forEach(([b,v],i)=>{const x=s[SN[i][0]];b.style.width=cl(x/10,0,100)+'%';v.textContent=x});
+  $('cdsV').textContent=s.cds;$('batV').textContent=s.bat+'%';
+  const key=S.grid.flat().join('');if(key!==lastDotKey){lastDotKey=key;paintDots()}
+}
+function mkDots(el,edit){el.innerHTML='<i></i>'.repeat(64);if(edit)[...el.children].forEach((d,i)=>d.onclick=()=>{const r=i>>3,c=i&7;S.grid[r][c]^=1;S.ch=0;paintDots()})}
+function paintDots(){for(const id of['dotEdit','dotK']){const el=$(id);[...el.children].forEach((d,i)=>d.classList.toggle('on',!!S.grid[i>>3][i&7]))}}
+
+/* ---------- 도트 그림 모음 ---------- */
+const ICONS={heart:['하트',[0x00,0x66,0xFF,0xFF,0xFF,0x7E,0x3C,0x18]],smile:['웃음',[0x3C,0x42,0xA5,0x81,0xA5,0x99,0x42,0x3C]],up:['위 화살표',[0x18,0x3C,0x7E,0xFF,0x18,0x18,0x18,0x18]],down:['아래 화살표',[0x18,0x18,0x18,0x18,0xFF,0x7E,0x3C,0x18]],left:['왼쪽 화살표',[0x00,0x10,0x30,0x7F,0xFF,0x7F,0x30,0x10]],right:['오른쪽 화살표',[0x00,0x08,0x0C,0xFE,0xFF,0xFE,0x0C,0x08]],x:['엑스',[0x81,0x42,0x24,0x18,0x18,0x24,0x42,0x81]],square:['네모',[0xFF,0x81,0x81,0x81,0x81,0x81,0x81,0xFF]]};
+function showIcon(k){const h=ICONS[k][1];S.grid=h.map(v=>Array.from({length:8},(_,c)=>(v>>(7-c))&1));S.ch=0;paintDots()}
+function clearDot(){S.grid=Array.from({length:8},()=>Array(8).fill(0));S.ch=0;paintDots()}
+function allStop(){S.left=S.right=0;S.steer=0;S.sound=0}
+
+/* ---------- 일반 조종 ---------- */
+const held=new Set();let progRunning=false;
+function applyDrive(){if(progRunning)return;const sp=+$('spd').value,st=+$('str').value;let v=0;if(held.has('up'))v=sp;else if(held.has('down'))v=-sp;
+  S.left=S.right=v;S.steer=held.has('left')?-st:held.has('right')?st:0;S.lights.brake=v===0?S.lights.brake:0;
+  document.querySelectorAll('#pad [data-k]').forEach(b=>b.classList.toggle('on',held.has(b.dataset.k)))}
+document.querySelectorAll('#pad [data-k]').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(k);applyDrive()});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(k);applyDrive()});
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
+$('padStop').onclick=()=>{held.clear();halt();allStop();applyDrive()};
+for(const [i,o] of [['spd','spdO'],['str','strO']]){const el=$(i);el.value=store.get(i,el.value);$(o).textContent=el.value;el.oninput=()=>{$(o).textContent=el.value;store.set(i,el.value);applyDrive()}}
+function setLight(k,on){S.lights[k]=on?1:0;document.querySelectorAll(`[data-light=${k}]`).forEach(b=>b.setAttribute('aria-pressed',on?'true':'false'))}
+document.querySelectorAll('[data-light]').forEach(b=>b.onclick=()=>setLight(b.dataset.light,!S.lights[b.dataset.light]));
+const horn=$('horn');horn.addEventListener('pointerdown',e=>{e.preventDefault();S.sound=37});for(const ev of['pointerup','pointercancel','pointerleave'])horn.addEventListener(ev,()=>{S.sound=0});
+const NOTES=[['도',1],['레',3],['미',5],['파',6],['솔',8],['라',10],['시',12],['높은도',13]];
+$('notes').innerHTML=NOTES.map(([n,v])=>`<button data-n="${36+v}">${n}</button>`).join('');
+$('notes').querySelectorAll('button').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();S.sound=+b.dataset.n});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{S.sound=0})});
+$('iconBtns').innerHTML=Object.entries(ICONS).map(([k,[n]])=>`<button data-i="${k}">${n}</button>`).join('')+'<button data-i="">지우기</button>';
+$('iconBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.i?showIcon(b.dataset.i):clearDot());
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{if(view!=='control'||e.target.closest('input,select'))return;const k=KEYMAP[e.code];
+  if(k){e.preventDefault();held.add(k);applyDrive()}else if(e.code==='Space'){e.preventDefault();held.clear();allStop();applyDrive()}else if(e.code==='KeyH'&&!e.repeat)S.sound=37;else if(e.code==='KeyL'&&!e.repeat)setLight('head',!S.lights.head)});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k){held.delete(k);applyDrive()}if(e.code==='KeyH')S.sound=0});
+addEventListener('blur',()=>{held.clear();applyDrive()});
+
+/* ---------- 화면 이동 / 모드 ---------- */
+let view='home';
+function show(v){view=['control','coding','check'].includes(v)?v:'home';
+  $('vHome').classList.toggle('hide',view!=='home');$('vControl').classList.toggle('hide',view!=='control');$('vCoding').classList.toggle('hide',view!=='coding');$('vCheck').classList.toggle('hide',view!=='check');
+  if(view!=='control'){held.clear();if(!progRunning)allStop()}if(view==='coding')initBlockly();scrollTo(0,0)}
+const route=()=>show(location.hash.slice(1));addEventListener('hashchange',route);
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
+for(const id of['goHome','cBack','kBack','hBack'])$(id).onclick=()=>{location.hash='';show('home')};
+$('btnSet').onclick=()=>{location.hash='check';setTimeout(()=>$('setPanel').scrollIntoView({behavior:'smooth'}),50)};
+function setMode(m){document.body.classList.toggle('m-tab',m==='tab');document.body.classList.toggle('m-lap',m==='lap');$('mTab').setAttribute('aria-pressed',m==='tab');$('mLap').setAttribute('aria-pressed',m==='lap');store.set('mode',m);
+  if(ws){ws.setScale(m==='tab'?1.0:0.8);Blockly.svgResize(ws)}}
+$('mTab').onclick=()=>setMode('tab');$('mLap').onclick=()=>setMode('lap');
+$('btnConn').onclick=connect;
+
+/* ---------- 설정 화면 ---------- */
+$('oModel').value=cfg.model;$('oSwap').checked=cfg.swap;$('oRev').checked=cfg.rev;$('oSteer').checked=cfg.steer;$('oRot').value=cfg.rot;$('oTrim').value=cfg.trim;$('oTrimO').textContent=cfg.trim;
+$('oModel').onchange=e=>{cfg.model=e.target.value;if(live&&cfg.model!=='auto')ble.model=cfg.model;lastRx=0;ble.since=Date.now();saveCfg()};
+$('oSwap').onchange=e=>{cfg.swap=e.target.checked;saveCfg()};$('oRev').onchange=e=>{cfg.rev=e.target.checked;saveCfg()};$('oSteer').onchange=e=>{cfg.steer=e.target.checked;saveCfg()};
+$('oRot').onchange=e=>{cfg.rot=+e.target.value;saveCfg()};$('oTrim').oninput=e=>{cfg.trim=+e.target.value;$('oTrimO').textContent=cfg.trim;saveCfg()};
+
+/* ---------- 블록 코딩 ---------- */
+const STOP={};let ws=null,stopFlag=false;
+const R={
+  async hl(id){if(stopFlag)throw STOP;if(ws)ws.highlightBlock(id);await sleep(0)},
+  async y(){if(stopFlag)throw STOP;await sleep(10)},
+  async wait(sec){const end=Date.now()+Math.max(0,+sec||0)*1000;while(Date.now()<end){if(stopFlag)throw STOP;await sleep(Math.min(40,end-Date.now()))}},
+  go(dir,sp){sp=cl(+sp||0,0,1000)*(dir==='B'?-1:1);S.left=S.right=sp},
+  async move(dir,sp,sec){R.go(dir,sp);await R.wait(sec);S.left=S.right=0},
+  wheels(l,r){S.left=cl(+l||0,-1000,1000);S.right=cl(+r||0,-1000,1000)},
+  steer(v){S.steer=cl(Math.round(+v||0),-127,127)},
+  stop(){S.left=S.right=0},
+  async note(n,o,sec){S.sound=cl((o-1)*12+n,1,255);await R.wait(sec);S.sound=0},
+  soundOff(){S.sound=0},light(k,on){setLight(k,on)},icon(k){showIcon(k)},clear(){clearDot()},
+  char(t){t=String(t||'').charCodeAt(0)||0;clearDot();S.ch=t<128?t:0},
+  sensor(k){return readSens()[k]||0}
+};
+const BLK=[
+ {type:'al_move',message0:'%1 속도 %2 로 %3 초 움직이기',args0:[{type:'field_dropdown',name:'D',options:[['앞으로','F'],['뒤로','B']]},{type:'input_value',name:'SP',check:'Number'},{type:'input_value',name:'T',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:'#ff4d2e',tooltip:'정해진 시간만큼 가고 멈춰요'},
+ {type:'al_go',message0:'%1 속도 %2 로 계속 가기',args0:[{type:'field_dropdown',name:'D',options:[['앞으로','F'],['뒤로','B']]},{type:'input_value',name:'SP',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:'#ff4d2e'},
+ {type:'al_wheels',message0:'왼쪽 바퀴 %1 오른쪽 바퀴 %2 로 계속 가기',args0:[{type:'input_value',name:'L',check:'Number'},{type:'input_value',name:'R',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:'#ff4d2e',tooltip:'-1000 ~ 1000'},
+ {type:'al_steer',message0:'핸들을 %1 로 돌리기',args0:[{type:'field_dropdown',name:'S',options:[['가운데','0'],['왼쪽 끝','-127'],['왼쪽 조금','-60'],['오른쪽 조금','60'],['오른쪽 끝','127']]}],previousStatement:null,nextStatement:null,colour:'#ff4d2e'},
+ {type:'al_steerv',message0:'핸들 값 %1 (-127~127)',args0:[{type:'input_value',name:'V',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#ff4d2e'},
+ {type:'al_stop',message0:'멈추기',previousStatement:null,nextStatement:null,colour:'#ff4d2e'},
+ {type:'al_wait',message0:'%1 초 기다리기',args0:[{type:'input_value',name:'T',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#ffb000'},
+ {type:'al_forever',message0:'무한 반복하기 %1 %2',args0:[{type:'input_dummy'},{type:'input_statement',name:'DO'}],previousStatement:null,colour:'#ffb000'},
+ {type:'al_note',message0:'%1 음을 %2 옥타브로 %3 초 연주하기',args0:[{type:'field_dropdown',name:'N',options:[['도','1'],['도#','2'],['레','3'],['레#','4'],['미','5'],['파','6'],['파#','7'],['솔','8'],['솔#','9'],['라','10'],['라#','11'],['시','12']]},{type:'field_dropdown',name:'O',options:[['4','4'],['5','5'],['3','3'],['6','6']]},{type:'input_value',name:'T',check:'Number'}],inputsInline:true,previousStatement:null,nextStatement:null,colour:'#8a5cf6'},
+ {type:'al_soff',message0:'소리 끄기',previousStatement:null,nextStatement:null,colour:'#8a5cf6'},
+ {type:'al_light',message0:'%1 %2',args0:[{type:'field_dropdown',name:'K',options:[['전조등','head'],['왼쪽 깜빡이','left'],['오른쪽 깜빡이','right'],['브레이크등','brake']]},{type:'field_dropdown',name:'ON',options:[['켜기','1'],['끄기','0']]}],previousStatement:null,nextStatement:null,colour:'#8a5cf6'},
+ {type:'al_icon',message0:'도트에 %1 그리기',args0:[{type:'field_dropdown',name:'I',options:Object.entries(ICONS).map(([k,[n]])=>[n,k])}],previousStatement:null,nextStatement:null,colour:'#0fa3a3'},
+ {type:'al_char',message0:'도트에 글자 %1 보이기',args0:[{type:'field_input',name:'C',text:'A'}],previousStatement:null,nextStatement:null,colour:'#0fa3a3',tooltip:'영어·숫자 한 글자 (알티노 라이트)'},
+ {type:'al_clear',message0:'도트 지우기',previousStatement:null,nextStatement:null,colour:'#0fa3a3'},
+ {type:'al_sensor',message0:'%1 센서 값',args0:[{type:'field_dropdown',name:'K',options:[['IR1 (앞 왼쪽)','ir1'],['IR2 (앞 가운데)','ir2'],['IR3 (앞 오른쪽)','ir3'],['IR4','ir4'],['IR5','ir5'],['IR6','ir6'],['조도','cds'],['배터리','bat']]}],output:'Number',colour:'#2f80ed'}
+];
+function defineGen(){
+  const J=Blockly.JavaScript,O=javascript.Order,v=(b,n,d)=>J.valueToCode(b,n,O.NONE)||d,f=J.forBlock;
+  f.al_move=b=>`await R.move('${b.getFieldValue('D')}',${v(b,'SP',500)},${v(b,'T',1)});\n`;
+  f.al_go=b=>`R.go('${b.getFieldValue('D')}',${v(b,'SP',500)});\n`;
+  f.al_wheels=b=>`R.wheels(${v(b,'L',0)},${v(b,'R',0)});\n`;
+  f.al_steer=b=>`R.steer(${b.getFieldValue('S')});\n`;
+  f.al_steerv=b=>`R.steer(${v(b,'V',0)});\n`;
+  f.al_stop=()=>'R.stop();\n';
+  f.al_wait=b=>`await R.wait(${v(b,'T',1)});\n`;
+  f.al_forever=b=>`while(true){\nawait R.y();\n${J.statementToCode(b,'DO')}}\n`;
+  f.al_note=b=>`await R.note(${b.getFieldValue('N')},${b.getFieldValue('O')},${v(b,'T',0.5)});\n`;
+  f.al_soff=()=>'R.soundOff();\n';
+  f.al_light=b=>`R.light('${b.getFieldValue('K')}',${b.getFieldValue('ON')});\n`;
+  f.al_icon=b=>`R.icon('${b.getFieldValue('I')}');\n`;
+  f.al_char=b=>`R.char(${JSON.stringify(b.getFieldValue('C'))});\n`;
+  f.al_clear=()=>'R.clear();\n';
+  f.al_sensor=b=>[`R.sensor('${b.getFieldValue('K')}')`,O.FUNCTION_CALL];
+  J.STATEMENT_PREFIX='await R.hl(%1);\n';J.INFINITE_LOOP_TRAP='await R.y();\n';J.addReservedWords('R');
+}
+const n=(x)=>`<value name="${x[0]}"><shadow type="math_number"><field name="NUM">${x[1]}</field></shadow></value>`;
+const TOOLBOX={kind:'categoryToolbox',contents:[
+ {kind:'category',name:'움직이기',colour:'#ff4d2e',contents:[
+   {kind:'block',type:'al_move',inputs:{SP:{shadow:{type:'math_number',fields:{NUM:500}}},T:{shadow:{type:'math_number',fields:{NUM:1}}}}},
+   {kind:'block',type:'al_go',inputs:{SP:{shadow:{type:'math_number',fields:{NUM:500}}}}},
+   {kind:'block',type:'al_wheels',inputs:{L:{shadow:{type:'math_number',fields:{NUM:500}}},R:{shadow:{type:'math_number',fields:{NUM:500}}}}},
+   {kind:'block',type:'al_steer'},{kind:'block',type:'al_steerv',inputs:{V:{shadow:{type:'math_number',fields:{NUM:0}}}}},{kind:'block',type:'al_stop'}]},
+ {kind:'category',name:'흐름',colour:'#ffb000',contents:[
+   {kind:'block',type:'al_wait',inputs:{T:{shadow:{type:'math_number',fields:{NUM:1}}}}},
+   {kind:'block',type:'controls_repeat_ext',inputs:{TIMES:{shadow:{type:'math_number',fields:{NUM:4}}}}},
+   {kind:'block',type:'al_forever'},{kind:'block',type:'controls_whileUntil'},{kind:'block',type:'controls_if'},{kind:'block',type:'controls_if',extraState:{hasElse:true}},{kind:'block',type:'controls_flow_statements'}]},
+ {kind:'category',name:'소리·불빛',colour:'#8a5cf6',contents:[
+   {kind:'block',type:'al_note',inputs:{T:{shadow:{type:'math_number',fields:{NUM:0.5}}}}},{kind:'block',type:'al_soff'},{kind:'block',type:'al_light'}]},
+ {kind:'category',name:'도트',colour:'#0fa3a3',contents:[{kind:'block',type:'al_icon'},{kind:'block',type:'al_char'},{kind:'block',type:'al_clear'}]},
+ {kind:'category',name:'센서',colour:'#2f80ed',contents:[{kind:'block',type:'al_sensor'},
+   {kind:'block',type:'logic_compare',inputs:{A:{block:{type:'al_sensor'}},B:{shadow:{type:'math_number',fields:{NUM:500}}}},fields:{OP:'GT'}}]},
+ {kind:'category',name:'판단',colour:'#5b9a3a',contents:[{kind:'block',type:'logic_compare'},{kind:'block',type:'logic_operation'},{kind:'block',type:'logic_negate'},{kind:'block',type:'logic_boolean'}]},
+ {kind:'category',name:'계산',colour:'#4a6cd4',contents:[{kind:'block',type:'math_number'},{kind:'block',type:'math_arithmetic'},{kind:'block',type:'math_random_int',inputs:{FROM:{shadow:{type:'math_number',fields:{NUM:1}}},TO:{shadow:{type:'math_number',fields:{NUM:10}}}}}]},
+ {kind:'category',name:'변수',colour:'#a5745b',custom:'VARIABLE'}]};
+const X=s=>`<xml xmlns="https://developers.google.com/blockly/xml">${s}</xml>`;
+const num=v=>`<shadow type="math_number"><field name="NUM">${v}</field></shadow>`;
+const EX={
+ square:X(`<block type="controls_repeat_ext" x="30" y="30"><value name="TIMES">${num(4)}</value><statement name="DO"><block type="al_steer"><field name="S">0</field><next><block type="al_move"><field name="D">F</field><value name="SP">${num(500)}</value><value name="T">${num(1.2)}</value><next><block type="al_steer"><field name="S">127</field><next><block type="al_move"><field name="D">F</field><value name="SP">${num(400)}</value><value name="T">${num(1.1)}</value></block></next></block></next></block></next></block></statement><next><block type="al_steer"><field name="S">0</field></block></next></block>`),
+ avoid:X(`<block type="al_light" x="30" y="30"><field name="K">head</field><field name="ON">1</field><next><block type="al_forever"><statement name="DO"><block type="controls_if"><mutation else="1"></mutation><value name="IF0"><block type="logic_compare"><field name="OP">GT</field><value name="A"><block type="al_sensor"><field name="K">ir2</field></block></value><value name="B">${num(400)}</value></block></value><statement name="DO0"><block type="al_icon"><field name="I">x</field><next><block type="al_steer"><field name="S">-127</field><next><block type="al_move"><field name="D">B</field><value name="SP">${num(400)}</value><value name="T">${num(1)}</value><next><block type="al_steer"><field name="S">0</field></block></next></block></next></block></next></block></statement><statement name="ELSE"><block type="al_icon"><field name="I">up</field><next><block type="al_go"><field name="D">F</field><value name="SP">${num(450)}</value></block></next></block></statement></block></statement></block></next></block>`),
+ song:X(`<block type="al_icon" x="30" y="30"><field name="I">heart</field><next><block type="al_light"><field name="K">head</field><field name="ON">1</field><next><block type="al_note"><field name="N">8</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_note"><field name="N">8</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_note"><field name="N">10</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_note"><field name="N">10</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_light"><field name="K">head</field><field name="ON">0</field><next><block type="al_note"><field name="N">8</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_note"><field name="N">8</field><field name="O">4</field><value name="T">${num(0.4)}</value><next><block type="al_note"><field name="N">5</field><field name="O">4</field><value name="T">${num(0.8)}</value><next><block type="al_clear"></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block></next></block>`),
+ patrol:X(`<block type="controls_repeat_ext" x="30" y="30"><value name="TIMES">${num(3)}</value><statement name="DO"><block type="al_icon"><field name="I">up</field><next><block type="al_move"><field name="D">F</field><value name="SP">${num(500)}</value><value name="T">${num(1.5)}</value><next><block type="al_icon"><field name="I">down</field><next><block type="al_light"><field name="K">brake</field><field name="ON">1</field><next><block type="al_move"><field name="D">B</field><value name="SP">${num(500)}</value><value name="T">${num(1.5)}</value><next><block type="al_light"><field name="K">brake</field><field name="ON">0</field></block></next></block></next></block></next></block></next></block></next></block></statement></block>`)
+};
+function initBlockly(){
+  if(ws)return void requestAnimationFrame(()=>Blockly.svgResize(ws));
+  if(!window.Blockly||!Blockly.JavaScript){$('blk').innerHTML='<p style="padding:20px">블록 편집기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';return}
+  Blockly.defineBlocksWithJsonArray(BLK);defineGen();$('blk').innerHTML='';
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  ws=Blockly.inject('blk',{toolbox:TOOLBOX,renderer:'zelos',trashcan:true,sounds:true,media:'vendor/blockly/media/',move:{scrollbars:true,drag:true,wheel:true},zoom:{controls:false,wheel:true,startScale:document.body.classList.contains('m-tab')?1.0:0.8,maxScale:2,minScale:.4},theme:dark&&Blockly.Themes.Dark?Blockly.Themes.Dark:undefined});
+  const saved=store.get('prog',null);
+  try{if(saved)Blockly.serialization.workspaces.load(saved,ws);else loadEx('square')}catch(e){loadEx('square')}
+  ws.addChangeListener(e=>{if(e.isUiEvent)return;store.set('prog',Blockly.serialization.workspaces.save(ws));if(!$('js').classList.contains('hide'))$('js').textContent=Blockly.JavaScript.workspaceToCode(ws)});
+  new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blk'));
+}
+function loadEx(k){ws.clear();Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(EX[k]),ws)}
+$('ex').onchange=e=>{if(e.target.value&&ws){loadEx(e.target.value);e.target.value=''}};
+$('clr').onclick=()=>{if(ws)ws.clear()};
+$('zIn').onclick=()=>{if(ws)ws.zoomCenter(1)};$('zOut').onclick=()=>{if(ws)ws.zoomCenter(-1)};
+$('showJs').onclick=()=>{const p=$('js');p.classList.toggle('hide');if(ws)p.textContent=Blockly.JavaScript.workspaceToCode(ws)};
+async function runProg(){
+  if(!ws||progRunning)return;stopFlag=false;progRunning=true;held.clear();allStop();
+  const code=Blockly.JavaScript.workspaceToCode(ws);$('runMsg').textContent='실행 중… ■ 정지로 언제든 멈출 수 있어요.';$('run').disabled=true;
+  try{const AF=Object.getPrototypeOf(async function(){}).constructor;await new AF('R',code)(R);$('runMsg').textContent='프로그램이 끝났어요.'}
+  catch(e){$('runMsg').textContent=e===STOP?'정지했어요.':'오류: '+(e&&e.message||e)}
+  finally{progRunning=false;allStop();ws.highlightBlock(null);$('run').disabled=false}}
+function halt(){stopFlag=true}
+$('run').onclick=runProg;$('halt').onclick=()=>{halt();allStop()};
+
+/* ---------- 시작 ---------- */
+mkArena($('arenaC'));mkArena($('arenaK'));mkDots($('dotEdit'),true);mkDots($('dotK'),false);
+setMode(store.get('mode',matchMedia('(pointer:coarse)').matches?'tab':'lap'));
+route();requestAnimationFrame(simStep);
+}
+</script>
+</body>
+</html>
