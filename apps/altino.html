@@ -70,6 +70,26 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   <button class="btn-g" id="btnSet" aria-label="설정">설정</button>
 </header>
 <p class="note hide" id="bleNote"></p>
+<style>
+.dlg{position:fixed;inset:0;z-index:2147483600;background:rgba(10,12,16,.55);display:grid;place-items:center;padding:16px}
+.dlg .box{background:var(--card);color:var(--ink);border-radius:24px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h2{font-size:30px;margin-bottom:6px}
+.dlg ol{padding-left:1.3em;margin:12px 0}
+.dlg li{margin:6px 0}
+.dlg .acts{display:grid;gap:10px;margin-top:14px}
+.dlg .pri{background:var(--red);color:#fff;font-size:19px;min-height:56px}
+.dlg .warn{background:var(--soft);border-radius:14px;padding:12px 14px;margin:10px 0}
+.dlg .warn b{display:block;margin-bottom:4px}
+.dlg .url{font:13px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:light-dark(#f3f4f6,#262a33);padding:8px 10px;border-radius:10px;margin:8px 0}
+.dlg .st{font-weight:700;min-height:1.5em;margin-top:8px}
+.dlg a.btnl{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+</style>
+<div class="dlg hide" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box">
+  <h2 id="dlgT">로봇 연결</h2>
+  <div id="dlgBody"></div>
+  <div class="st" id="dlgSt"></div>
+  <div class="acts"><button id="dlgClose">닫기</button></div>
+</div></div>
 
 <style>
 .home{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
@@ -82,12 +102,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .card h3{font-size:30px}
 .card p{margin:0;color:var(--sub);font-weight:400}
 .card.c1 .pic{background:var(--red)}.card.c2 .pic{background:var(--teal)}.card.c3 .pic{background:var(--yel)}
+.conncard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#15171c;color:#fff;border-radius:22px;padding:16px 20px;margin-bottom:20px;min-height:84px}
+.conncard svg{width:48px;height:48px;flex:none}
+.conncard b{display:block;font:400 26px Jua,sans-serif}
+.conncard small{opacity:.8;font-weight:400}
+.conncard.on{background:#19b35a}
 .howto{margin-top:28px;display:grid;gap:6px;font-size:15px;color:var(--sub)}
 .howto b{color:var(--ink)}
 </style>
 <main id="vHome" class="home">
   <h2>무엇을 해 볼까요?</h2>
   <p class="lead">로봇을 연결하지 않아도 화면 속 가상 로봇으로 먼저 연습할 수 있어요. 연결은 위쪽 <b>로봇 연결</b> 단추로 해요.</p>
+  <button class="conncard" id="homeConn">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff" opacity=".25"/><path d="M17 15l14 10-7 6V9l7 6-14 10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span><b id="homeConnT">로봇 연결하기</b><small id="homeConnS">먼저 로봇을 블루투스로 연결해요 · 연결 없이도 연습할 수 있어요</small></span>
+  </button>
   <div class="cards">
     <button class="card c1" data-go="control">
       <div class="pic"><svg viewBox="0 0 160 120" width="160" height="120" aria-hidden="true"><circle cx="80" cy="60" r="50" fill="#fff" opacity=".2"/><g fill="#fff"><rect x="66" y="14" width="28" height="28" rx="8"/><rect x="66" y="78" width="28" height="28" rx="8"/><rect x="24" y="46" width="28" height="28" rx="8"/><rect x="108" y="46" width="28" height="28" rx="8"/></g><g fill="#ff4d2e"><path d="M80 20l8 12H72z"/><path d="M80 100l8-12H72z"/><path d="M30 60l12-8v16z"/><path d="M130 60l-12-8v16z"/></g></svg></div>
@@ -337,25 +366,53 @@ function onRx(e){
     if(ble.rx[i]===2&&ble.rx[i+L-1]===3){const f=ble.rx.slice(i,i+L),s=parseRx(ble.model,f);
       if(s){Object.assign(sens,s);lastRx=Date.now();ble.tries=0;$('rxHex').textContent='받은 프레임: '+f.map(x=>x.toString(16).padStart(2,'0')).join(' ');ble.rx.splice(0,i+L);i=-1}}}
 }
-async function connect(){
-  if(ble.dev&&ble.dev.gatt.connected){disconnect();return}
-  if(!navigator.bluetooth){note('이 브라우저는 블루투스를 지원하지 않아요. 안드로이드·노트북은 크롬(또는 엣지), 아이폰·아이패드는 Bluefy 앱에서 이 페이지를 열어 주세요.');return}
+const UA=navigator.userAgent,PAGE=location.href.split('#')[0];
+const ENV={ios:/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),android:/Android/.test(UA),bluefy:/Bluefy/i.test(UA),
+  samsung:/SamsungBrowser/.test(UA),inapp:/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|Whale\/.*Mobile|; wv\)/.test(UA)};
+function openDlg(){renderDlg();$('dlg').classList.remove('hide');$('dlgSt').textContent=''}
+function closeDlg(){$('dlg').classList.add('hide')}
+function dlgSt(t){$('dlgSt').textContent=t||''}
+function renderDlg(){
+  const B=$('dlgBody');
+  if(live&&ble.dev){B.innerHTML=`<p><b>${esc(ble.dev.name||'알티노')}</b> 로봇과 연결돼 있어요 (${MLABEL[ble.model]}).</p><div class="acts"><button class="pri" id="dDis">연결 끊기</button></div>`;$('dDis').onclick=()=>{disconnect();closeDlg()};return}
+  if(!navigator.bluetooth){
+    let why,fix;
+    if(ENV.ios){why='아이폰·아이패드의 사파리와 크롬은 웹 블루투스를 지원하지 않아요.';fix=`<ol><li>앱스토어에서 <b>Bluefy</b>(무료)를 검색해 설치해요.</li><li>Bluefy를 열고 아래 주소를 붙여 넣어요.</li><li>여기서 다시 <b>로봇 연결</b>을 눌러요.</li></ol>`}
+    else if(ENV.android){why=ENV.samsung?'삼성 인터넷은 웹 블루투스를 지원하지 않아요.':ENV.inapp?'카카오톡·네이버 같은 앱 안의 브라우저에서는 블루투스를 쓸 수 없어요.':'이 브라우저는 웹 블루투스를 지원하지 않아요.';
+      fix=`<ol><li>아래 단추로 <b>크롬</b>에서 이 페이지를 열어요.</li><li>크롬에서 다시 <b>로봇 연결</b>을 눌러요.</li></ol><a class="btnl" href="intent://${PAGE.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;end">크롬으로 열기</a>`}
+    else{why='이 브라우저는 웹 블루투스를 지원하지 않아요. (파이어폭스·사파리 등)';fix='<ol><li><b>크롬</b> 또는 <b>엣지</b>에서 아래 주소를 열어요.</li><li>노트북에 블루투스가 켜져 있는지 확인해요.</li></ol>'}
+    B.innerHTML=`<div class="warn"><b>지금 브라우저에서는 연결할 수 없어요</b>${why}</div>${fix}<div class="url">${esc(PAGE)}</div><div class="acts"><button id="dCopy">주소 복사</button></div><p style="font-size:14px;color:var(--sub)">로봇 없이 가상 로봇으로 조종·코딩 연습은 지금 바로 할 수 있어요.</p>`;
+    $('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);dlgSt('주소를 복사했어요.')}catch(e){dlgSt('복사가 안 되면 주소를 길게 눌러 복사해 주세요.')}};
+    return}
+  B.innerHTML=`<ol><li>로봇 <b>전원</b>을 켜요. (충전이 부족하면 연결이 잘 안 돼요)</li><li>${ENV.ios?'아이패드':'태블릿·노트북'}의 <b>블루투스</b>를 켜요.${ENV.android?' 안드로이드는 <b>위치(GPS)</b>도 켜 주세요.':''}</li><li>오케스트라 앱·PC에 연결돼 있다면 먼저 끊어요.</li><li>아래 단추를 누르고, 목록에서 <b>ALTINO-L…</b> 로 시작하는 이름을 골라 <b>연결/페어링</b>을 눌러요.</li></ol>
+   <div class="acts"><button class="pri" id="dFind">알티노 찾기</button><button id="dAll">목록에 안 보이면 — 모든 블루투스 기기에서 찾기</button></div>`;
+  $('dFind').onclick=()=>connect(false);$('dAll').onclick=()=>connect(true);
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function connect(all){
+  if(!navigator.bluetooth){renderDlg();return}
   try{
-    const d=await navigator.bluetooth.requestDevice({filters:['ALTINO','RN4678','RNBT'].map(p=>({namePrefix:p})),optionalServices:OPT});
+    if(navigator.bluetooth.getAvailability&&!(await navigator.bluetooth.getAvailability())){dlgSt('블루투스가 꺼져 있거나 이 기기에 블루투스가 없어요. 블루투스를 켜고 다시 눌러 주세요.');return}
+  }catch(e){}
+  try{
+    const d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:OPT}:{filters:['ALTINO','RN4678','RNBT'].map(p=>({namePrefix:p})),optionalServices:OPT});
+    if(ble.dev&&ble.dev!==d){try{ble.dev.gatt.disconnect()}catch(e){}}
     ble.dev=d;d.addEventListener('gattserverdisconnected',onLost);
-    setPill('연결하는 중…',false);
+    setPill('연결하는 중…',false);dlgSt((d.name||'로봇')+'에 연결하는 중…');
     const srv=await d.gatt.connect(),{w,n}=await pick(srv);
-    if(!w||!n)throw new Error('통신 통로를 찾지 못했어요');
+    if(!w||!n)throw new Error('이 기기에서 알티노 통신 통로를 찾지 못했어요. 알티노가 맞는지 확인해 주세요');
     ble.w=w;ble.n=n;n.addEventListener('characteristicvaluechanged',onRx);await n.startNotifications();
     ble.model=cfg.model==='auto'?store.get('model.'+d.id,modelFromName(d.name)):cfg.model;
-    live=true;ble.since=Date.now();lastRx=0;note('');$('btnConn').textContent='연결 끊기';
+    live=true;ble.since=Date.now();lastRx=0;note('');connUi();closeDlg();
   }catch(e){
-    if(e&&e.name==='NotFoundError')return;
-    if(e&&(e.name==='SecurityError'||/permission|policy|iframe|disallowed/i.test(e.message)))note('이 미리보기 창에서는 블루투스가 막혀 있어요. 이 페이지 파일을 크롬(아이폰은 Bluefy)에서 직접 열면 연결돼요.');
-    else note('연결하지 못했어요: '+(e&&e.message||e)+' — 로봇 전원과 충전을 확인하고 다시 눌러 주세요.');
+    if(e&&e.name==='NotFoundError'){dlgSt(/cancel/i.test(e.message)?'목록을 닫았어요. 로봇이 안 보였다면 아래 "모든 블루투스 기기에서 찾기"를 눌러 보세요.':'블루투스 기기를 찾지 못했어요. 로봇 전원과 태블릿 블루투스를 확인해 주세요.');return}
+    if(e&&(e.name==='SecurityError'||/permission|policy|iframe|disallowed/i.test(e.message)))dlgSt('이 창에서는 블루투스가 막혀 있어요. 주소를 크롬(아이폰은 Bluefy)에서 직접 열어 주세요.');
+    else dlgSt('연결하지 못했어요: '+(e&&e.message||e)+' — 로봇을 껐다 켜고 다시 눌러 주세요.');
     setPill('연결 안 됨 · 가상 로봇',false);
   }}
-function onLost(){live=false;ble.w=null;$('btnConn').textContent='로봇 연결';setPill('연결 끊김 · 가상 로봇',false)}
+function connUi(){const on=live;$('btnConn').textContent=on?'연결됨':'로봇 연결';$('homeConn').classList.toggle('on',on);
+  $('homeConnT').textContent=on?'로봇 연결됨':'로봇 연결하기';$('homeConnS').textContent=on?((ble.dev&&ble.dev.name)||'알티노')+' · 누르면 연결을 끊을 수 있어요':'먼저 로봇을 블루투스로 연결해요 · 연결 없이도 연습할 수 있어요'}
+function onLost(){live=false;ble.w=null;connUi();setPill('연결 끊김 · 가상 로봇',false)}
 function disconnect(){try{allStop();send(true)}catch(e){}setTimeout(()=>{try{ble.dev.gatt.disconnect()}catch(e){}},150)}
 async function send(){
   if(!live||!ble.w||ble.busy)return;ble.busy=true;
@@ -470,7 +527,7 @@ $('btnSet').onclick=()=>{location.hash='check';setTimeout(()=>$('setPanel').scro
 function setMode(m){document.body.classList.toggle('m-tab',m==='tab');document.body.classList.toggle('m-lap',m==='lap');$('mTab').setAttribute('aria-pressed',m==='tab');$('mLap').setAttribute('aria-pressed',m==='lap');store.set('mode',m);
   if(ws){ws.setScale(m==='tab'?1.0:0.8);Blockly.svgResize(ws)}}
 $('mTab').onclick=()=>setMode('tab');$('mLap').onclick=()=>setMode('lap');
-$('btnConn').onclick=connect;
+$('btnConn').onclick=openDlg;$('homeConn').onclick=openDlg;$('dlgClose').onclick=closeDlg;$('dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 
 /* ---------- 설정 화면 ---------- */
 $('oModel').value=cfg.model;$('oSwap').checked=cfg.swap;$('oRev').checked=cfg.rev;$('oSteer').checked=cfg.steer;$('oRot').value=cfg.rot;$('oTrim').value=cfg.trim;$('oTrimO').textContent=cfg.trim;
