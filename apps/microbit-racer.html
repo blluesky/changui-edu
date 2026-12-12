@@ -123,6 +123,27 @@ body:not(.gen) .genonly{display:none!important}
 .pad button.on{background:#ffedd5;border-color:#fb923c;transform:scale(.96)}
 .pad button small{display:block;font-size:10.5px;color:#64748b;font-weight:700;line-height:1}
 #modeSel option{color:#000}
+#liveBtn{background:#fff;color:#c2185b;border-color:#fff}
+body.live #liveBtn{background:#00c853;color:#fff;border-color:#00c853}
+.lvstage{border-radius:16px;color:#fff;font-size:22px;font-weight:900;padding:16px 18px;text-shadow:0 2px 4px rgba(0,0,0,.35);margin:6px 0 12px}
+.lvwait{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:12px;font-size:19px;font-weight:900;color:#c2410c;text-align:center;margin-bottom:12px}
+.lvchips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.lvchips span{display:flex;align-items:center;gap:6px;background:#f1f5f9;border-radius:999px;padding:6px 12px;font-weight:800}
+.lvchips span i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+.lvchips span.me{background:#ffe4f1;border:2px solid #f72585}
+.lvrank{margin:8px 0;padding:0;list-style:none;max-height:44vh;overflow:auto}
+.lvrank li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;font-weight:800;font-size:17px}
+.lvrank li:nth-child(odd){background:#f8fafc}
+.lvrank li.me{background:#ffe4f1}
+.lvrank li i{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.2)}
+.lvrank li .n{flex:1}
+.lvrank li .t{color:#15803d}
+.box label{display:block;font-weight:800;margin-top:10px}
+.box input.lvin{display:block;width:100%;height:46px;border:2px solid #e2e8f0;border-radius:12px;padding:0 12px;font-size:20px;font-weight:800;margin-top:4px;font-family:inherit}
+.box input.lvin:focus{outline:none;border-color:#f72585}
+#lvMsg{color:#c2185b;font-weight:800;min-height:1.4em;margin:8px 0 0}
+.ptrack i.pd{width:11px;height:11px;border-radius:50%;border:2px solid #fff;font-size:0;z-index:1}
+#liveRank{color:#ffd54f}
 #sim svg{width:100%;display:block}
 .tiltrow{display:flex;gap:4px;margin-top:4px}
 .tiltrow button{flex:1;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:900;font-size:13px;touch-action:none;user-select:none}
@@ -165,12 +186,15 @@ body:not(.gen) .genonly{display:none!important}
 <script src="vendor/blockly/python_compressed.js"></script>
 <script src="vendor/blockly/msg/ko.js"></script>
 <script src="microbit/mbkit.js"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="racer-live.js?v=1"></script>
 </head>
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🏎️ 꿈틀 마이크로비트 레이서 <small>내가 코딩한 조종기로 달려요</small></h1>
   <div class="head-btns">
     <button class="hbtn" id="mapBtn">🗺️ 단계 고르기</button>
+    <button class="hbtn" id="liveBtn">🏁 라이브 경주</button>
     <select class="hbtn" id="modeSel" title="코딩 방식 고르기"><option value="mb">🟦 마이크로비트 코딩</option><option value="gen">⌨️ 일반 코딩</option></select>
     <button class="hbtn go" id="codeBtn">🧩 조종기 코딩</button>
     <span class="chip mbonly" id="chip"><i></i><span id="chipTxt">마이크로비트 연결 안 됨</span></span>
@@ -185,8 +209,8 @@ body:not(.gen) .genonly{display:none!important}
   <canvas id="cv" width="1280" height="720"></canvas>
   <div class="hud" id="hud" hidden>
     <div class="hbox" id="goalsBox"></div>
-    <div class="hbox" id="progBox"><div class="ptrack" id="ptrack"><b>🏁</b><i id="pMe">🚗</i><i id="pRival" hidden>⚡</i></div></div>
-    <div class="hbox" id="statBox"><span id="timeS">⏱ 0.0</span><span>🪙 <em id="coinS">0</em></span><span>💥 <em id="crashS">0</em></span></div>
+    <div class="hbox" id="progBox"><div class="ptrack" id="ptrack"><b>🏁</b><i id="pMe">🚗</i><i id="pRival" hidden>⚡</i><span id="pOthers"></span></div></div>
+    <div class="hbox" id="statBox"><span id="liveRank" hidden></span><span id="timeS">⏱ 0.0</span><span>🪙 <em id="coinS">0</em></span><span>💥 <em id="crashS">0</em></span></div>
     <div class="hbox" id="spdBox"><div><div id="spdNum">0</div><small>km/h</small></div>
       <div class="abil"><span id="abBoost" title="부스터">🚀<u id="abBoostCd"></u></span><span id="abLight" title="라이트">💡</span><span id="abJump" title="점프">🦘</span></div></div>
     <div class="hbox" id="ctrlHint"></div>
@@ -245,6 +269,11 @@ body:not(.gen) .genonly{display:none!important}
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="resMap">🗺️ 단계 고르기</button><button class="btn code" id="resCode">🧩 조종기 고치기</button><button class="btn" id="resRetry">🔄 다시 하기</button><button class="btn pri" id="resNextBtn">다음 단계 ▶</button></div>
   </div></div>
 
+  <!-- 라이브 경주 대기실 · 결과 -->
+  <div class="ov" id="liveOv"><div class="panel" style="width:min(760px,100%)">
+    <div id="lvBody"></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn" id="lvLeave">🚪 라이브 경주 나가기</button><button class="btn code" id="lvCode">🧩 조종기 코딩하기</button></div>
+  </div></div>
   <!-- 조종기 -->
   <div id="ctrlCard">
     <div class="h"><span id="ccTitle">🎮 내 조종기</span><button id="miniBtn">접기</button></div>
@@ -287,6 +316,13 @@ body:not(.gen) .genonly{display:none!important}
   </ol>
   <p class="note" style="margin-top:12px">Micro:bit Educational Foundation과 관련 없는 개인 제작 앱이에요. Blockly(Apache 2.0), MicroPython·micro:bit 라이브러리(MIT) 사용. <a href="microbit/LICENSES.txt" target="_blank">라이선스</a></p>
   <div style="text-align:right;margin-top:10px"><button class="btn pri" data-close>알겠어요</button></div></div></div>
+<div class="modal" id="liveJoin"><div class="box" style="width:min(470px,100%)"><h2>🏁 라이브 경주 들어가기</h2>
+  <p class="note" style="margin:0">선생님 화면에 나온 <b>방 번호</b>를 넣으면 친구들과 동시에 달려요! 선생님이 출발을 허락하면 모두 함께 출발해요.</p>
+  <label>방 번호<input class="lvin" id="lvRoom" maxlength="16" autocomplete="off" placeholder="예: 1234"></label>
+  <label>내 이름 (별명)<input class="lvin" id="lvName" maxlength="8" autocomplete="off" placeholder="최대 8글자"></label>
+  <p id="lvMsg"></p>
+  <div class="mbtns"><a class="btn" href="racer-live.html" target="_blank" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">👩‍🏫 선생님 화면 열기</a><button class="btn" data-close>취소</button><button class="btn pri" id="lvGo">들어가기</button></div>
+  <p class="note">공개 중계 서버를 써요. 이름은 별명으로 써 주세요.</p></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="microbit/blocks.js?v=3"></script>
@@ -449,7 +485,7 @@ function buildTrack(si) {
     const z = Math.floor(lerp(40, fin - 100, rnd())) * SEG, car = { z, o: [-0.66, 0, 0.66][Math.floor(rnd() * 3)] + (rnd() - 0.5) * 0.2, speed: MAXSPD * lerp(st.carSpd[0], st.carSpd[1], rnd()), col: ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#14b8a6', '#eab308', '#ec4899', '#64748b'][c % 8], kind: rnd() < 0.2 ? 'truck' : 'car', ahead: true, tgt: null };
     G.cars.push(car); findSeg(z).cars.push(car);
   }
-  if (st.rival) { G.rival = { z: 0, o: -0.55, speed: 0, col: '#7c3aed', kind: 'rival', rival: true, ahead: true, done: false }; G.cars.push(G.rival); findSeg(0).cars.push(G.rival); } else G.rival = null;
+  if (st.rival && !LV.on) { G.rival = { z: 0, o: -0.55, speed: 0, col: '#7c3aed', kind: 'rival', rival: true, ahead: true, done: false }; G.cars.push(G.rival); findSeg(0).cars.push(G.rival); } else G.rival = null;
   G.theme = th; G.layers = makeLayers(th, st.seed);
 }
 function findSeg(z) { const s = G.segs; return s[clamp(Math.floor(z / SEG), 0, s.length - 1)]; }
@@ -607,6 +643,8 @@ function render(dt) {
     maxy = seg.p1.s.y;
   }
   const glows = [], night = G.theme.dark;
+  GHOSTS = {};
+  if (LV.on && (G.state === 'play' || G.state === 'count' || G.state === 'finish')) for (const p of LIVE.list()) { if (p.r !== LV.race || p.st === 'lobby' || p.s !== G.stage) continue; const k = Math.floor(p.gz / SEG); (GHOSTS[k] = GHOSTS[k] || []).push({ z: p.gz, x: p.gx, col: p.col, name: p.name }); }
   for (let n = vis.length - 1; n > 0; n--) {
     const seg = vis[n]; if (seg.p1.c.z <= DEPTH) continue;
     const clipY = seg.clip, needClip = true;
@@ -624,6 +662,17 @@ function render(dt) {
       const pct = (car.z % SEG) / SEG, scl = lerp(seg.p1.s.scale, seg.p2.s.scale, pct), cx = lerp(seg.p1.s.x, seg.p2.s.x, pct) + scl * car.o * ROADW * W / 2, cy = lerp(seg.p1.s.y, seg.p2.s.y, pct), cw = SIZE.car[0] * scl * W / 2;
       if (cw < 1.5 || car.z < G.pos + PLAYERZ * 0.55) continue;
       drawCar(ctx, cx, cy, cw, car.col, { kind: car.kind, rival: car.rival, night, spoiler: car.rival, plate: car.rival ? '번개 ⚡' : '' });
+      if (night) glows.push(['car', cx, cy, cw, 0, clipY]);
+    }
+    const gl = GHOSTS[seg.i];
+    if (gl) for (const gc of gl) {
+      const pct = (gc.z % SEG) / SEG, scl = lerp(seg.p1.s.scale, seg.p2.s.scale, pct), cx = lerp(seg.p1.s.x, seg.p2.s.x, pct) + scl * gc.x * ROADW * W / 2, cy = lerp(seg.p1.s.y, seg.p2.s.y, pct), cw = SIZE.car[0] * scl * W / 2 * 0.78 / 0.78;
+      if (cw < 1.5 || gc.z < G.pos + PLAYERZ * 0.55) continue;
+      const cc2 = CAR_COLORS[gc.col] || CAR_COLORS[0];
+      drawCar(ctx, cx, cy, cw, cc2[0], { dk: cc2[1], spoiler: true, night, plate: gc.name });
+      if (cw > 22) { const fs = Math.max(11, Math.min(28, cw * 0.17)), tw = ctx.measureText ? (ctx.font = '900 ' + fs + 'px ' + FONT, ctx.measureText(gc.name).width + fs) : 60, ty = cy - cw * 0.58 - fs * 1.3;
+        ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, ty - fs * 0.75, tw, fs * 1.5, fs * 0.75); ctx.fill();
+        ctx.fillStyle = cc2[0] === '#f8fafc' ? '#fff' : '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(gc.name, cx, ty + 1); ctx.textBaseline = 'alphabetic'; }
       if (night) glows.push(['car', cx, cy, cw, 0, clipY]);
     }
     if (seg.arch) drawArch(seg, seg.arch);
@@ -689,7 +738,7 @@ function update(dt) {
   G.t += dt;
   const st = STAGES[G.stage], segs = G.segs;
   if (G.shake > 0) G.shake -= dt * 2.2; if (G.inv > 0) G.inv -= dt; if (G.boostT > 0) G.boostT -= dt; if (G.boostCd > 0) G.boostCd -= dt; if (G.jumpT > 0) G.jumpT -= dt;
-  const playing = G.state === 'play', attract = G.state === 'map' || G.state === 'intro' || G.state === 'result';
+  const playing = G.state === 'play', attract = G.state === 'map' || G.state === 'intro' || G.state === 'result' || G.state === 'lobby' || G.state === 'liveres';
   const pSeg = findSeg(G.pos + PLAYERZ), spct = G.speed / MAXSPD;
   let steer = 0, gas = 0;
   if (playing) { const inp = curIn(); steer = Math.abs(inp.S) < 70 ? 0 : clamp(inp.S / 650, -1, 1); gas = inp.G; }
@@ -727,8 +776,8 @@ function update(dt) {
   }
   if (!playing) return;
   // 시간
-  G.time += dt;
-  if (st.time) { G.timeLeft -= dt; if (G.timeLeft <= 0) { G.timeLeft = 0; return endRun(false, '⏱ 시간이 다 됐어요!'); } }
+  G.time += dt; if (LV.on) G.time = Math.max(0, (LIVE.now() - LIVE.game.start) / 1000);
+  if (st.time && !LV.on) { G.timeLeft -= dt; if (G.timeLeft <= 0) { G.timeLeft = 0; return endRun(false, '⏱ 시간이 다 됐어요!'); } }
   // 충돌·아이템
   const segsNear = [pSeg, segs[pSeg.i + 1]].filter(Boolean), air = G.jumpT > 0.1 && G.jumpT < 1.0;
   for (const sg of segsNear) {
@@ -775,8 +824,9 @@ function hud(dt) {
   const st = STAGES[G.stage];
   st.goals.forEach((g, i) => { const el = $('#g' + i); if (!el) return; const d = goalDone(g); el.classList.toggle('done', d); el.firstChild.textContent = d ? '✅' : '⬜'; el.lastChild.textContent = goalProg(g); });
   $('#spdNum').textContent = Math.round(G.speed / MAXSPD * 200);
-  const ts = $('#timeS'); if (st.time) { ts.textContent = '⏱ ' + G.timeLeft.toFixed(1); ts.classList.toggle('low', G.timeLeft < 8); } else { ts.textContent = '⏱ ' + G.time.toFixed(1); ts.classList.remove('low'); }
+  const ts = $('#timeS'); if (st.time && !LV.on) { ts.textContent = '⏱ ' + G.timeLeft.toFixed(1); ts.classList.toggle('low', G.timeLeft < 8); } else { ts.textContent = '⏱ ' + G.time.toFixed(1); ts.classList.remove('low'); }
   $('#coinS').textContent = G.coins; $('#crashS').textContent = G.crashes;
+  if (LV.on) liveHud();
   $('#pMe').style.left = clamp((G.pos + PLAYERZ) / G.finishZ * 100, 0, 100) + '%'; if (G.rival) $('#pRival').style.left = clamp(G.rival.z / G.finishZ * 100, 0, 100) + '%';
   $('#abBoost').classList.toggle('on', G.boostT > 0); $('#abBoostCd').style.height = (G.boostCd > 0 ? G.boostCd / 5 * 100 : 0) + '%';
   $('#abLight').classList.toggle('on', G.light); $('#abJump').classList.toggle('on', G.jumpT > 0);
@@ -784,6 +834,7 @@ function hud(dt) {
 }
 function endRun(ok, why) {
   if (G.state !== 'play') return;
+  if (LV.on) { G.state = 'finish'; LV.finT = Math.max(1, Math.round(LIVE.now() - LIVE.game.start)); livePublish(true); gameSignal('finish'); burst(W / 2, H * 0.4, 60, RAINBOW, 600, 7); sfx.win(); flash('🏁 골인!', (LV.finT / 1000).toFixed(1) + '초', 1500); setTimeout(liveResult, 1600); return; }
   const st = STAGES[G.stage];
   if (!ok) { G.failed = why || '실패'; }
   G.state = 'finish'; if (ok) { gameSignal('finish'); }
@@ -824,7 +875,7 @@ function startRace() {
   let n = 3; const tick = () => { if (G.state !== 'count') return; if (n > 0) { $('#count').textContent = n; sfx.count(false); n--; setTimeout(tick, 800); } else { $('#count').textContent = 'GO!'; sfx.count(true); G.state = 'play'; if (MODE === 'gen' && GEN.H && GEN.H.start) genFire(GEN.H.start, 'start'); setTimeout(() => { if ($('#count').textContent === 'GO!') $('#count').textContent = ''; }, 700); } };
   tick();
 }
-$('#startBtn').onclick = startRace; $('#inBack').onclick = openMap; $('#mapBtn').onclick = () => { if (G.state === 'play' && !confirm('달리던 경주를 그만두고 단계 고르기로 갈까요?')) return; openMap(); };
+$('#startBtn').onclick = startRace; $('#inBack').onclick = openMap; $('#mapBtn').onclick = () => { if (LV.on) { if (confirm('라이브 경주에서 나가고 혼자 하기(단계 고르기)로 갈까요?')) liveLeave(); return; } if (G.state === 'play' && !confirm('달리던 경주를 그만두고 단계 고르기로 갈까요?')) return; openMap(); };
 $('#resMap').onclick = openMap; $('#resRetry').onclick = () => openIntro(G.stage); $('#resNextBtn').onclick = () => openIntro(G.stage + 1); $('#resCode').onclick = () => openDrawer();
 $('#unlockAll').onclick = () => { prog.unlocked = 6; saveProg(); openMap(); toast('모든 단계를 열었어요'); };
 $('#goCodeBtn').onclick = () => openDrawer();
@@ -952,7 +1003,7 @@ $('#modeSel').onchange = e => setMode(e.target.value);
 document.querySelectorAll('.modesw button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 
 let prevState = null;
-function openDrawer() { $('#drawer').classList.add('open'); if (G.state === 'play') { prevState = 'play'; G.state = 'paused'; flash('⏸ 잠시 멈춤', '코딩을 마치면 ▶ 닫고 달리기', 1500); } setTimeout(() => Blockly.svgResize(ws), 280); }
+function openDrawer() { $('#drawer').classList.add('open'); if (G.state === 'play' && LV.on) toast('🏁 라이브 경주 중에는 멈추지 않아요! 코딩을 바꾸면 바로 적용돼요', 3000); if (G.state === 'play' && !LV.on) { prevState = 'play'; G.state = 'paused'; flash('⏸ 잠시 멈춤', '코딩을 마치면 ▶ 닫고 달리기', 1500); } setTimeout(() => Blockly.svgResize(ws), 280); }
 function closeDrawer() { $('#drawer').classList.remove('open'); if (G.state === 'paused' && prevState === 'play') { G.state = 'play'; prevState = null; } refreshHave(); }
 $('#codeBtn').onclick = () => $('#drawer').classList.contains('open') ? closeDrawer() : openDrawer();
 $('#closeDrawer').onclick = closeDrawer;
@@ -1067,13 +1118,125 @@ $('#helpBtn').onclick = () => $('#helpModal').classList.add('open');
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('open'));
 $('#helpModal').addEventListener('mousedown', e => { if (e.target.id === 'helpModal') e.target.classList.remove('open'); });
 addEventListener('resize', () => Blockly.svgResize(ws));
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play') { G.state = 'paused'; prevState = 'play'; } else if (!document.hidden && G.state === 'paused' && !$('#drawer').classList.contains('open')) { G.state = 'play'; prevState = null; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.state === 'play' && !LV.on) { G.state = 'paused'; prevState = 'play'; } else if (!document.hidden && G.state === 'paused' && !$('#drawer').classList.contains('open')) { G.state = 'play'; prevState = null; } });
+
+/* ═════════════ 🏁 라이브 경주 (친구들과 동시에) ═════════════ */
+const LV = { on: false, name: '', race: -1, finT: 0, lastPub: 0, lastCnt: -1, myId: 'p' + Math.random().toString(36).slice(2, 9), view: '', ovT: 0 };
+let GHOSTS = {};
+const STAGE_BGL = i => STAGES[i].bg;
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function liveOpenJoin(room) {
+  if (room) $('#lvRoom').value = room;
+  $('#lvName').value = $('#lvName').value || localStorage.getItem('kk-live-name') || '';
+  $('#lvMsg').textContent = ''; $('#liveJoin').classList.add('open');
+  setTimeout(() => (!$('#lvRoom').value ? $('#lvRoom') : $('#lvName')).focus(), 60);
+}
+function liveJoin() {
+  const name = $('#lvName').value.trim().slice(0, 8), room = LIVE.cleanRoom($('#lvRoom').value);
+  if (!room) { $('#lvMsg').textContent = '방 번호를 넣어 주세요 (선생님 화면에 있어요)'; return; }
+  if (!name) { $('#lvMsg').textContent = '이름(별명)을 넣어 주세요'; $('#lvName').focus(); return; }
+  if (typeof mqtt === 'undefined') { $('#lvMsg').textContent = '인터넷 연결을 확인해 주세요 (새로고침)'; return; }
+  localStorage.setItem('kk-live-name', name); ac();
+  $('#lvGo').disabled = true; $('#lvMsg').textContent = '들어가는 중… 🏎️';
+  const to = setTimeout(() => { if (!LV.on) { $('#lvMsg').textContent = '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.'; $('#lvGo').disabled = false; LIVE.disconnect(); } }, 10000);
+  LIVE.connect(room, LV.myId, err => {
+    clearTimeout(to); $('#lvGo').disabled = false;
+    if (err) { $('#lvMsg').textContent = '연결하지 못했어요'; return; }
+    if (LIVE.list().length >= 30) { $('#lvMsg').textContent = '자리가 꽉 찼어요 (최대 30명) 😢'; LIVE.disconnect(); return; }
+    LV.on = true; LV.name = name; LV.race = -1; LV.finT = 0;
+    $('#liveJoin').classList.remove('open'); document.body.classList.add('live'); $('#liveBtn').textContent = '🏁 라이브 · 방 ' + LIVE.room;
+    const q = new URLSearchParams(location.search); q.set('room', LIVE.room); history.replaceState(null, '', '?' + q.toString());
+    livePublish(true);
+    if (LIVE.game.by) liveGame(LIVE.game); else liveLobby();
+    toast('🏁 방 ' + LIVE.room + '에 들어왔어요! 선생님이 출발을 허락하면 시작해요', 3500);
+  });
+}
+function liveLeave() {
+  LIVE.disconnect(); LV.on = false; LV.race = -1; document.body.classList.remove('live'); $('#liveBtn').textContent = '🏁 라이브 경주';
+  $('#liveOv').classList.remove('open'); $('#liveRank').hidden = true; $('#pOthers').innerHTML = '';
+  const q = new URLSearchParams(location.search); q.delete('room'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  openMap();
+}
+LIVE.onGame = g => { if (LV.on) liveGame(g); };
+function liveGame(g) {
+  if (g.st === 'run' && g.n !== LV.race) {
+    LV.race = g.n; LV.finT = 0; LV.lastCnt = -1;
+    ['#mapOv', '#introOv', '#resOv', '#liveOv'].forEach(s => $(s).classList.remove('open'));
+    resetRun(g.stage); G.state = 'count'; $('#hud').hidden = false; hudT = 0; buildGoals(); livePublish(true);
+  } else if (g.st !== 'run') {
+    if (G.state === 'lobby') { if (G.stage !== g.stage) { resetRun(g.stage); G.state = 'lobby'; } liveRenderOv(true); }
+    else liveLobby();
+  }
+}
+function liveLobby() {
+  ['#mapOv', '#introOv', '#resOv'].forEach(s => $(s).classList.remove('open'));
+  $('#hud').hidden = true; $('#count').textContent = ''; $('#liveRank').hidden = true;
+  resetRun(LIVE.game.stage); G.state = 'lobby'; LV.view = 'lobby'; LV.finT = 0;
+  $('#liveOv').classList.add('open'); liveRenderOv(true); livePublish(true);
+}
+function liveResult() { if (!LV.on || LIVE.game.n !== LV.race) return; G.state = 'liveres'; $('#hud').hidden = true; LV.view = 'result'; $('#liveOv').classList.add('open'); liveRenderOv(true); }
+function liveMe() { return { id: LV.myId, name: LV.name, col: prog.color, md: MODE, ft: LV.finT, pct: Math.min(1, (G.pos + PLAYERZ) / G.finishZ), v: G.speed, me: true }; }
+function liveRenderOv(force) {
+  if (!$('#liveOv').classList.contains('open')) return;
+  if (!force && performance.now() - LV.ovT < 400) return; LV.ovT = performance.now();
+  const g = LIVE.game, st = STAGES[g.stage], col = c => (CAR_COLORS[c] || CAR_COLORS[0])[0];
+  let h;
+  if (LV.view === 'result') {
+    const rk = LIVE.rank(LV.race, liveMe()), mi = rk.findIndex(p => p.me);
+    h = '<h2 style="text-align:center">🏁 ' + (mi + 1) + '등으로 골인! <span style="color:#16a34a">' + (LV.finT / 1000).toFixed(1) + '초</span></h2>' +
+      '<p class="sub" style="text-align:center">' + st.emo + ' ' + st.name + ' · 친구들이 아직 달리고 있으면 순위가 바뀔 수 있어요</p><ol class="lvrank">' +
+      rk.map((p, i) => '<li class="' + (p.me ? 'me' : '') + '"><span>' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.') + '</span><i style="background:' + col(p.col) + '"></i><span class="n">' + escH(p.name) + (p.me ? ' (나)' : '') + '</span><span class="t">' + (p.ft ? (p.ft / 1000).toFixed(1) + '초' : '🏎️ ' + Math.round(p.pct * 100) + '%') + '</span></li>').join('') +
+      '</ol><div class="lvwait">⏳ 선생님이 다음 경주를 시작하면 바로 출발해요</div>';
+  } else {
+    const all = LIVE.list();
+    h = '<h2>🏁 라이브 경주 대기실</h2><p class="sub">방 <b>' + escH(LIVE.room) + '</b> · 내 이름 <b>' + escH(LV.name) + '</b> · ' + (MODE === 'gen' ? '⌨️ 일반 코딩' : '🟦 마이크로비트 코딩') + '</p>' +
+      '<div class="lvstage" style="background:' + st.bg + '">' + st.emo + ' ' + (g.stage + 1) + '단계 · ' + st.name + '</div>' +
+      '<div class="lvwait">⏳ 선생님이 출발을 허락하면 모두 함께 출발해요!' + (LIVE.connected ? '' : '<br><small>📡 서버에 다시 연결하는 중…</small>') + '</div>' +
+      '<b>함께 달릴 친구 ' + (all.length + 1) + '명</b><div class="lvchips"><span class="me"><i style="background:' + col(prog.color) + '"></i>' + escH(LV.name) + ' (나)</span>' +
+      all.map(p => '<span><i style="background:' + col(p.col) + '"></i>' + escH(p.name) + '</span>').join('') + '</div>' +
+      '<p class="note">💡 기다리는 동안 🧩 조종기 코딩으로 내 자동차를 준비해요. 이 단계에 필요한 블록: <b>' + needT(st) + '</b><br>🚗 친구 차는 도로 위에 이름표와 함께 보여요. 친구 차와는 부딪히지 않아요.</p>';
+  }
+  $('#lvBody').innerHTML = h;
+}
+function livePublish(force) {
+  if (!LV.on) return;
+  const now = performance.now(), iv = (G.state === 'play' || G.state === 'count') ? 120 : 1000;
+  if (!force && now - LV.lastPub < iv) return; LV.lastPub = now;
+  const racing = LIVE.game.st === 'run' && LV.race === LIVE.game.n;
+  const st = racing && LV.finT ? 'fin' : racing && (G.state === 'play' || G.state === 'count' || G.state === 'finish') ? 'play' : 'lobby';
+  LIVE.pub('/s/' + LV.myId, { id: LV.myId, t: Math.round(LIVE.now()), n: LV.name, c: prog.color, md: MODE, r: LV.race, s: G.stage, st,
+    z: Math.round(st === 'play' ? G.pos + PLAYERZ : st === 'fin' ? G.finishZ : 0), x: Math.round(G.x * 100) / 100, v: st === 'play' && G.state === 'play' ? Math.round(G.speed) : 0, cn: G.coins || 0, cr: G.crashes || 0, ft: LV.finT, fz: G.finishZ });
+}
+function liveStep(dt) {
+  LIVE.tick(dt);
+  const g = LIVE.game;
+  if (G.state === 'count' && g.st === 'run' && LV.race === g.n) {
+    const left = g.start - LIVE.now(), c = Math.ceil(left / 1000);
+    if (left <= 0) { G.state = 'play'; $('#count').textContent = 'GO!'; sfx.count(true); if (MODE === 'gen' && GEN.H && GEN.H.start) genFire(GEN.H.start, 'start'); setTimeout(() => { if ($('#count').textContent === 'GO!') $('#count').textContent = ''; }, 700); }
+    else if (c !== LV.lastCnt) { LV.lastCnt = c; $('#count').textContent = c; sfx.count(false); }
+  }
+  livePublish(false); liveRenderOv(false);
+}
+function liveHud() {
+  const rk = LIVE.rank(LV.race, liveMe()), mi = rk.findIndex(p => p.me), col = c => (CAR_COLORS[c] || CAR_COLORS[0])[0];
+  $('#liveRank').hidden = false; $('#liveRank').textContent = '🏁 ' + (mi + 1) + '/' + rk.length;
+  const st = STAGES[G.stage];
+  $('#goalsBox').innerHTML = '<div class="st">🏁 라이브 경주 · 방 ' + escH(LIVE.room) + ' · ' + st.emo + ' ' + st.name + '</div>' + rk.slice(0, 6).map((p, i) => '<div class="g' + (p.me ? ' done' : '') + '"><span>' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.') + '</span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + col(p.col) + '"></span><span>' + escH(p.name) + '</span><b style="margin-left:auto;padding-left:8px">' + (p.ft ? (p.ft / 1000).toFixed(1) + '초' : Math.round(p.pct * 100) + '%') + '</b></div>').join('');
+  $('#pOthers').innerHTML = rk.filter(p => !p.me).map(p => '<i class="pd" style="left:' + clamp(p.pct * 100, 0, 100) + '%;background:' + col(p.col) + '"></i>').join('');
+}
+$('#liveBtn').onclick = () => { if (LV.on) { if (G.state === 'lobby' || G.state === 'liveres') { if (confirm('라이브 경주에서 나갈까요?')) liveLeave(); } else toast('🏁 지금 라이브 경주 중이에요 (방 ' + LIVE.room + ')'); return; } liveOpenJoin(new URLSearchParams(location.search).get('room') || ''); };
+$('#lvGo').onclick = liveJoin;
+['#lvRoom', '#lvName'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) liveJoin(); }));
+$('#lvLeave').onclick = () => { if (confirm('라이브 경주에서 나갈까요?')) liveLeave(); };
+$('#lvCode').onclick = () => openDrawer();
+document.querySelectorAll('#liveJoin [data-close]').forEach(b => b.onclick = () => $('#liveJoin').classList.remove('open'));
 
 /* ═════════════ 반복 ═════════════ */
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   tiltStep(dt);
+  if (LV.on) liveStep(dt);
   if (G.state !== 'paused') update(dt);
   render(G.state === 'paused' ? 0 : dt); hud(dt); engine(G.speed / MAXSPD, G.boostT > 0);
   const ci = curIn(); $('#liveS').textContent = '핸들 ' + Math.round(ci.S); $('#liveG').textContent = ci.G < 0 ? '브레이크!' : '가속 ' + Math.round(ci.G); $('#srcTxt').textContent = ci.src === 'code' ? '⌨️ 내 코드가 운전 중' : ci.src === 'real' ? '🟦 진짜 마이크로비트가 조종 중' : '화면 속 마이크로비트가 조종 중';
@@ -1081,6 +1244,7 @@ function frame(now) {
 }
 { const q = new URLSearchParams(location.search).get('mode'); setMode(q === 'gen' || q === 'mb' ? q : (prog.mode || 'mb'), true); }
 resetRun(Math.min(prog.unlocked - 1, 5)); G.state = 'map'; openMap();
+{ const rm = new URLSearchParams(location.search).get('room'); if (rm) liveOpenJoin(rm); }
 requestAnimationFrame(frame);
 window.__G = G; window.__action = action;
 })();

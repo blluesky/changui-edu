@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 레이서 라이브 경주 · 선생님 화면</title>
+<meta name="description" content="꿈틀 마이크로비트 레이서로 반 친구들이 동시에 달리는 라이브 경주. 선생님이 방을 만들고 출발을 승인해요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#0d1028;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button,select{font-family:inherit}
+.app-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(120deg,#3a0ca3,#f72585 55%,#ff9e00);flex:none}
+.app-head h1{margin:0;font-size:20px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.9;margin-left:6px}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.stage{position:relative;padding:16px 18px;overflow:auto}
+.side{background:#141838;border-left:1px solid #2a2f5a;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.join{display:flex;gap:16px;align-items:center;background:#fff;color:#1d2433;border-radius:18px;padding:14px 18px;margin-bottom:14px;flex-wrap:wrap}
+.join .code{font-size:58px;font-weight:900;color:#f72585;letter-spacing:4px;line-height:1}
+.join .code small{display:block;font-size:14px;color:#667085;letter-spacing:0;font-weight:800}
+.join .url{font-size:19px;font-weight:800;word-break:break-all;color:#3a0ca3}
+.join .url small{display:block;color:#667085;font-size:13px;font-weight:700}
+h2{margin:6px 0 10px;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;background:#1f2550;border-radius:999px;padding:8px 14px;font-weight:800;font-size:17px;animation:pop .3s}
+.chip i{width:14px;height:14px;border-radius:50%}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.empty{color:#8a93c4;font-size:17px;font-weight:700;padding:20px 0}
+.lanes{display:flex;flex-direction:column;gap:8px}
+.lane{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center}
+.lane .nm{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.lane .nm b{min-width:30px;color:#ffd54f}
+.track{position:relative;height:38px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
+.track::after{content:'🏁';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px}
+.track .car{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .25s linear;font-size:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.track .car span{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:16px;height:5px;border-radius:3px}
+.lane .info{font-weight:800;font-size:15px;text-align:right;color:#c7d2fe}
+.lane.fin .info{color:#86efac;font-size:17px}
+.btn{height:50px;border:0;border-radius:14px;font-weight:900;font-size:18px;color:#fff;cursor:pointer}
+#startBtn{background:linear-gradient(135deg,#00c853,#64dd17);font-size:21px;height:62px;box-shadow:0 4px 16px rgba(0,230,118,.35)}
+#startBtn:disabled{background:#2e3b55;color:#8a97b0;box-shadow:none;cursor:default;font-size:17px}
+#lobbyBtn{background:#c62828}
+#lobbyBtn:disabled{display:none}
+select{height:46px;border-radius:12px;border:0;background:#1f2550;color:#fff;font-size:16px;font-weight:800;padding:0 10px}
+#timer{font-size:46px;font-weight:900;text-align:center;background:#000;border-radius:14px;padding:6px;font-variant-numeric:tabular-nums}
+#state{text-align:center;color:#ffd54f;font-weight:800}
+.lbl{font-size:13px;color:#8a93c4;font-weight:800}
+ol{margin:0;padding:0;list-style:none}
+ol li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;font-weight:800}
+ol li:nth-child(odd){background:#ffffff0d}
+ol li i{width:12px;height:12px;border-radius:50%;flex:none}
+ol li .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ol li .t{color:#86efac}
+#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,40,.55);z-index:20;font-size:260px;font-weight:900;text-shadow:0 8px 0 #f72585,0 14px 40px #000;flex-direction:column}
+#count small{font-size:40px;text-shadow:0 3px 8px #000}
+#podium{display:none;gap:14px;justify-content:center;align-items:flex-end;margin:16px 0 4px}
+#podium div{background:linear-gradient(180deg,#ffd54f,#ff9800);color:#1d2433;border-radius:14px 14px 0 0;width:150px;text-align:center;font-weight:900;padding:10px 6px}
+#podium div b{display:block;font-size:40px}
+.note{color:#8a93c4;font-size:12.5px;line-height:1.6}
+#net{color:#ffab40;font-weight:800;text-align:center}
+@media (max-width:900px){.main{grid-template-columns:1fr}.lane{grid-template-columns:110px 1fr 90px}}
+</style>
+<script src="../portal-bar.js" defer></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="racer-live.js?v=1"></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>🏁 꿈틀 레이서 라이브 경주<small>선생님 화면</small></h1>
+</header>
+<div class="main">
+  <div class="stage">
+    <div class="join">
+      <div class="code"><small>방 번호</small><span id="roomCode">----</span></div>
+      <div class="url"><small>학생은 이 주소로 들어와요 (꿈틀 레이서 → 🏁 라이브 경주 → 방 번호 입력)</small><span id="joinUrl"></span></div>
+    </div>
+    <div id="podium"></div>
+    <h2 id="mainTitle">👋 들어온 친구들</h2>
+    <div id="lobbyView"><div class="chips" id="chips"></div></div>
+    <div id="raceView" hidden><div class="lanes" id="lanes"></div></div>
+  </div>
+  <aside class="side">
+    <div id="timer">대기 중</div>
+    <div id="state"></div>
+    <div id="net"></div>
+    <span class="lbl">경주할 단계</span>
+    <select id="stageSel"></select>
+    <button class="btn" id="startBtn">▶ 출발 승인! (모두 함께)</button>
+    <button class="btn" id="lobbyBtn">⏹ 경주 끝내고 대기실로</button>
+    <span class="lbl">🏆 순위</span>
+    <ol id="rank"></ol>
+    <div style="flex:1"></div>
+    <p class="note">• 모든 학생 화면의 시간은 이 화면의 시계에 맞춰져요. 경주 중에는 이 창을 닫지 마세요.<br>• 반마다 다른 방 번호를 쓰면 섞이지 않아요. 주소 끝 <b>?room=번호</b>로 방을 정할 수 있어요.<br>• 공개 중계 서버를 쓰니 이름은 별명으로 써요.</p>
+  </aside>
+</div>
+<div id="count"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const STAGE_NAMES = ['🏖️ 1단계 · 해변 첫 드라이브', '🌲 2단계 · 숲속 체크포인트', '🏜️ 3단계 · 사막 부스터 질주', '🌃 4단계 · 밤의 네온 시티', '🏔️ 5단계 · 눈꽃 산 점프', '🌈 6단계 · 무지개 하늘길'];
+const STAGE_BG = ['linear-gradient(90deg,#ffb37a,#ffdca8)', 'linear-gradient(90deg,#4cae50,#8fd0ff)', 'linear-gradient(90deg,#e6ab69,#fde6c3)', 'linear-gradient(90deg,#1b1748,#43306f)', 'linear-gradient(90deg,#dfeaf6,#ffffff)', 'linear-gradient(90deg,#b98ae8,#ffc9ea)'];
+const COLS = ['#e11d48', '#2563eb', '#f59e0b', '#10b981', '#a855f7', '#f8fafc'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const L = LIVE, q = new URLSearchParams(location.search);
+let room = L.cleanRoom(q.get('room'));
+if (!room) { room = String(1000 + Math.floor(Math.random() * 9000)); q.set('room', room); history.replaceState(null, '', '?' + q.toString()); }
+$('#roomCode').textContent = room;
+const joinUrl = location.origin + location.pathname.replace(/racer-live\.html$/, 'microbit-racer.html') + '?room=' + encodeURIComponent(room);
+$('#joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '');
+$('#stageSel').innerHTML = STAGE_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+$('#stageSel').value = localStorage.getItem('kk-live-stage') || '0';
+const myId = 'teacher-' + Math.random().toString(36).slice(2, 8);
+if (typeof mqtt === 'undefined') $('#net').textContent = '📡 인터넷 연결을 확인해 주세요';
+else L.connect(room, myId, err => {
+  if (err) return;
+  setInterval(L.clock, 1000); L.clock();
+  // 처음 열면 대기실 상태를 알려 줘요 (이미 경주 중이었으면 그대로)
+  setTimeout(() => { if (!L.game.by || L.game.st !== 'run') L.teacherLobby(+$('#stageSel').value); }, 600);
+});
+$('#stageSel').onchange = () => { localStorage.setItem('kk-live-stage', $('#stageSel').value); if (L.game.st !== 'run' || phase() === 'done') L.teacherLobby(+$('#stageSel').value); };
+$('#startBtn').onclick = () => {
+  if (!L.connected) { alert('아직 서버에 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+  const n = L.list().length;
+  if (!n && !confirm('아직 들어온 학생이 없어요. 그래도 시작할까요?')) return;
+  L.teacherStart(+$('#stageSel').value); beep(660, 0.12);
+};
+$('#lobbyBtn').onclick = () => { if (phase() === 'race' && !confirm('경주를 끝내고 대기실로 돌아갈까요?')) return; L.teacherLobby(+$('#stageSel').value); };
+let AC = null; function beep(f, d) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02); } catch (e) {} }
+// lobby · count · race · done
+function phase() {
+  const g = L.game; if (g.st !== 'run') return 'lobby';
+  const t = L.now() - g.start; if (t < 0) return 'count';
+  const rk = L.rank(g.n); if (rk.length && rk.every(p => p.ft)) return 'done';
+  return 'race';
+}
+let lastCnt = -1, lastT = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; L.tick(dt);
+  const g = L.game, ph = phase(), el = Math.max(0, (L.now() - g.start) / 1000);
+  $('#net').textContent = L.connected ? '' : '📡 서버에 연결하는 중…';
+  // 카운트다운
+  const cnt = ph === 'count' ? Math.ceil((g.start - L.now()) / 1000) : (g.st === 'run' && el < 0.8 ? 0 : -1);
+  const ce = $('#count');
+  if (cnt >= 0) { ce.style.display = 'flex'; ce.innerHTML = (cnt > 0 ? cnt : 'GO!') + '<small>' + STAGE_NAMES[g.stage] + '</small>'; } else ce.style.display = 'none';
+  if (cnt !== lastCnt) { if (cnt > 0) beep(523, 0.15); else if (cnt === 0) beep(1047, 0.4); lastCnt = cnt; }
+  // 타이머 · 버튼
+  const mm = Math.floor(el / 60), ss = String(Math.floor(el % 60)).padStart(2, '0');
+  $('#timer').textContent = ph === 'lobby' ? '⏳ 대기 중' : ph === 'count' ? '준비!' : `⏱ ${mm}:${ss}`;
+  $('#startBtn').disabled = !(ph === 'lobby' || ph === 'done');
+  $('#startBtn').textContent = ph === 'lobby' ? '▶ 출발 승인! (모두 함께)' : ph === 'done' ? '▶ 같은 반으로 다시 경주!' : ph === 'count' ? '⏳ 곧 출발해요…' : '🏁 경주 중…';
+  $('#lobbyBtn').disabled = ph === 'lobby';
+  $('#state').textContent = ph === 'lobby' ? STAGE_NAMES[g.stage] + ' 준비' : ph === 'done' ? '🏁 모두 골인했어요!' : (g.n + '번째 경주 · ' + STAGE_NAMES[g.stage]);
+  if (ph !== 'lobby' && +$('#stageSel').value !== g.stage && document.activeElement !== $('#stageSel')) $('#stageSel').value = g.stage;
+  render(ph);
+}
+let lastHtml = '', rt = 0;
+function render(ph) {
+  if (performance.now() - rt < 200) return; rt = performance.now();
+  const g = L.game, all = L.list();
+  if (ph === 'lobby') {
+    $('#mainTitle').textContent = `👋 들어온 친구들 · ${all.length}명`; $('#lobbyView').hidden = false; $('#raceView').hidden = true; $('#podium').style.display = 'none';
+    const html = all.length ? all.map(p => `<span class="chip"><i style="background:${COLS[p.col] || '#888'}"></i>${esc(p.name)} ${p.md === 'gen' ? '⌨️' : '🟦'}</span>`).join('') : '<div class="empty">아직 아무도 없어요. 학생들이 꿈틀 레이서에서 🏁 라이브 경주 → 방 번호 <b>' + esc(room) + '</b> 를 넣으면 여기에 나와요.</div>';
+    if (html !== lastHtml) { $('#chips').innerHTML = html; lastHtml = html; }
+    $('#rank').innerHTML = '';
+    return;
+  }
+  lastHtml = '';
+  const rk = L.rank(g.n);
+  $('#mainTitle').textContent = `🏎️ 실시간 경주 · ${rk.length}명`; $('#lobbyView').hidden = true; $('#raceView').hidden = false;
+  const fmt = ms => (ms / 1000).toFixed(1) + '초';
+  $('#lanes').innerHTML = rk.map((p, i) => `<div class="lane${p.ft ? ' fin' : ''}"><div class="nm"><b>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)}</b>${esc(p.name)}</div>
+    <div class="track" style="background:${STAGE_BG[g.stage]}"><div class="car" style="left:${Math.max(3, Math.min(95, p.pct * 95))}%">🏎️<span style="background:${COLS[p.col] || '#888'}"></span></div></div>
+    <div class="info">${p.ft ? '🏁 ' + fmt(p.ft) : Math.round(p.pct * 100) + '% · ' + Math.round(p.v / 12000 * 200) + 'km/h'}</div></div>`).join('') || '<div class="empty">출발한 친구가 아직 없어요…</div>';
+  $('#rank').innerHTML = rk.map((p, i) => `<li><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.'}</span><i style="background:${COLS[p.col] || '#888'}"></i><span class="n">${esc(p.name)}</span><span class="t">${p.ft ? fmt(p.ft) : Math.round(p.pct * 100) + '%'}</span></li>`).join('');
+  const fin = rk.filter(p => p.ft).slice(0, 3);
+  const pd = $('#podium');
+  if (fin.length) { pd.style.display = 'flex'; const ord = [1, 0, 2].filter(i => fin[i]); pd.innerHTML = ord.map(i => `<div style="height:${[150, 115, 95][i]}px"><b>${['🥇', '🥈', '🥉'][i]}</b>${esc(fin[i].name)}<br>${fmt(fin[i].ft)}</div>`).join(''); }
+  else pd.style.display = 'none';
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
