@@ -60,8 +60,10 @@
     T.recs.get(key).set(T.myId, { id: T.myId, name: rec.n, cpm: rec.cpm, acc: rec.acc, sec: rec.sec, t: Date.now() });
     T.pub('/rec/' + lang + '/' + ch + '/' + T.myId, { n: rec.n, cpm: rec.cpm, acc: rec.acc, sec: rec.sec, t: Date.now() }, { qos: 1, retain: true });
   };
-  // 순위: 타수 높은 순 → 정확도 높은 순
-  T.recList = (lang, ch) => [...(T.recs.get(recKey(lang, ch)) || new Map()).values()].sort((a, b) => b.cpm - a.cpm || b.acc - a.acc || a.t - b.t);
+  // 점수 = 타수 × 정확도(%) — 오타 없이 정확할수록 점수가 높아요
+  T.score = r => Math.round((r.cpm || 0) * (r.acc == null ? 100 : r.acc) / 100);
+  // 순위: 점수 높은 순 → 정확도 높은 순 → 먼저 세운 기록
+  T.recList = (lang, ch) => [...(T.recs.get(recKey(lang, ch)) || new Map()).values()].sort((a, b) => T.score(b) - T.score(a) || b.acc - a.acc || a.t - b.t);
   T.myRec = (lang, ch) => (T.recs.get(recKey(lang, ch)) || new Map()).get(T.myId) || null;
   T.clearRecs = (lang, ch) => {
     for (const [key, box] of T.recs) {
@@ -100,11 +102,11 @@
     p.pct = Math.max(0, Math.min(1, num(m.p))); p.cpm = Math.round(num(m.cpm)); p.acc = Math.round(num(m.acc, 100)); p.ft = num(m.ft); p.last = Date.now();
   }
   T.list = () => { const now = Date.now(); for (const [id, p] of T.peers) if (now - p.last > 7000) T.peers.delete(id); return [...T.peers.values()]; };
-  // 대결 순위: 끝낸 사람(빠른 순) → 치는 중(많이 친 순)
+  // 대결 순위: 끝낸 사람(점수 = 타수 × 정확도 높은 순, 같으면 빨리 끝낸 순) → 치는 중(많이 친 순)
   T.rank = (race, me) => {
     const all = T.list().filter(p => p.r === race && p.st !== 'lobby').map(p => ({ id: p.id, name: p.name, pct: p.pct, cpm: p.cpm, acc: p.acc, ft: p.ft }));
     if (me) all.push(me);
-    return all.sort((a, b) => (a.ft && b.ft) ? a.ft - b.ft : a.ft ? -1 : b.ft ? 1 : b.pct - a.pct || b.cpm - a.cpm);
+    return all.sort((a, b) => (a.ft && b.ft) ? (T.score(b) - T.score(a) || a.ft - b.ft) : a.ft ? -1 : b.ft ? 1 : b.pct - a.pct || T.score(b) - T.score(a));
   };
   window.TLIVE = T;
 })();

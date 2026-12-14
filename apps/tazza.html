@@ -190,7 +190,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
 <script src="../portal-bar.js" defer></script>
 <script src="tazza-texts.js?v=1"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="tazza-live.js?v=1"></script>
+<script src="tazza-live.js?v=2"></script>
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
 </head>
 <body>
@@ -336,8 +336,9 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
       <li><b>타수</b>는 1분 동안 바르게 친 글쇠 수예요. 한글은 자음·모음 하나가 1타예요.</li>
       <li>위의 <b>🔊 소리</b> 단추로 키 소리를 켜고 끌 수 있어요.</li>
       <li>긴 글의 <b>내 글 넣기</b>로 선생님이 준비한 글을 연습할 수 있어요.</li>
-      <li><b>🏫 우리 반</b>에 반 코드를 넣으면 긴 글 <b>챕터별 우리 반 등수</b>가 나와요. 내 최고 기록이 올라가요.</li>
-      <li><b>⚡ 실시간 대결</b>: 선생님이 선생님 화면에서 시작하면 반 친구들과 같은 글을 동시에 쳐요. 끝낸 순서로 등수가 정해져요.</li>
+      <li><b>🏫 우리 반</b>에 반 코드를 넣으면 긴 글 <b>챕터별 우리 반 등수</b>가 나와요. 내 최고 점수가 올라가요.</li>
+      <li><b>⚡ 실시간 대결</b>: 선생님이 선생님 화면에서 시작하면 반 친구들과 같은 글을 동시에 쳐요.</li>
+      <li>🏆 순위는 <b>점수 = 타수 × 정확도</b>로 정해져요. 빨라도 오타가 많으면 점수가 깎이니, <b>오타 없이 정확하게</b> 치는 게 가장 중요해요!</li>
     </ul>
     <div class="mbtns"><button type="button" class="btn pri" id="helpClose">알겠어요</button></div>
   </div>
@@ -1072,27 +1073,31 @@ function drawRankStrip() {
   const chName = (passIdx + 1) + '장';
   if (!CLS.on) { el.innerHTML = '🏆 <b>' + chName + ' 우리 반 등수</b>를 보려면 우리 반에 들어와요<button type="button" id="rsJoin">🏫 우리 반 들어가기</button>'; const b = $('#rsJoin'); if (b) b.onclick = ev => { ev.currentTarget.blur(); openClass(); }; return; }
   const list = TLIVE.recList(lang, passIdx), mi = list.findIndex(r => r.id === CLS.id);
-  el.innerHTML = '🏆 <b>' + chName + ' 우리 반 순위</b> ' + (list.length ? list.slice(0, 5).map((r, i) => medal(i) + ' ' + esc(r.name) + ' ' + r.cpm + '타').join(' · ') : '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!') +
-    ' <span class="me">· 나: ' + (mi >= 0 ? (mi + 1) + '등 (' + list[mi].cpm + '타)' : '기록 없음') + '</span>';
+  el.innerHTML = '🏆 <b>' + chName + ' 우리 반 순위</b> ' + (list.length ? list.slice(0, 5).map((r, i) => medal(i) + ' ' + esc(r.name) + ' ' + TLIVE.score(r) + '점').join(' · ') : '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!') +
+    ' <span class="me">· 나: ' + (mi >= 0 ? (mi + 1) + '등 (' + TLIVE.score(list[mi]) + '점 = ' + list[mi].cpm + '타 × ' + list[mi].acc + '%)' : '기록 없음') + '</span><br><small style="color:var(--muted)">점수 = 타수 × 정확도 · 오타 없이 정확할수록 앞서요</small>';
 }
 // 챕터를 다 치면: 내 최고 기록이면 반 순위에 올리고, 결과 창에 순위 보여 주기
 function chapterResult(cpm, acc, sec) {
   const box = $('#resRank'); box.innerHTML = '';
   if (mode !== 'long' || typeof passIdx !== 'number') return;
   const key = 'long-' + lang + '-c' + passIdx, prev = store.best[key];
-  if (cpm > 0 && (!prev || cpm > prev.cpm)) { store.best[key] = { cpm, acc, at: Date.now() }; saveStore(); }
+  const sc = TLIVE.score({ cpm, acc });
+  if (cpm > 0 && (!prev || sc > TLIVE.score(prev))) { store.best[key] = { cpm, acc, at: Date.now() }; saveStore(); }
   if (!CLS.on) { box.innerHTML = '<p style="font-weight:700;color:var(--muted);text-align:center">🏫 우리 반에 들어가면 ' + (passIdx + 1) + '장 반 등수가 나와요</p>'; return; }
   const mine = TLIVE.myRec(lang, passIdx);
-  if (cpm > 0 && (!mine || cpm > mine.cpm || (cpm === mine.cpm && acc > mine.acc))) TLIVE.saveRec(lang, passIdx, { n: store.name, cpm, acc, sec });
-  renderResRank(cpm);
+  if (cpm > 0 && (!mine || sc > TLIVE.score(mine) || (sc === TLIVE.score(mine) && acc > mine.acc))) TLIVE.saveRec(lang, passIdx, { n: store.name, cpm, acc, sec });
+  renderResRank(sc);
 }
-function renderResRank(cpmNow) {
+function renderResRank(scNow) {
   const box = $('#resRank'); if (mode !== 'long' || typeof passIdx !== 'number' || !CLS.on) return;
   const list = TLIVE.recList(lang, passIdx), mi = list.findIndex(r => r.id === CLS.id);
   box.innerHTML = '<div style="font-weight:900;font-size:17px;text-align:center;margin-bottom:4px">🏆 ' + (passIdx + 1) + '장 우리 반 순위' + (mi >= 0 ? ' · <span style="color:#db2777">나는 ' + (mi + 1) + '등 / ' + list.length + '명</span>' : '') + '</div>' +
-    '<ol class="rlist">' + list.slice(0, 10).map((r, i) => '<li class="' + (r.id === CLS.id ? 'me' : '') + '"><span>' + medal(i) + '</span><span class="n">' + esc(r.name) + (r.id === CLS.id ? ' (나)' : '') + '</span><span class="t">' + r.cpm + '타</span><span style="color:var(--muted);font-size:13px">' + r.acc + '%</span></li>').join('') +
-    (mi >= 10 ? '<li class="me"><span>' + (mi + 1) + '등</span><span class="n">' + esc(list[mi].name) + ' (나)</span><span class="t">' + list[mi].cpm + '타</span><span style="color:var(--muted);font-size:13px">' + list[mi].acc + '%</span></li>' : '') + '</ol>' +
-    (mi >= 0 && cpmNow < list[mi].cpm ? '<p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 8px">반 순위에는 내 최고 기록(' + list[mi].cpm + '타)이 올라가요</p>' : '');
+    '<div style="text-align:center;color:var(--muted);font-size:13px;font-weight:700">점수 = 타수 × 정확도 · 오타 없이 정확할수록 앞서요</div>' +
+    '<ol class="rlist">' + list.slice(0, 10).map((r, i) => rRow(r, medal(i))).join('') + (mi >= 10 ? rRow(list[mi], (mi + 1) + '등') : '') + '</ol>' +
+    (mi >= 0 && scNow < TLIVE.score(list[mi]) ? '<p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 8px">반 순위에는 내 최고 점수(' + TLIVE.score(list[mi]) + '점)가 올라가요</p>' : '');
+}
+function rRow(r, lab) {
+  return '<li class="' + (r.id === CLS.id ? 'me' : '') + '"><span>' + lab + '</span><span class="n">' + esc(r.name) + (r.id === CLS.id ? ' (나)' : '') + '</span><span class="t">' + TLIVE.score(r) + '점</span><span style="color:var(--muted);font-size:13px">' + r.cpm + '타 · ' + r.acc + '%</span></li>';
 }
 TLIVE.onRec = () => { drawRankStrip(); if ($('#resModal').classList.contains('open')) renderResRank(1e9); if (mode === 'live') liveRender(false); };
 TLIVE.onConn = () => drawClassBtn();
@@ -1146,7 +1151,7 @@ function liveFinish() {
   livePublish(true); SND.done(); liveRender(true);
 }
 function lanesHtml(rk) {
-  return '<div class="lanes">' + rk.slice(0, 12).map((p, i) => '<div class="lane' + (p.me ? ' me' : '') + (p.ft ? ' fin' : '') + '"><span>' + medal(i) + '</span><span class="nm">' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span class="bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span><span class="t">' + (p.ft ? '🏁 ' + (p.ft / 1000).toFixed(1) + '초' : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%') + '</span></div>').join('') + '</div>';
+  return '<div class="lanes">' + rk.slice(0, 12).map((p, i) => '<div class="lane' + (p.me ? ' me' : '') + (p.ft ? ' fin' : '') + '"><span>' + medal(i) + '</span><span class="nm">' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span class="bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span><span class="t">' + (p.ft ? '🏁 ' + TLIVE.score(p) + '점' : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%') + '</span></div>').join('') + '</div>';
 }
 function liveRender(force) {
   if (mode !== 'live') { $('#liveCount').style.display = 'none'; return; }
@@ -1164,7 +1169,7 @@ function liveRender(force) {
     const all = TLIVE.list();
     box.innerHTML = title + '<div class="lwait">⏳ 선생님이 시작하면 모두 함께 시작해요!' + (TLIVE.connected ? '' : '<br><small>📡 다시 연결하는 중…</small>') + '</div><b>함께할 친구 ' + (all.length + 1) + '명</b><div class="lchips"><span class="me">' + esc(store.name) + ' (나)</span>' + all.map(x => '<span>' + esc(x.name) + '</span>').join('') + '</div>';
   } else if (LV.state === 'done') {
-    box.innerHTML = title + '<div class="lres">🏁 ' + (mi + 1) + '등! <span style="color:var(--ok)">' + (LV.ft / 1000).toFixed(1) + '초</span> · ' + rk[mi].cpm + '타 · 정확도 ' + rk[mi].acc + '%</div>' + lanesHtml(rk) + '<div class="lwait" style="font-size:15px">친구들이 끝나면 순위가 바뀔 수 있어요 · 선생님이 다음 대결을 시작하면 바로 시작해요</div>';
+    box.innerHTML = title + '<div class="lres">🏁 ' + (mi + 1) + '등! <span style="color:var(--ok)">' + TLIVE.score(rk[mi]) + '점</span> <small style="font-size:16px;color:var(--muted)">(' + rk[mi].cpm + '타 × 정확도 ' + rk[mi].acc + '% · ' + (LV.ft / 1000).toFixed(1) + '초)</small></div><div style="text-align:center;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:8px">순위 = 점수(타수 × 정확도) 높은 순 · 오타 없이 정확할수록 앞서요</div>' + lanesHtml(rk) + '<div class="lwait" style="font-size:15px">친구들이 끝나면 순위가 바뀔 수 있어요 · 선생님이 다음 대결을 시작하면 바로 시작해요</div>';
   } else box.innerHTML = title + lanesHtml(rk);
 }
 setInterval(() => {

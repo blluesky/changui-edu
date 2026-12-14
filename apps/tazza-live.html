@@ -30,7 +30,7 @@ h2{margin:6px 0 10px;font-size:22px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .empty{color:#8a93c4;font-size:17px;font-weight:700;padding:20px 0}
 .lanes{display:flex;flex-direction:column;gap:8px}
-.lane{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center}
+.lane{display:grid;grid-template-columns:150px 1fr 170px;gap:10px;align-items:center}
 .lane .nm{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
 .lane .nm b{min-width:30px;color:#ffd54f}
 .track{position:relative;height:38px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
@@ -70,7 +70,7 @@ ol li .t{color:#86efac}
 .lane .bar2 i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b5cf6,#f472b6);border-radius:99px;transition:width .3s}
 .lane.fin .bar2 i{background:linear-gradient(90deg,#4ade80,#16a34a)}
 .rk2{list-style:none;margin:0;padding:0}
-.rk2 li{display:grid;grid-template-columns:60px 1fr 90px 70px;gap:8px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:17px}
+.rk2 li{display:grid;grid-template-columns:60px 1fr 90px 130px;gap:8px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:17px}
 .rk2 li:nth-child(odd){background:#ffffff0d}
 .rk2 li .t{color:#86efac;text-align:right} .rk2 li .a{color:#c7d2fe;text-align:right}
 .btn.sm{height:40px;font-size:15px;background:#334}
@@ -78,7 +78,7 @@ ol li .t{color:#86efac}
 <script src="../portal-bar.js" defer></script>
 <script src="tazza-texts.js?v=1"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="tazza-live.js?v=1"></script>
+<script src="tazza-live.js?v=2"></script>
 </head>
 <body>
 <header class="app-head">
@@ -116,7 +116,7 @@ ol li .t{color:#86efac}
     <span class="lbl">🏆 순위</span>
     <ol id="rank"></ol>
     <div style="flex:1"></div>
-    <p class="note">• 학생 화면의 시간은 이 화면 시계에 맞춰져요. 대결 중에는 이 창을 닫지 마세요.<br>• 대결을 시작하면 학생 화면이 ⚡ 실시간 대결로 자동으로 바뀌어요.<br>• 긴 글을 끝까지 치면 학생의 최고 기록이 📊 챕터별 반 순위에 올라가요.<br>• 공개 중계 서버를 써요. 이름은 별명으로 써요.</p>
+    <p class="note">• 학생 화면의 시간은 이 화면 시계에 맞춰져요. 대결 중에는 이 창을 닫지 마세요.<br>• 대결을 시작하면 학생 화면이 ⚡ 실시간 대결로 자동으로 바뀌어요.<br>• 긴 글을 끝까지 치면 학생의 최고 점수가 📊 챕터별 반 순위에 올라가요.<br>• 🏆 순위 = <b>점수(타수 × 정확도)</b> 높은 순. 오타 없이 정확할수록 앞서요.<br>• 공개 중계 서버를 써요. 이름은 별명으로 써요.</p>
   </aside>
 </div>
 <div id="count"></div>
@@ -164,7 +164,7 @@ function drawRank() {
   if ($('#vRank').hidden) return;
   const lg = $('#rkLang').value, ch = +$('#rkCh').value, list = T.recList(lg, ch), p = P[lg][ch];
   $('#rkTitle').textContent = '📊 ' + (lg === 'ko' ? '한글' : '영어') + ' ' + (ch + 1) + '장. ' + p.t + ' · ' + list.length + '명';
-  $('#rkList').innerHTML = list.length ? list.map((r, i) => `<li><span>${medal(i)}</span><span>${esc(r.name)}</span><span class="t">${r.cpm}타</span><span class="a">${r.acc}%</span></li>`).join('') : '<div class="empty">아직 이 챕터 기록이 없어요. 학생이 타자연습 📖 긴 글에서 이 챕터를 끝까지 치면 올라와요.</div>';
+  $('#rkList').innerHTML = list.length ? '<li style="color:#8a93c4;font-size:14px"><span>순위</span><span>이름</span><span class="t" style="color:#8a93c4">점수</span><span class="a">타수·정확도</span></li>' + list.map((r, i) => `<li><span>${medal(i)}</span><span>${esc(r.name)}</span><span class="t">${T.score(r)}점</span><span class="a">${r.cpm}타·${r.acc}%</span></li>`).join('') : '<div class="empty">아직 이 챕터 기록이 없어요. 학생이 타자연습 📖 긴 글에서 이 챕터를 끝까지 치면 올라와요.</div>';
 }
 let AC = null; function beep(f, d) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02); } catch (e) {} }
 function phase() { const g = T.game; if (g.st !== 'run') return 'lobby'; if (T.now() < g.start) return 'count'; const rk = T.rank(g.n); if (rk.length && rk.every(p => p.ft)) return 'done'; return 'race'; }
@@ -194,10 +194,10 @@ function frame() {
   const rk = T.rank(g.n);
   $('#mainTitle').textContent = `⌨️ 실시간 대결 · ${rk.length}명`; $('#lobbyView').hidden = true; $('#raceView').hidden = false;
   const fmt = ms => (ms / 1000).toFixed(1) + '초';
-  $('#lanes').innerHTML = rk.map((p, i) => `<div class="lane${p.ft ? ' fin' : ''}"><div class="nm"><b>${medal(i)}</b>${esc(p.name)}</div><div class="bar2"><i style="width:${Math.round(p.pct * 100)}%"></i></div><div class="info">${p.ft ? '🏁 ' + fmt(p.ft) : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%'}</div></div>`).join('') || '<div class="empty">시작한 친구가 아직 없어요…</div>';
-  $('#rank').innerHTML = rk.map((p, i) => `<li><span>${medal(i)}</span><span class="n">${esc(p.name)}</span><span class="t">${p.ft ? fmt(p.ft) : Math.round(p.pct * 100) + '%'}</span></li>`).join('');
+  $('#lanes').innerHTML = rk.map((p, i) => `<div class="lane${p.ft ? ' fin' : ''}"><div class="nm"><b>${medal(i)}</b>${esc(p.name)}</div><div class="bar2"><i style="width:${Math.round(p.pct * 100)}%"></i></div><div class="info">${p.ft ? '🏁 ' + T.score(p) + '점 <small style="opacity:.75">(' + p.cpm + '타·' + p.acc + '%)</small>' : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%'}</div></div>`).join('') || '<div class="empty">시작한 친구가 아직 없어요…</div>';
+  $('#rank').innerHTML = rk.map((p, i) => `<li><span>${medal(i)}</span><span class="n">${esc(p.name)}</span><span class="t">${p.ft ? T.score(p) + '점' : Math.round(p.pct * 100) + '%'}</span></li>`).join('');
   const fin = rk.filter(p => p.ft).slice(0, 3), pd = $('#podium');
-  if (fin.length) { pd.style.display = 'flex'; pd.innerHTML = [1, 0, 2].filter(i => fin[i]).map(i => `<div style="height:${[150, 115, 95][i]}px"><b>${['🥇', '🥈', '🥉'][i]}</b>${esc(fin[i].name)}<br>${fmt(fin[i].ft)} · ${fin[i].cpm}타</div>`).join(''); }
+  if (fin.length) { pd.style.display = 'flex'; pd.innerHTML = [1, 0, 2].filter(i => fin[i]).map(i => `<div style="height:${[150, 115, 95][i]}px"><b>${['🥇', '🥈', '🥉'][i]}</b>${esc(fin[i].name)}<br>${T.score(fin[i])}점 · ${fin[i].acc}%</div>`).join(''); }
   else pd.style.display = 'none';
 }
 preview(); requestAnimationFrame(frame);
