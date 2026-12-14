@@ -132,6 +132,32 @@ button{cursor:pointer}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #d8d4e6}
 
 /* 창 */
+.rankstrip{margin-top:12px;background:var(--p-soft);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700;line-height:1.7}
+.rankstrip b{color:var(--p)} .rankstrip .me{color:#c2185b} .rankstrip button{border:0;background:var(--p);color:#fff;border-radius:8px;padding:3px 10px;font-weight:800;margin-left:6px;cursor:pointer}
+.rlist{margin:6px 0 12px;padding:0;list-style:none;max-height:38vh;overflow:auto;text-align:left}
+.rlist li{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:8px;font-weight:700}
+.rlist li:nth-child(odd){background:var(--bg)} .rlist li.me{background:#ffe4f1;color:#9d174d}
+.rlist li .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .rlist li .t{color:var(--ok);font-weight:800}
+.hbtn.on{background:#fff;color:var(--p)}
+.cin{display:block;width:100%;height:46px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:19px;font-weight:800;margin:4px 0 10px;font-family:inherit}
+.cin:focus{outline:none;border-color:var(--p)}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lhead h3{margin:0;font-size:19px}
+.lwait{background:#fff7ed;border:2px dashed #fb923c;border-radius:14px;padding:14px;font-size:18px;font-weight:800;color:#c2410c;text-align:center;margin:8px 0}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lchips span{background:var(--bg);border-radius:999px;padding:5px 12px;font-weight:800}
+.lchips span.me{background:#ffe4f1;color:#9d174d}
+.lanes{display:flex;flex-direction:column;gap:5px}
+.lane{display:grid;grid-template-columns:34px 92px 1fr 96px;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.lane .nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lane .bar{height:16px;background:var(--bg);border-radius:99px;overflow:hidden;position:relative}
+.lane .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--p2),var(--p));border-radius:99px;transition:width .3s}
+.lane.me .bar i{background:linear-gradient(90deg,#f472b6,#db2777)} .lane.me .nm{color:#db2777}
+.lane.fin .bar i{background:linear-gradient(90deg,#4ade80,#16a34a)}
+.lane .t{text-align:right;color:var(--muted)} .lane.fin .t{color:var(--ok)}
+.lres{font-size:24px;font-weight:900;text-align:center;margin:4px 0 10px}
+.lcount{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(20,16,40,.45);z-index:2147483400;font-size:180px;font-weight:900;color:#fff;text-shadow:0 6px 0 var(--p),0 12px 30px rgba(0,0,0,.4);pointer-events:none}
+.lcount small{font-size:30px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .modal{position:fixed;inset:0;background:rgba(20,16,40,.45);display:none;align-items:center;justify-content:center;z-index:2147483500;padding:16px}
 .modal.open{display:flex}
 .box{background:#fff;border-radius:20px;padding:24px;width:min(460px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
@@ -162,6 +188,9 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
 }
 </style>
 <script src="../portal-bar.js" defer></script>
+<script src="tazza-texts.js?v=1"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="tazza-live.js?v=1"></script>
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
 </head>
 <body>
@@ -174,6 +203,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
       <button type="button" data-lang="en">영어</button>
     </div>
     <button type="button" class="hbtn" id="sndBtn" title="소리 켜기/끄기">🔊 소리 켜짐</button>
+    <button type="button" class="hbtn" id="classBtn">🏫 우리 반</button>
     <button type="button" class="hbtn" id="recBtn">🏆 내 기록</button>
     <button type="button" class="hbtn" id="helpBtn">❓ 사용법</button>
   </div>
@@ -185,6 +215,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
   <button type="button" class="tab" data-mode="short">✏️ 짧은 글</button>
   <button type="button" class="tab" data-mode="long">📖 긴 글</button>
   <button type="button" class="tab" data-mode="game">🌧️ 낱말 비 게임</button>
+  <button type="button" class="tab" data-mode="live">⚡ 실시간 대결</button>
 </nav>
 
 <div class="wrap">
@@ -220,11 +251,15 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
     <div class="progress"><i id="wordBar"></i></div>
   </section>
 
+  <!-- 실시간 대결 -->
+  <section class="panel hidden" id="pLive" style="min-height:0"><div id="liveBox"></div></section>
+
   <!-- 짧은 글 · 긴 글 -->
   <section class="panel hidden" id="pLine">
     <div class="ptitle" id="lineTitle"></div>
     <div class="lines" id="lines"></div>
     <div class="progress"><i id="lineBar"></i></div>
+    <div class="rankstrip hidden" id="rankStrip"></div>
   </section>
 
   <!-- 게임 -->
@@ -253,6 +288,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
   <div class="box">
     <h2 id="resTitle">연습 결과</h2>
     <div class="res" id="resGrid"></div>
+    <div id="resRank"></div>
     <div class="cheer" id="resCheer"></div>
     <div class="mbtns">
       <button type="button" class="btn" id="resClose">닫기</button>
@@ -300,11 +336,30 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
       <li><b>타수</b>는 1분 동안 바르게 친 글쇠 수예요. 한글은 자음·모음 하나가 1타예요.</li>
       <li>위의 <b>🔊 소리</b> 단추로 키 소리를 켜고 끌 수 있어요.</li>
       <li>긴 글의 <b>내 글 넣기</b>로 선생님이 준비한 글을 연습할 수 있어요.</li>
+      <li><b>🏫 우리 반</b>에 반 코드를 넣으면 긴 글 <b>챕터별 우리 반 등수</b>가 나와요. 내 최고 기록이 올라가요.</li>
+      <li><b>⚡ 실시간 대결</b>: 선생님이 선생님 화면에서 시작하면 반 친구들과 같은 글을 동시에 쳐요. 끝낸 순서로 등수가 정해져요.</li>
     </ul>
     <div class="mbtns"><button type="button" class="btn pri" id="helpClose">알겠어요</button></div>
   </div>
 </div>
 
+<div class="modal" id="classModal">
+  <div class="box" style="width:min(460px,100%)">
+    <h2>🏫 우리 반</h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-weight:600;line-height:1.6">선생님이 알려 준 <b>반 코드</b>를 넣으면 긴 글 <b>챕터별 우리 반 등수</b>를 보고, <b>⚡ 실시간 대결</b>에도 참여할 수 있어요.</p>
+    <label style="font-weight:800">반 코드<input class="cin" id="cRoom" maxlength="16" autocomplete="off" placeholder="예: 3-2반 또는 1234"></label>
+    <label style="font-weight:800">내 이름 (별명)<input class="cin" id="cName" maxlength="8" autocomplete="off" placeholder="최대 8글자"></label>
+    <p id="cMsg" style="color:#c2185b;font-weight:800;min-height:1.3em;margin:0"></p>
+    <div class="mbtns">
+      <a class="btn" href="tazza-live.html" target="_blank" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">👩‍🏫 선생님 화면</a>
+      <button type="button" class="btn hidden" id="cLeave">반에서 나가기</button>
+      <button type="button" class="btn" id="cCancel">닫기</button>
+      <button type="button" class="btn pri" id="cGo">들어가기</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">공개 중계 서버를 써요. 이름은 별명으로 써 주세요.</p>
+  </div>
+</div>
+<div class="lcount" id="liveCount"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -454,19 +509,7 @@ const SHORT = {
     'The cat sat quietly by the warm window.', 'Can you type this sentence without a mistake?', 'How vexingly quick daft zebras jump!', 'Sphinx of black quartz, judge my vow.',
     'Slow and steady wins the race.', 'Reading opens the door to new worlds.', 'Thank you for helping me today.', 'Let us plant a tree for the future.']
 };
-const CHORUS = ['무궁화 삼천리 화려 강산', '대한 사람 대한으로 길이 보전하세'];
-const PASSAGES = {
-  ko: [
-    { t: '꿈틀이의 하루', l: ['아침 햇살이 창문을 두드리면 꿈틀이는 기지개를 켭니다.', '오늘은 친구들과 함께 숲속 도서관에 가기로 한 날입니다.', '가방에 공책과 연필을 챙기고 신발 끈을 단단히 묶었습니다.', '길가에 핀 들꽃이 바람에 살랑살랑 인사를 건넵니다.', '도서관에 도착한 꿈틀이는 우주에 관한 책을 골랐습니다.', '반짝이는 별과 커다란 행성 이야기에 시간 가는 줄 몰랐습니다.', '집으로 돌아오는 길, 꿈틀이는 하늘을 올려다보았습니다.', '언젠가 저 별들을 직접 보러 가겠다고 마음속으로 약속했습니다.'] },
-    { t: '바다가 들려주는 이야기', l: ['바다는 언제나 같은 자리에서 우리를 기다려 줍니다.', '파도는 모래 위에 글씨를 쓰고 다시 지우기를 되풀이합니다.', '깊은 바닷속에는 아직 아무도 본 적 없는 생물이 살고 있습니다.', '고래는 노래로 멀리 있는 친구에게 안부를 전한다고 합니다.', '바다는 지구 표면의 대부분을 덮고 있는 거대한 물의 세계입니다.', '우리가 버린 쓰레기는 결국 바다로 흘러가게 됩니다.', '작은 실천이 모이면 바다를 깨끗하게 지킬 수 있습니다.', '오늘부터 일회용품을 줄이는 일부터 시작해 보면 어떨까요?'] },
-    { t: '인공지능과 함께하는 내일', l: ['인공지능은 많은 자료를 보고 스스로 규칙을 찾아내는 기술입니다.', '사진 속 고양이를 알아보고 우리말을 다른 나라 말로 옮겨 줍니다.', '하지만 인공지능도 틀릴 때가 있다는 것을 기억해야 합니다.', '그래서 결과를 그대로 믿기보다 한 번 더 생각해 보는 습관이 중요합니다.', '좋은 질문을 하는 사람이 인공지능을 더 잘 쓸 수 있습니다.', '궁금한 것을 끝까지 파고드는 호기심이 가장 큰 힘입니다.', '기술은 사람을 돕기 위해 만들어졌다는 것을 잊지 맙시다.', '인공지능과 함께 더 따뜻한 내일을 만들어 갑시다.'] },
-    { t: '애국가', l: ['동해 물과 백두산이 마르고 닳도록', '하느님이 보우하사 우리나라 만세', ...CHORUS, '남산 위에 저 소나무 철갑을 두른 듯', '바람 서리 불변함은 우리 기상일세', ...CHORUS, '가을 하늘 공활한데 높고 구름 없이', '밝은 달은 우리 가슴 일편단심일세', ...CHORUS, '이 기상과 이 맘으로 충성을 다하여', '괴로우나 즐거우나 나라 사랑하세', ...CHORUS] }
-  ],
-  en: [
-    { t: 'My School Day', l: ['Every morning I walk to school with my best friend.', 'We talk about games, books, and our favorite snacks.', 'In the classroom, our teacher greets us with a big smile.', 'First we read a story, and then we solve some math puzzles.', 'At lunch time, I always try a little bit of every dish.', 'In the afternoon, we practice typing on the computers.', 'I keep my fingers on the home row and look at the screen.', 'When the bell rings, I feel proud of what I learned today.'] },
-    { t: 'The Little Robot', l: ['Once upon a time, a little robot lived in a quiet town.', 'It could not run fast, and it could not lift heavy boxes.', 'But the little robot was very good at listening.', 'When children felt sad, it sat beside them and asked why.', 'When neighbors were busy, it watered their thirsty gardens.', 'One day a storm knocked down the old bridge by the river.', 'The little robot gathered everyone, and together they fixed it.', 'Since then, the town has known that kindness is a kind of strength.'] }
-  ]
-};
+const PASSAGES = window.TAZZA_PASSAGES;
 
 /* ───────── 상태 ───────── */
 let lang = 'ko', inLang = 'ko', mode = 'key';
@@ -599,9 +642,10 @@ function flash(code) { const k = keyEl[code]; if (!k) return; k.classList.add('p
 function resetCount() { tokens = []; startAt = 0; endAt = 0; okStrokes = 0; okChars = 0; badChars = 0; }
 const elapsed = () => !startAt ? 0 : (endAt || performance.now()) - startAt;
 const cpmOf = (st, ms) => ms < 1500 ? 0 : Math.round(st / (ms / 60000));
+function isLineMode() { return mode === 'short' || mode === 'long' || mode === 'live'; }
 function liveCounts() {
   let st = okStrokes, ok = okChars, bad = badChars;
-  if (mode === 'word' || mode === 'short' || mode === 'long') {
+  if (mode === 'word' || isLineMode()) {
     const tg = currentTarget(); if (tg) {
       const { text, composing } = typed(), n = composing ? text.length - 1 : text.length;
       for (let i = 0; i < n; i++) { if (text[i] === tg[i]) { ok++; st += strokes(tg[i]); } else bad++; }
@@ -698,7 +742,7 @@ function startLong() {
   resetCount();
   const list = PASSAGES[lang];
   if (passIdx === 'custom' && customLines) { lLines = customLines; lTitle = '✍️ 내 글'; inLang = lLines.join('').match(/[가-힣]/) ? 'ko' : 'en'; labelKb(); }
-  else { const p = list[passIdx] || list[0]; lLines = p.l; lTitle = '📖 ' + p.t; }
+  else { const p = list[passIdx] || list[0]; lLines = p.l; lTitle = '📖 ' + ((list.indexOf(p)) + 1) + '장. ' + p.t; }
   lIdx = 0; lDone = []; drawLines();
 }
 function lineHtml(tg, text, composing, cur) {
@@ -712,7 +756,7 @@ function lineHtml(tg, text, composing, cur) {
   return h;
 }
 function drawLines() {
-  const long = mode === 'long', box = $('#lines');
+  const long = mode !== 'short', box = $('#lines');
   const from = long ? Math.max(0, lIdx - 2) : lIdx, to = Math.min(lLines.length, long ? from + 6 : lIdx + 2);
   let h = '';
   for (let i = from; i < to; i++) {
@@ -726,6 +770,7 @@ function drawLines() {
   $('#sProgL').textContent = '줄'; $('#sProg').textContent = lIdx + '/' + lLines.length;
   highlight(lIdx < lLines.length ? nextFor(lLines[lIdx], 'Enter') : null);
   updateStats();
+  if (mode === 'long') drawRankStrip();
 }
 function submitLine(force) {
   const tg = lLines[lIdx], { text } = typed();
@@ -827,6 +872,7 @@ function gameEnd() {
 
 /* ───────── 결과 ───────── */
 function finish(extra) {
+  if (mode === 'live') { liveFinish(); return; }
   endAt = performance.now();
   updateStats();
   highlight(null);
@@ -842,6 +888,7 @@ function finish(extra) {
   $('#resTitle').textContent = extra ? '🌧️ 게임 끝!' : '🎉 연습 끝!';
   $('#resCheer').textContent = acc >= 95 ? '아주 정확해요! 이제 조금씩 속도를 올려 보세요.' : acc >= 80 ? '잘했어요! 정확하게 치는 데 조금 더 집중해 봐요.' : '천천히, 키보드를 보지 않고 정확하게 쳐 보세요.';
   $('#resNext').classList.toggle('hidden', mode !== 'key' || kStage >= STAGES[lang].length - 1);
+  chapterResult(cpm, acc, s);
   updateStats();
   setTimeout(() => { $('#resModal').classList.add('open'); SND.done(); }, 250);
 }
@@ -852,14 +899,14 @@ $('#resNext').onclick = () => { $('#resModal').classList.remove('open'); kStage+
 /* ───────── 모드 · 언어 ───────── */
 function currentTarget() {
   if (mode === 'word') return wList[wIdx];
-  if (mode === 'short' || mode === 'long') return lLines[lIdx];
+  if (isLineMode()) return lLines[lIdx];
   return null;
 }
 function fillSelects() {
   const ss = $('#stageSel'); ss.innerHTML = STAGES[lang].map((s, i) => '<option value="' + i + '">' + esc(s.n) + '</option>').join('');
   kStage = Math.min(store.stage[lang] || 0, STAGES[lang].length - 1); ss.value = kStage;
   const ps = $('#passSel');
-  ps.innerHTML = PASSAGES[lang].map((p, i) => '<option value="' + i + '">' + esc(p.t) + '</option>').join('') + (customLines ? '<option value="custom">✍️ 내 글</option>' : '') + '<option value="new">✍️ 내 글 넣기…</option>';
+  ps.innerHTML = PASSAGES[lang].map((p, i) => '<option value="' + i + '">' + (i + 1) + '장. ' + esc(p.t) + '</option>').join('') + (customLines ? '<option value="custom">✍️ 내 글</option>' : '') + '<option value="new">✍️ 내 글 넣기…</option>';
   if (passIdx === 'custom' && !customLines) passIdx = 0;
   if (typeof passIdx === 'number' && passIdx >= PASSAGES[lang].length) passIdx = 0;
   ps.value = String(passIdx);
@@ -869,17 +916,20 @@ function start() {
   inLang = lang; labelKb();
   $('#stageSel').classList.toggle('hidden', mode !== 'key');
   $('#passSel').classList.toggle('hidden', mode !== 'long');
-  ['pKey', 'pWord', 'pLine', 'pGame'].forEach(id => $('#' + id).classList.add('hidden'));
+  $('#restartBtn').classList.toggle('hidden', mode === 'live');
+  $('#rankStrip').classList.toggle('hidden', mode !== 'long');
+  ['pKey', 'pWord', 'pLine', 'pGame', 'pLive'].forEach(id => $('#' + id).classList.add('hidden'));
   if (mode === 'key') { $('#pKey').classList.remove('hidden'); startKey(); }
   else if (mode === 'word') { $('#pWord').classList.remove('hidden'); startWord(); }
   else if (mode === 'short') { $('#pLine').classList.remove('hidden'); startShort(); }
   else if (mode === 'long') { $('#pLine').classList.remove('hidden'); startLong(); }
+  else if (mode === 'live') { $('#pLive').classList.remove('hidden'); startLive(); }
   else { $('#pGame').classList.remove('hidden'); gameReset(); }
 }
 function redraw() {
   if (mode === 'key') drawKey();
   else if (mode === 'word') drawWord();
-  else if (mode === 'short' || mode === 'long') drawLines();
+  else if (isLineMode()) drawLines();
   else { $('#gameTyped').innerHTML = typedHtml(); updateStats(); }
 }
 function toggleIn() { inLang = inLang === 'ko' ? 'en' : 'ko'; labelKb(); toast(inLang === 'ko' ? '한글로 쳐요' : '영어로 쳐요'); redraw(); }
@@ -939,11 +989,13 @@ document.addEventListener('keydown', e => {
   const m = anyModal();
   if (m) {
     if (e.key === 'Escape') m.classList.remove('open');
+    else if (e.key === 'Enter' && m.id === 'classModal') { e.preventDefault(); classJoin(); }
     else if (e.key === 'Enter' && m.id === 'resModal') { e.preventDefault(); $('#resAgain').click(); }
     return;
   }
   if (e.ctrlKey || e.metaKey || (e.altKey && e.code !== 'AltRight')) return;
   if (e.code === 'Lang1' || e.key === 'HangulMode' || e.code === 'AltRight') { e.preventDefault(); flash('Lang1'); toggleIn(); return; }
+  if (mode === 'live' && LV.state !== 'play') { if (!e.ctrlKey) e.preventDefault(); return; }
   if (mode === 'game' && !G) { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); gameStart(); } return; }
   if (e.key === 'Backspace') {
     e.preventDefault(); flash('Backspace');
@@ -952,7 +1004,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Enter') {
     e.preventDefault(); flash('Enter');
-    if (mode === 'word') submitWord(); else if (mode === 'game') gameSubmit(); else if (mode === 'short' || mode === 'long') { if (lIdx < lLines.length) submitLine(); }
+    if (mode === 'word') submitWord(); else if (mode === 'game') gameSubmit(); else if (isLineMode()) { if (lIdx < lLines.length) submitLine(); }
     return;
   }
   const code = e.code;
@@ -971,7 +1023,7 @@ document.addEventListener('keydown', e => {
     if (tg && typed().text.length >= tg.length) { submitLine(); return; }
   }
   if (mode === 'word' && wIdx >= wList.length) return;
-  if ((mode === 'short' || mode === 'long') && lIdx >= lLines.length) return;
+  if ((isLineMode()) && lIdx >= lLines.length) return;
   if (mode !== 'game') markStart();
   (ch === ' ' ? SND.space : SND.key)();
   tokens.push({ ch, j });
@@ -984,10 +1036,155 @@ document.addEventListener('visibilitychange', () => { if (G) G.last = performanc
 /* 터치 기기 안내 */
 if (matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches) $('#touchNote').classList.remove('hidden');
 
+/* ───────── 🏫 우리 반 · 챕터별 반 순위 · ⚡ 실시간 대결 ───────── */
+const CLS = { id: store.cid || ('s' + Math.random().toString(36).slice(2, 10)), on: false };
+if (!store.cid) { store.cid = CLS.id; saveStore(); }
+const medal = i => i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '등';
+function drawClassBtn() { const b = $('#classBtn'); b.textContent = CLS.on ? '🏫 ' + store.room + ' · ' + store.name : (store.room ? '🏫 연결 중…' : '🏫 우리 반'); b.classList.toggle('on', CLS.on); }
+function classConnect(cb) {
+  if (!store.room || !store.name || typeof mqtt === 'undefined') { CLS.on = false; drawClassBtn(); cb && cb(false); return; }
+  CLS.on = false; drawClassBtn();
+  TLIVE.connect(store.room, CLS.id, err => { CLS.on = !err; drawClassBtn(); cb && cb(!err); drawRankStrip(); if (mode === 'live') startLive(); });
+}
+function openClass() {
+  $('#cRoom').value = store.room || ''; $('#cName').value = store.name || ''; $('#cMsg').textContent = CLS.on ? '✅ ' + store.room + ' 반에 들어와 있어요' : '';
+  $('#cLeave').classList.toggle('hidden', !store.room); $('#classModal').classList.add('open');
+  setTimeout(() => (!$('#cRoom').value ? $('#cRoom') : $('#cName')).focus(), 50);
+}
+function classJoin() {
+  const room = TLIVE.cleanRoom($('#cRoom').value), name = $('#cName').value.trim().slice(0, 8);
+  if (!room) { $('#cMsg').textContent = '반 코드를 넣어 주세요 (선생님께 물어봐요)'; return; }
+  if (!name) { $('#cMsg').textContent = '이름(별명)을 넣어 주세요'; $('#cName').focus(); return; }
+  if (typeof mqtt === 'undefined') { $('#cMsg').textContent = '인터넷 연결을 확인해 주세요'; return; }
+  store.room = room; store.name = name; saveStore(); $('#cMsg').textContent = '들어가는 중…'; $('#cGo').disabled = true;
+  const to = setTimeout(() => { if (!CLS.on) { $('#cMsg').textContent = '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.'; $('#cGo').disabled = false; } }, 10000);
+  classConnect(ok => { clearTimeout(to); $('#cGo').disabled = false; if (ok) { $('#classModal').classList.remove('open'); toast('🏫 ' + room + ' 반에 들어왔어요!'); } else $('#cMsg').textContent = '연결하지 못했어요'; });
+}
+function classLeave() { TLIVE.disconnect(); CLS.on = false; store.room = ''; saveStore(); drawClassBtn(); $('#classModal').classList.remove('open'); drawRankStrip(); if (mode === 'live') startLive(); toast('반에서 나왔어요'); }
+$('#classBtn').onclick = e => { e.currentTarget.blur(); openClass(); };
+$('#cGo').onclick = classJoin; $('#cCancel').onclick = () => $('#classModal').classList.remove('open'); $('#cLeave').onclick = classLeave;
+['#cRoom', '#cName'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) classJoin(); }));
+
+// 긴 글 아래 이 챕터 우리 반 순위
+function drawRankStrip() {
+  const el = $('#rankStrip'); if (mode !== 'long') return;
+  if (typeof passIdx !== 'number') { el.innerHTML = '✍️ 내 글은 순위에 들어가지 않아요.'; return; }
+  const chName = (passIdx + 1) + '장';
+  if (!CLS.on) { el.innerHTML = '🏆 <b>' + chName + ' 우리 반 등수</b>를 보려면 우리 반에 들어와요<button type="button" id="rsJoin">🏫 우리 반 들어가기</button>'; const b = $('#rsJoin'); if (b) b.onclick = ev => { ev.currentTarget.blur(); openClass(); }; return; }
+  const list = TLIVE.recList(lang, passIdx), mi = list.findIndex(r => r.id === CLS.id);
+  el.innerHTML = '🏆 <b>' + chName + ' 우리 반 순위</b> ' + (list.length ? list.slice(0, 5).map((r, i) => medal(i) + ' ' + esc(r.name) + ' ' + r.cpm + '타').join(' · ') : '아직 기록이 없어요. 첫 번째 주인공이 되어 봐요!') +
+    ' <span class="me">· 나: ' + (mi >= 0 ? (mi + 1) + '등 (' + list[mi].cpm + '타)' : '기록 없음') + '</span>';
+}
+// 챕터를 다 치면: 내 최고 기록이면 반 순위에 올리고, 결과 창에 순위 보여 주기
+function chapterResult(cpm, acc, sec) {
+  const box = $('#resRank'); box.innerHTML = '';
+  if (mode !== 'long' || typeof passIdx !== 'number') return;
+  const key = 'long-' + lang + '-c' + passIdx, prev = store.best[key];
+  if (cpm > 0 && (!prev || cpm > prev.cpm)) { store.best[key] = { cpm, acc, at: Date.now() }; saveStore(); }
+  if (!CLS.on) { box.innerHTML = '<p style="font-weight:700;color:var(--muted);text-align:center">🏫 우리 반에 들어가면 ' + (passIdx + 1) + '장 반 등수가 나와요</p>'; return; }
+  const mine = TLIVE.myRec(lang, passIdx);
+  if (cpm > 0 && (!mine || cpm > mine.cpm || (cpm === mine.cpm && acc > mine.acc))) TLIVE.saveRec(lang, passIdx, { n: store.name, cpm, acc, sec });
+  renderResRank(cpm);
+}
+function renderResRank(cpmNow) {
+  const box = $('#resRank'); if (mode !== 'long' || typeof passIdx !== 'number' || !CLS.on) return;
+  const list = TLIVE.recList(lang, passIdx), mi = list.findIndex(r => r.id === CLS.id);
+  box.innerHTML = '<div style="font-weight:900;font-size:17px;text-align:center;margin-bottom:4px">🏆 ' + (passIdx + 1) + '장 우리 반 순위' + (mi >= 0 ? ' · <span style="color:#db2777">나는 ' + (mi + 1) + '등 / ' + list.length + '명</span>' : '') + '</div>' +
+    '<ol class="rlist">' + list.slice(0, 10).map((r, i) => '<li class="' + (r.id === CLS.id ? 'me' : '') + '"><span>' + medal(i) + '</span><span class="n">' + esc(r.name) + (r.id === CLS.id ? ' (나)' : '') + '</span><span class="t">' + r.cpm + '타</span><span style="color:var(--muted);font-size:13px">' + r.acc + '%</span></li>').join('') +
+    (mi >= 10 ? '<li class="me"><span>' + (mi + 1) + '등</span><span class="n">' + esc(list[mi].name) + ' (나)</span><span class="t">' + list[mi].cpm + '타</span><span style="color:var(--muted);font-size:13px">' + list[mi].acc + '%</span></li>' : '') + '</ol>' +
+    (mi >= 0 && cpmNow < list[mi].cpm ? '<p style="text-align:center;color:var(--muted);font-weight:700;margin:0 0 8px">반 순위에는 내 최고 기록(' + list[mi].cpm + '타)이 올라가요</p>' : '');
+}
+TLIVE.onRec = () => { drawRankStrip(); if ($('#resModal').classList.contains('open')) renderResRank(1e9); if (mode === 'live') liveRender(false); };
+TLIVE.onConn = () => drawClassBtn();
+
+// ⚡ 실시간 대결
+const LV = { race: -1, state: 'off', ft: 0, lastPub: 0, lastCnt: -1, rt: 0 };
+function startLive() {
+  resetCount(); tokens = [];
+  if (!CLS.on) { LV.state = 'off'; $('#pLine').classList.add('hidden'); highlight(null); liveRender(true); return; }
+  liveGame(TLIVE.game, true);
+}
+function liveGame(g, force) {
+  if (mode !== 'live') return;
+  if (g.st === 'run' && g.by && TLIVE.now() - g.start < 20 * 60000) {
+    if (g.n === LV.race && !force) return;
+    if (g.n !== LV.race) { LV.race = g.n; LV.ft = 0; LV.lastCnt = -1; }
+    const list = PASSAGES[g.lang], p = list[g.ch] || list[0];
+    inLang = g.lang; labelKb(); resetCount(); tokens = [];
+    lLines = p.l; lTitle = '⚡ 실시간 대결 · ' + (g.lang === 'ko' ? '한글 ' : '영어 ') + (list.indexOf(p) + 1) + '장. ' + p.t; lIdx = 0; lDone = [];
+    if (LV.ft) { LV.state = 'done'; lIdx = lLines.length; }
+    else if (TLIVE.now() < g.start) LV.state = 'count';
+    else { LV.state = 'play'; startAt = performance.now() - (TLIVE.now() - g.start); }
+    $('#pLine').classList.remove('hidden'); drawLines(); liveRender(true); livePublish(true);
+  } else { LV.state = 'lobby'; $('#pLine').classList.add('hidden'); highlight(null); liveRender(true); livePublish(true); }
+}
+TLIVE.onGame = g => {
+  if (mode === 'live') { liveGame(g); return; }
+  if (CLS.on && g.st === 'run' && g.n !== LV.race && TLIVE.now() < g.start + 2000) {
+    // 선생님이 대결을 시작하면 ⚡ 실시간 대결 탭으로 바로 이동
+    const b = document.querySelector('.tab[data-mode="live"]'); if (b) b.click();
+    toast('⚡ 실시간 대결이 시작돼요!');
+  }
+};
+function liveProgress() {
+  if (!lLines.length) return 0;
+  let done = 0, total = 0; lLines.forEach((l, i) => { total += l.length; if (i < lIdx) done += l.length; });
+  const tg = lLines[lIdx]; if (tg) { const { text, composing } = typed(), n = composing ? text.length - 1 : text.length; for (let i = 0; i < n && i < tg.length; i++) if (text[i] === tg[i]) done++; }
+  return Math.min(1, done / Math.max(1, total));
+}
+function liveMe() { const c = liveCounts(), ms = elapsed(); return { id: CLS.id, me: true, name: store.name, pct: LV.state === 'done' ? 1 : liveProgress(), cpm: cpmOf(c.st, ms), acc: c.ok + c.bad ? Math.round(c.ok / (c.ok + c.bad) * 100) : 100, ft: LV.ft }; }
+function livePublish(force) {
+  if (!CLS.on) return;
+  const now = performance.now(), iv = LV.state === 'play' || LV.state === 'count' ? 300 : 1500;
+  if (!force && now - LV.lastPub < iv) return; LV.lastPub = now;
+  const m = liveMe(), racing = TLIVE.game.st === 'run' && LV.race === TLIVE.game.n && mode === 'live';
+  TLIVE.pub('/s/' + CLS.id, { id: CLS.id, n: store.name, r: LV.race, st: racing && LV.state === 'done' ? 'fin' : racing && (LV.state === 'play' || LV.state === 'count') ? 'play' : 'lobby', p: Math.round(m.pct * 1000) / 1000, cpm: m.cpm, acc: m.acc, ft: LV.ft });
+}
+function liveFinish() {
+  endAt = performance.now(); highlight(null);
+  LV.ft = Math.max(1, Math.round(TLIVE.now() - TLIVE.game.start)); LV.state = 'done';
+  livePublish(true); SND.done(); liveRender(true);
+}
+function lanesHtml(rk) {
+  return '<div class="lanes">' + rk.slice(0, 12).map((p, i) => '<div class="lane' + (p.me ? ' me' : '') + (p.ft ? ' fin' : '') + '"><span>' + medal(i) + '</span><span class="nm">' + esc(p.name) + (p.me ? ' (나)' : '') + '</span><span class="bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span><span class="t">' + (p.ft ? '🏁 ' + (p.ft / 1000).toFixed(1) + '초' : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%') + '</span></div>').join('') + '</div>';
+}
+function liveRender(force) {
+  if (mode !== 'live') { $('#liveCount').style.display = 'none'; return; }
+  if (!force && performance.now() - LV.rt < 300) return; LV.rt = performance.now();
+  const g = TLIVE.game, box = $('#liveBox'), list = PASSAGES[g.lang] || PASSAGES.ko, p = list[g.ch] || list[0];
+  if (!CLS.on) {
+    box.innerHTML = '<div class="lhead"><h3>⚡ 실시간 타자 대결</h3></div><p style="font-weight:600;line-height:1.7;margin:0 0 10px">같은 반 친구들과 <b>같은 글을 동시에</b> 쳐요! 선생님이 시작하면 3, 2, 1 뒤에 함께 출발하고, 친구들의 진행과 등수가 실시간으로 보여요.</p>' +
+      '<div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn pri" id="lvJoin">🏫 우리 반 들어가기</button><a class="btn" href="tazza-live.html" target="_blank" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">👩‍🏫 선생님 화면 열기</a></div>';
+    $('#lvJoin').onclick = ev => { ev.currentTarget.blur(); openClass(); };
+    return;
+  }
+  const rk = TLIVE.rank(LV.race, liveMe()), mi = rk.findIndex(x => x.me);
+  const title = '<div class="lhead"><h3>⚡ 실시간 대결 · 🏫 ' + esc(store.room) + '</h3><span style="font-weight:800;color:var(--muted)">' + (g.lang === 'ko' ? '한글' : '영어') + ' ' + (list.indexOf(p) + 1) + '장. ' + esc(p.t) + '</span></div>';
+  if (LV.state === 'lobby') {
+    const all = TLIVE.list();
+    box.innerHTML = title + '<div class="lwait">⏳ 선생님이 시작하면 모두 함께 시작해요!' + (TLIVE.connected ? '' : '<br><small>📡 다시 연결하는 중…</small>') + '</div><b>함께할 친구 ' + (all.length + 1) + '명</b><div class="lchips"><span class="me">' + esc(store.name) + ' (나)</span>' + all.map(x => '<span>' + esc(x.name) + '</span>').join('') + '</div>';
+  } else if (LV.state === 'done') {
+    box.innerHTML = title + '<div class="lres">🏁 ' + (mi + 1) + '등! <span style="color:var(--ok)">' + (LV.ft / 1000).toFixed(1) + '초</span> · ' + rk[mi].cpm + '타 · 정확도 ' + rk[mi].acc + '%</div>' + lanesHtml(rk) + '<div class="lwait" style="font-size:15px">친구들이 끝나면 순위가 바뀔 수 있어요 · 선생님이 다음 대결을 시작하면 바로 시작해요</div>';
+  } else box.innerHTML = title + lanesHtml(rk);
+}
+setInterval(() => {
+  if (mode !== 'live' || !CLS.on) { $('#liveCount').style.display = 'none'; if (CLS.on) livePublish(false); return; }
+  const g = TLIVE.game, el = $('#liveCount');
+  if (LV.state === 'count') {
+    const left = g.start - TLIVE.now(), c = Math.ceil(left / 1000);
+    if (left <= 0) { LV.state = 'play'; startAt = performance.now(); el.innerHTML = '시작!'; el.style.display = 'flex'; tone(1046, 0.35, 'square', 0.12); setTimeout(() => { if (LV.state !== 'count') el.style.display = 'none'; }, 700); drawLines(); liveRender(true); }
+    else { el.style.display = 'flex'; if (c !== LV.lastCnt) { LV.lastCnt = c; el.innerHTML = c + '<small>모두 함께 준비!</small>'; tone(523, 0.15, 'square', 0.1); } }
+  }
+  if (LV.state === 'play') updateStats();
+  livePublish(false); liveRender(false);
+}, 100);
+
 /* ───────── 시작 ───────── */
 drawSndBtn();
 fillSelects();
+drawClassBtn();
 start();
+{ const rq = TLIVE.cleanRoom(new URLSearchParams(location.search).get('room')); if (rq && rq !== store.room) { store.room = ''; openClass(); $('#cRoom').value = rq; } else if (store.room && store.name) classConnect(); }
 })();
 </script>
 </body>

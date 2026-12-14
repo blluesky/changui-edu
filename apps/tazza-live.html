@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꿈틀 타자연습 · 실시간 대결 선생님 화면</title>
+<meta name="description" content="꿈틀 타자연습 실시간 타자 대결과 긴 글 챕터별 반 순위를 관리하는 선생님 화면.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#0d1028;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button,select{font-family:inherit}
+.app-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(120deg,#3a0ca3,#f72585 55%,#ff9e00);flex:none}
+.app-head h1{margin:0;font-size:20px;white-space:nowrap}
+.app-head h1 small{font-size:13px;font-weight:500;opacity:.9;margin-left:6px}
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+.stage{position:relative;padding:16px 18px;overflow:auto}
+.side{background:#141838;border-left:1px solid #2a2f5a;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.join{display:flex;gap:16px;align-items:center;background:#fff;color:#1d2433;border-radius:18px;padding:14px 18px;margin-bottom:14px;flex-wrap:wrap}
+.join .code{font-size:58px;font-weight:900;color:#f72585;letter-spacing:4px;line-height:1}
+.join .code small{display:block;font-size:14px;color:#667085;letter-spacing:0;font-weight:800}
+.join .url{font-size:19px;font-weight:800;word-break:break-all;color:#3a0ca3}
+.join .url small{display:block;color:#667085;font-size:13px;font-weight:700}
+h2{margin:6px 0 10px;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;background:#1f2550;border-radius:999px;padding:8px 14px;font-weight:800;font-size:17px;animation:pop .3s}
+.chip i{width:14px;height:14px;border-radius:50%}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.empty{color:#8a93c4;font-size:17px;font-weight:700;padding:20px 0}
+.lanes{display:flex;flex-direction:column;gap:8px}
+.lane{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center}
+.lane .nm{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:6px;align-items:center}
+.lane .nm b{min-width:30px;color:#ffd54f}
+.track{position:relative;height:38px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}
+.track::after{content:'🏁';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px}
+.track .car{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .25s linear;font-size:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.track .car span{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:16px;height:5px;border-radius:3px}
+.lane .info{font-weight:800;font-size:15px;text-align:right;color:#c7d2fe}
+.lane.fin .info{color:#86efac;font-size:17px}
+.btn{height:50px;border:0;border-radius:14px;font-weight:900;font-size:18px;color:#fff;cursor:pointer}
+#startBtn{background:linear-gradient(135deg,#00c853,#64dd17);font-size:21px;height:62px;box-shadow:0 4px 16px rgba(0,230,118,.35)}
+#startBtn:disabled{background:#2e3b55;color:#8a97b0;box-shadow:none;cursor:default;font-size:17px}
+#lobbyBtn{background:#c62828}
+#lobbyBtn:disabled{display:none}
+select{height:46px;border-radius:12px;border:0;background:#1f2550;color:#fff;font-size:16px;font-weight:800;padding:0 10px}
+#timer{font-size:46px;font-weight:900;text-align:center;background:#000;border-radius:14px;padding:6px;font-variant-numeric:tabular-nums}
+#state{text-align:center;color:#ffd54f;font-weight:800}
+.lbl{font-size:13px;color:#8a93c4;font-weight:800}
+ol{margin:0;padding:0;list-style:none}
+ol li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;font-weight:800}
+ol li:nth-child(odd){background:#ffffff0d}
+ol li i{width:12px;height:12px;border-radius:50%;flex:none}
+ol li .n{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ol li .t{color:#86efac}
+#count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,40,.55);z-index:20;font-size:260px;font-weight:900;text-shadow:0 8px 0 #f72585,0 14px 40px #000;flex-direction:column}
+#count small{font-size:40px;text-shadow:0 3px 8px #000}
+#podium{display:none;gap:14px;justify-content:center;align-items:flex-end;margin:16px 0 4px}
+#podium div{background:linear-gradient(180deg,#ffd54f,#ff9800);color:#1d2433;border-radius:14px 14px 0 0;width:150px;text-align:center;font-weight:900;padding:10px 6px}
+#podium div b{display:block;font-size:40px}
+.note{color:#8a93c4;font-size:12.5px;line-height:1.6}
+#net{color:#ffab40;font-weight:800;text-align:center}
+@media (max-width:900px){.main{grid-template-columns:1fr}.lane{grid-template-columns:110px 1fr 90px}}
+.tabs2{display:flex;gap:6px;margin-bottom:12px}
+.tabs2 button{border:0;border-radius:12px;padding:10px 16px;font-weight:900;font-size:16px;background:#1f2550;color:#c7d2fe;cursor:pointer}
+.tabs2 button.on{background:#fff;color:#3a0ca3}
+.preview{background:#1f2550;border-radius:14px;padding:12px 16px;line-height:1.8;font-size:16px;color:#e0e7ff;margin-bottom:12px}
+.lane .bar2{position:relative;height:24px;border-radius:99px;background:#252b5c;overflow:hidden}
+.lane .bar2 i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b5cf6,#f472b6);border-radius:99px;transition:width .3s}
+.lane.fin .bar2 i{background:linear-gradient(90deg,#4ade80,#16a34a)}
+.rk2{list-style:none;margin:0;padding:0}
+.rk2 li{display:grid;grid-template-columns:60px 1fr 90px 70px;gap:8px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:17px}
+.rk2 li:nth-child(odd){background:#ffffff0d}
+.rk2 li .t{color:#86efac;text-align:right} .rk2 li .a{color:#c7d2fe;text-align:right}
+.btn.sm{height:40px;font-size:15px;background:#334}
+</style>
+<script src="../portal-bar.js" defer></script>
+<script src="tazza-texts.js?v=1"></script>
+<script src="vendor/mqtt.min.js"></script>
+<script src="tazza-live.js?v=1"></script>
+</head>
+<body>
+<header class="app-head">
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a><h1>⌨️ 꿈틀 타자 실시간 대결<small>선생님 화면</small></h1>
+</header>
+<div class="main">
+  <div class="stage">
+    <div class="join">
+      <div class="code"><small>반 코드</small><span id="roomCode">----</span></div>
+      <div class="url"><small>학생: 꿈틀 타자연습 → 🏫 우리 반 → 반 코드 입력 (주소로 들어오면 자동으로 채워져요)</small><span id="joinUrl"></span></div>
+    </div>
+    <div class="tabs2"><button class="on" data-v="race">⚡ 실시간 대결</button><button data-v="rank">📊 챕터별 반 순위</button></div>
+    <div id="vRace">
+      <div id="podium"></div>
+      <h2 id="mainTitle">👋 들어온 친구들</h2>
+      <div class="preview" id="preview"></div>
+      <div id="lobbyView"><div class="chips" id="chips"></div></div>
+      <div id="raceView" hidden><div class="lanes" id="lanes"></div></div>
+    </div>
+    <div id="vRank" hidden>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><select id="rkLang"><option value="ko">한글</option><option value="en">영어</option></select><select id="rkCh"></select><button class="btn sm" id="rkClear">🗑️ 이 챕터 순위 지우기</button><button class="btn sm" id="rkClearAll">🗑️ 모든 순위 지우기</button></div>
+      <h2 id="rkTitle"></h2>
+      <ol class="rk2" id="rkList"></ol>
+    </div>
+  </div>
+  <aside class="side">
+    <div id="timer">대기 중</div>
+    <div id="state"></div>
+    <div id="net"></div>
+    <span class="lbl">대결할 글</span>
+    <select id="langSel"><option value="ko">한글</option><option value="en">영어</option></select>
+    <select id="chSel"></select>
+    <button class="btn" id="startBtn">▶ 대결 시작! (모두 함께)</button>
+    <button class="btn" id="lobbyBtn">⏹ 대결 끝내고 대기실로</button>
+    <span class="lbl">🏆 순위</span>
+    <ol id="rank"></ol>
+    <div style="flex:1"></div>
+    <p class="note">• 학생 화면의 시간은 이 화면 시계에 맞춰져요. 대결 중에는 이 창을 닫지 마세요.<br>• 대결을 시작하면 학생 화면이 ⚡ 실시간 대결로 자동으로 바뀌어요.<br>• 긴 글을 끝까지 치면 학생의 최고 기록이 📊 챕터별 반 순위에 올라가요.<br>• 공개 중계 서버를 써요. 이름은 별명으로 써요.</p>
+  </aside>
+</div>
+<div id="count"></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const P = window.TAZZA_PASSAGES, T = TLIVE, q = new URLSearchParams(location.search);
+const medal = i => i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.';
+let room = T.cleanRoom(q.get('room') || localStorage.getItem('kk-tz-room'));
+if (!room) room = String(1000 + Math.floor(Math.random() * 9000));
+localStorage.setItem('kk-tz-room', room); q.set('room', room); history.replaceState(null, '', '?' + q.toString());
+$('#roomCode').textContent = room;
+const joinUrl = location.origin + location.pathname.replace(/tazza-live\.html$/, 'tazza.html') + '?room=' + encodeURIComponent(room);
+$('#joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '');
+const fillCh = (sel, lang) => { sel.innerHTML = P[lang].map((p, i) => `<option value="${i}">${i + 1}장. ${esc(p.t)}</option>`).join(''); };
+$('#langSel').value = localStorage.getItem('kk-tz-lang') || 'ko'; fillCh($('#chSel'), $('#langSel').value); $('#chSel').value = localStorage.getItem('kk-tz-ch') || '0';
+$('#rkLang').value = $('#langSel').value; fillCh($('#rkCh'), $('#rkLang').value);
+const sel = () => [$('#langSel').value, +$('#chSel').value];
+function preview() { const [lg, ch] = sel(), p = P[lg][ch]; $('#preview').innerHTML = '<b>' + (lg === 'ko' ? '한글' : '영어') + ' ' + (ch + 1) + '장. ' + esc(p.t) + '</b> · ' + p.l.length + '줄 · ' + p.l.join('').length + '글자<br><span style="opacity:.8">' + esc(p.l[0]) + ' …</span>'; }
+const myId = 'teacher-' + Math.random().toString(36).slice(2, 8);
+if (typeof mqtt === 'undefined') $('#net').textContent = '📡 인터넷 연결을 확인해 주세요';
+else T.connect(room, myId, err => {
+  if (err) return;
+  setInterval(T.clock, 1000); T.clock();
+  setTimeout(() => { if (!T.game.by || T.game.st !== 'run') { const [lg, ch] = sel(); T.teacherLobby(lg, ch); } }, 600);
+});
+const pushLobby = () => { localStorage.setItem('kk-tz-lang', $('#langSel').value); localStorage.setItem('kk-tz-ch', $('#chSel').value); preview(); if (phase() === 'lobby' || phase() === 'done') { const [lg, ch] = sel(); T.teacherLobby(lg, ch); } };
+$('#langSel').onchange = () => { fillCh($('#chSel'), $('#langSel').value); pushLobby(); };
+$('#chSel').onchange = pushLobby;
+$('#startBtn').onclick = () => {
+  if (!T.connected) { alert('아직 서버에 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+  if (!T.list().length && !confirm('아직 들어온 학생이 없어요. 그래도 시작할까요?')) return;
+  const [lg, ch] = sel(); T.teacherStart(lg, ch); beep(660, 0.12);
+};
+$('#lobbyBtn').onclick = () => { if (phase() === 'race' && !confirm('대결을 끝내고 대기실로 돌아갈까요?')) return; const [lg, ch] = sel(); T.teacherLobby(lg, ch); };
+document.querySelectorAll('.tabs2 button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs2 button').forEach(x => x.classList.toggle('on', x === b)); $('#vRace').hidden = b.dataset.v !== 'race'; $('#vRank').hidden = b.dataset.v !== 'rank'; drawRank(); });
+$('#rkLang').onchange = () => { fillCh($('#rkCh'), $('#rkLang').value); drawRank(); };
+$('#rkCh').onchange = drawRank;
+$('#rkClear').onclick = () => { const lg = $('#rkLang').value, ch = +$('#rkCh').value; if (confirm((ch + 1) + '장 반 순위를 모두 지울까요?')) { T.clearRecs(lg, ch); drawRank(); } };
+$('#rkClearAll').onclick = () => { if (confirm('이 반의 모든 챕터 순위를 지울까요? (되돌릴 수 없어요)')) { T.clearRecs(); drawRank(); } };
+T.onRec = () => drawRank();
+function drawRank() {
+  if ($('#vRank').hidden) return;
+  const lg = $('#rkLang').value, ch = +$('#rkCh').value, list = T.recList(lg, ch), p = P[lg][ch];
+  $('#rkTitle').textContent = '📊 ' + (lg === 'ko' ? '한글' : '영어') + ' ' + (ch + 1) + '장. ' + p.t + ' · ' + list.length + '명';
+  $('#rkList').innerHTML = list.length ? list.map((r, i) => `<li><span>${medal(i)}</span><span>${esc(r.name)}</span><span class="t">${r.cpm}타</span><span class="a">${r.acc}%</span></li>`).join('') : '<div class="empty">아직 이 챕터 기록이 없어요. 학생이 타자연습 📖 긴 글에서 이 챕터를 끝까지 치면 올라와요.</div>';
+}
+let AC = null; function beep(f, d) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02); } catch (e) {} }
+function phase() { const g = T.game; if (g.st !== 'run') return 'lobby'; if (T.now() < g.start) return 'count'; const rk = T.rank(g.n); if (rk.length && rk.every(p => p.ft)) return 'done'; return 'race'; }
+let lastCnt = -1, rt = 0, lastHtml = '';
+function frame() {
+  requestAnimationFrame(frame);
+  const g = T.game, ph = phase(), el = Math.max(0, (T.now() - g.start) / 1000);
+  $('#net').textContent = T.connected ? '' : '📡 서버에 연결하는 중…';
+  const cnt = ph === 'count' ? Math.ceil((g.start - T.now()) / 1000) : (g.st === 'run' && el < 0.8 ? 0 : -1), ce = $('#count');
+  if (cnt >= 0) { ce.style.display = 'flex'; ce.innerHTML = (cnt > 0 ? cnt : '시작!') + '<small>' + (g.lang === 'ko' ? '한글' : '영어') + ' ' + (g.ch + 1) + '장. ' + esc((P[g.lang][g.ch] || {}).t || '') + '</small>'; } else ce.style.display = 'none';
+  if (cnt !== lastCnt) { if (cnt > 0) beep(523, 0.15); else if (cnt === 0) beep(1047, 0.4); lastCnt = cnt; }
+  const mm = Math.floor(el / 60), ss = String(Math.floor(el % 60)).padStart(2, '0');
+  $('#timer').textContent = ph === 'lobby' ? '⏳ 대기 중' : ph === 'count' ? '준비!' : `⏱ ${mm}:${ss}`;
+  $('#startBtn').disabled = !(ph === 'lobby' || ph === 'done');
+  $('#startBtn').textContent = ph === 'lobby' ? '▶ 대결 시작! (모두 함께)' : ph === 'done' ? '▶ 다시 대결!' : ph === 'count' ? '⏳ 곧 시작해요…' : '⌨️ 대결 중…';
+  $('#lobbyBtn').disabled = ph === 'lobby';
+  $('#state').textContent = ph === 'lobby' ? '대결할 글을 고르고 시작을 눌러요' : ph === 'done' ? '🏁 모두 끝냈어요!' : g.n + '번째 대결';
+  if (performance.now() - rt < 250) return; rt = performance.now();
+  const all = T.list();
+  if (ph === 'lobby') {
+    $('#mainTitle').textContent = `👋 들어온 친구들 · ${all.length}명`; $('#lobbyView').hidden = false; $('#raceView').hidden = true; $('#podium').style.display = 'none'; $('#preview').hidden = false; preview();
+    const html = all.length ? all.map(p => `<span class="chip">⌨️ ${esc(p.name)}</span>`).join('') : '<div class="empty">아직 아무도 없어요. 학생들이 꿈틀 타자연습 → 🏫 우리 반 → 반 코드 <b>' + esc(room) + '</b> 를 넣으면 여기에 나와요.</div>';
+    if (html !== lastHtml) { $('#chips').innerHTML = html; lastHtml = html; }
+    $('#rank').innerHTML = ''; return;
+  }
+  lastHtml = ''; $('#preview').hidden = true;
+  const rk = T.rank(g.n);
+  $('#mainTitle').textContent = `⌨️ 실시간 대결 · ${rk.length}명`; $('#lobbyView').hidden = true; $('#raceView').hidden = false;
+  const fmt = ms => (ms / 1000).toFixed(1) + '초';
+  $('#lanes').innerHTML = rk.map((p, i) => `<div class="lane${p.ft ? ' fin' : ''}"><div class="nm"><b>${medal(i)}</b>${esc(p.name)}</div><div class="bar2"><i style="width:${Math.round(p.pct * 100)}%"></i></div><div class="info">${p.ft ? '🏁 ' + fmt(p.ft) : p.cpm + '타 · ' + Math.round(p.pct * 100) + '%'}</div></div>`).join('') || '<div class="empty">시작한 친구가 아직 없어요…</div>';
+  $('#rank').innerHTML = rk.map((p, i) => `<li><span>${medal(i)}</span><span class="n">${esc(p.name)}</span><span class="t">${p.ft ? fmt(p.ft) : Math.round(p.pct * 100) + '%'}</span></li>`).join('');
+  const fin = rk.filter(p => p.ft).slice(0, 3), pd = $('#podium');
+  if (fin.length) { pd.style.display = 'flex'; pd.innerHTML = [1, 0, 2].filter(i => fin[i]).map(i => `<div style="height:${[150, 115, 95][i]}px"><b>${['🥇', '🥈', '🥉'][i]}</b>${esc(fin[i].name)}<br>${fmt(fin[i].ft)} · ${fin[i].cpm}타</div>`).join(''); }
+  else pd.style.display = 'none';
+}
+preview(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
