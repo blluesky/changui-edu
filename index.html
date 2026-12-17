@@ -60,9 +60,14 @@
   .logo{display:flex;align-items:center;gap:16px;text-decoration:none}
   .logo img{height:56px;width:auto;display:block;transition:height .25s}
   header.scrolled .logo img{height:44px}
-  .logo .sub{padding-left:16px;border-left:1px solid rgba(11,58,91,.18);
+  @media (min-width:901px){li.ask-li{display:none!important}}
+  .brandbox{display:flex;align-items:center;gap:16px}
+  .brandbox .sub-t{color:inherit;text-decoration:none;display:block}
+  .brandbox .sub-ask{display:inline-block;margin-top:3px;padding:2px 10px;border-radius:999px;background:linear-gradient(135deg,#0b3a5b,#0a8fd8);color:#fff;font-size:12px;letter-spacing:0;text-decoration:none;font-weight:800;white-space:nowrap}
+  .brandbox .sub-ask:hover{filter:brightness(1.12)}
+  .brandbox .sub{padding-left:16px;border-left:1px solid rgba(11,58,91,.18);
     font-size:11px;font-weight:800;letter-spacing:.22em;color:#0a6fa8;line-height:1.5}
-  .logo .sub b{display:block;font-size:13px;letter-spacing:.04em;color:var(--navy)}
+  .brandbox .sub b{display:block;font-size:13px;letter-spacing:.04em;color:var(--navy)}
   nav ul{list-style:none;margin:0;padding:0;display:flex;gap:6px;align-items:center}
   nav a{position:relative;display:block;padding:10px 14px;text-decoration:none;
     font-weight:600;font-size:15.5px;color:#3a4556;letter-spacing:-.01em;transition:color .2s}
@@ -80,8 +85,8 @@
   nav a.top{font-size:16px;font-weight:700;color:var(--navy);padding:10px 12px;white-space:nowrap}
   nav a.cta{white-space:nowrap}
   /* 메뉴가 늘어나 한 줄에 맞추기 */
-  @media (min-width:901px){.bar{max-width:1320px}.logo .sub{white-space:nowrap}nav a.top{padding:10px 9px;font-size:15.5px}nav .caret{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
-  @media (max-width:1180px) and (min-width:901px){nav a.top{padding:10px 8px;font-size:15px}nav .caret{display:none}.logo .sub{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
+  @media (min-width:901px){.bar{max-width:1320px}.brandbox .sub{white-space:nowrap}nav a.top{padding:10px 9px;font-size:15.5px}nav .caret{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
+  @media (max-width:1180px) and (min-width:901px){nav a.top{padding:10px 8px;font-size:15px}nav .caret{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
   @media (max-width:1040px) and (min-width:901px){.bar{padding:0 18px}.logo img,header.scrolled .logo img{height:40px}nav a.top{padding:10px 5px;font-size:14.5px}nav a.cta{padding:9px 11px}}
   nav .caret{font-size:11px;opacity:.6;margin-left:2px}
   nav .drop{position:absolute;top:100%;left:50%;min-width:220px;padding:10px;border-radius:16px;background:#fff;
@@ -236,7 +241,7 @@
     .bar,header.scrolled .bar{height:72px}
     header.scrolled{margin-bottom:0}
     .logo img,header.scrolled .logo img{height:40px}
-    .logo .sub{display:none}
+    .brandbox .sub{display:none}
     .menu-btn{display:block}
     nav{position:absolute;left:12px;right:12px;top:calc(100% + 8px);background:#fff;border-radius:18px;
       box-shadow:0 16px 40px rgba(11,58,91,.18);display:none}
@@ -388,7 +393,7 @@
 
 <header>
   <div class="bar">
-    <a class="logo" href="#ap" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"><span class="sub">EDU PORTAL</span></a>
+    <div class="brandbox"><a class="logo" href="#ap" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"></a><div class="sub"><a class="sub-t" href="#ap" tabindex="-1">EDU PORTAL</a><a class="sub-ask" href="#inquiry" data-inquiry>✉️ 수업 문의</a></div></div>
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
@@ -402,7 +407,7 @@
         <li><a class="top" href="apps/smart-bus.html"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-busdata"/></svg>데이터분석</a></li>
         <li><a class="top" href="apps/library.html"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-library"/></svg>자료실</a></li>
         <li data-closed><a class="cta closed" href="#work" title="현재 강사 모집은 마감되었어요">강사 모집 <span class="cl-badge">마감</span></a></li>
-        <li><a class="cta" href="#inquiry" data-inquiry>✉️ 수업 문의</a></li>
+        <li class="ask-li"><a class="cta" href="#inquiry" data-inquiry>✉️ 수업 문의</a></li>
       </ul>
     </nav>
   </div>
@@ -1255,6 +1260,7 @@
     <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
     <input type="hidden" name="_subject" value="[교육포털] 수업 문의">
     <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_next" value="https://blluesky.github.io/changui-edu/?sent=1">
     <p class="msg" id="inqMsg" role="status"></p>
     <div class="row"><button type="button" id="inqClose">닫기</button><button type="submit" id="inqSend">보내기</button></div>
   </form>
@@ -1263,21 +1269,23 @@
 (() => {
   const d = document.getElementById('inquiry'), f = document.getElementById('inqForm'), m = document.getElementById('inqMsg'), b = document.getElementById('inqSend');
   const open = () => { m.textContent = ''; d.showModal(); };
-  document.querySelectorAll('[data-inquiry]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); open(); }));
+  document.querySelectorAll('[data-inquiry]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); document.querySelector('nav')?.classList.remove('open'); open(); }));
   if (location.hash === '#inquiry') open();
   document.getElementById('inqClose').onclick = () => d.close();
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
-  f.addEventListener('submit', async e => {
-    e.preventDefault(); if (f._honey.value) return;
-    b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중…';
-    try {
-      const r = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status);
-      m.style.color = '#16a34a'; m.textContent = '문의가 접수되었어요. 감사합니다!'; f.reset(); setTimeout(() => d.close(), 2200);
-    } catch (err) { m.style.color = '#dc2626'; m.textContent = '보내지 못했어요. 전화(0507-1349-2323)로 문의해 주세요.'; }
-    b.disabled = false;
+  f.addEventListener('submit', e => {
+    if (f._honey.value) { e.preventDefault(); return; }
+    b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중… 잠시 후 확인 화면으로 넘어가요';
   });
+  if (/[?&]sent=1/.test(location.search)) {
+    history.replaceState(null, '', location.pathname);
+    open(); f.style.display = 'none';
+    const ok = document.createElement('div'); ok.style.cssText = 'padding:28px 24px;text-align:center';
+    ok.innerHTML = '<div style="font-size:40px">✅</div><h2 style="margin:6px 0;color:#0b3a5b">문의가 접수되었어요</h2><p style="color:#5b6577;margin:0 0 16px">확인 후 연락드릴게요. 감사합니다!</p><button type="button" style="font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 22px;background:#0b3a5b;color:#fff;cursor:pointer">닫기</button>';
+    ok.querySelector('button').onclick = () => d.close();
+    d.appendChild(ok);
+    d.addEventListener('close', () => { ok.remove(); f.style.display = ''; }, { once: true });
+  }
 })();
 </script>
 
