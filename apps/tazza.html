@@ -95,8 +95,15 @@ button{cursor:pointer}
 .ln.cur{background:var(--p-soft)}
 .ln .tg span.ok{color:var(--ok)}
 .ln .tg span.bad{color:#fff;background:var(--bad);border-radius:3px}
+.ln .tg span.bad.sp{box-shadow:inset 0 -3px 0 #fff}
 .ln .tg span.now{border-bottom:3px solid var(--p)}
 .ln .typed{margin:8px 0 2px}
+/* 예시 글자와 치는 글자가 위아래로 딱 맞게: 같은 글꼴·굵기·크기·시작 위치·너비 */
+.ln.cur .tg,.ln.cur .typed.wide{font-size:23px;font-weight:600;letter-spacing:0;font-variant-ligatures:none;font-kerning:none;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.ln.cur .tg{padding:0 14px}
+.ln.cur{padding-left:10px;padding-right:10px}
+.ln.cur .typed.wide{padding:6px 12px;border-width:2px;display:block;text-align:left}
+.ln.cur .typed.wide .caret{display:inline-block;vertical-align:middle}
 
 /* 게임 */
 .game{position:relative;height:380px;border-radius:14px;overflow:hidden;background:linear-gradient(#efe9ff,#fff 70%);border:1px solid var(--line)}
@@ -719,7 +726,7 @@ function drawWord() {
   [...tg].forEach((c, i) => {
     let cls = '';
     if (i < text.length && !(composing && i === text.length - 1)) cls = text[i] === c ? 'ok' : 'bad';
-    h += '<span class="' + cls + '">' + esc(c) + '</span>';
+    h += '<span class="' + cls + (c === ' ' ? ' sp' : '') + '">' + esc(c) + '</span>';
   });
   $('#wordNow').innerHTML = h;
   $('#wordNext').textContent = wList.slice(wIdx + 1, wIdx + 4).join('  ');
@@ -767,7 +774,7 @@ function lineHtml(tg, text, composing, cur) {
     let cls = '';
     if (i < text.length && !(composing && i === text.length - 1)) cls = text[i] === c ? 'ok' : 'bad';
     else if (cur && i === text.length - (composing ? 1 : 0)) cls = 'now';
-    h += '<span class="' + cls + '">' + (c === ' ' && cls === 'bad' ? '␣' : esc(c)) + '</span>';
+    h += '<span class="' + cls + (c === ' ' ? ' sp' : '') + '">' + esc(c) + '</span>';
   });
   return h;
 }
