@@ -250,18 +250,20 @@
   .qm:hover .ico .stick{transform:rotate(-14deg);transform-origin:center bottom}
   .qm:hover .ico .heart{transform:scale(1.18);transform-origin:center}
   .qm:hover .ico .bar1{transform:scaleY(1.4);transform-origin:bottom}.qm:hover .ico .bar2{transform:scaleY(1.2);transform-origin:bottom}.qm:hover .ico .bar3{transform:scaleY(1.1);transform-origin:bottom}
-  .qmenu{max-width:1200px;margin:0 auto 18px;padding:0 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .qmenu{max-width:1200px;margin:0 auto 18px;padding:0 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   .qm{background:#fff;border-radius:24px;padding:16px 16px 14px;border:1.5px solid rgba(11,58,91,.08);box-shadow:0 6px 18px rgba(11,58,91,.06);transition:transform .2s,box-shadow .2s,border-color .2s}
   .qm:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(11,58,91,.13);border-color:var(--qc)}
   .qh{display:flex;gap:14px;align-items:center;text-decoration:none}
   .qh .ico{width:64px;height:64px;flex:none;background:var(--qb);border-radius:20px;padding:6px}
   .qh b{display:block;font-size:18.5px;color:#0b3a5b;letter-spacing:-.02em}
   .qh small{display:block;color:#5b6577;font-size:13.5px;margin-top:2px}
+  @media (min-width:1151px){.qh{gap:11px}.qh .ico{width:54px;height:54px;border-radius:17px}.qh b{white-space:nowrap;font-size:17.5px}.qh small{font-size:12.5px}}
   .qh .go{margin-left:auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--qb);color:var(--qc);font-weight:900;transition:.2s;flex:none}
   .qm:hover .qh .go{background:var(--qc);color:#fff;transform:translateX(3px)}
   .qc{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .qc a{padding:6px 12px;border-radius:999px;background:var(--qb);color:var(--qc);font-weight:700;font-size:13.5px;text-decoration:none;transition:.15s}
   .qc a:hover{background:var(--qc);color:#fff}
+  @media (max-width:1150px) and (min-width:901px){.qmenu{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:900px){.qmenu{grid-template-columns:repeat(2,1fr);padding:0 16px;gap:10px}}
   @media (max-width:560px){.qmenu{grid-template-columns:1fr}.qh .ico{width:54px;height:54px}}
   .g-ic .ico{width:46px;height:46px}
@@ -358,7 +360,9 @@
         <li class="dd"><a class="top" href="#coding"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-code"/></svg>누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#roblox">🧱 로블록스 스튜디오</a><a href="#play">🏫 교실 놀이</a></div></li>
         <li class="dd"><a class="top" href="#media"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-media"/></svg>누구나 미디어 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a></div></li>
         <li class="dd"><a class="top" href="#office"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg>누구나 오피스 <span class="caret">▾</span></a><div class="drop"><a href="#sheet">📊 표 · 계산 · 설문</a><a href="#docs">📝 문서 · 발표</a><a href="#practice">⌨️ 컴퓨터 연습</a><a href="#study">📚 학습 자료</a></div></li>
+<!-- [숨김] 예방 캠페인 메뉴
         <li><a class="top" href="#campaigns"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg>예방 캠페인</a></li>
+[숨김 끝] -->
         <li data-closed><a class="cta closed" href="#work" title="현재 강사 모집은 마감되었어요">강사 모집 <span class="cl-badge">마감</span></a></li>
       </ul>
     </nav>
@@ -815,10 +819,12 @@
         <div class="s-txt"><span class="s-badge">💻 누구나 코딩</span><h3>블록으로 움직이는<br>할로코드</h3><p>LED·소리·버튼을 블록 코딩으로! 보드가 없어도 가상 보드로 해 봐요.</p><span class="s-cta">코딩 시작 →</span></div>
         <div class="s-shot"><div class="laptop"><div class="screen"><img src="img/promo/halocode.webp" alt="할로코드 블록코딩 화면" width="880" height="508" decoding="async"></div><div class="base"></div></div><span class="chip c1">💡 LED 12개</span><span class="chip c2">🔊 소리</span></div>
       </a>
+<!-- [숨김] 예방 캠페인 슬라이드
       <a class="slide" href="https://blluesky.github.io/dobak-yebangdan/" target="_blank" rel="noopener" style="background:linear-gradient(120deg,#0f4c4a,#13806f 55%,#2bb39a)">
         <div class="s-txt"><span class="s-badge">🛡️ 예방 캠페인</span><h3>게임으로 배우는<br>도박 예방</h3><p>딜러는 반드시 이긴다! 확률 체험으로 멈추는 용기를 배워요.</p><span class="s-cta">체험하러 가기 →</span></div>
         <div class="s-shot tall"><div class="phone"><img src="img/promo/dobak.webp" alt="도박예방단 화면" width="360" height="560" decoding="async"></div><span class="chip c1">🃏 ALL-IN</span><span class="chip c2">✋ 멈춤</span></div>
       </a>
+[숨김 끝] -->
     </div>
     <button class="p-nav p-prev" aria-label="이전 광고">‹</button>
     <button class="p-nav p-next" aria-label="다음 광고">›</button>
@@ -852,10 +858,12 @@
     <a class="qh" href="#office"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-office"/></svg><span><b>누구나 오피스</b><small>표 계산 · 문서 · 발표 · 컴퓨터 연습</small></span><span class="go">›</span></a>
     <div class="qc"><a href="#sheet">표 · 설문</a><a href="#docs">문서 · 발표</a><a href="#practice">컴퓨터 연습</a><a href="#study">학습 자료</a></div>
   </div>
+<!-- [숨김] 예방 캠페인 빠른메뉴
   <div class="qm" style="--qc:#0f766e;--qb:#e3f7f2">
     <a class="qh" href="#campaigns"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg><span><b>예방 캠페인</b><small>게임으로 체험하는 예방 교육</small></span><span class="go">›</span></a>
     <div class="qc"><a href="#campaign">캠페인 게임</a></div>
   </div>
+[숨김 끝] -->
   <div class="qm" data-closed style="--qc:#c2410c;--qb:#fff1e6">
     <a class="qh" href="#work"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-teach"/></svg><span><b>강사 모집 <span class="cl-badge">마감</span></b><small>지금은 모집 기간이 아니에요</small></span><span class="go">›</span></a>
     <div class="qc"><a href="#work">마감 안내</a></div>
@@ -1153,6 +1161,7 @@
   </section>
 </div>
 
+<!-- [숨김] 예방 캠페인 섹션
 <div class="group" id="campaigns">
   <div class="group-head"><span class="g-ic"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-shield"/></svg></span><div><h2>예방 캠페인</h2><p>게임으로 체험하며 배우는 예방 교육</p></div></div>
   <section class="cat" id="campaign">
@@ -1173,6 +1182,7 @@
     </div>
   </section>
 </div>
+[숨김 끝] -->
 
   <section class="cat" id="work" data-closed>
     <div class="cat-head">
@@ -1304,6 +1314,6 @@
     go(0);
   })();
 </script>
-<script src="portal-bar.js?v=6" data-mode="none" defer></script>
+<script src="portal-bar.js?v=7" data-mode="none" defer></script>
 </body>
 </html>

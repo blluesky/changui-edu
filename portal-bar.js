@@ -14,8 +14,9 @@
   var mode = (me && me.getAttribute('data-mode')) || 'bar';
   var HOME = base;
   var LOGO = base + 'img/logo.png';
+  // 예방 캠페인 메뉴 숨김: ['예방 캠페인', '#campaigns'] 를 다시 넣으면 보여요
   var MENU = [
-    ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['예방 캠페인', '#campaigns'], ['강사 모집(마감)', '#work']
+    ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['강사 모집(마감)', '#work']
   ];
 
   var css = [
