@@ -1251,17 +1251,13 @@
   </div>
 </footer>
 <dialog class="inq" id="inquiry" aria-labelledby="inqT">
-  <form id="inqForm" action="https://formsubmit.co/buriman2@gmail.com" method="POST" target="inqFrame">
+  <form id="inqForm" action="https://script.google.com/macros/s/AKfycbzFHRcOhMkfNKLkTK5FEJSSFGdqlvqFbU5zXjbbKTdNsJ_rLvKjLAL0AWS9c-5uwutR/exec" method="POST" target="inqFrame">
     <h2 id="inqT">수업 문의</h2>
     <p class="s">남겨 주시면 확인 후 연락드릴게요.</p>
     <label>이름 · 기관<input name="이름_기관" required maxlength="60" placeholder="예) 홍길동 / ○○초등학교"></label>
     <label>연락처<input name="연락처" required maxlength="40" placeholder="전화번호 또는 이메일"></label>
     <label>문의 내용<textarea name="문의내용" required maxlength="2000" placeholder="희망 수업, 대상 학년·인원, 일정 등을 적어 주세요."></textarea></label>
     <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
-    <input type="hidden" name="_subject" value="[교육포털] 수업 문의">
-    <input type="hidden" name="_template" value="table">
-    <input type="hidden" name="_captcha" value="false">
-    <input type="hidden" name="_next" value="https://blluesky.github.io/changui-edu/?sent=1">
     <p class="msg" id="inqMsg" role="status"></p>
     <div class="row"><button type="button" id="inqClose">닫기</button><button type="submit" id="inqSend">보내기</button></div>
   </form>
@@ -1283,7 +1279,7 @@
     d.appendChild(ok);
     d.addEventListener('close', () => { ok.remove(); f.style.display = ''; }, { once: true });
   };
-  // 숨은 창(iframe)으로 FormSubmit에 보내요 — 페이지는 그대로, 바로 완료 화면
+  // 숨은 창(iframe)으로 구글 앱스 스크립트에 보내요 (Gmail로 바로 도착 + 구글 시트에 기록) — 페이지는 그대로, 바로 완료 화면
   f.addEventListener('submit', e => {
     if (f._honey.value) { e.preventDefault(); return; }
     b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중…';
