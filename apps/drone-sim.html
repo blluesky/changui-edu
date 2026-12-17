@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>드론 조종 시뮬레이터 - 창의미래교육</title>
+<meta name="description" content="키보드와 마우스로 드론 조종기(스틱)를 연습하는 3D 드론 비행 시뮬레이터. 호버링, 왕복, 회전, 링 통과, 정밀 착륙 과제가 있어요.">
+<link rel="canonical" href="https://blluesky.github.io/changui-edu/apps/drone-sim.html">
+<meta name="theme-color" content="#0b3a5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/drone-sim.html">
+<meta property="og:title" content="드론 조종 시뮬레이터">
+<meta property="og:description" content="키보드·마우스로 드론 조종기를 연습해요. 호버링, 왕복, 회전, 링 통과, 정밀 착륙 과제!">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#e3e8ef;--bg:#eef3f8;--navy:#0b3a5b;--blue:#0a6fa8;--ok:#16a34a;--bad:#dc2626;--warn:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+button,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;max-width:1500px;margin:0 auto;padding:14px}
+.view{position:relative;background:#0b2540;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,58,91,.18);min-height:420px}
+#cv{display:block;width:100%;height:min(62vh,640px);touch-action:none}
+#mini{position:absolute;right:12px;top:12px;width:150px;height:150px;border-radius:12px;background:rgba(255,255,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hud{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 190px)}
+.hud span{background:rgba(8,20,36,.72);color:#fff;border-radius:10px;padding:5px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.hud span small{opacity:.7;font-weight:600;margin-right:4px}
+#bat.low{background:#b91c1c}
+#msg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(8,20,36,.82);color:#fff;font-weight:900;font-size:clamp(18px,2.6vw,28px);padding:14px 24px;border-radius:16px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s;max-width:86%}
+#msg.on{opacity:1}
+.camsw{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;background:rgba(8,20,36,.6);padding:4px;border-radius:12px}
+.camsw button{border:0;background:transparent;color:#cbd5e1;font-weight:800;font-size:13px;padding:6px 10px;border-radius:9px;cursor:pointer}
+.camsw button.on{background:#fff;color:var(--navy)}
+.ctl{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:14px;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 4px 16px rgba(11,58,91,.08)}
+.stickbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stickbox .lab{font-size:13px;font-weight:800;color:var(--muted);text-align:center;line-height:1.35}
+.stick{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#f8fafc 0 40%,#e2e8f0 41% 100%);border:3px solid #cbd5e1;position:relative;touch-action:none;cursor:grab;user-select:none}
+.stick::before,.stick::after{content:'';position:absolute;background:#cbd5e1}
+.stick::before{left:50%;top:10px;bottom:10px;width:2px;margin-left:-1px}
+.stick::after{top:50%;left:10px;right:10px;height:2px;margin-top:-1px}
+.stick .k{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#475569,#0f172a);box-shadow:0 4px 10px rgba(0,0,0,.35);z-index:1}
+.stick.drag{cursor:grabbing;border-color:var(--blue)}
+.stick .t{position:absolute;font-size:11px;font-weight:900;color:#64748b;z-index:2;pointer-events:none}
+.stick .t.u{top:-20px;left:50%;transform:translateX(-50%)} .stick .t.d{bottom:-20px;left:50%;transform:translateX(-50%)}
+.stick .t.l{left:-6px;top:50%;transform:translate(-100%,-50%)} .stick .t.r{right:-6px;top:50%;transform:translate(100%,-50%)}
+.mid{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:170px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;background:#e8eef5;color:var(--navy);font-size:15px}
+.btn.arm{background:#dc2626;color:#fff} .btn.arm.on{background:#16a34a}
+.btn.go{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px rgba(11,58,91,.08)}
+.card h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.ms{display:flex;flex-direction:column;gap:6px}
+.ms button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:center}
+.ms button.on{border-color:var(--blue);background:#eef6fc}
+.ms button em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted);font-weight:700}
+ol.steps{margin:10px 0 0;padding-left:0;list-style:none}
+ol.steps li{padding:5px 0 5px 28px;position:relative;font-size:14.5px;color:#94a3b8;font-weight:700}
+ol.steps li::before{content:'○';position:absolute;left:5px}
+ol.steps li.now{color:var(--navy)} ol.steps li.now::before{content:'▶';color:var(--blue)}
+ol.steps li.ok{color:var(--ok)} ol.steps li.ok::before{content:'✅';left:0}
+.prog{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin-top:4px}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.rec{font-size:13px;color:var(--muted);margin-top:8px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-size:14px;font-weight:700}
+.seg{display:flex;background:#eef2f7;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:5px 6px;font-weight:800;font-size:13px;cursor:pointer;color:#64748b}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+table.keys{width:100%;border-collapse:collapse;font-size:13.5px}
+table.keys td{padding:4px 2px;border-bottom:1px solid var(--line);vertical-align:top}
+kbd{display:inline-block;min-width:22px;text-align:center;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:6px;padding:0 5px;font:800 12.5px/1.6 inherit;margin:1px}
+.tip{font-size:13px;color:var(--muted);margin:8px 0 0}
+@media (max-width:1000px){.app{grid-template-columns:1fr}.ctl{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;order:-1;flex-direction:row;flex-wrap:wrap}.mid .btn{flex:1}}
+@media (max-width:520px){.stick{width:120px;height:120px}.stick .k{width:46px;height:46px;margin:-23px 0 0 -23px}#mini{width:100px;height:100px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <div class="view">
+      <canvas id="cv" aria-label="드론 비행 화면"></canvas>
+      <canvas id="mini" width="300" height="300" aria-label="위에서 본 지도"></canvas>
+      <div class="hud">
+        <span><small>높이</small><b id="hAlt">0.0</b> m</span>
+        <span><small>속도</small><b id="hSpd">0.0</b> m/s</span>
+        <span><small>방향</small><b id="hHdg">북</b></span>
+        <span id="bat"><small>배터리</small><b id="hBat">100</b>%</span>
+        <span id="hTime" style="display:none"></span>
+      </div>
+      <div id="msg"></div>
+      <div class="camsw" id="cams">
+        <button data-c="pilot" class="on">👀 조종사 시점</button><button data-c="follow">🎥 따라가기</button><button data-c="top">🗺️ 위에서</button>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="stickbox"><div class="stick" id="stL"><div class="k"></div><span class="t u"></span><span class="t d"></span><span class="t l"></span><span class="t r"></span></div><div class="lab" id="labL"></div></div>
+      <div class="mid">
+        <button class="btn arm" id="bArm">🔑 시동 걸기 <small>(Enter)</small></button>
+        <button class="btn go" id="bAuto">⬆️ 자동 이륙 <small>(Space)</small></button>
+        <button class="btn" id="bReset">↺ 처음으로 <small>(R)</small></button>
+      </div>
+      <div class="stickbox"><div class="stick" id="stR"><div class="k"></div><span class="t u"></span><span class="t d"></span><span class="t l"></span><span class="t r"></span></div><div class="lab" id="labR"></div></div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <h2>🎯 비행 과제</h2>
+      <div class="ms" id="ms"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="rec" id="rec"></div>
+    </div>
+    <div class="card">
+      <h2>⚙️ 설정</h2>
+      <div class="opt">
+        <span>조종기</span><div class="seg" id="segMode"><button data-v="2" class="on">모드 2</button><button data-v="1">모드 1</button></div>
+        <span>바람</span><div class="seg" id="segWind"><button data-v="0" class="on">없음</button><button data-v="1">약하게</button><button data-v="2">세게</button></div>
+        <span>민감도</span><div class="seg" id="segRate"><button data-v="0.6">천천히</button><button data-v="1" class="on">보통</button><button data-v="1.5">빠르게</button></div>
+        <span>소리</span><div class="seg" id="segSnd"><button data-v="0" class="on">끔</button><button data-v="1">켬</button></div>
+      </div>
+      <p class="tip">모드 2는 우리나라에서 가장 많이 쓰는 방식이에요 (왼쪽 스틱 = 상승·회전).</p>
+    </div>
+    <div class="card">
+      <h2>⌨️ 키보드 조종</h2>
+      <table class="keys">
+        <tr><td><kbd>W</kbd><kbd>S</kbd></td><td>스로틀 — 위로 / 아래로</td></tr>
+        <tr><td><kbd>A</kbd><kbd>D</kbd></td><td>요 — 왼쪽 / 오른쪽으로 돌기</td></tr>
+        <tr><td><kbd>↑</kbd><kbd>↓</kbd></td><td>피치 — 앞으로 / 뒤로</td></tr>
+        <tr><td><kbd>←</kbd><kbd>→</kbd></td><td>롤 — 왼쪽 / 오른쪽으로 옆걸음</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td>누르고 있으면 살살 (정밀 조종)</td></tr>
+        <tr><td><kbd>Enter</kbd> <kbd>Space</kbd> <kbd>R</kbd></td><td>시동 · 자동 이륙/착륙 · 처음으로</td></tr>
+        <tr><td><kbd>C</kbd></td><td>카메라 바꾸기</td></tr>
+      </table>
+      <p class="tip">🖱️ 마우스로 아래 조종기 스틱을 끌어도 돼요. 손을 떼면 가운데로 돌아와요. USB 게임패드도 꽂으면 바로 쓸 수 있어요.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const FIELD = 15;            // 비행장 가로세로 30m (−15 ~ 15)
+const CEIL = 10;             // 최대 높이
+
+// ───────── 설정 ─────────
+const OPT = { mode: 2, wind: 0, rate: 1, snd: 0, cam: 'pilot' };
+try { Object.assign(OPT, JSON.parse(localStorage.getItem('drone-sim-opt') || '{}')); } catch (e) { }
+const saveOpt = () => localStorage.setItem('drone-sim-opt', JSON.stringify(OPT));
+function seg(id, key, conv = Number) {
+  const box = $(id);
+  const sync = () => [...box.children].forEach(b => b.classList.toggle('on', conv(b.dataset.v) === OPT[key]));
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; OPT[key] = conv(b.dataset.v); sync(); saveOpt(); if (key === 'mode') stickLabels(); if (key === 'snd') sound(); b.blur(); });
+  sync();
+}
+seg('segMode', 'mode'); seg('segWind', 'wind'); seg('segRate', 'rate'); seg('segSnd', 'snd');
+
+// ───────── 드론 상태 ─────────
+const D = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, psi: 0, armed: false, flying: false, crashed: false, auto: null, bat: 100, tp: 0, tr: 0, spin: 0 };
+const IN = { thr: 0, yaw: 0, pit: 0, rol: 0 };          // 최종 입력 (−1 ~ 1)
+const KEY = {}, KV = { thr: 0, yaw: 0, pit: 0, rol: 0 }; // 키보드 (부드럽게)
+const STK = { L: { x: 0, y: 0 }, R: { x: 0, y: 0 } };    // 마우스 스틱
+let tNow = 0, prev = { x: 0, y: 0, z: 0 };
+
+function resetDrone(keepMsg) {
+  Object.assign(D, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, psi: 0, armed: false, flying: false, crashed: false, auto: null, bat: 100, tp: 0, tr: 0 });
+  prev = { x: 0, y: 0, z: 0 }; camYaw = 0;
+  startMission(cur);
+  if (!keepMsg) say('🔑 시동을 걸고 이륙해 보세요', 2);
+  ui();
+}
+
+// ───────── 메시지 ─────────
+let msgT = 0;
+function say(t, sec = 2, color) { const m = $('msg'); m.textContent = t; m.style.background = color || 'rgba(8,20,36,.82)'; m.classList.add('on'); msgT = sec; }
+
+// ───────── 조종기 스틱 (마우스·터치) ─────────
+function stickLabels() {
+  const thrSide = OPT.mode === 2 ? 'L' : 'R', pitSide = OPT.mode === 2 ? 'R' : 'L';
+  const set = (s, u, d, l, r) => { const t = $('st' + s).querySelectorAll('.t'); t[0].textContent = u; t[1].textContent = d; t[2].textContent = l; t[3].textContent = r; };
+  set(thrSide, '상승', '하강', thrSide === 'L' ? '↺' : '◀', thrSide === 'L' ? '↻' : '▶');
+  set(pitSide, '앞', '뒤', pitSide === 'L' ? '↺' : '◀', pitSide === 'L' ? '↻' : '▶');
+  $('labL').innerHTML = OPT.mode === 2 ? '왼쪽 스틱<br>위아래 = <b>스로틀</b> · 좌우 = <b>요(회전)</b>' : '왼쪽 스틱<br>위아래 = <b>피치(앞뒤)</b> · 좌우 = <b>요(회전)</b>';
+  $('labR').innerHTML = OPT.mode === 2 ? '오른쪽 스틱<br>위아래 = <b>피치(앞뒤)</b> · 좌우 = <b>롤(옆으로)</b>' : '오른쪽 스틱<br>위아래 = <b>스로틀</b> · 좌우 = <b>롤(옆으로)</b>';
+}
+stickLabels();
+['L', 'R'].forEach(s => {
+  const el = $('st' + s); let id = null;
+  const move = e => { const r = el.getBoundingClientRect(), rad = r.width / 2 - 20; let x = (e.clientX - r.left - r.width / 2) / rad, y = -(e.clientY - r.top - r.height / 2) / rad; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } STK[s] = { x, y }; };
+  el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); el.classList.add('drag'); move(e); audioInit(); e.preventDefault(); });
+  el.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  const up = e => { if (e.pointerId !== id) return; id = null; el.classList.remove('drag'); STK[s] = { x: 0, y: 0 }; };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+function drawSticks() {
+  // 보이는 스틱 = 마우스 + 키보드 + 게임패드를 합친 실제 입력
+  const L = OPT.mode === 2 ? { x: IN.yaw, y: IN.thr } : { x: IN.yaw, y: IN.pit };
+  const R = OPT.mode === 2 ? { x: IN.rol, y: IN.pit } : { x: IN.rol, y: IN.thr };
+  [['L', L], ['R', R]].forEach(([s, v]) => { const el = $('st' + s), rad = el.clientWidth / 2 - 20; el.firstElementChild.style.transform = `translate(${v.x * rad}px,${-v.y * rad}px)`; });
+}
+
+// ───────── 키보드 ─────────
+const CODES = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea,select')) return;
+  if (CODES.includes(e.code)) e.preventDefault();
+  audioInit();
+  if (e.repeat) { KEY[e.code] = true; return; }
+  KEY[e.code] = true;
+  if (e.code === 'Enter') { e.preventDefault(); toggleArm(); }
+  else if (e.code === 'Space') autoBtn();
+  else if (e.code === 'KeyR') resetDrone();
+  else if (e.code === 'KeyC') { const order = ['pilot', 'follow', 'top']; setCam(order[(order.indexOf(OPT.cam) + 1) % 3]); }
+});
+addEventListener('keyup', e => { KEY[e.code] = false; });
+addEventListener('blur', () => { for (const k in KEY) KEY[k] = false; });
+function readKeys(dt) {
+  const k = (a, b) => (KEY[a] ? 1 : 0) - (KEY[b] ? 1 : 0), slow = KEY.ShiftLeft || KEY.ShiftRight ? 0.45 : 1;
+  const tgt = { thr: k('KeyW', 'KeyS'), yaw: k('KeyD', 'KeyA'), pit: k('ArrowUp', 'ArrowDown'), rol: k('ArrowRight', 'ArrowLeft') };
+  for (const a in KV) KV[a] = lerp(KV[a], tgt[a] * slow, Math.min(1, dt * 9));
+}
+
+// ───────── 게임패드 ─────────
+function readPad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const p of pads) {
+    if (!p || p.axes.length < 4) continue;
+    const dz = v => Math.abs(v) < 0.12 ? 0 : v;
+    const lx = dz(p.axes[0]), ly = -dz(p.axes[1]), rx = dz(p.axes[2]), ry = -dz(p.axes[3]);
+    return OPT.mode === 2 ? { thr: ly, yaw: lx, pit: ry, rol: rx } : { thr: ry, yaw: lx, pit: ly, rol: rx };
+  }
+  return null;
+}
+
+function readInput(dt) {
+  readKeys(dt);
+  const m = OPT.mode === 2 ? { thr: STK.L.y, yaw: STK.L.x, pit: STK.R.y, rol: STK.R.x } : { thr: STK.R.y, yaw: STK.L.x, pit: STK.L.y, rol: STK.R.x };
+  const g = readPad() || { thr: 0, yaw: 0, pit: 0, rol: 0 };
+  for (const a in IN) IN[a] = clamp(KV[a] + m[a] + g[a], -1, 1);
+}
+
+// ───────── 시동·자동 이륙/착륙 ─────────
+function toggleArm() {
+  if (D.crashed) return say('R 키를 눌러 다시 시작하세요', 1.5);
+  if (D.flying) return say('날고 있을 땐 시동을 끌 수 없어요. 먼저 착륙하세요!', 2, '#b45309');
+  D.armed = !D.armed; D.auto = null;
+  say(D.armed ? '🔑 시동 ON — 프로펠러가 돌아요!' : '시동 OFF', 1.5); ui();
+}
+function autoBtn() {
+  if (D.crashed) return;
+  if (!D.flying) {
+    if (!D.armed) { D.armed = true; }
+    D.auto = 'up'; D.flying = true; say('⬆️ 자동 이륙', 1.2);
+  } else { D.auto = 'down'; say('⬇️ 자동 착륙', 1.2); }
+  ui();
+}
+$('bArm').onclick = e => { toggleArm(); e.target.blur(); };
+$('bAuto').onclick = e => { autoBtn(); e.currentTarget.blur(); };
+$('bReset').onclick = e => { resetDrone(); e.currentTarget.blur(); };
+function ui() {
+  const a = $('bArm'); a.classList.toggle('on', D.armed); a.innerHTML = (D.armed ? '🔑 시동 끄기' : '🔑 시동 걸기') + ' <small>(Enter)</small>'; a.disabled = D.flying;
+  $('bAuto').innerHTML = (D.flying ? '⬇️ 자동 착륙' : '⬆️ 자동 이륙') + ' <small>(Space)</small>';
+}
+
+// ───────── 바람 ─────────
+function wind() {
+  if (!OPT.wind) return { x: 0, y: 0 };
+  const s = OPT.wind === 1 ? 0.45 : 1.1;
+  return { x: s * (0.7 * Math.sin(tNow * 0.31) + 0.3 * Math.sin(tNow * 1.7)), y: s * (0.6 * Math.cos(tNow * 0.23 + 1) + 0.3 * Math.sin(tNow * 1.3)) };
+}
+
+// ───────── 물리 ─────────
+function crash(why) {
+  if (D.crashed) return;
+  D.crashed = true; D.flying = false; D.auto = null; D.armed = false;
+  say('💥 ' + why + ' — R 키로 다시 시작', 3.5, 'rgba(185,28,28,.9)'); ui();
+}
+function physics(dt) {
+  prev = { x: D.x, y: D.y, z: D.z };
+  if (D.crashed) {
+    if (D.z > 0) { D.vz -= 9.8 * dt; D.z = Math.max(0, D.z + D.vz * dt); D.x += D.vx * dt; D.y += D.vy * dt; D.vx *= 0.98; D.vy *= 0.98; D.spin += dt * 4; }
+    return;
+  }
+  const r = OPT.rate, input = Math.abs(IN.thr) + Math.abs(IN.yaw) + Math.abs(IN.pit) + Math.abs(IN.rol);
+  if (D.auto && input > 0.25) { D.auto = null; say('수동 조종', 0.8); }
+  if (!D.flying) {
+    D.vx = D.vy = D.vz = 0;
+    if (IN.thr > 0.3) {
+      if (!D.armed) { if (msgT <= 0) say('🔑 먼저 시동을 걸어야 해요 (Enter)', 1.6, '#b45309'); }
+      else { D.flying = true; ui(); }
+    }
+    return;
+  }
+  // 배터리
+  D.bat = Math.max(0, D.bat - dt * 0.42);
+  if (D.bat <= 0 && D.auto !== 'down') { D.auto = 'down'; say('🔋 배터리가 없어 자동 착륙해요', 2.5, '#b45309'); }
+  // 목표 속도
+  const maxV = 3.2 * r, h = { x: Math.sin(D.psi), y: Math.cos(D.psi) }, rt = { x: Math.cos(D.psi), y: -Math.sin(D.psi) };
+  let thr = IN.thr;
+  if (D.auto === 'up') { thr = D.z < 1 ? clamp((1.05 - D.z) * 2, 0.25, 1) : 0; if (D.z >= 0.98) { D.auto = null; say('호버링 중 — 이제 조종해 보세요', 1.5); } }
+  if (D.auto === 'down') thr = -0.45;
+  const fw = IN.pit * maxV, sd = IN.rol * maxV, w = wind();
+  const tvx = fw * h.x + sd * rt.x + w.x, tvy = fw * h.y + sd * rt.y + w.y, tvz = thr * 1.6 * Math.sqrt(r);
+  const k = Math.min(1, dt * 2.2);
+  D.vx += (tvx - D.vx) * k; D.vy += (tvy - D.vy) * k; D.vz += (tvz - D.vz) * Math.min(1, dt * 3.2);
+  D.psi += IN.yaw * (100 * Math.PI / 180) * r * dt;
+  D.x += D.vx * dt; D.y += D.vy * dt; D.z += D.vz * dt;
+  // 기울기 (보기용)
+  const fv = D.vx * h.x + D.vy * h.y, sv = D.vx * rt.x + D.vy * rt.y;
+  D.tp = lerp(D.tp, clamp(fv / 4, -0.35, 0.35), Math.min(1, dt * 6)); D.tr = lerp(D.tr, clamp(sv / 4, -0.35, 0.35), Math.min(1, dt * 6));
+  if (D.z > CEIL) { D.z = CEIL; D.vz = Math.min(0, D.vz); if (msgT <= 0) say('최대 높이 10m 예요', 1.2); }
+  if (Math.abs(D.x) > FIELD || Math.abs(D.y) > FIELD) { D.vx *= 0.3; D.vy *= 0.3; return crash('비행장 울타리에 부딪혔어요'); }
+  if (D.z <= 0) {
+    D.z = 0;
+    const hs = Math.hypot(D.vx, D.vy);
+    if (D.vz < -2.3 || hs > 1.6) return crash(hs > 1.6 ? '너무 빠르게 땅에 닿았어요' : '너무 세게 내려앉았어요');
+    if (D.vz < -0.05 || D.auto === 'down' || thr < 0) {
+      D.flying = false; D.auto = null; D.vx = D.vy = D.vz = 0; D.tp = D.tr = 0;
+      say('🛬 착륙!', 1.2); ui(); missionEvent('land');
+    }
+  }
+}
+
+// ───────── 3D 그리기 ─────────
+const cv = $('cv'), cx = cv.getContext('2d'), mini = $('mini'), mx = mini.getContext('2d');
+let W = 0, H = 0, F = 0, DPR = 1, camYaw = 0;
+const CAM = { p: { x: 0, y: -7, z: 1.6 }, f: { x: 0, y: 1, z: 0 }, r: { x: 1, y: 0, z: 0 }, u: { x: 0, y: 0, z: 1 } };
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); F = Math.max(W, H * 1.3) * 0.62; }
+addEventListener('resize', resize);
+function setCam(c) { OPT.cam = c; saveOpt(); [...$('cams').children].forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
+$('cams').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setCam(b.dataset.c); b.blur(); } });
+setCam(OPT.cam);
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const norm = a => { const m = Math.hypot(a.x, a.y, a.z) || 1; return { x: a.x / m, y: a.y / m, z: a.z / m }; };
+function lookAt(p, t) {
+  const f = norm(sub(t, p)); let r = { x: f.y, y: -f.x, z: 0 }; if (Math.hypot(r.x, r.y) < 1e-4) r = { x: 1, y: 0, z: 0 }; r = norm(r);
+  const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+  Object.assign(CAM, { p, f, r, u });
+}
+function updateCam(dt) {
+  const d = { x: D.x, y: D.y, z: D.z + 0.1 };
+  if (OPT.cam === 'pilot') lookAt({ x: 0, y: -7, z: 1.6 }, { x: D.x, y: D.y, z: Math.max(0.3, D.z) });
+  else if (OPT.cam === 'follow') {
+    let dy = D.psi - camYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); camYaw += dy * Math.min(1, dt * 2.5);
+    lookAt({ x: D.x - Math.sin(camYaw) * 4, y: D.y - Math.cos(camYaw) * 4, z: D.z + 1.8 }, { x: d.x + Math.sin(camYaw) * 2, y: d.y + Math.cos(camYaw) * 2, z: d.z });
+  } else lookAt({ x: 0, y: -9, z: 30 }, { x: 0, y: 0.5, z: 0 });
+}
+const NEAR = 0.15;
+function toCam(p) { const d = sub(p, CAM.p); return { x: dot(d, CAM.r), y: dot(d, CAM.u), z: dot(d, CAM.f) }; }
+const scr = c => ({ x: W / 2 + F * c.x / c.z, y: H / 2 - F * c.y / c.z });
+function proj(p) { const c = toCam(p); return c.z > NEAR ? Object.assign(scr(c), { d: c.z }) : null; }
+function line3(a, b, color, w) {
+  let A = toCam(a), B = toCam(b);
+  if (A.z <= NEAR && B.z <= NEAR) return;
+  if (A.z <= NEAR) { const t = (NEAR - A.z) / (B.z - A.z); A = { x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), z: NEAR }; }
+  if (B.z <= NEAR) { const t = (NEAR - B.z) / (A.z - B.z); B = { x: lerp(B.x, A.x, t), y: lerp(B.y, A.y, t), z: NEAR }; }
+  const p = scr(A), q = scr(B);
+  cx.strokeStyle = color; cx.lineWidth = w; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke();
+}
+function poly3(pts, fill, stroke, lw) {
+  // 가까운 면(NEAR)에서 잘라 그리기
+  const cam = pts.map(toCam), out = [];
+  for (let i = 0; i < cam.length; i++) {
+    const a = cam[i], b = cam[(i + 1) % cam.length], ain = a.z > NEAR, bin = b.z > NEAR;
+    if (ain) out.push(a);
+    if (ain !== bin) { const t = (NEAR - a.z) / (b.z - a.z); out.push({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: NEAR }); }
+  }
+  if (out.length < 3) return;
+  cx.beginPath(); out.forEach((c, i) => { const s = scr(c); i ? cx.lineTo(s.x, s.y) : cx.moveTo(s.x, s.y); }); cx.closePath();
+  if (fill) { cx.fillStyle = fill; cx.fill(); }
+  if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw || 1; cx.stroke(); }
+}
+const circlePts = (c, r, n = 28, plane = 'xy', ang = 0) => Array.from({ length: n }, (_, i) => {
+  const a = i / n * Math.PI * 2;
+  if (plane === 'xy') return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a), z: c.z };
+  return { x: c.x + r * Math.cos(a) * Math.cos(ang), y: c.y - r * Math.cos(a) * Math.sin(ang), z: c.z + r * Math.sin(a) }; // 세로 링 (ang = 바라보는 방향)
+});
+
+function drawGround() {
+  // 하늘
+  const sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#5aa9e6'); sky.addColorStop(1, '#cfe8fb');
+  cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+  // 바깥 잔디 (지평선 아래)
+  const hf = norm({ x: CAM.f.x, y: CAM.f.y, z: 0 }), far = proj({ x: CAM.p.x + hf.x * 3000, y: CAM.p.y + hf.y * 3000, z: 0 });
+  cx.fillStyle = '#6f9e57';
+  if (CAM.f.z < -0.97 || !far) cx.fillRect(0, 0, W, H); else cx.fillRect(0, far.y, W, H - far.y);
+  // 비행장
+  poly3([{ x: -FIELD, y: -FIELD, z: 0 }, { x: FIELD, y: -FIELD, z: 0 }, { x: FIELD, y: FIELD, z: 0 }, { x: -FIELD, y: FIELD, z: 0 }], '#86bd6a');
+  for (let v = -FIELD; v <= FIELD; v += 2) {
+    const c = v === 0 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.22)';
+    line3({ x: v, y: -FIELD, z: 0 }, { x: v, y: FIELD, z: 0 }, c, 1); line3({ x: -FIELD, y: v, z: 0 }, { x: FIELD, y: v, z: 0 }, c, 1);
+  }
+  // 울타리
+  const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (let i = 0; i < 4; i++) {
+    const a = C[i], b = C[(i + 1) % 4];
+    for (const z of [0.05, 0.6, 1.2]) line3({ x: a[0] * FIELD, y: a[1] * FIELD, z }, { x: b[0] * FIELD, y: b[1] * FIELD, z }, z === 1.2 ? '#e11d48' : '#f8fafc', z === 0.05 ? 2 : 1.5);
+    for (let t = 0; t <= 1.0001; t += 1 / 15) { const x = lerp(a[0], b[0], t) * FIELD, y = lerp(a[1], b[1], t) * FIELD; line3({ x, y, z: 0 }, { x, y, z: 1.2 }, '#e2e8f0', 1.5); }
+  }
+  // 이륙장 H
+  poly3(circlePts({ x: 0, y: 0, z: 0.01 }, 0.9), '#1e3a5f', '#fbbf24', 3);
+  line3({ x: -0.3, y: -0.4, z: 0.02 }, { x: -0.3, y: 0.4, z: 0.02 }, '#fff', 4); line3({ x: 0.3, y: -0.4, z: 0.02 }, { x: 0.3, y: 0.4, z: 0.02 }, '#fff', 4); line3({ x: -0.3, y: 0, z: 0.02 }, { x: 0.3, y: 0, z: 0.02 }, '#fff', 4);
+  // 조종사 자리
+  poly3([{ x: -0.6, y: -7.4, z: 0.01 }, { x: 0.6, y: -7.4, z: 0.01 }, { x: 0.6, y: -6.6, z: 0.01 }, { x: -0.6, y: -6.6, z: 0.01 }], 'rgba(255,255,255,.35)');
+}
+
+function droneParts() {
+  const s = Math.sin(D.psi), c = Math.cos(D.psi);
+  const P = (bx, by, bz) => ({ x: D.x + bx * c + by * s, y: D.y - bx * s + by * c, z: D.z + 0.12 + bz - by * D.tp - bx * D.tr + (D.crashed ? bx * Math.sin(D.spin) * 0.3 : 0) });
+  return { P, arms: [[0.22, 0.22, true], [-0.22, 0.22, true], [0.22, -0.22, false], [-0.22, -0.22, false]] };
+}
+function drawDrone() {
+  // 그림자
+  const sh = Math.max(0.15, 0.4 - D.z * 0.02);
+  poly3(circlePts({ x: D.x, y: D.y, z: 0.015 }, sh, 16), `rgba(0,0,0,${clamp(0.35 - D.z * 0.025, 0.08, 0.35)})`);
+  if (D.z > 0.3) line3({ x: D.x, y: D.y, z: 0.02 }, { x: D.x, y: D.y, z: D.z }, 'rgba(255,255,255,.25)', 1);
+  const { P, arms } = droneParts();
+  const spin = D.armed || D.flying;
+  // 먼 것부터
+  const items = arms.map(([bx, by, front]) => ({ bx, by, front, d: toCam(P(bx, by, 0)).z })).sort((a, b) => b.d - a.d);
+  const body = toCam(P(0, 0, 0)).z;
+  let bodyDrawn = false;
+  const drawBody = () => {
+    poly3([P(-0.1, -0.13, 0.03), P(0.1, -0.13, 0.03), P(0.1, 0.13, 0.03), P(-0.1, 0.13, 0.03)], '#1f2937', '#0f172a', 1);
+    poly3([P(-0.07, 0.06, 0.05), P(0.07, 0.06, 0.05), P(0, 0.2, 0.05)], '#ef4444');     // 앞쪽 표시
+    const led = proj(P(0, -0.13, 0.04)); if (led) { cx.fillStyle = D.armed ? '#22c55e' : '#64748b'; cx.beginPath(); cx.arc(led.x, led.y, Math.max(2, F * 0.025 / led.d), 0, 7); cx.fill(); }
+  };
+  for (const a of items) {
+    if (!bodyDrawn && a.d < body) { drawBody(); bodyDrawn = true; }
+    const hub = P(a.bx, a.by, 0.02), q = proj(hub), o = proj(P(0, 0, 0.02));
+    if (q && o) { cx.strokeStyle = '#334155'; cx.lineWidth = Math.max(2, F * 0.03 / q.d); cx.beginPath(); cx.moveTo(o.x, o.y); cx.lineTo(q.x, q.y); cx.stroke(); }
+    const ring = circlePts(P(a.bx, a.by, 0.05), 0.13, 16);
+    poly3(ring, spin ? (a.front ? 'rgba(239,68,68,.35)' : 'rgba(148,163,184,.35)') : 'rgba(148,163,184,.15)', a.front ? '#ef4444' : '#94a3b8', 2);
+    if (!spin) { const b1 = P(a.bx - 0.12, a.by, 0.05), b2 = P(a.bx + 0.12, a.by, 0.05); line3(b1, b2, '#0f172a', 2); }
+  }
+  if (!bodyDrawn) drawBody();
+}
+
+function drawMissionObjs() {
+  const M = MISSIONS[cur], objs = [];
+  (M.flags || []).forEach((f, i) => objs.push({ d: toCam({ ...f, z: 1 }).z, draw: () => {
+    line3({ ...f, z: 0 }, { ...f, z: 2.2 }, '#475569', 3);
+    poly3([{ ...f, z: 2.2 }, { x: f.x + 0.8, y: f.y, z: 1.95 }, { ...f, z: 1.7 }], ms.step === i ? '#f97316' : '#94a3b8');
+    poly3(circlePts({ ...f, z: 0.012 }, 1.2), null, 'rgba(249,115,22,.7)', 2);
+  } }));
+  (M.rings || []).forEach((r, i) => objs.push({ d: toCam(r).z, draw: () => {
+    const col = i < ms.ringIdx ? '#22c55e' : i === ms.ringIdx ? '#f97316' : '#64748b';
+    line3({ x: r.x, y: r.y, z: 0 }, { x: r.x, y: r.y, z: r.z - r.R }, '#94a3b8', 2);
+    const pts = circlePts(r, r.R, 32, 'v', r.ang);
+    poly3(pts, null, col, i === ms.ringIdx ? 7 : 5);
+    if (i === ms.ringIdx) { const p = proj(r); if (p) { cx.fillStyle = '#fff'; cx.font = `900 ${clamp(F * 0.35 / p.d, 10, 30)}px sans-serif`; cx.textAlign = 'center'; cx.fillText(i + 1, p.x, p.y - F * (r.R + 0.25) / p.d); } }
+  } }));
+  if (M.target) objs.push({ d: 9e9, draw: () => { [1.0, 0.6, 0.3].forEach((rr, i) => poly3(circlePts({ ...M.target, z: 0.012 + i * 0.002 }, rr, 28), ['#fde68a', '#fbbf24', '#dc2626'][i], '#92400e', 1)); } });
+  return objs;
+}
+
+function render() {
+  drawGround();
+  const objs = drawMissionObjs();
+  objs.push({ d: toCam({ x: D.x, y: D.y, z: D.z }).z, draw: drawDrone });
+  objs.sort((a, b) => b.d - a.d).forEach(o => o.draw());
+  drawMini();
+}
+function drawMini() {
+  const S = 300, k = S / (FIELD * 2 + 2), X = x => (x + FIELD + 1) * k, Y = y => S - (y + FIELD + 1) * k;
+  mx.clearRect(0, 0, S, S); mx.fillStyle = '#86bd6a'; mx.fillRect(X(-FIELD), Y(FIELD), FIELD * 2 * k, FIELD * 2 * k);
+  mx.strokeStyle = '#e11d48'; mx.lineWidth = 3; mx.strokeRect(X(-FIELD), Y(FIELD), FIELD * 2 * k, FIELD * 2 * k);
+  mx.fillStyle = '#1e3a5f'; mx.beginPath(); mx.arc(X(0), Y(0), 0.9 * k, 0, 7); mx.fill();
+  const M = MISSIONS[cur];
+  (M.flags || []).forEach((f, i) => { mx.fillStyle = ms.step === i ? '#f97316' : '#64748b'; mx.beginPath(); mx.arc(X(f.x), Y(f.y), 9, 0, 7); mx.fill(); });
+  (M.rings || []).forEach((r, i) => { mx.strokeStyle = i < ms.ringIdx ? '#16a34a' : i === ms.ringIdx ? '#f97316' : '#475569'; mx.lineWidth = 6; const dx = Math.cos(r.ang) * r.R * k, dy = Math.sin(r.ang) * r.R * k; mx.beginPath(); mx.moveTo(X(r.x) - dx, Y(r.y) + dy); mx.lineTo(X(r.x) + dx, Y(r.y) - dy); mx.stroke(); });
+  if (M.target) { mx.fillStyle = '#dc2626'; mx.beginPath(); mx.arc(X(M.target.x), Y(M.target.y), 8, 0, 7); mx.fill(); }
+  mx.fillStyle = '#fff'; mx.fillRect(X(-0.6), Y(-6.6), 1.2 * k, 0.8 * k);
+  // 드론 화살표
+  mx.save(); mx.translate(X(D.x), Y(D.y)); mx.rotate(D.psi); mx.fillStyle = D.crashed ? '#dc2626' : '#0f172a';
+  mx.beginPath(); mx.moveTo(0, -16); mx.lineTo(11, 12); mx.lineTo(0, 6); mx.lineTo(-11, 12); mx.closePath(); mx.fill(); mx.restore();
+}
+
+// ───────── 비행 과제 ─────────
+const near = (p, q, r) => Math.hypot(p.x - q.x, p.y - q.y) <= r;
+const onPad = () => near(D, { x: 0, y: 0 }, 0.9);
+const MISSIONS = [
+  { name: '이륙과 호버링', icon: '🚁', steps: ['시동 걸기 (Enter)', '이륙하기 (W 또는 왼쪽 스틱 위)', '1m 높이(0.7~1.5m)에서 5초 버티기', '착륙장(H)에 착륙하기'],
+    check: [() => D.armed, () => D.flying && D.z > 0.3,
+      dt => { if (D.flying && D.z >= 0.7 && D.z <= 1.5 && near(D, { x: 0, y: 0 }, 2)) ms.hold += dt; else ms.hold = 0; ms.part = ms.hold / 5; return ms.hold >= 5; },
+      ev => ev === 'land' && onPad()] },
+  { name: '앞으로 갔다 돌아오기', icon: '🚩', flags: [{ x: 0, y: 9 }], steps: ['이륙하기', '주황 깃발 원 안으로 날아가기', '착륙장(H) 위로 돌아오기', '착륙장에 착륙하기'],
+    check: [() => D.flying && D.z > 0.3, () => D.flying && near(D, { x: 0, y: 9 }, 1.2), () => D.flying && onPad(), ev => ev === 'land' && onPad()] },
+  { name: '제자리 360° 회전', icon: '🔄', steps: ['이륙하기 (1m 이상)', '제자리에서 한 바퀴 돌기 (A·D / 왼쪽 스틱 좌우)', '착륙장에 착륙하기'],
+    check: [() => D.flying && D.z > 0.8,
+      dt => { if (!near(D, { x: 0, y: 0 }, 2.5)) { if (ms.turn > 0.3) say('너무 멀리 갔어요 — 제자리에서 돌아요', 1.2, '#b45309'); ms.turn = 0; } else { let d = D.psi - ms.lastPsi; d = Math.atan2(Math.sin(d), Math.cos(d)); ms.turn += d; } ms.lastPsi = D.psi; ms.part = Math.min(1, Math.abs(ms.turn) / (Math.PI * 2)); return Math.abs(ms.turn) >= Math.PI * 2; },
+      ev => ev === 'land' && onPad()] },
+  { name: '링 통과하기', icon: '⭕', rings: [{ x: 0, y: 5, z: 1.3, R: 0.75, ang: 0 }, { x: 5, y: 9, z: 2.2, R: 0.75, ang: Math.PI / 2 }, { x: 8, y: 2, z: 1.4, R: 0.75, ang: Math.PI }], steps: ['1번 링 통과', '2번 링 통과', '3번 링 통과', '착륙장(H)에 착륙하기'],
+    check: [() => ms.ringIdx > 0, () => ms.ringIdx > 1, () => ms.ringIdx > 2, ev => ev === 'land' && onPad()] },
+  { name: '정밀 착륙', icon: '🎯', target: { x: -6, y: 6 }, steps: ['이륙하기', '빨간 과녁 위로 날아가기', '과녁 한가운데에 착륙하기'],
+    check: [() => D.flying && D.z > 0.3, () => D.flying && near(D, { x: -6, y: 6 }, 1), ev => { if (ev !== 'land') return false; const d = Math.hypot(D.x + 6, D.y - 6); if (d > 1) { say('과녁 밖에 착륙했어요. 다시 이륙해서 도전!', 2, '#b45309'); return false; } ms.score = d < 0.3 ? 3 : d < 0.6 ? 2 : 1; ms.dist = d; return true; }] },
+  { name: '자유 비행', icon: '🕊️', steps: [], check: [] },
+];
+let cur = +(localStorage.getItem('drone-sim-m') || 0); if (!MISSIONS[cur]) cur = 0;
+let ms = {};
+const BEST = JSON.parse(localStorage.getItem('drone-sim-best') || '{}');
+function startMission(i) {
+  cur = i; localStorage.setItem('drone-sim-m', i);
+  ms = { step: 0, t: 0, run: false, hold: 0, turn: 0, lastPsi: D.psi, part: 0, ringIdx: 0, done: false };
+  $('ms').innerHTML = MISSIONS.map((m, k) => `<button data-i="${k}" class="${k === cur ? 'on' : ''}">${m.icon} ${m.name}<em>${BEST[k] ? '🏆 ' + BEST[k].toFixed(1) + '초' : ''}</em></button>`).join('');
+  $('steps').innerHTML = MISSIONS[cur].steps.map(s => `<li>${s}</li>`).join('');
+  $('rec').textContent = MISSIONS[cur].steps.length ? '과제를 시작하면 시간을 재요.' : '마음껏 날아 보세요! 카메라를 바꿔 가며 연습해요.';
+  paintSteps();
+}
+$('ms').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; b.blur(); resetDrone(true); say(`${MISSIONS[cur].icon} ${MISSIONS[cur].name}`, 1.5); });
+function paintSteps() {
+  const M = MISSIONS[cur];
+  [...$('steps').children].forEach((li, i) => li.className = i < ms.step ? 'ok' : i === ms.step && !ms.done ? 'now' : '');
+  $('prog').style.width = (M.steps.length ? (ms.done ? 100 : (ms.step + Math.min(1, ms.part)) / M.steps.length * 100) : 0) + '%';
+}
+function advance() {
+  const M = MISSIONS[cur]; ms.step++; ms.part = 0; ms.hold = 0;
+  if (ms.step >= M.steps.length) {
+    ms.done = true; ms.run = false;
+    const best = BEST[cur], t = ms.t; let extra = '';
+    if (!best || t < best) { BEST[cur] = t; localStorage.setItem('drone-sim-best', JSON.stringify(BEST)); extra = ' 🏆 새 기록!'; }
+    const stars = ms.score ? ' ' + '⭐'.repeat(ms.score) + ` (중심에서 ${Math.round(ms.dist * 100)}cm)` : '';
+    say(`🎉 과제 성공! ${t.toFixed(1)}초${stars}${extra}`, 4, 'rgba(21,128,61,.92)');
+    $('rec').textContent = `이번 기록 ${t.toFixed(1)}초 · 최고 기록 ${BEST[cur].toFixed(1)}초`;
+    startListBest();
+  } else say('✅ ' + M.steps[ms.step - 1].replace(/\s*\(.*\)$/, ''), 1.1, 'rgba(21,128,61,.85)');
+  paintSteps();
+}
+function startListBest() { [...$('ms').children].forEach((b, k) => b.querySelector('em').textContent = BEST[k] ? '🏆 ' + BEST[k].toFixed(1) + '초' : ''); }
+function missionTick(dt) {
+  const M = MISSIONS[cur]; if (!M.steps.length || ms.done || D.crashed) return;
+  if (!ms.run && (D.armed || D.flying)) ms.run = true;
+  if (ms.run) ms.t += dt;
+  // 링 통과 판정
+  if (M.rings && ms.ringIdx < M.rings.length && D.flying) {
+    const r = M.rings[ms.ringIdx], n = { x: Math.sin(r.ang), y: Math.cos(r.ang) };
+    const s0 = (prev.x - r.x) * n.x + (prev.y - r.y) * n.y, s1 = (D.x - r.x) * n.x + (D.y - r.y) * n.y;
+    if (s0 * s1 < 0) {
+      const t = s0 / (s0 - s1), q = { x: lerp(prev.x, D.x, t), y: lerp(prev.y, D.y, t), z: lerp(prev.z, D.z, t) + 0.12 };
+      if (Math.hypot(q.x - r.x, q.y - r.y, q.z - r.z) < r.R - 0.1) ms.ringIdx++;
+      else if (Math.hypot(q.x - r.x, q.y - r.y, q.z - r.z) < r.R + 1) say('아깝다! 링 가운데로 지나가요', 1.2, '#b45309');
+    }
+  }
+  const fn = M.check[ms.step];
+  if (fn && fn.length === 1 && fn.toString().startsWith('ev')) return; // 이벤트형은 missionEvent에서
+  if (fn && fn(dt)) advance();
+  if (ms.step === 2 && cur === 0) paintSteps();
+  if (cur === 2 && ms.step === 1) paintSteps();
+}
+function missionEvent(ev) {
+  const M = MISSIONS[cur]; if (ms.done || !M.steps.length) return;
+  const fn = M.check[ms.step]; if (fn && fn.toString().startsWith('ev') && fn(ev)) advance();
+}
+
+// ───────── 소리 (프로펠러) ─────────
+let AC = null, osc = null, gain = null, filt = null;
+function audioInit() { if (AC || !OPT.snd) return; try { AC = new AudioContext(); osc = AC.createOscillator(); osc.type = 'sawtooth'; filt = AC.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; gain = AC.createGain(); gain.gain.value = 0; osc.connect(filt).connect(gain).connect(AC.destination); osc.start(); } catch (e) { AC = null; } }
+function sound() { if (OPT.snd) audioInit(); if (AC && AC.state === 'suspended') AC.resume(); }
+function soundTick() {
+  if (!AC) return;
+  const on = OPT.snd && (D.armed || D.flying) && !D.crashed, load = D.flying ? 1 + Math.max(0, D.vz) * 0.25 + Math.hypot(D.vx, D.vy) * 0.05 : 0.55;
+  gain.gain.setTargetAtTime(on ? 0.035 : 0, AC.currentTime, 0.08);
+  osc.frequency.setTargetAtTime(95 * load, AC.currentTime, 0.1);
+}
+
+// ───────── HUD ─────────
+const DIRS = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+function hud() {
+  $('hAlt').textContent = D.z.toFixed(1); $('hSpd').textContent = Math.hypot(D.vx, D.vy, D.vz).toFixed(1);
+  const deg = ((D.psi * 180 / Math.PI) % 360 + 360) % 360; $('hHdg').textContent = DIRS[Math.round(deg / 45) % 8] + ' ' + Math.round(deg) + '°';
+  $('hBat').textContent = Math.round(D.bat); $('bat').classList.toggle('low', D.bat < 20);
+  const t = $('hTime'); if (MISSIONS[cur].steps.length && (ms.run || ms.done)) { t.style.display = ''; t.innerHTML = `<small>시간</small>${ms.t.toFixed(1)}초`; } else t.style.display = 'none';
+}
+
+// ───────── 반복 ─────────
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; tNow += dt;
+  if (cv.clientWidth !== W || cv.clientHeight !== H) resize();
+  readInput(dt); physics(dt); missionTick(dt); updateCam(dt);
+  render(); drawSticks(); hud(); soundTick();
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on'); }
+  requestAnimationFrame(frame);
+}
+resize(); resetDrone(); requestAnimationFrame(frame);
+</script>
+<script src="../portal-bar.js?v=10" defer></script>
+</body>
+</html>
