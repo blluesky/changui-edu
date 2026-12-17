@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>스마트버스 데이터 분석 - 창의미래교육</title>
-<meta name="description" content="우리 동네 버스 승객 데이터를 모으고 그래프로 분석한 뒤, 마이크로비트·할로코드로 버스를 운행해 보는 초·중등 데이터 분석 수업입니다.">
+<meta name="description" content="가상의 도시 지도에 버스 노선을 설계하고, 승객 데이터를 그래프로 분석한 뒤 마이크로비트·할로코드로 버스를 운행해 보는 데이터 분석 수업입니다.">
 <link rel="canonical" href="https://blluesky.github.io/changui-edu/apps/smart-bus.html">
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
@@ -12,21 +12,20 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/smart-bus.html">
 <meta property="og:title" content="스마트버스 데이터 분석">
-<meta property="og:description" content="버스 승객 데이터를 모으고, 그래프로 분석하고, 마이크로비트·할로코드로 버스를 운행해 봐요.">
+<meta property="og:description" content="가상의 도시에 버스 노선을 설계하고, 승객 데이터를 분석하고, 마이크로비트·할로코드로 버스를 운행해 봐요.">
 <meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="스마트버스 데이터 분석">
-<meta name="twitter:description" content="버스 승객 데이터를 모으고, 그래프로 분석하고, 마이크로비트·할로코드로 버스를 운행해 봐요.">
+<meta name="twitter:description" content="가상의 도시에 버스 노선을 설계하고, 승객 데이터를 분석하고, 마이크로비트·할로코드로 버스를 운행해 봐요.">
 <meta name="twitter:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
 <style>
 :root{--ink:#1d2433;--muted:#5b6577;--line:#e3e8ef;--bg:#f3f6fa;--navy:#0b3a5b;--blue:#0a6fa8;--on:#2563eb;--off:#f97316;--ok:#16a34a;--warn:#eab308;--bad:#dc2626}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-/* 머리 */
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 .hero{background:radial-gradient(ellipse 70% 120% at 90% -10%,#f5b301 0%,transparent 55%),linear-gradient(135deg,#0b2540,#0b3a5b 55%,#0a6fa8);color:#fff;padding:34px 0 78px;position:relative;overflow:hidden}
 .hero .road{position:absolute;left:0;right:0;bottom:0;height:34px;background:#1e293b;border-top:3px solid #334155}
 .hero .road::after{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:repeating-linear-gradient(90deg,#facc15 0 40px,transparent 40px 80px);animation:lane 2.4s linear infinite}
@@ -35,26 +34,20 @@ button,input,select{font:inherit;color:inherit}
 @keyframes drive{to{left:110%}}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.24em;color:#fde68a}
 .hero h1{margin:6px 0 6px;font-size:clamp(28px,4.2vw,42px);letter-spacing:-.03em}
-.hero p{margin:0;color:#d4e6f5;font-size:16px;max-width:640px}
-.lv{position:absolute;right:20px;top:26px;display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px}
-.lv button{border:0;background:none;color:#e2ecf6;padding:7px 14px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer}
-.lv button.on{background:#fff;color:var(--navy)}
-@media (max-width:700px){.lv{position:static;margin-top:14px;display:inline-flex}}
-/* 단계 */
-.steps{margin-top:-48px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative;z-index:1}
-.step{background:#fff;border:2px solid transparent;border-radius:18px;padding:14px 16px;text-align:left;cursor:pointer;box-shadow:0 10px 30px rgba(11,58,91,.10);display:flex;gap:12px;align-items:center}
-.step .n{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#eef4fb;flex:none}
+.hero p{margin:0;color:#d4e6f5;font-size:16px;max-width:680px}
+.steps{margin-top:-48px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative;z-index:1}
+.step{background:#fff;border:2px solid transparent;border-radius:18px;padding:12px 14px;text-align:left;cursor:pointer;box-shadow:0 10px 30px rgba(11,58,91,.10);display:flex;gap:10px;align-items:center}
+.step .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#eef4fb;flex:none}
 .step small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--blue)}
-.step b{display:block;font-size:16.5px}
+.step b{display:block;font-size:16px;white-space:nowrap}
 .step.on{border-color:var(--blue)}
 .step.on .n{background:var(--blue)}
-@media (max-width:820px){.steps{grid-template-columns:repeat(2,1fr)}}
-/* 보드 상태 띠 */
+@media (max-width:980px){.steps{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:620px){.steps{grid-template-columns:repeat(2,1fr)}}
 .dock{margin:16px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
 .dot{width:10px;height:10px;border-radius:50%;background:#cbd5e1;flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 0 4px #dcfce7}
 .dock .hint{color:var(--muted);margin-left:auto;font-size:13.5px}
-/* 공통 카드 */
 section.pane{display:none;margin:18px 0 40px}
 section.pane.on{display:block}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
@@ -73,9 +66,6 @@ select,.num{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;b
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:860px){.grid2{grid-template-columns:1fr}}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:#eef4fb;color:var(--blue)}
-.tag.m{background:#fdf2e9;color:#c2410c}
-body.lv-e [data-lv="m"]{display:none!important}
-/* 보드 연결 */
 .board{border:2px solid var(--line);border-radius:16px;padding:16px}
 .board.on{border-color:var(--ok);background:#f6fef8}
 .board h3{display:flex;align-items:center;gap:8px}
@@ -83,7 +73,20 @@ body.lv-e [data-lv="m"]{display:none!important}
 .board li{margin:3px 0}
 pre.code{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;overflow:auto;max-height:260px;margin:8px 0}
 .mini{font-size:13px;color:var(--muted)}
-/* 데이터 표 */
+.design{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+@media (max-width:960px){.design{grid-template-columns:1fr}}
+.town{background:#eef5e6;border-radius:16px;overflow:hidden;border:1px solid #d3e4c6}
+.town svg{width:100%;display:block}
+#town .pl{cursor:pointer}
+#town .pl:hover circle.ring{stroke:#f59e0b}
+.info{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfdff;min-height:118px}
+.info .t{font-weight:900;font-size:17px}
+.info table{margin-top:6px}
+.rlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.rlist li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14.5px;background:#fff}
+.rlist li b.n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:12.5px;flex:none}
+.rlist li span.ty{margin-left:auto;font-size:12px;color:var(--muted)}
+.rlist li.empty{color:var(--muted);justify-content:center;border-style:dashed}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
 th{background:#f6f9fc;font-weight:800;color:#334155}
@@ -99,7 +102,6 @@ tr.pick td.name input{color:#a16207}
 @keyframes fl{from{background:#bbf7d0}to{background:transparent}}
 .legend{display:flex;gap:14px;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-/* 요약 */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .kpi small{color:var(--muted);font-weight:700;font-size:13px}
@@ -107,16 +109,14 @@ tr.pick td.name input{color:#a16207}
 .kpi span{font-size:13px;color:var(--muted)}
 @media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
 svg.chart{width:100%;height:auto;display:block}
-svg.chart text{font-family:inherit}
+svg text{font-family:inherit}
 .q{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .q b{display:block;margin-bottom:4px}
 .q .a{display:none;margin-top:8px;background:#f0fdf4;border-radius:10px;padding:8px 10px;color:#166534;font-weight:700}
 .q.open .a{display:block}
 .q button{margin-top:6px}
-/* 운행 */
-.map{background:#e9f3e1;border-radius:16px;overflow:hidden;border:1px solid #d3e4c6}
-.ride{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
-@media (max-width:900px){.ride{grid-template-columns:1fr}}
+.ride{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+@media (max-width:960px){.ride{grid-template-columns:1fr}}
 .meter{height:18px;border-radius:999px;background:#eef2f7;overflow:hidden;position:relative}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .5s,background .5s}
 .seats{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
@@ -128,16 +128,39 @@ svg.chart text{font-family:inherit}
 .big{font-size:28px;font-weight:900;letter-spacing:-.02em}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:50;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
+/* 가상 조종기 */
+.simbtn{border:0;background:var(--navy);color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:13.5px;cursor:pointer}
+#sim{position:fixed;right:18px;bottom:18px;z-index:40;width:330px;background:#fff;border-radius:20px;box-shadow:0 20px 50px rgba(11,37,64,.28);border:1px solid var(--line);overflow:hidden;display:none}
+#sim.open{display:block}
+#sim .hd{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#f1f6fb;border-bottom:1px solid var(--line)}
+#sim .hd b{font-size:14px;margin-right:auto;white-space:nowrap}
+#sim .tab{border:0;background:none;font-weight:800;font-size:12.5px;padding:5px 8px;white-space:nowrap;border-radius:999px;cursor:pointer;color:#64748b}
+#sim .tab.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+#sim .x{border:0;background:none;font-size:18px;cursor:pointer;color:#64748b;padding:0 4px}
+#sim .bd{padding:16px;display:grid;place-items:center;gap:10px}
+#sim .note{font-size:12.5px;color:var(--muted);text-align:center;margin:0}
+.mbv{width:250px;height:190px;border-radius:26px;background:linear-gradient(160deg,#2b2f3a,#11141b);position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.mbv .grid{display:grid;grid-template-columns:repeat(5,16px);gap:8px}
+.mbv .grid i{width:16px;height:16px;border-radius:3px;background:#3a3f4b;transition:background .15s,box-shadow .15s}
+.mbv .grid i.on{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+.mbv .b{width:38px;height:38px;border-radius:50%;border:0;background:#1f2937;box-shadow:inset 0 0 0 4px #64748b;color:#fff;font-weight:900;cursor:pointer}
+.mbv .b:active,.mbv .b.press{background:#0a6fa8}
+.hcv{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#3a3f4b,#151820);position:relative}
+.hcv .led{position:absolute;width:18px;height:18px;border-radius:50%;background:#2d323d;transform:translate(-50%,-50%);transition:background .2s,box-shadow .2s}
+.hcv .cb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:0;background:#e2e8f0;font-weight:900;color:#0b3a5b;cursor:pointer;font-size:12px}
+.hcv .cb:active{background:#bae6fd}
+.hcv .tp{position:absolute;width:40px;height:26px;border-radius:8px;border:0;background:#d4a017;color:#1f2937;font-weight:900;font-size:12px;cursor:pointer}
+.hcv .tp:active{background:#fde047}
+@media (max-width:600px){#sim{right:8px;left:8px;width:auto}}
 footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
 </style>
 </head>
-<body class="lv-e">
+<body>
 <header class="hero">
   <div class="wrap" style="position:relative">
     <div class="eyebrow">SMART BUS · DATA LAB</div>
     <h1>스마트버스 데이터 분석</h1>
-    <p>우리 동네 버스에 누가, 언제, 어디서 타고 내릴까요? 승객 데이터를 모으고 그래프로 분석한 뒤, 마이크로비트·할로코드로 버스를 운행해 봐요.</p>
-    <div class="lv" role="group" aria-label="학년 수준"><button data-lv="e" class="on">초등</button><button data-lv="m">중등</button></div>
+    <p>가상의 도시 ‘창의시’에 버스 노선을 설계하고, 누가 언제 어디서 타고 내리는지 데이터를 분석해요. 마이크로비트·할로코드로 버스를 운행해 봐요.</p>
   </div>
   <svg class="hbus" viewBox="0 0 110 48" aria-hidden="true"><rect x="2" y="4" width="104" height="34" rx="8" fill="#facc15"/><rect x="10" y="10" width="16" height="12" rx="2" fill="#bae6fd"/><rect x="30" y="10" width="16" height="12" rx="2" fill="#bae6fd"/><rect x="50" y="10" width="16" height="12" rx="2" fill="#bae6fd"/><rect x="70" y="10" width="16" height="12" rx="2" fill="#bae6fd"/><rect x="90" y="10" width="12" height="22" rx="2" fill="#bae6fd"/><rect x="2" y="28" width="104" height="4" fill="#ca8a04"/><circle cx="24" cy="40" r="7" fill="#1f2937"/><circle cx="84" cy="40" r="7" fill="#1f2937"/></svg>
   <div class="road"></div>
@@ -146,12 +169,13 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
 <main class="wrap">
   <nav class="steps" id="steps">
     <button class="step on" data-s="1"><span class="n">🔌</span><span><small>STEP 1</small><b>보드 연결</b></span></button>
-    <button class="step" data-s="2"><span class="n">📝</span><span><small>STEP 2</small><b>데이터 모으기</b></span></button>
-    <button class="step" data-s="3"><span class="n">📊</span><span><small>STEP 3</small><b>데이터 분석</b></span></button>
-    <button class="step" data-s="4"><span class="n">🚌</span><span><small>STEP 4</small><b>버스 운행</b></span></button>
+    <button class="step" data-s="2"><span class="n">🗺️</span><span><small>STEP 2</small><b>노선 설계</b></span></button>
+    <button class="step" data-s="3"><span class="n">📝</span><span><small>STEP 3</small><b>데이터 모으기</b></span></button>
+    <button class="step" data-s="4"><span class="n">📊</span><span><small>STEP 4</small><b>데이터 분석</b></span></button>
+    <button class="step" data-s="5"><span class="n">🚌</span><span><small>STEP 5</small><b>버스 운행</b></span></button>
   </nav>
 
-  <div class="dock"><span class="dot" id="dDot"></span><b id="dTxt">보드 연결 안 됨</b><span class="mini" id="dSub">보드 없이도 모든 활동을 할 수 있어요</span><span class="hint">Chrome·Edge에서 USB로 연결</span></div>
+  <div class="dock"><span class="dot" id="dDot"></span><b id="dTxt">보드 연결 안 됨</b><span class="mini" id="dSub">보드 없이도 모든 활동을 할 수 있어요</span><span class="hint">Chrome·Edge에서 USB로 연결</span><button class="simbtn" id="simOpen">🎮 가상 조종기</button></div>
 
   <!-- STEP 1 -->
   <section class="pane on" id="p1">
@@ -162,12 +186,14 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
         <div class="board" id="bMB">
           <h3>🟦 마이크로비트</h3>
           <ol>
-            <li>아래 코드를 복사해서 <a href="https://makecode.microbit.org/" target="_blank" rel="noopener">MakeCode</a> → 새 프로젝트 → <b>JavaScript</b> 탭에 붙여넣기</li>
-            <li><b>다운로드</b>해서 마이크로비트에 넣기 (처음 한 번만)</li>
-            <li>MakeCode 창을 닫고 아래 <b>연결</b> 버튼 누르기</li>
+            <li>마이크로비트를 USB로 연결하고 <b>연결</b> 버튼 → 목록에서 <b>BBC micro:bit</b> 고르기</li>
+            <li><b>⬇️ 프로그램 넣기</b>를 누르면 스마트버스 프로그램이 마이크로비트에 들어가요 (처음엔 1분쯤, 한 번만 하면 돼요)</li>
+            <li>웃는 얼굴이 나오면 준비 끝!</li>
           </ol>
-          <div class="row"><button class="btn pri" id="mbConn">마이크로비트 연결</button><button class="btn" id="mbCopy">코드 복사</button><button class="btn" id="mbTest" disabled>시험 신호</button></div>
-          <details style="margin-top:10px"><summary class="mini" style="cursor:pointer;font-weight:800">마이크로비트 코드 보기</summary><pre class="code" id="mbCode"></pre></details>
+          <div class="row"><button class="btn pri" id="mbConn">마이크로비트 연결</button><button class="btn go" id="mbFlash">⬇️ 프로그램 넣기</button><button class="btn" id="mbTest" disabled>시험 신호</button></div>
+          <div class="meter" id="mbProg" style="margin-top:10px;display:none"><i style="width:0;background:var(--blue)"></i></div>
+          <p class="mini" id="mbProgTxt" style="margin:4px 0 0"></p>
+          <details style="margin-top:8px"><summary class="mini" style="cursor:pointer;font-weight:800">들어가는 프로그램 보기 (MicroPython)</summary><pre class="code" id="mbCode"></pre></details>
           <p class="mini">A 버튼 = 승차 / 출발 · B 버튼 = 하차 / 멈춤 · 화면에 정류장 번호와 혼잡도 막대가 나와요.</p>
         </div>
         <div class="board" id="bHC">
@@ -181,40 +207,77 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
           <p class="mini" style="margin-top:12px">버튼 = 출발·멈춤 · 터치 0 = 승차 · 터치 1 = 하차 · LED 고리로 혼잡도를 보여 줘요 (초록 → 노랑 → 빨강).</p>
         </div>
       </div>
-      <p class="mini" style="margin-top:12px">보드가 없어도 화면의 버튼으로 모든 활동을 할 수 있어요. 연결이 안 되면 다른 탭이나 프로그램이 보드를 쓰고 있지 않은지 확인하세요.</p>
+      <p class="mini" style="margin-top:12px">보드가 없으면 위쪽 <b>🎮 가상 조종기</b>로 똑같이 조종해 볼 수 있어요. 연결이 안 되면 다른 탭이나 프로그램이 보드를 쓰고 있지 않은지 확인하세요.</p>
     </div>
     <div class="card">
       <h3>오늘의 탐구 순서</h3>
       <div class="grid2">
-        <div><b>① 데이터 모으기</b><p class="sub">정류장마다 몇 명이 타고 내리는지 세어 표로 정리해요. 보드 버튼으로 직접 셀 수도 있어요.</p></div>
-        <div><b>② 데이터 분석</b><p class="sub">막대·꺾은선 그래프로 가장 붐비는 정류장과 시간을 찾아요. <span data-lv="m">중등: 평균, 비율, 혼잡도(%), 필요한 버스 수까지 계산해요.</span></p></div>
-        <div><b>③ 버스 운행</b><p class="sub">분석한 데이터대로 버스를 달려 보고, 보드 불빛으로 혼잡도를 확인해요.</p></div>
-        <div><b>④ 개선안 내기</b><p class="sub">“아침에 버스를 한 대 더!”처럼 데이터를 근거로 우리 동네 버스를 바꿔 봐요.</p></div>
+        <div><b>① 노선 설계</b><p class="sub">가상의 도시 지도에서 거점(아파트·학교·역 등)의 인구를 살펴보고, 버스가 들를 정류장을 순서대로 골라요.</p></div>
+        <div><b>② 데이터 모으기</b><p class="sub">정류장마다 몇 명이 타고 내리는지 표로 정리해요. 보드 버튼으로 직접 셀 수도 있어요.</p></div>
+        <div><b>③ 데이터 분석</b><p class="sub">그래프로 가장 붐비는 정류장과 시간을 찾고, 평균·비율·혼잡도(%)·필요한 버스 수를 계산해요.</p></div>
+        <div><b>④ 버스 운행 · 개선안</b><p class="sub">설계한 노선대로 버스를 달려 보고, 데이터를 근거로 더 좋은 노선과 배차를 제안해요.</p></div>
       </div>
-      <div class="row" style="margin-top:6px"><button class="btn pri" data-goto="2">다음: 데이터 모으기 →</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn pri" data-goto="2">다음: 노선 설계 →</button></div>
     </div>
   </section>
 
   <!-- STEP 2 -->
   <section class="pane" id="p2">
+    <div class="design">
+      <div class="card" style="padding:14px">
+        <h2 style="margin:2px 4px 2px">🗺️ 창의시 버스 노선 설계</h2>
+        <p class="sub" style="margin:0 4px 10px">지도의 거점을 <b>누르는 순서대로</b> 정류장이 돼요 (3~8곳). 마지막 정류장을 다시 누르면 빠져요.</p>
+        <div class="town"><svg id="town" viewBox="0 0 960 600" role="img" aria-label="가상의 도시 지도"></svg></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="rUndo">↶ 마지막 정류장 빼기</button>
+          <button class="btn" id="rClear">모두 지우기</button>
+          <button class="btn" id="rEx">예시 노선</button>
+          <label class="mini"><input type="checkbox" id="showHeat"> 유동 인구 크기로 보기</label>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>거점 정보</h3>
+          <div class="info" id="info"><span class="mini">지도의 거점에 마우스를 올리거나 눌러 보세요.</span></div>
+          <h3 style="margin-top:16px">내 노선 <span class="tag" id="rCount">0곳</span></h3>
+          <ul class="rlist" id="rList"></ul>
+          <p class="mini" id="rLen" style="margin:8px 0 0"></p>
+          <div class="row" style="margin-top:12px"><button class="btn pri" id="rApply" disabled>이 노선으로 데이터 만들기 →</button></div>
+          <p class="mini" style="margin:8px 0 0">노선을 바꾸면 거점의 특징(주거지·학교·일터…)에 맞춰 예상 승객 데이터가 새로 만들어져요.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🔎 설계할 때 생각해 볼 점</h3>
+      <div class="grid2">
+        <p class="sub" style="margin:0">• 사람이 많이 <b>사는 곳</b>(주거지)과 많이 <b>가는 곳</b>(학교·일터·역)을 이어 주고 있나요?</p>
+        <p class="sub" style="margin:0">• 노선이 너무 길면 시간이 오래 걸려요. 꼭 필요한 정류장은 어디일까요?</p>
+        <p class="sub" style="margin:0">• 아침에는 주거지 → 학교·일터, 저녁에는 반대 방향으로 사람이 움직여요.</p>
+        <p class="sub" style="margin:0">• 병원·도서관처럼 낮 시간에 사람이 많이 찾는 곳도 있어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="pane" id="p3">
     <div class="card">
       <h2>📝 승객 데이터 모으기</h2>
-      <p class="sub">시간대를 고르고, 정류장마다 <b style="color:var(--on)">탄 사람(승차)</b>과 <b style="color:var(--off)">내린 사람(하차)</b>을 적어요. 정류장 이름은 눌러서 바꿀 수 있어요.</p>
+      <p class="sub">시간대를 고르고, 정류장마다 <b style="color:var(--on)">탄 사람(승차)</b>과 <b style="color:var(--off)">내린 사람(하차)</b>을 적어요. 설계한 노선의 예상 데이터가 미리 들어 있어요.</p>
       <div class="row" style="margin-bottom:12px">
         <label>시간대 <select id="slotSel"></select></label>
-        <button class="btn" id="sample">예시 데이터 불러오기</button>
-        <button class="btn" id="zero">이 시간대 0으로 (조사 시작)</button>
+        <button class="btn" id="sample">예상 데이터 다시 만들기</button>
+        <button class="btn" id="zero">이 시간대 0으로 (직접 조사)</button>
         <button class="btn" id="csvOut">CSV 내려받기</button>
         <label class="btn" style="cursor:pointer">CSV 불러오기<input type="file" id="csvIn" accept=".csv,text/csv" hidden></label>
       </div>
       <div style="overflow:auto"><table id="tbl"></table></div>
       <p class="mini" style="margin-top:10px">💡 <b>보드로 세기</b>: 표에서 정류장 줄을 눌러 고른 뒤, 마이크로비트 A/B 또는 할로코드 터치 0/1을 누르면 그 정류장의 승차/하차가 1씩 늘어요. 마지막 정류장(종점)에서는 남은 사람이 모두 내려요.</p>
     </div>
-    <div class="row"><button class="btn" data-goto="1">← 보드 연결</button><button class="btn pri" data-goto="3">다음: 데이터 분석 →</button></div>
+    <div class="row"><button class="btn" data-goto="2">← 노선 설계</button><button class="btn pri" data-goto="4">다음: 데이터 분석 →</button></div>
   </section>
 
-  <!-- STEP 3 -->
-  <section class="pane" id="p3">
+  <!-- STEP 4 -->
+  <section class="pane" id="p4">
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card">
@@ -230,7 +293,7 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
       </div>
     </div>
     <div class="card">
-      <h3>버스 안 승객 수 변화 <span class="tag">노선 분석</span> <span class="tag m" data-lv="m">혼잡도 %</span></h3>
+      <h3>버스 안 승객 수 변화 <span class="tag">혼잡도 %</span></h3>
       <div class="row" style="margin-bottom:6px"><label>시간대 <select id="lSlot"></select></label><label>버스 정원 <input class="num" id="cap" type="number" min="10" max="100" value="40" style="width:80px">명</label></div>
       <p class="sub" style="margin:0 0 6px">정류장을 지날 때마다 버스 안에 몇 명이 있는지 보여 줘요. 빨간 점선(정원)을 넘으면 서서 가야 하는 사람이 생겨요.</p>
       <div id="cLoad"></div>
@@ -240,11 +303,11 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
       <p class="sub">그래프를 보고 먼저 생각해 본 뒤 <b>정답 보기</b>를 눌러요.</p>
       <div id="qs"></div>
     </div>
-    <div class="row"><button class="btn" data-goto="2">← 데이터 모으기</button><button class="btn pri" data-goto="4">다음: 버스 운행 →</button></div>
+    <div class="row"><button class="btn" data-goto="3">← 데이터 모으기</button><button class="btn pri" data-goto="5">다음: 버스 운행 →</button></div>
   </section>
 
-  <!-- STEP 4 -->
-  <section class="pane" id="p4">
+  <!-- STEP 5 -->
+  <section class="pane" id="p5">
     <div class="ride">
       <div class="card" style="padding:14px">
         <div class="row" style="margin-bottom:10px">
@@ -254,7 +317,7 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
           <button class="btn stop" id="rStop" disabled>■ 멈춤</button>
           <button class="btn" id="rReset">↺ 처음으로</button>
         </div>
-        <div class="map"><svg id="map" viewBox="0 0 900 380" style="width:100%;display:block"></svg></div>
+        <div class="town"><svg id="map" viewBox="0 0 960 600"></svg></div>
         <p class="mini" style="margin:8px 2px 0">보드로 조종: 마이크로비트 A = 출발 · B = 멈춤 / 할로코드 버튼 = 출발·멈춤</p>
       </div>
       <div class="card">
@@ -269,39 +332,84 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
         <div class="log" id="log"></div>
       </div>
     </div>
-    <div class="card" data-lv="m">
-      <h3>💡 개선안 생각하기 <span class="tag m">중등</span></h3>
+    <div class="card">
+      <h3>💡 개선안 생각하기</h3>
       <p class="sub" id="advice"></p>
     </div>
-    <div class="row"><button class="btn" data-goto="3">← 데이터 분석</button></div>
+    <div class="row"><button class="btn" data-goto="4">← 데이터 분석</button><button class="btn" data-goto="2">노선 다시 설계하기</button></div>
   </section>
 </main>
+<div id="sim" role="dialog" aria-label="가상 조종기">
+  <div class="hd"><b>🎮 가상 조종기</b><button class="tab on" data-b="mb">마이크로비트</button><button class="tab" data-b="hc">할로코드</button><button class="x" id="simClose" aria-label="닫기">×</button></div>
+  <div class="bd" id="simMB">
+    <div class="mbv"><button class="b" data-k="on">A</button><div class="grid" id="mbGrid"></div><button class="b" data-k="off">B</button></div>
+    <p class="note">A = 승차 · 출발 / B = 하차 · 멈춤<br>진짜 보드를 연결하면 같은 화면이 보드에도 나와요</p>
+  </div>
+  <div class="bd" id="simHC" style="display:none">
+    <div class="hcv" id="hcRing"><button class="cb" data-k="toggle">버튼</button><button class="tp" data-k="on" style="left:6px;bottom:6px">터치0</button><button class="tp" data-k="off" style="right:6px;bottom:6px">터치1</button></div>
+    <p class="note">버튼 = 출발·멈춤 / 터치0 = 승차 / 터치1 = 하차</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
-<footer>© 창의미래교육 · 예시 데이터는 수업용으로 만든 가상의 숫자입니다.</footer>
+<footer>© 창의미래교육 · 지도와 데이터는 수업용으로 만든 가상의 도시·숫자입니다.</footer>
 
 <script src="halocode-board.js"></script>
+<script src="microbit/mbkit.js"></script>
 <script>
-// ───────── 기본 데이터 (가상의 '창의마을' 순환버스) ─────────
-const ICONS = ['🏢', '🛒', '🏫', '📚', '🏥', '🌳', '🏟️', '🚉'];
-const DEF_STOPS = ['아파트 단지', '시장', '초등학교', '도서관', '병원', '공원', '체육관', '기차역'];
-const SLOTS = ['아침 7–9시', '오전 9–12시', '점심 12–14시', '오후 14–17시', '저녁 17–19시', '밤 19–22시'];
-const SAMPLE = [ // [승차 8개], [하차 8개]  (마지막 정류장 하차는 종점에서 남은 사람)
-  [[38, 12, 4, 3, 5, 2, 2, 0], [0, 6, 25, 4, 6, 2, 3, 20]],
-  [[10, 14, 3, 6, 12, 4, 3, 0], [0, 4, 2, 5, 8, 6, 4, 23]],
-  [[6, 10, 8, 7, 6, 9, 4, 0], [0, 5, 6, 6, 5, 7, 5, 16]],
-  [[5, 8, 22, 9, 7, 6, 10, 0], [0, 6, 3, 8, 6, 10, 9, 25]],
-  [[6, 12, 9, 5, 6, 8, 14, 0], [0, 5, 4, 6, 5, 6, 8, 26]],
-  [[3, 6, 2, 4, 3, 3, 6, 0], [0, 3, 2, 2, 3, 3, 4, 10]]
+// ───────── 가상의 도시 '창의시' ─────────
+// 도로: 가로 y=110·300·490, 세로 x=120·360·600·840 — 거점은 교차로에 있어요
+const TYPES = {
+  home: { name: '주거지', color: '#16a34a', on: [10, 3, 2, 2, 2, 1], off: [.5, 1, 2, 3, 8, 4] },
+  school: { name: '학교', color: '#2563eb', on: [.4, 1, 2, 6, 1, .3], off: [8, 1, 1, .5, .4, .2] },
+  work: { name: '일터', color: '#7c3aed', on: [.5, 1, 2, 2, 8, 2], off: [8, 2, 1, 1, .5, .3] },
+  shop: { name: '상업', color: '#ea580c', on: [1, 3, 4, 4, 5, 3], off: [1, 4, 4, 3, 3, 2] },
+  care: { name: '병원', color: '#dc2626', on: [.5, 3, 2, 3, 1, .5], off: [1, 5, 2, 2, .5, .3] },
+  fun: { name: '문화·여가', color: '#0891b2', on: [.3, 2, 2, 4, 2, 1], off: [.5, 3, 2, 2, 1, .5] },
+  hub: { name: '교통 거점', color: '#475569', on: [6, 3, 2, 2, 3, 3], off: [3, 2, 2, 2, 5, 2] }
+};
+const PLACES = [
+  { x: 120, y: 110, icon: '🏢', name: '햇살아파트', type: 'home', live: 4200, flow: 1800, k: 2.4 },
+  { x: 360, y: 110, icon: '🏫', name: '창의학교', type: 'school', live: 0, flow: 1500, k: 1.6 },
+  { x: 600, y: 110, icon: '📚', name: '시립도서관', type: 'fun', live: 0, flow: 900, k: 1.0 },
+  { x: 840, y: 110, icon: '🏭', name: '산업단지', type: 'work', live: 300, flow: 3500, k: 2.2 },
+  { x: 120, y: 300, icon: '🏘️', name: '푸른마을', type: 'home', live: 2600, flow: 1100, k: 1.6 },
+  { x: 360, y: 300, icon: '🛒', name: '전통시장', type: 'shop', live: 400, flow: 2600, k: 1.5 },
+  { x: 600, y: 300, icon: '🏛️', name: '시청', type: 'work', live: 0, flow: 2100, k: 1.4 },
+  { x: 840, y: 300, icon: '🏥', name: '종합병원', type: 'care', live: 0, flow: 1900, k: 1.3 },
+  { x: 120, y: 490, icon: '🌳', name: '호수공원', type: 'fun', live: 0, flow: 1300, k: 1.0 },
+  { x: 360, y: 490, icon: '🏟️', name: '체육관', type: 'fun', live: 0, flow: 1000, k: .9 },
+  { x: 600, y: 490, icon: '🏬', name: '쇼핑몰', type: 'shop', live: 200, flow: 3000, k: 1.7 },
+  { x: 840, y: 490, icon: '🚉', name: '창의역', type: 'hub', live: 0, flow: 4200, k: 2.0 }
 ];
-const KEY = 'smart-bus-v1';
-let S = load();
-function fresh() { return { stops: [...DEF_STOPS], data: SAMPLE.map(([a, b]) => ({ on: [...a], off: [...b] })), cap: 40, lv: 'e' }; }
-function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.data && v.data.length === SLOTS.length) return v; } catch (e) { } return fresh(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+const EXAMPLE = [0, 1, 5, 6, 10, 7, 3, 11];
+const SLOTS = ['아침 7–9시', '오전 9–12시', '점심 12–14시', '오후 14–17시', '저녁 17–19시', '밤 19–22시'];
+const KEY = 'smart-bus-v2';
 const $ = id => document.getElementById(id);
 const sum = a => a.reduce((x, y) => x + y, 0);
-const N = () => S.stops.length;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800); }
+
+// 노선에 맞는 예상 데이터 (같은 노선이면 늘 같은 숫자)
+function makeData(route) {
+  let seed = route.reduce((a, b) => (a * 31 + b + 7) % 2147483647, 17) || 1;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  return SLOTS.map((_, k) => {
+    const on = [], off = [];
+    route.forEach((id, i) => {
+      const p = PLACES[id], t = TYPES[p.type], last = i === route.length - 1;
+      on.push(last ? 0 : Math.round(t.on[k] * p.k * (1.15 + rnd() * .5)));
+      off.push(i === 0 ? 0 : Math.round(t.off[k] * p.k * (1.15 + rnd() * .5)));
+    });
+    return { on, off };
+  });
+}
+function fresh(route) { route = route || [...EXAMPLE]; return { route, stops: route.map(i => PLACES[i].name), data: makeData(route), cap: 40 }; }
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && v.route && v.route.length >= 3 && v.data && v.data.length === SLOTS.length && v.data[0].on.length === v.route.length) return v; } catch (e) { } return fresh(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+let S = load();
+let draft = [...S.route];
+const N = () => S.route.length;
+const ICON = i => PLACES[S.route[i]].icon;
 
 // 버스 안 승객 계산: 내리고 → 타기, 종점에서는 모두 내림
 function loads(k) {
@@ -315,39 +423,116 @@ function loads(k) {
   return out;
 }
 
-// ───────── 수준(초등/중등) ─────────
-function setLv(v) { S.lv = v; document.body.classList.toggle('lv-e', v === 'e'); document.querySelectorAll('.lv button').forEach(b => b.classList.toggle('on', b.dataset.lv === v)); save(); if (cur === 3) drawAnalysis(); if (cur === 4) advice(); }
-document.querySelectorAll('.lv button').forEach(b => b.onclick = () => setLv(b.dataset.lv));
+// ───────── 지도 그리기 ─────────
+const RX = [120, 360, 600, 840], RY = [110, 300, 490], RB = [...RY, 640];
+function townBase() {
+  let g = `<rect width="960" height="600" fill="#eef5e6"/>`;
+  const zone = [['#dcfce7', '주거 구역'], ['#e0e7ff', '학교·문화'], ['#ede9fe', '산업 구역'], ['#fff7ed', '상업 구역'], ['#fee2e2', '의료'], ['#cffafe', '공원'], ['#f1f5f9', '역세권']];
+  const blocks = [[0, 0, 0], [1, 0, 1], [2, 0, 2], [0, 1, 0], [1, 1, 3], [2, 1, 4], [0, 2, 5], [1, 2, 3], [2, 2, 6]];
+  blocks.forEach(([cx, cy, z]) => { g += `<rect x="${RX[cx] + 26}" y="${RY[cy] + 26}" width="${RX[cx + 1] - RX[cx] - 52}" height="${RB[cy + 1] - RB[cy] - 52}" rx="14" fill="${zone[z][0]}"/><text x="${(RX[cx] + RX[cx + 1]) / 2}" y="${Math.min(575, (RB[cy] + RB[cy + 1]) / 2 + 5)}" font-size="14" font-weight="700" text-anchor="middle" fill="#64748b" opacity=".7">${zone[z][1]}</text>`; });
+  g += `<ellipse cx="40" cy="570" rx="90" ry="50" fill="#bae6fd"/>`;
+  g += `<path d="M0 34 C200 54 300 4 480 29 S800 14 960 34" stroke="#93c5fd" stroke-width="14" fill="none" opacity=".6"/>`;
+  RY.forEach(y => g += `<line x1="40" x2="920" y1="${y}" y2="${y}" stroke="#94a3b8" stroke-width="26" stroke-linecap="round"/>`);
+  RX.forEach(x => g += `<line x1="${x}" x2="${x}" y1="70" y2="540" stroke="#94a3b8" stroke-width="26" stroke-linecap="round"/>`);
+  RY.forEach(y => g += `<line x1="40" x2="920" y1="${y}" y2="${y}" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>`);
+  RX.forEach(x => g += `<line x1="${x}" x2="${x}" y1="70" y2="540" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>`);
+  return g;
+}
+// 두 거점 사이: 가로로 간 뒤 세로로 (도로를 따라가요)
+function routePath(route) {
+  if (!route.length) return '';
+  let d = `M${PLACES[route[0]].x} ${PLACES[route[0]].y}`;
+  for (let i = 1; i < route.length; i++) d += ` H${PLACES[route[i]].x} V${PLACES[route[i]].y}`;
+  return d;
+}
+function routeLens(route) { const L = [0]; for (let i = 1; i < route.length; i++) { const a = PLACES[route[i - 1]], b = PLACES[route[i]]; L.push(L[i - 1] + Math.abs(a.x - b.x) + Math.abs(a.y - b.y)); } return L; }
+function placeMarks(route, opts = {}) {
+  let g = '';
+  PLACES.forEach((p, id) => {
+    const at = route.indexOf(id), t = TYPES[p.type], heat = opts.heat ? 14 + p.flow / 110 : 0;
+    const label = opts.names && at >= 0 ? opts.names[at] : p.name;
+    g += `<g class="pl" data-id="${id}">`;
+    if (heat) g += `<circle cx="${p.x}" cy="${p.y}" r="${heat}" fill="${t.color}" opacity=".2"/>`;
+    g += `<circle class="ring" cx="${p.x}" cy="${p.y}" r="27" fill="#fff" stroke="${at >= 0 ? '#0a6fa8' : t.color}" stroke-width="${at >= 0 ? 6 : 3}"/>`;
+    g += `<text x="${p.x}" y="${p.y + 9}" font-size="26" text-anchor="middle">${p.icon}</text>`;
+    g += `<rect x="${p.x - 58}" y="${p.y + 31}" width="116" height="22" rx="11" fill="#fff" opacity=".92"/><text x="${p.x}" y="${p.y + 47}" font-size="13.5" font-weight="800" text-anchor="middle" fill="#1e293b">${esc(label)}</text>`;
+    if (at >= 0) g += `<circle cx="${p.x + 22}" cy="${p.y - 22}" r="12" fill="#0a6fa8"/><text x="${p.x + 22}" y="${p.y - 17.5}" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">${at + 1}</text>`;
+    g += `</g>`;
+  });
+  return g;
+}
+function routeLayer(route) {
+  if (route.length < 2) return '';
+  const d = routePath(route);
+  return `<path d="${d}" fill="none" stroke="#0a6fa8" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><path d="${d}" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="12 10" stroke-linejoin="round"/>`;
+}
+
+// ───────── STEP 2: 노선 설계 ─────────
+const sameRoute = () => draft.length === S.route.length && draft.every((v, i) => v === S.route[i]);
+function drawTown() {
+  $('town').innerHTML = townBase() + routeLayer(draft) + placeMarks(draft, { heat: $('showHeat').checked });
+  const L = routeLens(draft), km = L[L.length - 1] / 100;
+  $('rCount').textContent = draft.length + '곳';
+  $('rList').innerHTML = draft.length ? draft.map((id, i) => `<li><b class="n">${i + 1}</b>${PLACES[id].icon} ${esc(PLACES[id].name)}<span class="ty">${TYPES[PLACES[id].type].name}${i === 0 ? ' · 출발' : i === draft.length - 1 ? ' · 종점' : ''}</span></li>`).join('') : '<li class="empty">지도에서 첫 정류장을 눌러요</li>';
+  $('rLen').textContent = draft.length > 1 ? `노선 길이 약 ${km.toFixed(1)}km · 예상 운행 시간 약 ${Math.round(km * 3 + draft.length)}분 (가상)` : '';
+  $('rApply').disabled = draft.length < 3;
+  $('rApply').textContent = sameRoute() ? '이 노선으로 데이터 보기 →' : '이 노선으로 데이터 만들기 →';
+}
+const TIP = { home: '아침에 많이 타고, 저녁에 많이 내려요.', school: '아침에 많이 내리고, 오후에 많이 타요.', work: '아침에 많이 내리고, 저녁에 많이 타요.', shop: '낮부터 저녁까지 꾸준히 타고 내려요.', care: '오전에 많이 내려요.', fun: '낮 시간에 사람이 많아요.', hub: '아침·저녁에 갈아타는 사람이 많아요.' };
+function info(id) {
+  const p = PLACES[id], t = TYPES[p.type], at = draft.indexOf(id);
+  $('info').innerHTML = `<div class="t">${p.icon} ${esc(p.name)} <span class="tag" style="background:${t.color}1a;color:${t.color}">${t.name}</span></div>
+    <table><tr><th>거주 인구</th><th>하루 유동 인구</th><th>노선</th></tr><tr><td>${p.live ? p.live.toLocaleString() + '명' : '—'}</td><td>${p.flow.toLocaleString()}명</td><td>${at >= 0 ? at + 1 + '번 정류장' : '없음'}</td></tr></table>
+    <p class="mini" style="margin:6px 0 0">${TIP[p.type]}</p>`;
+}
+$('town').addEventListener('mouseover', e => { const g = e.target.closest('.pl'); if (g) info(+g.dataset.id); });
+$('town').addEventListener('click', e => {
+  const g = e.target.closest('.pl'); if (!g) return; const id = +g.dataset.id, at = draft.indexOf(id);
+  if (at >= 0 && at === draft.length - 1) draft.pop();
+  else if (at >= 0) { toast('이미 노선에 있는 정류장이에요'); return; }
+  else if (draft.length >= 8) { toast('정류장은 8곳까지 만들 수 있어요'); return; }
+  else draft.push(id);
+  drawTown(); info(id);
+});
+$('rUndo').onclick = () => { draft.pop(); drawTown(); };
+$('rClear').onclick = () => { draft = []; drawTown(); };
+$('rEx').onclick = () => { draft = [...EXAMPLE]; drawTown(); toast('예시 노선을 불러왔어요'); };
+$('showHeat').onchange = drawTown;
+$('rApply').onclick = () => {
+  if (draft.length < 3) return;
+  if (!sameRoute()) { const cap = S.cap; S = fresh([...draft]); S.cap = cap; save(); pick = 0; toast('새 노선의 예상 데이터를 만들었어요'); }
+  go(3);
+};
 
 // ───────── 단계 이동 ─────────
 let cur = 1;
 function go(n) {
+  if (cur === 5 && n !== 5) stop();
   cur = n; document.querySelectorAll('.step').forEach(b => b.classList.toggle('on', +b.dataset.s === n));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
-  if (n === 2) drawTable(); if (n === 3) drawAnalysis(); if (n === 4) { buildMap(); advice(); }
-  scrollTo({ top: document.getElementById('steps').offsetTop - 80, behavior: 'smooth' });
+  if (n === 2) drawTown();
+  if (n === 3) drawTable(); if (n === 4) drawAnalysis(); if (n === 5) { buildMap(); advice(); if (!MB.on && !HC.on) $('sim').classList.add('open'); }
+  scrollTo({ top: $('steps').offsetTop - 80, behavior: 'smooth' });
 }
 document.querySelectorAll('.step').forEach(b => b.onclick = () => go(+b.dataset.s));
 document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => go(+b.dataset.goto));
-
-// 시간대 선택 상자들
 function fillSlots(sel, withAll) { sel.innerHTML = (withAll ? '<option value="-1">하루 전체</option>' : '') + SLOTS.map((s, i) => `<option value="${i}">${s}</option>`).join(''); }
 fillSlots($('slotSel')); fillSlots($('aSlot'), true); fillSlots($('lSlot')); fillSlots($('rSlot'));
 
-// ───────── STEP 2: 표 ─────────
+// ───────── STEP 3: 표 ─────────
 let pick = 0;
 function drawTable() {
-  const k = +$('slotSel').value, d = S.data[k];
-  $('tbl').innerHTML = `<tr><th style="width:44px">번호</th><th>정류장</th><th style="color:var(--on)">승차(탄 사람)</th><th style="color:var(--off)">하차(내린 사람)</th></tr>` +
-    S.stops.map((s, i) => `<tr data-i="${i}" class="${i === pick ? 'pick' : ''}"><td>${ICONS[i]} ${i + 1}</td><td class="name"><input value="${s.replace(/"/g, '&quot;')}" data-name="${i}" maxlength="10"></td>
-      <td>${i === N() - 1 ? '<span class="mini">종점</span>' : cnt('on', i, d.on[i])}</td><td>${cnt('off', i, d.off[i])}</td></tr>`).join('') +
+  const k = +$('slotSel').value, d = S.data[k]; if (pick >= N()) pick = 0;
+  $('tbl').innerHTML = `<tr><th style="width:54px">번호</th><th>정류장</th><th style="color:var(--on)">승차(탄 사람)</th><th style="color:var(--off)">하차(내린 사람)</th></tr>` +
+    S.stops.map((s, i) => `<tr data-i="${i}" class="${i === pick ? 'pick' : ''}"><td>${ICON(i)} ${i + 1}</td><td class="name"><input value="${esc(s)}" data-name="${i}" maxlength="10"></td>
+      <td>${i === N() - 1 ? '<span class="mini">종점</span>' : cnt('on', i, d.on[i])}</td><td>${i === 0 ? '<span class="mini">출발</span>' : cnt('off', i, d.off[i])}</td></tr>`).join('') +
     `<tr><th></th><th>합계</th><th>${sum(d.on)}</th><th>${sum(d.off)}</th></tr>`;
 }
 function cnt(t, i, v) { return `<span class="cnt"><button data-t="${t}" data-i="${i}" data-d="-1" aria-label="빼기">−</button><input data-t="${t}" data-i="${i}" type="number" min="0" max="999" value="${v}"><button data-t="${t}" data-i="${i}" data-d="1" aria-label="더하기">+</button></span>`; }
 function bump(t, i, dlt) {
-  const k = +$('slotSel').value; if (t === 'on' && i === N() - 1) return;
+  const k = +$('slotSel').value; if ((t === 'on' && i === N() - 1) || (t === 'off' && i === 0)) return false;
   S.data[k][t][i] = Math.max(0, (S.data[k][t][i] || 0) + dlt); save(); drawTable();
-  const row = $('tbl').querySelector(`tr[data-i="${i}"]`); if (row) { row.classList.add('flash'); }
+  $('tbl').querySelector(`tr[data-i="${i}"]`)?.classList.add('flash'); return true;
 }
 $('tbl').addEventListener('click', e => {
   const b = e.target.closest('button[data-d]'); if (b) { bump(b.dataset.t, +b.dataset.i, +b.dataset.d); return; }
@@ -356,15 +541,15 @@ $('tbl').addEventListener('click', e => {
 $('tbl').addEventListener('focusin', e => { const tr = e.target.closest('tr[data-i]'); if (tr && pick !== +tr.dataset.i) { pick = +tr.dataset.i; [...$('tbl').querySelectorAll('tr[data-i]')].forEach(r => r.classList.toggle('pick', +r.dataset.i === pick)); } });
 $('tbl').addEventListener('change', e => {
   const t = e.target;
-  if (t.dataset.name != null) { S.stops[+t.dataset.name] = t.value.trim() || DEF_STOPS[+t.dataset.name]; save(); return; }
+  if (t.dataset.name != null) { const i = +t.dataset.name; S.stops[i] = t.value.trim() || PLACES[S.route[i]].name; save(); return; }
   if (t.dataset.t) { const k = +$('slotSel').value; S.data[k][t.dataset.t][+t.dataset.i] = Math.max(0, Math.min(999, parseInt(t.value) || 0)); save(); drawTable(); }
 });
 $('slotSel').onchange = drawTable;
-$('sample').onclick = () => { if (!confirm('예시 데이터로 모두 바꿀까요? 지금 적은 숫자는 사라져요.')) return; const lv = S.lv; S = fresh(); S.lv = lv; save(); drawTable(); toast('예시 데이터를 불러왔어요'); };
+$('sample').onclick = () => { if (!confirm('예상 데이터로 모두 바꿀까요? 지금 적은 숫자는 사라져요.')) return; S.data = makeData(S.route); save(); drawTable(); toast('예상 데이터를 다시 만들었어요'); };
 $('zero').onclick = () => { const k = +$('slotSel').value; S.data[k] = { on: Array(N()).fill(0), off: Array(N()).fill(0) }; save(); drawTable(); toast(SLOTS[k] + ' 조사를 시작해요'); };
 $('csvOut').onclick = () => {
-  const rows = [['시간대', '번호', '정류장', '승차', '하차']];
-  S.data.forEach((d, k) => S.stops.forEach((s, i) => rows.push([SLOTS[k], i + 1, s, d.on[i], d.off[i]])));
+  const rows = [['시간대', '번호', '정류장', '거점 유형', '승차', '하차']];
+  S.data.forEach((d, k) => S.stops.forEach((s, i) => rows.push([SLOTS[k], i + 1, s, TYPES[PLACES[S.route[i]].type].name, d.on[i], d.off[i]])));
   const blob = new Blob(['﻿' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '스마트버스_승객데이터.csv'; a.click(); URL.revokeObjectURL(a.href);
 };
@@ -374,13 +559,13 @@ $('csvIn').onchange = async e => {
   txt.split(/\r?\n/).slice(1).forEach(line => {
     const c = line.split(','); if (c.length < 5) return; const k = SLOTS.indexOf(c[0].trim()), i = parseInt(c[1]) - 1;
     if (k < 0 || !(i >= 0 && i < N())) return; S.stops[i] = c[2].trim() || S.stops[i];
-    S.data[k].on[i] = Math.max(0, parseInt(c[3]) || 0); S.data[k].off[i] = Math.max(0, parseInt(c[4]) || 0); n++;
+    const o = c.length >= 6 ? 4 : 3;
+    S.data[k].on[i] = Math.max(0, parseInt(c[o]) || 0); S.data[k].off[i] = Math.max(0, parseInt(c[o + 1]) || 0); n++;
   });
   e.target.value = ''; save(); drawTable(); toast(n ? `CSV에서 ${n}줄을 불러왔어요` : '읽을 수 있는 줄이 없어요 (내려받은 CSV 형식을 써 주세요)');
 };
 
-// ───────── STEP 3: 그래프 ─────────
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// ───────── STEP 4: 그래프 ─────────
 function axis(W, H, P, max, steps) {
   let g = ''; for (let i = 0; i <= steps; i++) { const v = Math.round(max * i / steps), y = H - P.b - (H - P.t - P.b) * i / steps; g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#e5e7eb"/><text x="${P.l - 6}" y="${y + 4}" font-size="11" text-anchor="end" fill="#94a3b8">${v}</text>`; } return g;
 }
@@ -395,7 +580,7 @@ function barChart(onA, offA) {
     g += `<rect x="${x + bw * .14 + w + 2}" y="${y(offA[i])}" width="${w}" height="${H - P.b - y(offA[i])}" rx="3" fill="#f97316"><title>${esc(S.stops[i])} 하차 ${offA[i]}명</title></rect>`;
     if (onA[i]) g += `<text x="${x + bw * .14 + w / 2}" y="${y(onA[i]) - 4}" font-size="10.5" text-anchor="middle" fill="#1e40af">${onA[i]}</text>`;
     if (offA[i]) g += `<text x="${x + bw * .14 + w * 1.5 + 2}" y="${y(offA[i]) - 4}" font-size="10.5" text-anchor="middle" fill="#c2410c">${offA[i]}</text>`;
-    g += `<text x="${x + bw / 2}" y="${H - P.b + 18}" font-size="15" text-anchor="middle">${ICONS[i]}</text><text x="${x + bw / 2}" y="${H - P.b + 36}" font-size="11" text-anchor="middle" fill="#334155">${esc(S.stops[i]).slice(0, 5)}</text>`;
+    g += `<text x="${x + bw / 2}" y="${H - P.b + 18}" font-size="15" text-anchor="middle">${ICON(i)}</text><text x="${x + bw / 2}" y="${H - P.b + 36}" font-size="11" text-anchor="middle" fill="#334155">${esc(S.stops[i].slice(0, 5))}</text>`;
   }
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="정류장별 승차 하차 막대그래프">${g}</svg>`;
 }
@@ -416,14 +601,13 @@ function loadChart(k) {
   const L = loads(k), cap = S.cap, W = 1040, H = 290, P = { l: 40, r: 14, t: 26, b: 52 }, n = L.length;
   const max = nice(Math.max(cap * 1.15, ...L.map(o => o.load)));
   const x = i => P.l + (W - P.l - P.r) * (i + .5) / n, y = v => H - P.b - (H - P.t - P.b) * v / max;
-  const lv = S.lv === 'm';
   let g = axis(W, H, P, max, 5);
   g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(cap)}" y2="${y(cap)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 5"/><text x="${W - P.r}" y="${y(cap) - 6}" font-size="12" font-weight="800" text-anchor="end" fill="#dc2626">정원 ${cap}명</text>`;
   L.forEach((o, i) => {
     const bw = (W - P.l - P.r) / n * .56, c = o.load > cap ? '#ef4444' : o.load > cap * .8 ? '#eab308' : '#22c55e';
     g += `<rect x="${x(i) - bw / 2}" y="${y(o.load)}" width="${bw}" height="${H - P.b - y(o.load)}" rx="6" fill="${c}" opacity=".85"><title>${esc(S.stops[i])} 출발할 때 ${o.load}명</title></rect>`;
-    g += `<text x="${x(i)}" y="${y(o.load) - 6}" font-size="13" font-weight="800" text-anchor="middle" fill="#0f172a">${o.load}${lv ? ` (${Math.round(o.load / cap * 100)}%)` : ''}</text>`;
-    g += `<text x="${x(i)}" y="${H - P.b + 18}" font-size="15" text-anchor="middle">${ICONS[i]}</text><text x="${x(i)}" y="${H - P.b + 36}" font-size="11.5" text-anchor="middle" fill="#334155">${esc(S.stops[i])}</text>`;
+    g += `<text x="${x(i)}" y="${y(o.load) - 6}" font-size="13" font-weight="800" text-anchor="middle" fill="#0f172a">${o.load} (${Math.round(o.load / cap * 100)}%)</text>`;
+    g += `<text x="${x(i)}" y="${H - P.b + 18}" font-size="15" text-anchor="middle">${ICON(i)}</text><text x="${x(i)}" y="${H - P.b + 36}" font-size="11.5" text-anchor="middle" fill="#334155">${esc(S.stops[i])}</text>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="정류장별 버스 안 승객 수">${g}</svg>`;
 }
@@ -431,12 +615,12 @@ function stats() {
   const onStop = S.stops.map((_, i) => sum(S.data.map(d => d.on[i])));
   const slotTot = S.data.map(d => sum(d.on));
   const total = sum(slotTot);
-  let peak = { v: -1 }; S.data.forEach((_, k) => loads(k).forEach((o, i) => { if (o.load > peak.v) peak = { v: o.load, k, i }; }));
+  let peak = { v: -1, k: 0, i: 0 }; S.data.forEach((_, k) => loads(k).forEach((o, i) => { if (o.load > peak.v) peak = { v: o.load, k, i }; }));
   return { onStop, slotTot, total, peak };
 }
 function drawAnalysis() {
-  const k = +$('aSlot').value, st = stats(), lv = S.lv === 'm';
-  const onA = k < 0 ? S.stops.map((_, i) => sum(S.data.map(d => d.on[i]))) : S.data[k].on;
+  const k = +$('aSlot').value, st = stats();
+  const onA = k < 0 ? st.onStop : S.data[k].on;
   const offA = k < 0 ? S.stops.map((_, i) => sum(S.data.map((d, j) => loads(j)[i].off))) : loads(k).map(o => o.off);
   $('cStops').innerHTML = barChart(onA, offA);
   $('cSlots').innerHTML = lineChart(st.slotTot);
@@ -445,9 +629,9 @@ function drawAnalysis() {
   const pct = Math.round(st.peak.v / S.cap * 100);
   $('kpis').innerHTML = [
     ['하루 승객', st.total + '명', '모든 시간대 승차 합계'],
-    ['가장 많이 타는 곳', ICONS[topStop] + ' ' + S.stops[topStop], st.onStop[topStop] + '명 승차'],
+    ['가장 많이 타는 곳', ICON(topStop) + ' ' + S.stops[topStop], st.onStop[topStop] + '명 승차'],
     ['가장 붐비는 시간', SLOTS[topSlot].split(' ')[0], st.slotTot[topSlot] + '명 (' + SLOTS[topSlot].split(' ')[1] + ')'],
-    lv ? ['최대 혼잡도', pct + '%', SLOTS[st.peak.k].split(' ')[0] + ' ' + S.stops[st.peak.i] + ' 출발'] : ['버스가 가장 꽉 찰 때', st.peak.v + '명', SLOTS[st.peak.k].split(' ')[0] + ' ' + S.stops[st.peak.i] + ' 출발']
+    ['최대 혼잡도', pct + '%', SLOTS[st.peak.k].split(' ')[0] + ' ' + S.stops[st.peak.i] + ' 출발']
   ].map(([a, b, c]) => `<div class="kpi"><small>${a}</small><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
   drawQs(st);
 }
@@ -455,95 +639,109 @@ function drawAnalysis() {
 $('cap').onchange = () => { S.cap = Math.max(10, Math.min(100, parseInt($('cap').value) || 40)); save(); drawAnalysis(); };
 
 function drawQs(st) {
-  const topStop = st.onStop.indexOf(Math.max(...st.onStop)), lowStop = st.onStop.slice(0, -1).indexOf(Math.min(...st.onStop.slice(0, -1)));
+  const mid = st.onStop.slice(0, -1);
+  const topStop = st.onStop.indexOf(Math.max(...st.onStop)), lowStop = mid.indexOf(Math.min(...mid));
   const topSlot = st.slotTot.indexOf(Math.max(...st.slotTot)), lowSlot = st.slotTot.indexOf(Math.min(...st.slotTot));
-  const offMorning = loads(0).map(o => o.off), offTop = offMorning.slice(0, -1).indexOf(Math.max(...offMorning.slice(0, -1)));
+  const offM = loads(0).map(o => o.off).slice(0, -1), offTop = offM.indexOf(Math.max(...offM));
   const avg = (st.total / (N() - 1)).toFixed(1), mornPct = st.total ? Math.round(st.slotTot[0] / st.total * 100) : 0;
   const buses = Math.max(1, Math.ceil(st.peak.v / S.cap)), pct = Math.round(st.peak.v / S.cap * 100);
+  const tName = i => TYPES[PLACES[S.route[i]].type].name;
   const Q = [
-    ['e', '하루 동안 사람들이 가장 많이 타는 정류장은 어디인가요?', `${ICONS[topStop]} ${S.stops[topStop]} (${st.onStop[topStop]}명)`],
-    ['e', '가장 적게 타는 정류장은 어디인가요? (종점 빼고)', `${ICONS[lowStop]} ${S.stops[lowStop]} (${st.onStop[lowStop]}명)`],
-    ['e', '버스를 가장 많이 타는 시간대와 가장 적게 타는 시간대는?', `가장 많이: ${SLOTS[topSlot]} (${st.slotTot[topSlot]}명) · 가장 적게: ${SLOTS[lowSlot]} (${st.slotTot[lowSlot]}명)`],
-    ['e', `아침에 사람들이 가장 많이 내리는 곳은 어디일까요? 왜 그럴까요?`, `${ICONS[offTop]} ${S.stops[offTop]} (${offMorning[offTop]}명) — 아침에 등교·출근하는 사람이 많기 때문일 수 있어요. 여러분의 생각도 적어 보세요!`],
-    ['m', '종점을 뺀 정류장 한 곳에서 하루 평균 몇 명이 탈까요? (소수 첫째 자리까지)', `${st.total}명 ÷ ${N() - 1}곳 = 약 ${avg}명`],
-    ['m', '하루 승객 중 아침 시간대 승객은 몇 %인가요?', `${st.slotTot[0]} ÷ ${st.total} × 100 ≈ ${mornPct}%`],
-    ['m', `버스 정원이 ${S.cap}명일 때 가장 붐비는 순간의 혼잡도(%)는?`, `${st.peak.v} ÷ ${S.cap} × 100 ≈ ${pct}% (${SLOTS[st.peak.k]}, ${S.stops[st.peak.i]} 출발)`],
-    ['m', '가장 붐비는 순간에도 모두 앉아 가려면 버스가 최소 몇 대 필요할까요?', `${st.peak.v} ÷ ${S.cap} = ${(st.peak.v / S.cap).toFixed(2)} → 올림해서 ${buses}대`]
+    ['하루 동안 사람들이 가장 많이 타는 정류장은 어디인가요? 어떤 유형의 거점인가요?', `${ICON(topStop)} ${S.stops[topStop]} (${st.onStop[topStop]}명) · ${tName(topStop)}`],
+    ['가장 적게 타는 정류장은 어디인가요? (종점 빼고)', `${ICON(lowStop)} ${S.stops[lowStop]} (${st.onStop[lowStop]}명)`],
+    ['버스를 가장 많이 타는 시간대와 가장 적게 타는 시간대는?', `가장 많이: ${SLOTS[topSlot]} (${st.slotTot[topSlot]}명) · 가장 적게: ${SLOTS[lowSlot]} (${st.slotTot[lowSlot]}명)`],
+    ['아침에 사람들이 가장 많이 내리는 곳은 어디일까요? 왜 그럴까요?', offM[offTop] ? `${ICON(offTop)} ${S.stops[offTop]} (${offM[offTop]}명) — ‘${tName(offTop)}’ 거점이라 아침에 찾아가는 사람이 많을 수 있어요. 여러분의 생각도 적어 보세요!` : '아침에 중간 정류장에서 내리는 사람이 없어요. 노선에 학교·일터를 넣어 보세요.'],
+    ['종점을 뺀 정류장 한 곳에서 하루 평균 몇 명이 탈까요? (소수 첫째 자리까지)', `${st.total}명 ÷ ${N() - 1}곳 = 약 ${avg}명`],
+    ['하루 승객 중 아침 시간대 승객은 몇 %인가요?', `${st.slotTot[0]} ÷ ${st.total} × 100 ≈ ${mornPct}%`],
+    [`버스 정원이 ${S.cap}명일 때 가장 붐비는 순간의 혼잡도(%)는?`, `${st.peak.v} ÷ ${S.cap} × 100 ≈ ${pct}% (${SLOTS[st.peak.k]}, ${S.stops[st.peak.i]} 출발)`],
+    ['가장 붐비는 순간에도 모두 앉아 가려면 버스가 최소 몇 대 필요할까요?', `${st.peak.v} ÷ ${S.cap} = ${(st.peak.v / S.cap).toFixed(2)} → 올림해서 ${buses}대`]
   ];
-  $('qs').innerHTML = Q.map(([l, q, a], i) => `<div class="q" data-lv="${l}"><span class="tag${l === 'm' ? ' m' : ''}">${l === 'm' ? '중등' : '초등'}</span><b>Q${i + 1}. ${esc(q)}</b><button class="btn" data-q>정답 보기</button><div class="a">${esc(a)}</div></div>`).join('');
+  $('qs').innerHTML = Q.map(([q, a], i) => `<div class="q"><b>Q${i + 1}. ${esc(q)}</b><button class="btn" data-q>정답 보기</button><div class="a">${esc(a)}</div></div>`).join('');
 }
 $('qs').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const q = b.closest('.q'); q.classList.toggle('open'); b.textContent = q.classList.contains('open') ? '정답 숨기기' : '정답 보기'; });
 
-// ───────── 보드: 마이크로비트 (Web Serial, 줄 단위 명령) ─────────
-const MB_CODE = `// 스마트버스 마이크로비트 프로그램 (MakeCode → JavaScript 탭에 붙여넣기)
-serial.redirectToUSB()
-serial.setBaudRate(BaudRate.BaudRate115200)
-basic.showIcon(IconNames.Happy)
-input.onButtonPressed(Button.A, function () {
-    serial.writeLine("A")
-    music.playTone(Note.C5, music.beat(BeatFraction.Sixteenth))
-})
-input.onButtonPressed(Button.B, function () {
-    serial.writeLine("B")
-    music.playTone(Note.G4, music.beat(BeatFraction.Sixteenth))
-})
-serial.onDataReceived(serial.delimiters(Delimiters.NewLine), function () {
-    let line = serial.readUntil(serial.delimiters(Delimiters.NewLine))
-    let cmd = line.charAt(0)
-    let value = parseInt(line.substr(2, 5))
-    if (cmd == "S") {
-        // 정류장 번호
-        basic.showNumber(value)
-    } else if (cmd == "C") {
-        // 혼잡도 막대 (0~100)
-        led.plotBarGraph(value, 100)
-    } else if (cmd == "D") {
-        // 출발
-        music.playTone(Note.C5, music.beat(BeatFraction.Eighth))
-        music.playTone(Note.E5, music.beat(BeatFraction.Eighth))
-        basic.showArrow(ArrowNames.East)
-    } else if (cmd == "R") {
-        // 정류장 도착 (띵동)
-        music.playTone(Note.E5, music.beat(BeatFraction.Eighth))
-        music.playTone(Note.C5, music.beat(BeatFraction.Quarter))
-    } else if (cmd == "T") {
-        // 시험 신호
-        basic.showIcon(IconNames.Yes)
-        music.playTone(Note.C5, music.beat(BeatFraction.Quarter))
-    }
-})`;
-$('mbCode').textContent = MB_CODE;
-$('mbCopy').onclick = async () => { try { await navigator.clipboard.writeText(MB_CODE); toast('코드를 복사했어요. MakeCode의 JavaScript 탭에 붙여넣으세요'); } catch (e) { toast('복사가 안 되면 “코드 보기”에서 직접 복사하세요'); } };
+// ───────── 보드: 마이크로비트 (WebUSB로 연결·프로그램 넣기·시리얼) ─────────
+const MB_PY = `# 스마트버스 마이크로비트 프로그램
+from microbit import *
+import music
 
-const MB = { port: null, reader: null, writer: null, on: false };
+def bar(p):
+    n = min(25, max(0, (p * 25 + 50) // 100))
+    img = Image(5, 5)
+    for i in range(n):
+        img.set_pixel(i % 5, 4 - i // 5, 9)
+    display.show(img)
+
+uart.init(115200)
+display.show(Image.HAPPY)
+buf = ''
+while True:
+    if button_a.was_pressed():
+        print('A')
+        music.pitch(523, 60, wait=False)
+    if button_b.was_pressed():
+        print('B')
+        music.pitch(392, 60, wait=False)
+    if uart.any():
+        data = uart.read()
+        if data:
+            buf += str(data, 'utf-8')
+        while '\\n' in buf:
+            line, buf = buf.split('\\n', 1)
+            line = line.strip()
+            if not line:
+                continue
+            c = line[0]
+            v = line[2:]
+            if c == 'S':
+                display.scroll(v, wait=False)
+            elif c == 'C':
+                bar(int(v))
+            elif c == 'D':
+                display.show(Image.ARROW_E)
+                music.play(['C5:1', 'E5:1'], wait=False)
+            elif c == 'R':
+                music.play(['E5:1', 'C5:2'], wait=False)
+            elif c == 'T':
+                display.show(Image.YES)
+                music.pitch(523, 150, wait=False)
+    sleep(20)
+`;
+$('mbCode').textContent = MB_PY;
+const MB = { usb: null, on: false, buf: '', busy: false, fw: null };
+function mbSetup() {
+  if (MB.usb) return MB.usb;
+  MB.usb = MBKit.createUSBConnection();
+  MB.usb.addEventListener('status', e => { const on = e.status === 'Connected'; if (on !== MB.on) { MB.on = on; boardState('mb', on, on ? '' : '마이크로비트 연결이 끊겼어요'); } });
+  MB.usb.addEventListener('serialdata', e => {
+    MB.buf += String(e.data); const lines = MB.buf.split(/\r?\n/); MB.buf = lines.pop(); if (MB.buf.length > 200) MB.buf = '';
+    lines.forEach(l => { l = l.trim(); if (l === 'A' || l === 'B') boardKey(l === 'A' ? 'on' : 'off'); });
+  });
+  MB.usb.addEventListener('serialreset', () => { MB.buf = ''; });
+  return MB.usb;
+}
 async function mbConnect() {
   if (MB.on) return mbClose();
-  if (!('serial' in navigator)) return alert('이 브라우저는 USB 연결을 지원하지 않아요. Chrome이나 Edge를 써 주세요.');
+  if (!navigator.usb) { alert('이 브라우저는 USB 연결을 지원하지 않아요. Chrome이나 Edge를 써 주세요.'); return false; }
   if (HC.on) await Board.disconnect();
+  try { await mbSetup().connect(); MB.on = MB.usb.status === 'Connected'; boardState('mb', MB.on); if (MB.on) toast('연결했어요! 처음이면 ⬇️ 프로그램 넣기를 눌러 주세요'); return MB.on; }
+  catch (e) { const m = String(e && (e.message || e.code) || e); if (!/no-device|No device|cancel/i.test(m)) alert('마이크로비트에 연결하지 못했어요.\n' + m + '\n(다른 탭이나 MakeCode에서 연결 중이면 먼저 끊어 주세요)'); boardState('mb', false); return false; }
+}
+async function mbClose() { try { await MB.usb?.disconnect(); } catch (e) { } MB.on = false; boardState('mb', false); }
+function mbSend(line) { simCmd(line); if (!MB.on || MB.busy) return; try { MB.usb.serialWrite(line + '\n'); } catch (e) { } }
+async function mbFlash() {
+  if (MB.busy) return; if (!MB.on && !(await mbConnect())) return;
+  MB.busy = true; const bar = $('mbProg'), txt = $('mbProgTxt'); $('mbFlash').disabled = true; bar.style.display = 'block';
+  const pg = (t, p) => { txt.textContent = t; bar.firstElementChild.style.width = p + '%'; };
   try {
-    MB.port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x0d28 }] });
-    await MB.port.open({ baudRate: 115200 });
-    MB.writer = MB.port.writable.getWriter(); MB.on = true; boardState('mb', true);
-    mbSend('T'); mbRead();
-  } catch (e) { if (e.name !== 'NotFoundError') alert('마이크로비트에 연결하지 못했어요.\n' + e.message); try { await MB.port?.close(); } catch (_) { } MB.on = false; boardState('mb', false); }
+    pg('프로그램 준비 중…', 5);
+    if (!MB.fw) { const [v1, v2] = await Promise.all(['microbit/micropython-v1.hex', 'microbit/micropython-v2.hex'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('펌웨어를 받지 못했어요'); return r.text(); }))); MB.fw = { v1, v2 }; }
+    const fs = new MBKit.MicropythonFsHex([{ hex: MB.fw.v1, boardId: MBKit.microbitBoardId.V1 }, { hex: MB.fw.v2, boardId: MBKit.microbitBoardId.V2 }]); fs.write('main.py', MB_PY);
+    await MB.usb.flash(async bv => fs.getIntelHex(MBKit.microbitBoardId[bv]), { partial: true, progress: (stage, p) => { const pct = p === undefined ? 50 : Math.round(p > 1 ? p : p * 100); pg((/Full/.test(stage) ? '전체를 넣는 중… (처음엔 1분쯤)' : '프로그램을 넣는 중…') + ' ' + pct + '%', pct); } });
+    pg('완료! 마이크로비트에 웃는 얼굴이 나오면 준비 끝이에요', 100); toast('🎉 프로그램을 넣었어요');
+  } catch (e) { pg('넣지 못했어요: ' + (e && (e.message || e.code) || e) + ' · USB를 다시 꽂고 해 보세요', 0); }
+  finally { MB.busy = false; $('mbFlash').disabled = false; setTimeout(() => { bar.style.display = 'none'; }, 1500); }
 }
-async function mbRead() {
-  const dec = new TextDecoder(); let buf = '';
-  try {
-    MB.reader = MB.port.readable.getReader();
-    for (; ;) {
-      const { value, done } = await MB.reader.read(); if (done) break;
-      buf += dec.decode(value); let i;
-      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (line === 'A' || line === 'B') boardKey(line === 'A' ? 'on' : 'off'); }
-    }
-  } catch (e) { }
-  if (MB.on) { MB.on = false; boardState('mb', false, '마이크로비트 연결이 끊겼어요'); }
-}
-async function mbClose() {
-  MB.on = false; try { await MB.reader?.cancel(); } catch (e) { } try { MB.reader?.releaseLock(); MB.writer?.releaseLock(); } catch (e) { } try { await MB.port?.close(); } catch (e) { }
-  boardState('mb', false);
-}
-function mbSend(line) { if (!MB.on || !MB.writer) return; MB.writer.write(new TextEncoder().encode(line + '\n')).catch(() => { }); }
 
 // ───────── 보드: 할로코드 (halocode-board.js) ─────────
 const HC = { on: false, prev: [] };
@@ -565,14 +763,15 @@ async function hcConnect() {
   $('hcConn').disabled = false; boardState('hc', HC.on);
 }
 function hcShow(pct) {
+  simRing(pct);
   if (!HC.on) return;
   if (pct > 100) Board.send('halo.led.show_all(255,0,0)');
   else if (pct > 80) Board.send('halo.led.show_all(255,160,0)');
   else Board.send(`halo.led.ring_graph(${Math.max(0, Math.round(pct))})`);
 }
-$('mbConn').onclick = mbConnect; $('hcConn').onclick = hcConnect;
+$('mbConn').onclick = mbConnect; $('mbFlash').onclick = mbFlash; $('hcConn').onclick = hcConnect;
 $('mbTest').onclick = () => { mbSend('T'); toast('마이크로비트에 시험 신호를 보냈어요'); };
-$('hcTest').onclick = async () => { Board.send('halo.led.show_all(0,120,255)'); setTimeout(() => Board.send('halo.led.off_all()'), 800); toast('할로코드에 시험 신호를 보냈어요'); };
+$('hcTest').onclick = () => { Board.send('halo.led.show_all(0,120,255)'); setTimeout(() => Board.send('halo.led.off_all()'), 800); toast('할로코드에 시험 신호를 보냈어요'); };
 
 function boardState(which, on, msg) {
   const any = MB.on || HC.on;
@@ -586,35 +785,26 @@ function boardState(which, on, msg) {
 }
 // 보드 입력: 단계에 따라 뜻이 달라져요
 function boardKey(k) {
-  if (cur === 2) { if (k === 'toggle') return; bump(k, pick, 1); toast(`${S.stops[pick]} ${k === 'on' ? '승차' : '하차'} +1`); return; }
-  if (cur === 4) { if (k === 'on' || (k === 'toggle' && !run.going)) start(); else stop(); }
+  if (cur === 3) { if (k === 'toggle') return; if (bump(k, pick, 1)) toast(`${S.stops[pick]} ${k === 'on' ? '승차' : '하차'} +1`); return; }
+  if (cur === 5) { if (k === 'on' || (k === 'toggle' && !run.going)) start(); else stop(); }
 }
 
-// ───────── STEP 4: 버스 운행 ─────────
-const L1 = 740, ARC = Math.PI * 95;
-const stopPos = i => { const half = Math.ceil(N() / 2), xs = [110, 320, 530, 740]; if (i < half) return { x: xs[i], y: 95, len: xs[i] - 60 }; const x = xs[N() - 1 - i]; return { x, y: 285, len: L1 + ARC + (800 - x) }; };
-const PATH = 'M60 95 H800 A95 95 0 0 1 800 285 H60';
-let run = { going: false, i: -1, len: 0, raf: 0, wait: 0, load: 0 };
+// ───────── STEP 5: 버스 운행 ─────────
+let run = { going: false, i: -1, len: 0, raf: 0, wait: 0 }, lens = [];
 function buildMap() {
-  $('rCap').textContent = S.cap;
-  const m = $('map'); let g = `<rect width="900" height="380" fill="#e9f3e1"/>`;
-  g += `<path d="${PATH}" fill="none" stroke="#475569" stroke-width="34" stroke-linecap="round"/><path d="${PATH}" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="18 14" stroke-linecap="round"/><path id="route" d="${PATH}" fill="none" stroke="none"/>`;
-  g += `<text x="450" y="196" font-size="20" font-weight="800" text-anchor="middle" fill="#3f6212" opacity=".55">창의마을 순환버스</text>`;
-  S.stops.forEach((s, i) => {
-    const p = stopPos(i), up = p.y < 190, ly = up ? p.y - 44 : p.y + 52;
-    g += `<g id="st${i}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="#fff" stroke="#0a6fa8" stroke-width="4"/><text x="${p.x}" y="${p.y + 5}" font-size="12" font-weight="900" text-anchor="middle" fill="#0a6fa8">${i + 1}</text>
-      <text x="${p.x}" y="${ly}" font-size="24" text-anchor="middle">${ICONS[i]}</text><text x="${p.x}" y="${ly + (up ? -26 : 22)}" font-size="14" font-weight="800" text-anchor="middle" fill="#1e293b">${esc(s)}</text></g>`;
-  });
-  g += `<g id="bus"><g transform="translate(-30,-15)"><rect width="60" height="28" rx="7" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="6" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="20" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="34" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="48" y="5" width="8" height="15" rx="2" fill="#bae6fd"/><circle cx="14" cy="29" r="5" fill="#1f2937"/><circle cx="46" cy="29" r="5" fill="#1f2937"/></g><text id="busN" x="0" y="-22" font-size="14" font-weight="900" text-anchor="middle" fill="#0f172a">0</text></g>`;
-  m.innerHTML = g;
-  if (!run.going) reset();
-  seats(run.load);
+  $('rCap').textContent = S.cap; lens = routeLens(S.route);
+  $('map').innerHTML = townBase() + routeLayer(S.route) + placeMarks(S.route, { names: S.stops }) + `<path id="route" d="${routePath(S.route)}" fill="none" stroke="none"/>` +
+    `<g id="bus"><g transform="translate(-30,-15)"><rect width="60" height="28" rx="7" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="6" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="20" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="34" y="5" width="11" height="9" rx="2" fill="#bae6fd"/><rect x="48" y="5" width="8" height="15" rx="2" fill="#bae6fd"/><circle cx="14" cy="29" r="5" fill="#1f2937"/><circle cx="46" cy="29" r="5" fill="#1f2937"/></g></g>` +
+    `<g id="busTag"><rect x="-22" y="-52" width="44" height="22" rx="11" fill="#0f172a"/><text id="busN" x="0" y="-36" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">0명</text></g>`;
+  resetRide();
 }
 function placeBus(len) {
-  const r = $('route'); if (!r) return; const p = r.getPointAtLength(len), q = r.getPointAtLength(Math.min(len + 2, r.getTotalLength()));
-  let a = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; const flip = Math.abs(a) > 90;
+  const r = $('route'); if (!r) return; const T = r.getTotalLength(); len = Math.max(0, Math.min(len, T));
+  const p = r.getPointAtLength(len), q = r.getPointAtLength(Math.min(len + 2, T)), b = r.getPointAtLength(Math.max(len - 2, 0));
+  let dx = q.x - p.x, dy = q.y - p.y; if (!dx && !dy) { dx = p.x - b.x; dy = p.y - b.y; }
+  const a = Math.atan2(dy, dx) * 180 / Math.PI, flip = Math.abs(a) > 90;
   $('bus').setAttribute('transform', `translate(${p.x},${p.y}) rotate(${a})${flip ? ' scale(1,-1)' : ''}`);
-  $('busN').setAttribute('transform', flip ? 'scale(1,-1) rotate(180) scale(-1,1)' : '');
+  $('busTag').setAttribute('transform', `translate(${p.x},${p.y})`);
 }
 function seats(n) {
   const cap = S.cap, tot = Math.max(cap, n), box = $('seats');
@@ -623,7 +813,7 @@ function seats(n) {
 }
 function showLoad(n, on, off) {
   const pct = Math.round(n / S.cap * 100);
-  $('rLoad').textContent = n; $('busN').textContent = n; $('rOn').textContent = on; $('rOff').textContent = off;
+  $('rLoad').textContent = n; if ($('busN')) $('busN').textContent = n + '명'; $('rOn').textContent = on; $('rOff').textContent = off;
   $('rPct').textContent = pct + '%';
   const c = pct > 100 ? 'var(--bad)' : pct > 80 ? 'var(--warn)' : 'var(--ok)';
   $('rBar').style.width = Math.min(100, pct) + '%'; $('rBar').style.background = c;
@@ -632,19 +822,20 @@ function showLoad(n, on, off) {
   mbSend('C:' + Math.min(100, pct)); hcShow(pct);
 }
 function log(t) { const d = document.createElement('div'); d.textContent = t; $('log').prepend(d); }
-function reset() {
-  cancelAnimationFrame(run.raf); run = { going: false, i: -1, len: 0, raf: 0, wait: 0, load: 0 };
+function resetRide() {
+  cancelAnimationFrame(run.raf); run = { going: false, i: -1, len: 0, raf: 0, wait: 0 };
+  if (!$('route')) return;
   placeBus(0); $('rStopName').textContent = '차고지'; $('log').innerHTML = ''; showLoad(0, 0, 0);
-  S.stops.forEach((_, i) => $('st' + i)?.querySelector('circle').setAttribute('fill', '#fff'));
   $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 출발';
   if (HC.on) Board.send('halo.led.off_all()');
 }
 function start() {
-  if (run.going) return;
-  if (run.i >= N() - 1) reset();
+  if (run.going || !$('route')) return;
+  if (run.i >= N() - 1) resetRide();
   run.going = true; $('rGo').disabled = true; $('rStop').disabled = false;
-  if (run.i < 0) log(`🚌 ${SLOTS[+$('rSlot').value]} 운행을 시작해요`);
-  mbSend('D'); run.last = performance.now(); run.raf = requestAnimationFrame(tick);
+  if (run.i < 0) { log(`🚌 ${SLOTS[+$('rSlot').value]} 운행을 시작해요`); arrive(0); }
+  else mbSend('D');
+  run.last = performance.now(); run.raf = requestAnimationFrame(tick);
 }
 function stop() {
   if (!run.going) return; run.going = false; cancelAnimationFrame(run.raf);
@@ -653,38 +844,76 @@ function stop() {
 function tick(t) {
   if (!run.going) return;
   const dt = Math.min(64, t - run.last) / 1000; run.last = t; const spd = +$('rSpd').value;
-  if (run.wait > 0) { run.wait -= dt * spd; if (run.wait <= 0) mbSend('D'); run.raf = requestAnimationFrame(tick); return; }
-  const next = run.i + 1, target = next < N() ? stopPos(next).len : null;
-  run.len += 150 * spd * dt;
-  if (target != null && run.len >= target) { run.len = target; placeBus(run.len); arrive(next); }
+  if (run.wait > 0) {
+    run.wait -= dt * spd;
+    if (run.wait <= 0) { if (run.i >= N() - 1) return finish(); mbSend('D'); }
+    run.raf = requestAnimationFrame(tick); return;
+  }
+  const target = lens[run.i + 1];
+  run.len += 170 * spd * dt;
+  if (run.len >= target) { run.len = target; placeBus(run.len); arrive(run.i + 1); }
   else placeBus(run.len);
-  if (run.i >= N() - 1) { run.going = false; $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 다시 운행'; log('🏁 종점 도착! 운행을 마쳤어요'); if (HC.on) Board.send('halo.led.show_all(0,60,0)'); advice(); return; }
   run.raf = requestAnimationFrame(tick);
+}
+function finish() {
+  run.going = false; $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 다시 운행';
+  log('🏁 종점 도착! 운행을 마쳤어요'); simRing(0, '#16a34a'); simShow(PAT.happy); if (HC.on) Board.send('halo.led.show_all(0,60,0)'); advice();
 }
 function arrive(i) {
   run.i = i; const L = loads(+$('rSlot').value)[i];
-  run.load = L.load;
-  $('rStopName').textContent = `${ICONS[i]} ${i + 1}. ${S.stops[i]}${i === N() - 1 ? ' (종점)' : ''}`;
-  $('st' + i).querySelector('circle').setAttribute('fill', '#bae6fd');
+  $('rStopName').textContent = `${ICON(i)} ${i + 1}. ${S.stops[i]}${i === N() - 1 ? ' (종점)' : ''}`;
+  const ring = $('map').querySelector(`.pl[data-id="${S.route[i]}"] circle.ring`); if (ring) ring.setAttribute('fill', '#bae6fd');
   showLoad(L.load, L.on, L.off);
-  log(`${ICONS[i]} ${S.stops[i]}: ${L.off}명 내리고 ${L.on}명 탐 → 버스 안 ${L.load}명`);
+  log(`${ICON(i)} ${S.stops[i]}: ${L.off}명 내리고 ${L.on}명 탐 → 버스 안 ${L.load}명`);
   mbSend('R'); setTimeout(() => mbSend('S:' + (i + 1)), 350); setTimeout(() => mbSend('C:' + Math.min(100, Math.round(L.load / S.cap * 100))), 1500);
   run.wait = 1.6;
 }
-$('rGo').onclick = start; $('rStop').onclick = stop; $('rReset').onclick = reset;
-$('rSlot').onchange = () => { reset(); advice(); };
+$('rGo').onclick = start; $('rStop').onclick = stop; $('rReset').onclick = buildMap;
+$('rSlot').onchange = () => { buildMap(); advice(); };
 function advice() {
   const k = +$('rSlot').value, L = loads(k), peak = Math.max(...L.map(o => o.load)), at = L.findIndex(o => o.load === peak), pct = Math.round(peak / S.cap * 100);
   const need = Math.max(1, Math.ceil(peak / S.cap));
-  $('advice').innerHTML = pct > 100
-    ? `<b>${SLOTS[k]}</b>에는 <b>${S.stops[at]}</b>을(를) 출발할 때 ${peak}명이 타서 혼잡도가 <b>${pct}%</b>예요. 버스를 <b>${need}대</b>로 늘리거나, 배차 간격을 줄이는 방법을 생각해 보세요. 어떤 정류장 사이에 ‘급행’ 노선을 만들면 좋을까요?`
-    : `<b>${SLOTS[k]}</b>의 최대 혼잡도는 <b>${pct}%</b>(${S.stops[at]} 출발, ${peak}명)로 정원 안이에요. 다른 시간대와 비교해 보고, 승객이 적은 시간에는 버스를 줄여도 될지 데이터로 설명해 보세요.`;
+  const homes = S.route.filter(id => PLACES[id].type === 'home').length, dest = S.route.filter(id => ['school', 'work', 'hub'].includes(PLACES[id].type)).length;
+  const tip = homes === 0 ? ' 노선에 주거지가 없어요. 사람들이 사는 곳을 넣으면 승객이 늘어날까요?' : dest === 0 ? ' 노선에 학교·일터·역이 없어요. 사람들이 가는 곳을 넣어 보면 어떨까요?' : '';
+  $('advice').innerHTML = (pct > 100
+    ? `<b>${SLOTS[k]}</b>에는 <b>${esc(S.stops[at])}</b>을(를) 출발할 때 ${peak}명이 타서 혼잡도가 <b>${pct}%</b>예요. 버스를 <b>${need}대</b>로 늘리거나, 배차 간격을 줄이거나, 노선을 둘로 나누는 방법을 생각해 보세요.`
+    : `<b>${SLOTS[k]}</b>의 최대 혼잡도는 <b>${pct}%</b>(${esc(S.stops[at])} 출발, ${peak}명)로 정원 안이에요. 다른 시간대와 비교해 보고, 승객이 적은 시간에는 버스를 줄여도 될지 데이터로 설명해 보세요.`) + tip;
 }
 
-// 시작
-setLv(S.lv || 'e');
+
+// ───────── 가상 조종기 (진짜 보드와 같은 동작) ─────────
+const SIM = { grid: [], ring: [] };
+(() => {
+  const g = $('mbGrid'); for (let i = 0; i < 25; i++) { const c = document.createElement('i'); g.appendChild(c); SIM.grid.push(c); }
+  const r = $('hcRing'); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2, d = document.createElement('span'); d.className = 'led'; d.style.left = 50 + 40 * Math.cos(a) + '%'; d.style.top = 50 + 40 * Math.sin(a) + '%'; r.appendChild(d); SIM.ring.push(d); }
+})();
+const PAT = { happy: '0000001010000001000101110', yes: '0000000001000100101000100', arrow: '0010000010111110001000100',
+  0: '0110010010100101001001100', 1: '0010001100001000010001110', 2: '1110000010011001000011110', 3: '1111000010001100001011100', 4: '0011001010100101111100010', 5: '1111110000111100000111110', 6: '0001000100011101000101110', 7: '1111100010001000100010000', 8: '0111010001011101000101110', 9: '0111010001011110001000100' };
+function simShow(p) { SIM.grid.forEach((c, i) => c.classList.toggle('on', p[i] === '1')); }
+function simBar(pct) { const n = Math.min(25, Math.max(0, Math.round(pct * 25 / 100))); SIM.grid.forEach((c, i) => { const x = i % 5, y = Math.floor(i / 5), k = (4 - y) * 5 + x; c.classList.toggle('on', k < n); }); }
+function simCmd(line) {
+  const c = line[0], v = line.slice(2);
+  if (c === 'S') { const n = parseInt(v); simShow(PAT[n % 10] || PAT[0]); }
+  else if (c === 'C') simBar(parseInt(v) || 0);
+  else if (c === 'D') simShow(PAT.arrow);
+  else if (c === 'T') simShow(PAT.yes);
+}
+function simRing(pct, color) {
+  const n = color ? 12 : Math.round(Math.min(100, Math.max(0, pct)) * 12 / 100);
+  const col = color || (pct > 100 ? '#ef4444' : pct > 80 ? '#f59e0b' : '#22c55e');
+  SIM.ring.forEach((d, i) => { const on = i < n; d.style.background = on ? col : '#2d323d'; d.style.boxShadow = on ? `0 0 10px ${col}` : 'none'; });
+}
+simShow(PAT.happy); simRing(0);
+document.querySelectorAll('#sim [data-k]').forEach(b => b.addEventListener('click', () => {
+  if (cur !== 3 && cur !== 5) { toast('조종기는 3단계(데이터 모으기)와 5단계(버스 운행)에서 써요'); return; }
+  boardKey(b.dataset.k);
+}));
+document.querySelectorAll('#sim .tab').forEach(t => t.onclick = () => { document.querySelectorAll('#sim .tab').forEach(x => x.classList.toggle('on', x === t)); $('simMB').style.display = t.dataset.b === 'mb' ? '' : 'none'; $('simHC').style.display = t.dataset.b === 'hc' ? '' : 'none'; });
+$('simOpen').onclick = () => $('sim').classList.toggle('open');
+$('simClose').onclick = () => $('sim').classList.remove('open');
+
 addEventListener('beforeunload', () => { if (HC.on) Board.disconnect(); if (MB.on) mbClose(); });
 </script>
-<script src="../portal-bar.js?v=9" defer></script>
+<script src="../portal-bar.js?v=10" defer></script>
 </body>
 </html>

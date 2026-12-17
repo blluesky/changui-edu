@@ -79,8 +79,10 @@
   nav li.dd{position:relative}
   nav a.top{font-size:16px;font-weight:700;color:var(--navy);padding:10px 12px;white-space:nowrap}
   nav a.cta{white-space:nowrap}
+  /* 메뉴가 늘어나 한 줄에 맞추기 */
+  @media (min-width:901px){.bar{max-width:1320px}.logo .sub{white-space:nowrap}nav a.top{padding:10px 9px;font-size:15.5px}nav .caret{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
   @media (max-width:1180px) and (min-width:901px){nav a.top{padding:10px 8px;font-size:15px}nav .caret{display:none}.logo .sub{display:none}nav a.cta{padding:10px 16px;margin-left:4px}nav ul{gap:2px}}
-  @media (max-width:1040px) and (min-width:901px){.bar{padding:0 18px}.logo img,header.scrolled .logo img{height:40px}nav a.top{padding:10px 6px;font-size:14.5px}nav a.cta{padding:9px 13px}}
+  @media (max-width:1040px) and (min-width:901px){.bar{padding:0 18px}.logo img,header.scrolled .logo img{height:40px}nav a.top{padding:10px 5px;font-size:14.5px}nav a.cta{padding:9px 11px}}
   nav .caret{font-size:11px;opacity:.6;margin-left:2px}
   nav .drop{position:absolute;top:100%;left:50%;min-width:220px;padding:10px;border-radius:16px;background:#fff;
     box-shadow:0 18px 40px rgba(11,58,91,.16);border:1px solid rgba(11,58,91,.08);
@@ -400,6 +402,7 @@
         <li><a class="top" href="apps/smart-bus.html"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-busdata"/></svg>데이터분석</a></li>
         <li><a class="top" href="apps/library.html"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-library"/></svg>자료실</a></li>
         <li data-closed><a class="cta closed" href="#work" title="현재 강사 모집은 마감되었어요">강사 모집 <span class="cl-badge">마감</span></a></li>
+        <li><a class="cta" href="#inquiry" data-inquiry>✉️ 수업 문의</a></li>
       </ul>
     </nav>
   </div>
@@ -1392,6 +1395,6 @@
     go(0);
   })();
 </script>
-<script src="portal-bar.js?v=9" data-mode="none" defer></script>
+<script src="portal-bar.js?v=10" data-mode="none" defer></script>
 </body>
 </html>
