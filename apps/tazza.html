@@ -126,7 +126,10 @@ button{cursor:pointer}
 .k.bump::after{content:"";position:absolute;bottom:7px;left:50%;width:14px;height:2px;margin-left:-7px;background:#8b84a3;border-radius:2px}
 .k.next{background:var(--p)!important;color:#fff;border-color:var(--p);box-shadow:0 0 0 3px rgba(139,92,246,.35)}
 .k.next .s,.k.next .e{color:#e9ddff}
-.k.press{transform:translateY(2px);box-shadow:none;filter:brightness(.92)}
+.k.press,.k.down{transform:translateY(2px);box-shadow:none;filter:brightness(.88)}
+.k.down{outline:3px solid #f59e0b;outline-offset:-2px}
+.k.lang.auto{animation:langPulse .6s}
+@keyframes langPulse{0%{background:#fde68a}100%{}}
 .k.lang{cursor:pointer}
 .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #d8d4e6}
@@ -328,7 +331,8 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
   <div class="box" style="width:min(540px,100%)">
     <h2>❓ 사용법</h2>
     <ul>
-      <li><b>한/영 키를 신경 쓰지 않아도 돼요.</b> 위의 <b>한글 · 영어</b> 단추로 고르면 그 글자로 쳐져요.</li>
+      <li><b>한/영 키를 신경 쓰지 않아도 돼요.</b> 칠 글자에 맞춰 한글·영어가 <b>저절로 바뀌어요</b>. 컴퓨터가 한글 상태든 영어 상태든 키 자리대로 쳐져요.</li>
+      <li>화면 자판은 실제 키보드와 함께 움직여요. 누르고 있는 키는 <b>주황 테두리</b>로 보여요.</li>
       <li>손가락은 <b>기본 자리</b>에 두세요. 왼손 검지는 <kbd>ㄹ(F)</kbd>, 오른손 검지는 <kbd>ㅓ(J)</kbd>의 돌기 위에 올려요.</li>
       <li>화면 아래 키보드에서 <b>보라색 키</b>가 다음에 칠 키예요. 색깔은 어느 손가락으로 칠지 알려 줘요.</li>
       <li>낱말은 다 치고 <kbd>Space</kbd>나 <kbd>Enter</kbd>, 글은 줄 끝까지 치고 <kbd>Enter</kbd>를 눌러요.</li>
@@ -623,10 +627,16 @@ function highlight(info) {
   const fing = f ? (f.f === 't' ? '엄지' : (f.hand === 'L' ? '왼손 ' : '오른손 ') + FNAME[f.f]) : '';
   hint.innerHTML = info.msg ? info.msg : '다음 키 <b>' + esc(info.label) + '</b> · ' + fing + shiftTxt;
 }
+// 칠 글자에 맞춰 한글/영어를 저절로 바꿔요 (컴퓨터의 한/영 상태와 상관없이 키 자리로 알아봐요)
+function autoLang(want) {
+  if (inLang === want) return;
+  inLang = want; labelKb();
+  const k = keyEl.Lang1; if (k) { k.classList.remove('auto'); void k.offsetWidth; k.classList.add('auto'); }
+}
 function keyInfo(ch) {
   if (ch === ' ') return { code: 'Space', shift: false, label: 'Space' };
-  if (isJamo(ch) && inLang !== 'ko') return { code: 'Lang1', msg: '한글을 칠 차례예요. <b>한/영</b> 키를 누르세요' };
-  if (isLatin(ch) && inLang !== 'en') return { code: 'Lang1', msg: '영어를 칠 차례예요. <b>한/영</b> 키를 누르세요' };
+  if (isJamo(ch) && inLang !== 'ko') autoLang('ko');
+  if (isLatin(ch) && inLang !== 'en') autoLang('en');
   const r = (isJamo(ch) ? REV_KO[ch] : null) || REV_US[ch];
   return r ? { code: r.code, shift: r.shift, label: ch } : null;
 }
@@ -638,6 +648,11 @@ function nextFor(target, endCode) {
   return keyInfo(seq[tc.length]);
 }
 function flash(code) { const k = keyEl[code]; if (!k) return; k.classList.add('press'); setTimeout(() => k.classList.remove('press'), 110); }
+// 화면 자판 = 실제 키보드: 누르고 있는 동안 눌린 모양, 떼면 원래대로
+const keyCodeOf = e => (e.code === 'Lang2' || e.key === 'HangulMode' || e.code === 'AltRight' || e.key === 'HanjaMode') && keyEl.Lang1 ? 'Lang1' : e.code;
+addEventListener('keydown', e => { const k = keyEl[keyCodeOf(e)]; if (k) k.classList.add('down'); }, true);
+addEventListener('keyup', e => { const k = keyEl[keyCodeOf(e)]; if (k) k.classList.remove('down'); if (e.key === 'Shift') ['ShiftLeft', 'ShiftRight'].forEach(c => keyEl[c] && keyEl[c].classList.remove('down')); }, true);
+addEventListener('blur', () => document.querySelectorAll('.k.down').forEach(k => k.classList.remove('down')));
 
 /* ───────── 기록·시간 ───────── */
 function resetCount() { tokens = []; startAt = 0; endAt = 0; okStrokes = 0; okChars = 0; badChars = 0; }
@@ -933,7 +948,7 @@ function redraw() {
   else if (isLineMode()) drawLines();
   else { $('#gameTyped').innerHTML = typedHtml(); updateStats(); }
 }
-function toggleIn() { inLang = inLang === 'ko' ? 'en' : 'ko'; labelKb(); toast(inLang === 'ko' ? '한글로 쳐요' : '영어로 쳐요'); redraw(); }
+function toggleIn() { const want = inLang === 'ko' ? 'en' : 'ko'; inLang = want; labelKb(); redraw(); toast(inLang === want ? (inLang === 'ko' ? '한글로 쳐요' : '영어로 쳐요') : (inLang === 'ko' ? '지금은 한글을 칠 차례라 한글로 쳐요 (자동)' : '지금은 영어를 칠 차례라 영어로 쳐요 (자동)')); }
 
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
@@ -995,27 +1010,25 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.ctrlKey || e.metaKey || (e.altKey && e.code !== 'AltRight')) return;
-  if (e.code === 'Lang1' || e.key === 'HangulMode' || e.code === 'AltRight') { e.preventDefault(); flash('Lang1'); toggleIn(); return; }
+  if (e.code === 'Lang1' || e.code === 'Lang2' || e.key === 'HangulMode' || e.code === 'AltRight') { e.preventDefault(); toggleIn(); return; }
   if (mode === 'live' && LV.state !== 'play') { if (!e.ctrlKey) e.preventDefault(); return; }
   if (mode === 'game' && !G) { if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); gameStart(); } return; }
   if (e.key === 'Backspace') {
-    e.preventDefault(); flash('Backspace');
+    e.preventDefault();
     if (mode !== 'key' && tokens.length) { SND.key(true); tokens.pop(); redraw(); }
     return;
   }
   if (e.key === 'Enter') {
-    e.preventDefault(); flash('Enter');
+    e.preventDefault();
     if (mode === 'word') submitWord(); else if (mode === 'game') gameSubmit(); else if (isLineMode()) { if (lIdx < lLines.length) submitLine(); }
     return;
   }
   const code = e.code;
   let ch = null, j = false;
   if (inLang === 'ko' && KO[code]) { ch = KO[code][e.shiftKey ? 1 : 0]; j = true; }
-  else if (US[code]) ch = US[code][e.shiftKey ? 1 : 0];
+  else if (US[code]) { ch = US[code][e.shiftKey ? 1 : 0]; if (/^Key[A-Z]$/.test(code) && e.getModifierState && e.getModifierState('CapsLock')) ch = US[code][e.shiftKey ? 0 : 1]; }
   if (!ch) return;
   e.preventDefault();
-  flash(code);
-  if (e.shiftKey) flash(FINGER[code] && FINGER[code].hand === 'L' ? 'ShiftRight' : 'ShiftLeft');
   if (mode === 'key') { keyInput(ch); return; }
   if (ch === ' ') {
     if (mode === 'word') { submitWord(); return; }
