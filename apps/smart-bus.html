@@ -71,6 +71,14 @@ select,.num{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;b
 .board h3{display:flex;align-items:center;gap:8px}
 .board ol{margin:8px 0 12px;padding-left:20px;font-size:14.5px;color:#3b475b}
 .board li{margin:3px 0}
+ol.chk{list-style:none;padding:10px 12px!important;margin:10px 0 4px!important;background:#f8fafc;border:1px solid var(--line);border-radius:12px}
+ol.chk li{padding:4px 0 4px 28px;position:relative;color:#94a3b8;font-weight:700}
+ol.chk li::before{content:'○';position:absolute;left:4px;font-weight:900}
+ol.chk li.now{color:var(--navy)} ol.chk li.now::before{content:'▶';color:var(--blue)}
+ol.chk li.ok{color:#15803d} ol.chk li.ok::before{content:'✅';left:0}
+ol.chk li.bad{color:#b91c1c} ol.chk li.bad::before{content:'❌';left:0}
+ol.chk em{display:block;font-style:normal;font-weight:600;font-size:13px}
+.chk-end{font-weight:900;margin:4px 0 0}
 pre.code{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;overflow:auto;max-height:260px;margin:8px 0}
 .mini{font-size:13px;color:var(--muted)}
 .design{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
@@ -190,10 +198,11 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
             <li><b>⬇️ 프로그램 넣기</b>를 누르면 스마트버스 프로그램이 마이크로비트에 들어가요 (처음엔 1분쯤, 한 번만 하면 돼요)</li>
             <li>웃는 얼굴이 나오면 준비 끝!</li>
           </ol>
-          <div class="row"><button class="btn pri" id="mbConn">마이크로비트 연결</button><button class="btn go" id="mbFlash">⬇️ 프로그램 넣기</button><button class="btn" id="mbTest" disabled>시험 신호</button></div>
+          <div class="row"><button class="btn pri" id="mbConn">마이크로비트 연결</button><button class="btn go" id="mbFlash">⬇️ 프로그램 넣기</button><button class="btn" id="mbTest">🔍 보드 점검</button></div>
           <div class="meter" id="mbProg" style="margin-top:10px;display:none"><i style="width:0;background:var(--blue)"></i></div>
           <p class="mini" id="mbProgTxt" style="margin:4px 0 0"></p>
           <details style="margin-top:8px"><summary class="mini" style="cursor:pointer;font-weight:800">들어가는 프로그램 보기 (MicroPython)</summary><pre class="code" id="mbCode"></pre></details>
+          <div id="mbChk"></div>
           <p class="mini">A 버튼 = 승차 / 출발 · B 버튼 = 하차 / 멈춤 · 화면에 정류장 번호와 혼잡도 막대가 나와요.</p>
         </div>
         <div class="board" id="bHC">
@@ -203,7 +212,8 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
             <li>mBlock 같은 다른 프로그램은 닫기</li>
             <li>아래 <b>연결</b> 버튼 누르기</li>
           </ol>
-          <div class="row"><button class="btn pri" id="hcConn">할로코드 연결</button><button class="btn" id="hcTest" disabled>시험 신호</button></div>
+          <div class="row"><button class="btn pri" id="hcConn">할로코드 연결</button><button class="btn" id="hcTest">🔍 보드 점검</button></div>
+          <div id="hcChk"></div>
           <p class="mini" style="margin-top:12px">버튼 = 출발·멈춤 · 터치 0 = 승차 · 터치 1 = 하차 · LED 고리로 혼잡도를 보여 줘요 (초록 → 노랑 → 빨강).</p>
         </div>
       </div>
@@ -672,6 +682,9 @@ def bar(p):
         img.set_pixel(i % 5, 4 - i // 5, 9)
     display.show(img)
 
+ARROW = {'N': Image.ARROW_N, 'E': Image.ARROW_E, 'S': Image.ARROW_S, 'W': Image.ARROW_W}
+ALL = Image('99999:99999:99999:99999:99999')
+
 uart.init(115200)
 display.show(Image.HAPPY)
 buf = ''
@@ -698,8 +711,17 @@ while True:
             elif c == 'C':
                 bar(int(v))
             elif c == 'D':
-                display.show(Image.ARROW_E)
+                display.show(ARROW.get(v, Image.ARROW_E))
                 music.play(['C5:1', 'E5:1'], wait=False)
+            elif c == 'H':
+                display.show(ARROW.get(v, Image.ARROW_E))
+            elif c == 'P':
+                print('OK2')
+            elif c == 'L':
+                display.show(ALL)
+            elif c == 'G':
+                display.show(Image.HAPPY)
+                music.play(music.POWER_UP, wait=False)
             elif c == 'R':
                 music.play(['E5:1', 'C5:2'], wait=False)
             elif c == 'T':
@@ -715,7 +737,7 @@ function mbSetup() {
   MB.usb.addEventListener('status', e => { const on = e.status === 'Connected'; if (on !== MB.on) { MB.on = on; boardState('mb', on, on ? '' : '마이크로비트 연결이 끊겼어요'); } });
   MB.usb.addEventListener('serialdata', e => {
     MB.buf += String(e.data); const lines = MB.buf.split(/\r?\n/); MB.buf = lines.pop(); if (MB.buf.length > 200) MB.buf = '';
-    lines.forEach(l => { l = l.trim(); if (l === 'A' || l === 'B') boardKey(l === 'A' ? 'on' : 'off'); });
+    lines.forEach(l => { l = l.trim(); if (l === 'OK2') { CHK.ok2 && CHK.ok2(); return; } if (l === 'A' || l === 'B') boardKey(l === 'A' ? 'on' : 'off'); });
   });
   MB.usb.addEventListener('serialreset', () => { MB.buf = ''; });
   return MB.usb;
@@ -762,16 +784,71 @@ async function hcConnect() {
   try { await Board.connect(); } catch (e) { if (e.name !== 'NotFoundError') alert('할로코드에 연결하지 못했어요.\n' + e.message); }
   $('hcConn').disabled = false; boardState('hc', HC.on);
 }
-function hcShow(pct) {
-  simRing(pct);
-  if (!HC.on) return;
-  if (pct > 100) Board.send('halo.led.show_all(255,0,0)');
-  else if (pct > 80) Board.send('halo.led.show_all(255,160,0)');
-  else Board.send(`halo.led.ring_graph(${Math.max(0, Math.round(pct))})`);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const HCA = { n: 0, tok: 0 };
+const ringOf = (n, col) => Array.from({ length: 12 }, (_, i) => i < n ? col : 'black');
+async function ringFrame(cs) { simRingArr(cs); if (HC.on) await Board.send(`halo.led.show_ring('${cs.join(' ')}')`, 600); }
+// 정류장마다 승객 수만큼 불빛이 한 칸씩 늘거나 줄어요 (12칸 = 정원)
+async function hcShow(pct) {
+  const tok = ++HCA.tok, to = Math.round(Math.min(100, Math.max(0, pct)) * 12 / 100), col = pct > 100 ? 'red' : pct > 80 ? 'orange' : 'green';
+  if (to === HCA.n) return ringFrame(ringOf(to, col));
+  const d = to > HCA.n ? 1 : -1;
+  while (HCA.n !== to) { if (tok !== HCA.tok) return; HCA.n += d; await ringFrame(ringOf(HCA.n, col)); await sleep(110); }
+}
+// 종점: 무지개가 한 바퀴 돌고 초록으로
+async function hcRainbow() {
+  const tok = ++HCA.tok, R = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
+  for (let s = 0; s <= 12; s++) { if (tok !== HCA.tok) return; await ringFrame(Array.from({ length: 12 }, (_, i) => R[Math.floor(((i - s + 12) % 12) * 7 / 12)])); await sleep(90); }
+  if (tok !== HCA.tok) return; HCA.n = 12; await ringFrame(ringOf(12, 'green'));
 }
 $('mbConn').onclick = mbConnect; $('mbFlash').onclick = mbFlash; $('hcConn').onclick = hcConnect;
-$('mbTest').onclick = () => { mbSend('T'); toast('마이크로비트에 시험 신호를 보냈어요'); };
-$('hcTest').onclick = () => { Board.send('halo.led.show_all(0,120,255)'); setTimeout(() => Board.send('halo.led.off_all()'), 800); toast('할로코드에 시험 신호를 보냈어요'); };
+$('mbTest').onclick = () => runCheck('mb'); $('hcTest').onclick = () => runCheck('hc');
+
+// ───────── 보드 점검 (연결한 뒤 보드가 잘 움직이는지 하나씩 확인) ─────────
+const CHK = { run: false, want: null, ok2: null };
+function waitKey(k, ms = 15000) {
+  return new Promise(res => { const t = setTimeout(() => { CHK.want = null; res(false); }, ms); CHK.want = { k, done: () => { clearTimeout(t); CHK.want = null; res(true); } }; });
+}
+const MB_STEPS = [
+  ['프로그램 확인 — 보드가 대답하나요?', async real => {
+    if (!real) return true;
+    const ok = await new Promise(res => { const t = setTimeout(() => { CHK.ok2 = null; res(false); }, 2500); CHK.ok2 = () => { clearTimeout(t); CHK.ok2 = null; res(true); }; mbSend('P'); });
+    return ok || '대답이 없어요. ⬇️ 프로그램 넣기를 다시 누른 뒤 점검해 보세요.';
+  }, true],
+  ['LED 25개가 모두 켜지나요?', async () => { mbSend('L'); await sleep(1000); return true; }],
+  ['소리와 ✔ 표시가 나오나요?', async () => { mbSend('T'); await sleep(900); return true; }],
+  ['방향 화살표 ↑ → ↓ ← 가 차례로 나오나요?', async () => { for (const d of 'NESW') { mbSend('H:' + d); await sleep(550); } return true; }],
+  ['혼잡도 막대가 0% → 100% 로 차오르나요?', async () => { for (const p of [0, 20, 40, 60, 80, 100]) { mbSend('C:' + p); await sleep(300); } return true; }],
+  ['A 버튼을 눌러 보세요', async () => (await waitKey('on')) || '15초 동안 A 버튼 입력이 없었어요.'],
+  ['B 버튼을 눌러 보세요', async () => (await waitKey('off')) || '15초 동안 B 버튼 입력이 없었어요.'],
+];
+const HC_STEPS = [
+  ['LED 고리 빨강 → 초록 → 파랑', async () => { for (const c of ['red', 'green', 'blue']) { await ringFrame(ringOf(12, c)); await sleep(450); } HCA.n = 0; await ringFrame(ringOf(0)); return true; }],
+  ['불빛이 한 칸씩 늘었다가 줄어드나요?', async () => { HCA.n = 0; await hcShow(100); await sleep(250); await hcShow(0); return true; }],
+  ['가운데 버튼을 눌러 보세요', async () => (await waitKey('toggle')) || '15초 동안 버튼 입력이 없었어요.'],
+  ['터치 0 을 손가락으로 만져 보세요', async () => (await waitKey('on')) || '15초 동안 터치 0 입력이 없었어요.'],
+  ['터치 1 을 손가락으로 만져 보세요', async () => (await waitKey('off')) || '15초 동안 터치 1 입력이 없었어요.'],
+  ['무지개가 한 바퀴 돌고 초록이 되나요?', async () => { await hcRainbow(); return true; }],
+];
+async function runCheck(kind) {
+  if (CHK.run) return toast('점검이 진행 중이에요');
+  if (kind === 'mb' && MB.busy) return toast('프로그램을 넣는 중이에요. 끝나면 점검해 주세요');
+  CHK.run = true;
+  const real = kind === 'mb' ? MB.on : HC.on, steps = kind === 'mb' ? MB_STEPS : HC_STEPS, box = $(kind + 'Chk');
+  box.innerHTML = (real ? '' : '<p class="mini" style="margin:8px 0 0">보드가 연결되지 않아 <b>🎮 가상 조종기</b>로 점검해요. 진짜 보드는 먼저 연결해 주세요.</p>') + '<ol class="chk">' + steps.map(s => `<li>${s[0]}</li>`).join('') + '</ol><p class="chk-end"></p>';
+  if (!real) { $('sim').classList.add('open'); document.querySelector(`#sim .tab[data-b="${kind}"]`)?.click(); }
+  const lis = box.querySelectorAll('li'); let bad = 0;
+  for (let i = 0; i < steps.length; i++) {
+    lis[i].className = 'now';
+    let r; try { r = await steps[i][1](real); } catch (e) { r = String(e.message || e); }
+    lis[i].className = r === true ? 'ok' : 'bad';
+    if (r !== true) { bad++; lis[i].insertAdjacentHTML('beforeend', `<em>${esc(r)}</em>`); if (steps[i][2]) break; }
+  }
+  const end = box.querySelector('.chk-end');
+  if (!bad) { end.textContent = '🎉 점검 끝! 모두 잘 움직여요'; end.style.color = '#15803d'; if (kind === 'mb') mbSend('G'); }
+  else { end.textContent = `⚠️ ${bad}개 항목을 확인해 주세요`; end.style.color = '#b91c1c'; }
+  CHK.run = false;
+}
 
 function boardState(which, on, msg) {
   const any = MB.on || HC.on;
@@ -780,17 +857,17 @@ function boardState(which, on, msg) {
   $('dSub').textContent = MB.on ? 'A = 승차·출발 · B = 하차·멈춤' : HC.on ? '버튼 = 출발·멈춤 · 터치0 = 승차 · 터치1 = 하차' : (msg || '보드 없이도 모든 활동을 할 수 있어요');
   $('bMB').classList.toggle('on', MB.on); $('bHC').classList.toggle('on', HC.on);
   $('mbConn').textContent = MB.on ? '연결 끊기' : '마이크로비트 연결'; $('hcConn').textContent = HC.on ? '연결 끊기' : '할로코드 연결';
-  $('mbTest').disabled = !MB.on; $('hcTest').disabled = !HC.on;
   if (msg && !on) toast(msg);
 }
 // 보드 입력: 단계에 따라 뜻이 달라져요
 function boardKey(k) {
+  if (CHK.want) { if (CHK.want.k === k) CHK.want.done(); return; }
   if (cur === 3) { if (k === 'toggle') return; if (bump(k, pick, 1)) toast(`${S.stops[pick]} ${k === 'on' ? '승차' : '하차'} +1`); return; }
   if (cur === 5) { if (k === 'on' || (k === 'toggle' && !run.going)) start(); else stop(); }
 }
 
 // ───────── STEP 5: 버스 운행 ─────────
-let run = { going: false, i: -1, len: 0, raf: 0, wait: 0 }, lens = [];
+let run = { going: false, i: -1, len: 0, raf: 0, wait: 0, tm: [], dir: '' }, lens = [];
 function buildMap() {
   $('rCap').textContent = S.cap; lens = routeLens(S.route);
   $('map').innerHTML = townBase() + routeLayer(S.route) + placeMarks(S.route, { names: S.stops }) + `<path id="route" d="${routePath(S.route)}" fill="none" stroke="none"/>` +
@@ -806,6 +883,13 @@ function placeBus(len) {
   $('bus').setAttribute('transform', `translate(${p.x},${p.y}) rotate(${a})${flip ? ' scale(1,-1)' : ''}`);
   $('busTag').setAttribute('transform', `translate(${p.x},${p.y})`);
 }
+// 지도에서 버스가 가는 방향 (위 = N, 오른쪽 = E, 아래 = S, 왼쪽 = W)
+function heading(len, end) {
+  const r = $('route'), T = Math.min(r.getTotalLength(), end ?? Infinity), a = r.getPointAtLength(Math.min(len, T)), b = r.getPointAtLength(Math.min(len + 4, T));
+  const dx = b.x - a.x, dy = b.y - a.y;
+  return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+}
+function depart() { run.tm.forEach(clearTimeout); run.tm = []; run.dir = heading(run.len); mbSend('D:' + run.dir); }
 function seats(n) {
   const cap = S.cap, tot = Math.max(cap, n), box = $('seats');
   if (box.children.length !== tot) box.innerHTML = '<i></i>'.repeat(tot);
@@ -819,22 +903,21 @@ function showLoad(n, on, off) {
   $('rBar').style.width = Math.min(100, pct) + '%'; $('rBar').style.background = c;
   $('rMsg').textContent = pct > 100 ? `${n - S.cap}명이 서서 가요! 너무 붐벼요` : pct > 80 ? '조금 붐벼요' : '여유 있어요';
   seats(n);
-  mbSend('C:' + Math.min(100, pct)); hcShow(pct);
+  hcShow(pct);
 }
 function log(t) { const d = document.createElement('div'); d.textContent = t; $('log').prepend(d); }
 function resetRide() {
-  cancelAnimationFrame(run.raf); run = { going: false, i: -1, len: 0, raf: 0, wait: 0 };
+  cancelAnimationFrame(run.raf); (run.tm || []).forEach(clearTimeout); run = { going: false, i: -1, len: 0, raf: 0, wait: 0, tm: [], dir: '' };
   if (!$('route')) return;
   placeBus(0); $('rStopName').textContent = '차고지'; $('log').innerHTML = ''; showLoad(0, 0, 0);
   $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 출발';
-  if (HC.on) Board.send('halo.led.off_all()');
 }
 function start() {
   if (run.going || !$('route')) return;
   if (run.i >= N() - 1) resetRide();
   run.going = true; $('rGo').disabled = true; $('rStop').disabled = false;
   if (run.i < 0) { log(`🚌 ${SLOTS[+$('rSlot').value]} 운행을 시작해요`); arrive(0); }
-  else mbSend('D');
+  else if (run.wait <= 0) depart();
   run.last = performance.now(); run.raf = requestAnimationFrame(tick);
 }
 function stop() {
@@ -846,18 +929,18 @@ function tick(t) {
   const dt = Math.min(64, t - run.last) / 1000; run.last = t; const spd = +$('rSpd').value;
   if (run.wait > 0) {
     run.wait -= dt * spd;
-    if (run.wait <= 0) { if (run.i >= N() - 1) return finish(); mbSend('D'); }
+    if (run.wait <= 0) { if (run.i >= N() - 1) return finish(); depart(); }
     run.raf = requestAnimationFrame(tick); return;
   }
   const target = lens[run.i + 1];
   run.len += 170 * spd * dt;
   if (run.len >= target) { run.len = target; placeBus(run.len); arrive(run.i + 1); }
-  else placeBus(run.len);
+  else { placeBus(run.len); const h = heading(run.len, target); if (h !== run.dir) { run.dir = h; mbSend('H:' + h); } }
   run.raf = requestAnimationFrame(tick);
 }
 function finish() {
   run.going = false; $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 다시 운행';
-  log('🏁 종점 도착! 운행을 마쳤어요'); simRing(0, '#16a34a'); simShow(PAT.happy); if (HC.on) Board.send('halo.led.show_all(0,60,0)'); advice();
+  log('🏁 종점 도착! 운행을 마쳤어요'); mbSend('G'); hcRainbow(); advice();
 }
 function arrive(i) {
   run.i = i; const L = loads(+$('rSlot').value)[i];
@@ -865,7 +948,7 @@ function arrive(i) {
   const ring = $('map').querySelector(`.pl[data-id="${S.route[i]}"] circle.ring`); if (ring) ring.setAttribute('fill', '#bae6fd');
   showLoad(L.load, L.on, L.off);
   log(`${ICON(i)} ${S.stops[i]}: ${L.off}명 내리고 ${L.on}명 탐 → 버스 안 ${L.load}명`);
-  mbSend('R'); setTimeout(() => mbSend('S:' + (i + 1)), 350); setTimeout(() => mbSend('C:' + Math.min(100, Math.round(L.load / S.cap * 100))), 1500);
+  run.tm.forEach(clearTimeout); mbSend('R'); run.tm = [setTimeout(() => mbSend('S:' + (i + 1)), 300), setTimeout(() => mbSend('C:' + Math.min(100, Math.round(L.load / S.cap * 100))), 1000)];
   run.wait = 1.6;
 }
 $('rGo').onclick = start; $('rStop').onclick = stop; $('rReset').onclick = buildMap;
@@ -887,7 +970,8 @@ const SIM = { grid: [], ring: [] };
   const g = $('mbGrid'); for (let i = 0; i < 25; i++) { const c = document.createElement('i'); g.appendChild(c); SIM.grid.push(c); }
   const r = $('hcRing'); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2, d = document.createElement('span'); d.className = 'led'; d.style.left = 50 + 40 * Math.cos(a) + '%'; d.style.top = 50 + 40 * Math.sin(a) + '%'; r.appendChild(d); SIM.ring.push(d); }
 })();
-const PAT = { happy: '0000001010000001000101110', yes: '0000000001000100101000100', arrow: '0010000010111110001000100',
+const PAT = { happy: '0000001010000001000101110', yes: '0000000001000100101000100', all: '1111111111111111111111111',
+  E: '0010000010111110001000100', W: '0010001000111110100000100', N: '0010001110101010010000100', S: '0010000100101010111000100',
   0: '0110010010100101001001100', 1: '0010001100001000010001110', 2: '1110000010011001000011110', 3: '1111000010001100001011100', 4: '0011001010100101111100010', 5: '1111110000111100000111110', 6: '0001000100011101000101110', 7: '1111100010001000100010000', 8: '0111010001011101000101110', 9: '0111010001011110001000100' };
 function simShow(p) { SIM.grid.forEach((c, i) => c.classList.toggle('on', p[i] === '1')); }
 function simBar(pct) { const n = Math.min(25, Math.max(0, Math.round(pct * 25 / 100))); SIM.grid.forEach((c, i) => { const x = i % 5, y = Math.floor(i / 5), k = (4 - y) * 5 + x; c.classList.toggle('on', k < n); }); }
@@ -895,17 +979,16 @@ function simCmd(line) {
   const c = line[0], v = line.slice(2);
   if (c === 'S') { const n = parseInt(v); simShow(PAT[n % 10] || PAT[0]); }
   else if (c === 'C') simBar(parseInt(v) || 0);
-  else if (c === 'D') simShow(PAT.arrow);
+  else if (c === 'D' || c === 'H') simShow(PAT[v] || PAT.E);
+  else if (c === 'L') simShow(PAT.all);
+  else if (c === 'G') simShow(PAT.happy);
   else if (c === 'T') simShow(PAT.yes);
 }
-function simRing(pct, color) {
-  const n = color ? 12 : Math.round(Math.min(100, Math.max(0, pct)) * 12 / 100);
-  const col = color || (pct > 100 ? '#ef4444' : pct > 80 ? '#f59e0b' : '#22c55e');
-  SIM.ring.forEach((d, i) => { const on = i < n; d.style.background = on ? col : '#2d323d'; d.style.boxShadow = on ? `0 0 10px ${col}` : 'none'; });
-}
-simShow(PAT.happy); simRing(0);
+const HEX = { red: '#ef4444', orange: '#f59e0b', yellow: '#facc15', green: '#22c55e', cyan: '#22d3ee', blue: '#3b82f6', purple: '#a855f7', white: '#ffffff' };
+function simRingArr(cs) { SIM.ring.forEach((d, i) => { const col = HEX[cs[i]]; d.style.background = col || '#2d323d'; d.style.boxShadow = col ? `0 0 10px ${col}` : 'none'; }); }
+simShow(PAT.happy); simRingArr(ringOf(0));
 document.querySelectorAll('#sim [data-k]').forEach(b => b.addEventListener('click', () => {
-  if (cur !== 3 && cur !== 5) { toast('조종기는 3단계(데이터 모으기)와 5단계(버스 운행)에서 써요'); return; }
+  if (cur !== 3 && cur !== 5 && !CHK.want) { toast('조종기는 3단계(데이터 모으기)와 5단계(버스 운행)에서 써요'); return; }
   boardKey(b.dataset.k);
 }));
 document.querySelectorAll('#sim .tab').forEach(t => t.onclick = () => { document.querySelectorAll('#sim .tab').forEach(x => x.classList.toggle('on', x === t)); $('simMB').style.display = t.dataset.b === 'mb' ? '' : 'none'; $('simHC').style.display = t.dataset.b === 'hc' ? '' : 'none'; });
