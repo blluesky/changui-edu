@@ -91,6 +91,7 @@ footer{margin:48px 0 30px;text-align:center;color:#8a94a6;font-size:13px}
 // ── 자료 목록: 새 자료는 이 배열에 추가하면 됩니다 ──
 const ICON = {
   drone: '<svg viewBox="0 0 64 64" fill="none" stroke="#0a6fa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="26" width="16" height="12" rx="4" fill="#d9ecfa"/><path d="M24 29 13 18M40 29l11-11M24 35 13 46M40 35l11 11"/><ellipse cx="12" cy="17" rx="8" ry="2.6"/><ellipse cx="52" cy="17" rx="8" ry="2.6"/><ellipse cx="12" cy="47" rx="8" ry="2.6"/><ellipse cx="52" cy="47" rx="8" ry="2.6"/><circle cx="32" cy="32" r="2" fill="#0a6fa8"/></svg>',
+  zoom: '<svg viewBox="0 0 64 64" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="26" r="16" fill="#d5f5ee"/><path d="M38 38l8 8"/><path d="M20 30q4-8 8-2t6-6" stroke="#f43f5e"/><path d="M44 58l2-8 12-12 6 6-12 12z" fill="#fff"/><path d="M54 40l6 6"/></svg>',
   vr: '<svg viewBox="0 0 64 64" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24c0-3 2-5 5-5h38c3 0 5 2 5 5v14c0 3-2 5-5 5H40l-4-6h-8l-4 6H13c-3 0-5-2-5-5z" fill="#ede4ff"/><circle cx="21" cy="31" r="5"/><circle cx="43" cy="31" r="5"/><path d="M4 28h4M56 28h4"/><path d="M27 52h10M32 46v6" stroke="#a78bfa"/></svg>'
 };
 const RES = [
@@ -115,6 +116,21 @@ const RES = [
       '<b>▶ 미러링 시작</b>을 누르면 PC에 헤드셋 화면이 나와요'
     ],
     note: '처음 한 번은 헤드셋의 <b>개발자 모드</b>를 켜야 해요 (방법은 폴더 안 「사용법」에 있어요). Windows가 “PC 보호” 창을 띄우면 <b>추가 정보 → 실행</b>을 누르세요. 오픈소스 프로그램 scrcpy(Apache 2.0)를 사용합니다.'
+  },
+  {
+    id: 'zoompen', cat: '프로그램', icon: 'zoom', tint: '#e3f7f2', catColor: ['#efe7ff', '#6d28d9'],
+    title: 'ZoomPen — 화면 확대와 펜',
+    desc: '수업 중 화면을 돋보기처럼 크게 보여 주고, 그 위에 바로 그리거나 쓸 수 있는 작은 프로그램입니다. 설치 없이 실행하면 작업 표시줄에 아이콘이 생기고, 흰 칠판·검은 칠판으로도 쓸 수 있어요.',
+    meta: ['ZIP', 'Windows 10·11', '36KB', '설치 없음'], tags: '줌펜 zoompen 확대 돋보기 펜 판서 칠판 화면 그리기 프로그램',
+    file: '../files/zoompen.zip', fileName: 'ZoomPen.zip',
+    how: [
+      '내려받은 ZIP 파일을 오른쪽 클릭 → <b>모두 압축 풀기</b>',
+      '<b>ZoomPen.exe</b>를 실행하면 작업 표시줄 오른쪽 아래에 아이콘이 생겨요',
+      '<b>Ctrl+1</b> 화면 확대 (휠로 확대·축소) · <b>Ctrl+2</b> 확대 없이 펜',
+      '펜: 드래그로 그리기, <b>Shift</b> 직선 · <b>Ctrl</b> 사각형 · <b>Tab</b> 원 · <b>R G B Y O P</b> 색 바꾸기',
+      '<b>W</b> 흰 칠판 · <b>K</b> 검은 칠판 · <b>Ctrl+Z</b> 되돌리기 · <b>E</b> 모두 지우기 · <b>Esc</b> 닫기 · <b>F1</b> 도움말'
+    ],
+    note: 'Windows가 “PC 보호” 창을 띄우면 <b>추가 정보 → 실행</b>을 누르세요. 다른 프로그램이 Ctrl+1/2를 쓰고 있으면 아이콘 메뉴에서 <b>Ctrl+Alt+1 / 2</b>로 바꿀 수 있어요. 소스 코드(ZoomPen.cs)도 함께 들어 있어요.'
   }
 ];
 
