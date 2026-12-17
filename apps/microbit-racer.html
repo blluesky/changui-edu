@@ -21,7 +21,20 @@
 :root{--c:#ff6d00;--ink:#1d2433;--muted:#667085;--line:#e1e6ee}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#0b0d17;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#0b0d17;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{touch-action:manipulation}
+/* 태블릿·터치 기기: 큰 조종 버튼 */
+body.touchdev #ctrlCard{width:300px}
+body.touchdev .pad button{height:60px;font-size:21px;border-radius:14px}
+body.touchdev .pad button small{font-size:12px}
+body.touchdev .tiltrow button{height:50px;font-size:16px}
+body.touchdev #ctrlHint{display:none}
+body.touchdev #goalsBox{font-size:13px;min-width:180px}
+body.touchdev #spdNum{font-size:38px}
+#devTilt{display:none;width:100%;margin-top:6px;height:44px;border-radius:10px;border:0;background:linear-gradient(135deg,#f72585,#ff6d00);color:#fff;font-weight:900;font-size:15px}
+body.touchdev #devTilt{display:block}
+#devTilt.on{background:#16a34a}
+@media (max-width:1200px){.app-head{padding:6px 10px;gap:6px}.app-head h1{font-size:17px}.app-head h1 small{display:none}.hbtn{padding:6px 9px;font-size:13px}.chip{padding:5px 9px;font-size:12px}}
 button,select,input{font-family:inherit}
 button{cursor:pointer}
 .app-head{display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(120deg,#3a0ca3,#f72585 55%,#ff9e00);color:#fff;flex-wrap:wrap;flex:none}
@@ -286,6 +299,7 @@ body.live #liveBtn{background:#00c853;color:#fff;border-color:#00c853}
     </div></div>
     <div class="live"><span id="liveS">핸들 0</span><span id="liveG">가속 0</span></div>
     <div id="srcTxt">화면 속 마이크로비트가 조종 중</div>
+    <button id="devTilt">📱 태블릿 기울여서 운전하기</button>
   </div>
 
   <!-- 코딩 서랍 -->
@@ -1081,8 +1095,36 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (MODE === 'gen') { genKey(keyOf(e), false); return; } const k = e.key; if (k === 'ArrowLeft') KEY.l = 0; else if (k === 'ArrowRight') KEY.r = 0; else if (k === 'ArrowUp') KEY.u = 0; else if (k === 'ArrowDown') KEY.d = 0; else if (k === 'z' || k === 'Z' || k === 'ㅋ') sim.press('A', false); else if (k === 'x' || k === 'X' || k === 'ㅌ') sim.press('B', false); });
 addEventListener('blur', () => { GEN.keys = {}; document.querySelectorAll('.pad button.on').forEach(b => b.classList.remove('on')); Object.keys(KEY).forEach(k => KEY[k] = 0); sim.press('A', false); sim.press('B', false); });
 document.querySelectorAll('[data-tilt]').forEach(b => { const d = +b.dataset.tilt, on = v => e => { e.preventDefault(); KEY[d < 0 ? 'tl' : 'tr'] = v; ac(); }; b.addEventListener('pointerdown', on(1)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, on(0))); });
+/* 📱 태블릿을 기울이면 화면 속 마이크로비트도 기울어져요 (흔들면 '흔들기') */
+const DT = { on: false, base: null, x: 0, y: 0, lastShake: 0, gl: false, gr: false };
+function devOri(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  let lr, fb;
+  if (ang === 90) { lr = e.beta; fb = -e.gamma; } else if (ang === -90 || ang === 270) { lr = -e.beta; fb = e.gamma; } else if (ang === 180) { lr = -e.gamma; fb = -e.beta; } else { lr = e.gamma; fb = e.beta; }
+  if (!DT.base) DT.base = [lr, fb];
+  DT.x = clamp((lr - DT.base[0]) / 28, -1, 1) * 1024; DT.y = clamp((fb - DT.base[1]) / 28, -1, 1) * 1024;
+}
+function devMot(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const m = Math.hypot(a.x, a.y, a.z), now = performance.now();
+  if (m > 24 && now - DT.lastShake > 700) { DT.lastShake = now; if (MODE === 'gen') { genKey('space', true, false); setTimeout(() => genKey('space', false), 150); } else sim.gesture('shake'); }
+}
+async function devTiltToggle() {
+  if (DT.on) { DT.on = false; removeEventListener('deviceorientation', devOri); removeEventListener('devicemotion', devMot); $('#devTilt').classList.remove('on'); $('#devTilt').textContent = '📱 태블릿 기울여서 운전하기'; if (DT.gl) genKey('ArrowLeft', false); if (DT.gr) genKey('ArrowRight', false); DT.gl = DT.gr = false; return; }
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { toast('기울이기를 허락해야 쓸 수 있어요'); return; } }
+    if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { try { await DeviceMotionEvent.requestPermission(); } catch (e) {} }
+  } catch (e) { toast('이 기기에서는 기울이기를 쓸 수 없어요'); return; }
+  DT.on = true; DT.base = null; addEventListener('deviceorientation', devOri); addEventListener('devicemotion', devMot);
+  $('#devTilt').classList.add('on'); $('#devTilt').textContent = '📱 기울이기 켜짐 · 누르면 끄기';
+  toast('📱 지금 자세가 가운데예요. 왼쪽·오른쪽으로 기울여 운전하고, 흔들면 점프!', 4000); ac();
+}
+$('#devTilt').onclick = devTiltToggle;
 function tiltStep(dt) {
-  const gx = ((KEY.r || KEY.tr) - (KEY.l || KEY.tl)) * 760, gy = (KEY.d - KEY.u) * 700, rate = 3200 * dt;
+  if (DT.on && MODE === 'gen') { const l = DT.x < -330, r = DT.x > 330; if (l !== DT.gl) { DT.gl = l; genKey('ArrowLeft', l, false); } if (r !== DT.gr) { DT.gr = r; genKey('ArrowRight', r, false); } }
+  const kx = ((KEY.r || KEY.tr) - (KEY.l || KEY.tl)) * 760, ky = (KEY.d - KEY.u) * 700, rate = 3200 * dt;
+  const gx = kx || (DT.on && MODE === 'mb' ? DT.x : 0), gy = ky || (DT.on && MODE === 'mb' ? DT.y : 0);
   const nx = tx + clamp(gx - tx, -rate, rate), ny = ty + clamp(gy - ty, -rate, rate);
   if (nx !== tx || ny !== ty) { tx = nx; ty = ny; sim.tilt(Math.round(tx), Math.round(ty)); }
 }
@@ -1248,6 +1290,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 { const q = new URLSearchParams(location.search).get('mode'); setMode(q === 'gen' || q === 'mb' ? q : (prog.mode || 'mb'), true); }
+// 터치 기기(태블릿)면 큰 조종 버튼과 '기울여 운전' 단추를 보여 줘요
+if (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) document.body.classList.add('touchdev');
+addEventListener('touchstart', () => document.body.classList.add('touchdev'), { passive: true, once: true });
 resetRun(Math.min(prog.unlocked - 1, 5)); G.state = 'map'; openMap();
 { const rm = new URLSearchParams(location.search).get('room'); if (rm) liveOpenJoin(rm); }
 requestAnimationFrame(frame);
