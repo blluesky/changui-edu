@@ -48,10 +48,12 @@
   /* ── 헤더: 로고(왼쪽·세로 가운데) + 메뉴(오른쪽) ── */
   header{position:sticky;top:0;z-index:20;
     background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);
-    border-bottom:1px solid rgba(11,58,91,.08);transition:box-shadow .25s}
+    border-bottom:1px solid rgba(11,58,91,.08);transition:box-shadow .25s,margin-bottom .25s}
   header::before{content:"";display:block;height:4px;
     background:linear-gradient(90deg,#0b3a5b,#0a6fa8 35%,#0a8fd8 65%,#7fd0ff)}
   header.scrolled{box-shadow:0 8px 30px rgba(11,58,91,.10)}
+  /* 메뉴가 22px 줄어드는 만큼 아래 여백으로 채워 페이지가 밀리지 않게(위로 버튼 떨림 방지) */
+  header.scrolled{margin-bottom:22px}
   .bar{max-width:1200px;margin:0 auto;padding:0 28px;height:96px;
     display:flex;align-items:center;justify-content:space-between;gap:24px;transition:height .25s}
   header.scrolled .bar{height:74px}
@@ -213,6 +215,7 @@
     .p-dots{left:26px}
     .p-nav{display:none}
     .bar,header.scrolled .bar{height:72px}
+    header.scrolled{margin-bottom:0}
     .logo img,header.scrolled .logo img{height:40px}
     .logo .sub{display:none}
     .menu-btn{display:block}
@@ -1268,7 +1271,14 @@
     });
   };
   const hdr = document.querySelector('header');
-  const onScroll = () => { spy(); hdr.classList.toggle('scrolled', scrollY > 10); };
+  // 머리 메뉴 줄어듦: 줄어드는 지점(60px)과 다시 커지는 지점(4px)을 떨어뜨려 놓아
+  // 메뉴 높이가 바뀌며 화면이 밀려도 줄었다 커졌다를 반복(떨림)하지 않게 함
+  const onScroll = () => {
+    spy();
+    const y = scrollY, on = hdr.classList.contains('scrolled');
+    if (!on && y > 60) hdr.classList.add('scrolled');
+    else if (on && y <= 4) hdr.classList.remove('scrolled');
+  };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ── 광고 배너 자동 순환 ──
