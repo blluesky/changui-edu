@@ -96,6 +96,14 @@ const ICON = {
 };
 const RES = [
   {
+    id: 'drone-sim', cat: '시뮬레이터', icon: 'drone', tint: '#e6f2fb', catColor: ['#fff1e0', '#c2410c'],
+    title: '드론 조종 시뮬레이터',
+    desc: '키보드나 마우스로 드론 조종기 스틱을 움직이며 이륙·호버링·왕복·360° 회전·링 통과·정밀 착륙을 연습해요. 조종사 시점/따라가기/위에서 보기 카메라, 모드 1·2, 바람 설정, Ctrl+휠 확대·축소가 있어요.',
+    meta: ['웹', '설치 없음', '키보드·마우스·게임패드'], tags: '드론 시뮬레이터 조종기 스틱 연습 비행 모드2 호버링 링',
+    run: 'drone-sim.html',
+    how: ['<b>Enter</b> 시동 → <b>W</b> 또는 왼쪽 스틱 위로 이륙', '<b>W S</b> 상승·하강 · <b>A D</b> 회전 · <b>↑ ↓</b> 앞뒤 · <b>← →</b> 옆으로', '<b>Space</b> 자동 이륙·착륙 · <b>R</b> 처음으로 · <b>C</b> 카메라 · <b>Ctrl+휠</b> 확대·축소']
+  },
+  {
     id: 'drone-brc105', cat: '수업 자료', icon: 'drone', tint: '#e6f2fb', catColor: ['#e0f0fb', '#0a6fa8'],
     title: '드론 알아보기와 BRC-105 조종법',
     desc: '드론의 뜻과 역사, 종류, 나는 원리부터 BRC-105 충전·페어링·이륙·착륙·레버 조작, 비행 규칙과 안전 약속, 왕복·회전·링 통과 비행 활동까지 한 권에 담은 수업 자료입니다.',
@@ -154,7 +162,8 @@ function card(r) {
       <div class="meta">${r.meta.map(m => `<span>${m}</span>`).join('')}</div>
       <div class="acts">
         ${r.view ? `<a class="btn sec" href="${r.view}" target="_blank" rel="noopener">${EYE} 바로 보기</a>` : ''}
-        <a class="btn pri" href="${r.file}" download="${r.fileName}">${DL} 내려받기</a>
+        ${r.run ? `<a class="btn pri" href="${r.run}">▶ 바로 실행</a>` : ''}
+        ${r.file ? `<a class="btn pri" href="${r.file}" download="${r.fileName}">${DL} 내려받기</a>` : ''}
       </div>
       ${r.how ? `<details><summary>사용 방법 보기</summary><ol>${r.how.map(h => `<li>${h}</li>`).join('')}</ol>${r.note ? `<div class="note">${r.note}</div>` : ''}</details>` : ''}
     </div>
