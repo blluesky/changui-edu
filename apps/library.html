@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자료실 - 창의미래교육 교육포털</title>
+<meta name="description" content="수업 자료와 수업에 쓰는 프로그램을 내려받을 수 있는 창의미래교육 자료실입니다.">
+<link rel="canonical" href="https://blluesky.github.io/changui-edu/apps/library.html">
+<meta name="theme-color" content="#0b3a5b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/library.html">
+<meta property="og:title" content="자료실 - 창의미래교육 교육포털">
+<meta property="og:description" content="수업 자료와 수업에 쓰는 프로그램을 내려받을 수 있는 창의미래교육 자료실입니다.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="창의미래교육 교육포털 자료실">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="자료실 - 창의미래교육 교육포털">
+<meta name="twitter:description" content="수업 자료와 수업에 쓰는 프로그램을 내려받을 수 있는 창의미래교육 자료실입니다.">
+<meta name="twitter:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<style>
+:root{--ink:#1d2433;--muted:#5b6577;--line:#e3e8ef;--bg:#f4f7fb;--navy:#0b3a5b;--blue:#0a6fa8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.hero{background:radial-gradient(ellipse 90% 120% at 85% -20%,#1f6fa8 0%,transparent 60%),linear-gradient(135deg,#0b2540,#0b3a5b 55%,#0a6fa8);color:#fff;padding:46px 0 86px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 90px rgba(255,255,255,.02)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.24em;color:#9fd3ff}
+.hero h1{margin:8px 0 8px;font-size:clamp(30px,4.4vw,44px);letter-spacing:-.03em}
+.hero p{margin:0;color:#cfe3f3;font-size:16.5px}
+.tools{margin-top:-46px;background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(11,58,91,.12);padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:relative;z-index:1}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
+.search:focus-within{border-color:var(--blue)}
+.search input{border:0;outline:0;font:inherit;font-size:15.5px;flex:1;min-width:0;background:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:14.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.count{margin:22px 2px 12px;color:var(--muted);font-size:14px}
+.list{display:grid;gap:16px}
+.item{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:start;transition:box-shadow .2s,transform .2s}
+.item:hover{box-shadow:0 12px 30px rgba(11,58,91,.10);transform:translateY(-2px)}
+.ic{width:96px;height:96px;border-radius:22px;display:grid;place-items:center}
+.ic svg{width:64px;height:64px}
+.cat{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.item h2{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+.item p{margin:0;color:var(--muted);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.meta span{font-size:13px;font-weight:700;color:#41506a;background:#eef3f9;border-radius:8px;padding:4px 9px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;border:1.5px solid transparent}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.pri:hover{background:#0d4b75}
+.btn.sec{border-color:#c9d6e5;color:var(--navy);background:#fff}
+.btn.sec:hover{background:#f1f6fb}
+.btn svg{width:18px;height:18px}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:800;color:var(--blue);font-size:14.5px}
+details ol{margin:10px 0 0;padding-left:20px;color:#3b475b;font-size:14.5px}
+details li{margin:4px 0}
+.note{margin-top:10px;font-size:13.5px;color:#6b7280;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.empty{display:none;text-align:center;color:var(--muted);padding:40px 0}
+footer{margin:48px 0 30px;text-align:center;color:#8a94a6;font-size:13px}
+@media (max-width:560px){.item{grid-template-columns:1fr;gap:12px}.ic{width:64px;height:64px;border-radius:16px}.ic svg{width:42px;height:42px}.btn{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">RESOURCES</div>
+    <h1>자료실</h1>
+    <p>수업 자료와 수업에 쓰는 프로그램을 내려받으세요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tools">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a94a6" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="자료 검색 (예: 드론, 퀘스트)" aria-label="자료 검색"></label>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty">찾는 자료가 없어요.</div>
+</main>
+<footer>© 창의미래교육 · Tel. 0507-1349-2323 · Fax. 0504-133-2323</footer>
+
+<script>
+// ── 자료 목록: 새 자료는 이 배열에 추가하면 됩니다 ──
+const ICON = {
+  drone: '<svg viewBox="0 0 64 64" fill="none" stroke="#0a6fa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="26" width="16" height="12" rx="4" fill="#d9ecfa"/><path d="M24 29 13 18M40 29l11-11M24 35 13 46M40 35l11 11"/><ellipse cx="12" cy="17" rx="8" ry="2.6"/><ellipse cx="52" cy="17" rx="8" ry="2.6"/><ellipse cx="12" cy="47" rx="8" ry="2.6"/><ellipse cx="52" cy="47" rx="8" ry="2.6"/><circle cx="32" cy="32" r="2" fill="#0a6fa8"/></svg>',
+  vr: '<svg viewBox="0 0 64 64" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24c0-3 2-5 5-5h38c3 0 5 2 5 5v14c0 3-2 5-5 5H40l-4-6h-8l-4 6H13c-3 0-5-2-5-5z" fill="#ede4ff"/><circle cx="21" cy="31" r="5"/><circle cx="43" cy="31" r="5"/><path d="M4 28h4M56 28h4"/><path d="M27 52h10M32 46v6" stroke="#a78bfa"/></svg>'
+};
+const RES = [
+  {
+    id: 'drone-brc105', cat: '수업 자료', icon: 'drone', tint: '#e6f2fb', catColor: ['#e0f0fb', '#0a6fa8'],
+    title: '드론 알아보기와 BRC-105 조종법',
+    desc: '드론의 뜻과 역사, 종류, 나는 원리부터 BRC-105 충전·페어링·이륙·착륙·레버 조작, 비행 규칙과 안전 약속, 왕복·회전·링 통과 비행 활동까지 한 권에 담은 수업 자료입니다.',
+    meta: ['PDF', '25쪽', '1.5MB'], tags: '드론 BRC-105 브릭 조종 안전 비행 수업',
+    view: '../files/drone-class-BRC-105.pdf',
+    file: '../files/drone-class-BRC-105.pdf', fileName: '드론_수업_통합본_BRC-105.pdf'
+  },
+  {
+    id: 'quest3s-mirroring', cat: '프로그램', icon: 'vr', tint: '#f1ebff', catColor: ['#efe7ff', '#6d28d9'],
+    title: '메타 퀘스트 3S 미러링 프로그램',
+    desc: '퀘스트 3S 화면을 USB 케이블로 PC·프로젝터에 띄워 줍니다. 한쪽 눈 화면 크게 보기, 전체 화면, 소리, 녹화, 와이파이 전환, 헤드셋을 벗어도 화면 켜두기를 버튼으로 할 수 있어요.',
+    meta: ['ZIP', 'Windows 10·11', '11MB'], tags: '퀘스트 메타 VR 미러링 오큘러스 헤드셋 scrcpy 프로그램',
+    file: '../files/quest3s-mirroring.zip', fileName: '퀘스트미러링.zip',
+    how: [
+      '내려받은 ZIP 파일을 오른쪽 클릭 → <b>모두 압축 풀기</b>',
+      '풀린 폴더에서 <b>「퀘스트 미러링 시작」</b>을 더블클릭',
+      '헤드셋을 USB-C 케이블로 연결하고, 헤드셋 안에서 <b>USB 디버깅 허용</b> → 「항상 허용」 체크',
+      '<b>▶ 미러링 시작</b>을 누르면 PC에 헤드셋 화면이 나와요'
+    ],
+    note: '처음 한 번은 헤드셋의 <b>개발자 모드</b>를 켜야 해요 (방법은 폴더 안 「사용법」에 있어요). Windows가 “PC 보호” 창을 띄우면 <b>추가 정보 → 실행</b>을 누르세요. 오픈소스 프로그램 scrcpy(Apache 2.0)를 사용합니다.'
+  }
+];
+
+const DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const cats = ['전체', ...new Set(RES.map(r => r.cat))];
+let cat = '전체';
+const $ = id => document.getElementById(id);
+
+$('chips').innerHTML = cats.map(c => `<button class="chip${c === cat ? ' on' : ''}" data-c="${c}">${c}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; cat = b.dataset.c; [...$('chips').children].forEach(x => x.classList.toggle('on', x === b)); draw(); });
+$('q').addEventListener('input', draw);
+
+function card(r) {
+  return `<article class="item" id="${r.id}">
+    <div class="ic" style="background:${r.tint}">${ICON[r.icon]}</div>
+    <div>
+      <span class="cat" style="background:${r.catColor[0]};color:${r.catColor[1]}">${r.cat}</span>
+      <h2>${r.title}</h2>
+      <p>${r.desc}</p>
+      <div class="meta">${r.meta.map(m => `<span>${m}</span>`).join('')}</div>
+      <div class="acts">
+        ${r.view ? `<a class="btn sec" href="${r.view}" target="_blank" rel="noopener">${EYE} 바로 보기</a>` : ''}
+        <a class="btn pri" href="${r.file}" download="${r.fileName}">${DL} 내려받기</a>
+      </div>
+      ${r.how ? `<details><summary>사용 방법 보기</summary><ol>${r.how.map(h => `<li>${h}</li>`).join('')}</ol>${r.note ? `<div class="note">${r.note}</div>` : ''}</details>` : ''}
+    </div>
+  </article>`;
+}
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const shown = RES.filter(r => (cat === '전체' || r.cat === cat) && (!q || (r.title + r.desc + r.tags).toLowerCase().includes(q)));
+  $('list').innerHTML = shown.map(card).join('');
+  $('count').textContent = `자료 ${shown.length}개`;
+  $('empty').style.display = shown.length ? 'none' : 'block';
+}
+draw();
+if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+</script>
+<script src="../portal-bar.js?v=8" defer></script>
+</body>
+</html>
