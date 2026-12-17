@@ -214,7 +214,7 @@ footer{margin:30px 0;text-align:center;color:#8a94a6;font-size:13px}
           </ol>
           <div class="row"><button class="btn pri" id="hcConn">할로코드 연결</button><button class="btn" id="hcTest">🔍 보드 점검</button></div>
           <div id="hcChk"></div>
-          <p class="mini" style="margin-top:12px">버튼 = 출발·멈춤 · 터치 0 = 승차 · 터치 1 = 하차 · LED 고리로 혼잡도를 보여 줘요 (초록 → 노랑 → 빨강).</p>
+          <p class="mini" style="margin-top:12px">버튼 = 출발·멈춤 · 터치 0 = 승차 · 터치 1 = 하차 · LED 고리는 정류장에 도착할 때마다 한 칸씩 켜져요 (승객이 늘면 🔴 빨강, 줄면 🔵 파랑). 종점에선 무지개!</p>
         </div>
       </div>
       <p class="mini" style="margin-top:12px">보드가 없으면 위쪽 <b>🎮 가상 조종기</b>로 똑같이 조종해 볼 수 있어요. 연결이 안 되면 다른 탭이나 프로그램이 보드를 쓰고 있지 않은지 확인하세요.</p>
@@ -767,7 +767,7 @@ async function mbFlash() {
 
 // ───────── 보드: 할로코드 (halocode-board.js) ─────────
 const HC = { on: false, prev: [] };
-Board.onState = (on, msg) => { HC.on = on; boardState('hc', on, on ? '' : msg); if (on) { HCA.tok++; HCA.n = 0; HCA.col = 'green'; Board.send('halo.led.off_all()'); simRingArr(ringOf(0)); } };
+Board.onState = (on, msg) => { HC.on = on; boardState('hc', on, on ? '' : msg); if (on) hcClear(); };
 Board.onSensors = (k, v) => {
   if (k !== 'pads' || !Array.isArray(v)) return;
   const [btn, t0, t1] = v;
@@ -796,22 +796,27 @@ async function ringFrame(cs) {
   if (cs.every(c => c === cs[0])) return hcSend(cs[0] === 'black' ? 'halo.led.off_all()' : `halo.led.show_all(${HC_RGB[cs[0]].join(',')})`);
   return hcSend(`halo.led.show_ring('${cs.join(' ')}')`);
 }
-// 정류장마다 승객 수만큼 불빛이 한 칸씩 늘거나 줄어요 (12칸 = 정원)
-async function hcShow(pct) {
-  const tok = ++HCA.tok, to = Math.round(Math.min(100, Math.max(0, pct)) * 12 / 100), col = pct > 100 ? 'red' : pct > 80 ? 'orange' : 'green';
-  if (col !== HCA.col) { HCA.col = col; if (HCA.n > 0) await ringFrame(ringOf(HCA.n, col)); }
-  while (HCA.n !== to) {
+// 정류장에 도착할 때마다 불빛이 한 칸씩 늘어나요 (불빛 수 = 지나온 정류장 수)
+// 그 정류장에서 승객이 늘면 빨강, 줄면 파랑, 그대로면 초록
+async function hcStop(k, diff) {
+  const tok = ++HCA.tok, col = diff > 0 ? 'red' : diff < 0 ? 'blue' : 'green', id = Math.min(12, k + 1);
+  HCA.cols = (HCA.cols || []).slice(0, id - 1); HCA.cols[id - 1] = col; HCA.n = id;
+  const cs = Array.from({ length: 12 }, (_, i) => HCA.cols[i] || 'black');
+  for (let b = 0; b < 2; b++) {  // 새 칸을 두 번 깜빡이고 켜 두기
     if (tok !== HCA.tok) return;
-    if (to > HCA.n) { HCA.n++; simRingArr(ringOf(HCA.n, col)); await hcSend(`halo.led.show_single(${HCA.n},${HC_RGB[col].join(',')})`); }
-    else { simRingArr(ringOf(HCA.n - 1, col)); await hcSend(`halo.led.off_single(${HCA.n})`); HCA.n--; }
-    await sleep(160);
+    simRingArr(cs); await hcSend(`halo.led.show_single(${id},${HC_RGB[col].join(',')})`); await sleep(180);
+    if (tok !== HCA.tok) return;
+    simRingArr(cs.map((c, i) => i === id - 1 ? 'black' : c)); await hcSend(`halo.led.off_single(${id})`); await sleep(140);
   }
+  if (tok !== HCA.tok) return;
+  simRingArr(cs); await hcSend(`halo.led.show_single(${id},${HC_RGB[col].join(',')})`);
 }
+async function hcClear() { HCA.tok++; HCA.n = 0; HCA.cols = []; await ringFrame(ringOf(0)); }
 // 종점: 무지개가 한 바퀴 돌고 초록으로
 async function hcRainbow() {
   const tok = ++HCA.tok, R = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
   for (let s = 0; s <= 12; s++) { if (tok !== HCA.tok) return; await ringFrame(Array.from({ length: 12 }, (_, i) => R[Math.floor(((i - s + 12) % 12) * 7 / 12)])); await sleep(90); }
-  if (tok !== HCA.tok) return; HCA.n = 12; HCA.col = 'green'; await ringFrame(ringOf(12, 'green'));
+  if (tok !== HCA.tok) return; HCA.n = 12; HCA.cols = []; await ringFrame(ringOf(12, 'green'));
 }
 $('mbConn').onclick = mbConnect; $('mbFlash').onclick = mbFlash; $('hcConn').onclick = hcConnect;
 $('mbTest').onclick = () => runCheck('mb'); $('hcTest').onclick = () => runCheck('hc');
@@ -835,8 +840,8 @@ const MB_STEPS = [
   ['B 버튼을 눌러 보세요', async () => (await waitKey('off')) || '15초 동안 B 버튼 입력이 없었어요.'],
 ];
 const HC_STEPS = [
-  ['LED 고리 빨강 → 초록 → 파랑', async () => { for (const c of ['red', 'green', 'blue']) { await ringFrame(ringOf(12, c)); await sleep(450); } HCA.n = 0; HCA.col = 'green'; await ringFrame(ringOf(0)); return true; }],
-  ['불빛이 한 칸씩 늘었다가 줄어드나요?', async () => { HCA.n = 0; HCA.col = 'green'; await ringFrame(ringOf(0)); await hcShow(80); await sleep(250); await hcShow(0); return true; }],
+  ['LED 고리 빨강 → 초록 → 파랑', async () => { for (const c of ['red', 'green', 'blue']) { await ringFrame(ringOf(12, c)); await sleep(450); } await hcClear(); return true; }],
+  ['정류장 불빛이 한 칸씩 늘어나나요? (빨강 = 승객 늘어남 · 파랑 = 줄어듦)', async () => { await hcClear(); for (const [k, d] of [[0, 1], [1, 1], [2, -1], [3, 1], [4, -1]]) await hcStop(k, d); await sleep(400); await hcClear(); return true; }],
   ['가운데 버튼을 눌러 보세요', async () => (await waitKey('toggle')) || '15초 동안 버튼 입력이 없었어요.'],
   ['터치 0 을 손가락으로 만져 보세요', async () => (await waitKey('on')) || '15초 동안 터치 0 입력이 없었어요.'],
   ['터치 1 을 손가락으로 만져 보세요', async () => (await waitKey('off')) || '15초 동안 터치 1 입력이 없었어요.'],
@@ -915,13 +920,12 @@ function showLoad(n, on, off) {
   $('rBar').style.width = Math.min(100, pct) + '%'; $('rBar').style.background = c;
   $('rMsg').textContent = pct > 100 ? `${n - S.cap}명이 서서 가요! 너무 붐벼요` : pct > 80 ? '조금 붐벼요' : '여유 있어요';
   seats(n);
-  hcShow(pct);
 }
 function log(t) { const d = document.createElement('div'); d.textContent = t; $('log').prepend(d); }
 function resetRide() {
   cancelAnimationFrame(run.raf); (run.tm || []).forEach(clearTimeout); run = { going: false, i: -1, len: 0, raf: 0, wait: 0, tm: [], dir: '' };
   if (!$('route')) return;
-  placeBus(0); $('rStopName').textContent = '차고지'; $('log').innerHTML = ''; showLoad(0, 0, 0);
+  placeBus(0); $('rStopName').textContent = '차고지'; $('log').innerHTML = ''; showLoad(0, 0, 0); hcClear();
   $('rGo').disabled = false; $('rStop').disabled = true; $('rGo').textContent = '▶ 출발';
 }
 function start() {
@@ -958,7 +962,7 @@ function arrive(i) {
   run.i = i; const L = loads(+$('rSlot').value)[i];
   $('rStopName').textContent = `${ICON(i)} ${i + 1}. ${S.stops[i]}${i === N() - 1 ? ' (종점)' : ''}`;
   const ring = $('map').querySelector(`.pl[data-id="${S.route[i]}"] circle.ring`); if (ring) ring.setAttribute('fill', '#bae6fd');
-  showLoad(L.load, L.on, L.off);
+  showLoad(L.load, L.on, L.off); hcStop(i, L.on - L.off);
   log(`${ICON(i)} ${S.stops[i]}: ${L.off}명 내리고 ${L.on}명 탐 → 버스 안 ${L.load}명`);
   run.tm.forEach(clearTimeout); mbSend('R'); run.tm = [setTimeout(() => mbSend('S:' + (i + 1)), 300), setTimeout(() => mbSend('C:' + Math.min(100, Math.round(L.load / S.cap * 100))), 1000)];
   run.wait = 1.6;
