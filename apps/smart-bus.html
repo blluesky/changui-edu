@@ -767,7 +767,7 @@ async function mbFlash() {
 
 // ───────── 보드: 할로코드 (halocode-board.js) ─────────
 const HC = { on: false, prev: [] };
-Board.onState = (on, msg) => { HC.on = on; boardState('hc', on, on ? '' : msg); if (on) Board.send('halo.led.show_all(0,60,0)'); };
+Board.onState = (on, msg) => { HC.on = on; boardState('hc', on, on ? '' : msg); if (on) { HCA.tok++; HCA.n = 0; HCA.col = 'green'; Board.send('halo.led.off_all()'); simRingArr(ringOf(0)); } };
 Board.onSensors = (k, v) => {
   if (k !== 'pads' || !Array.isArray(v)) return;
   const [btn, t0, t1] = v;
@@ -785,21 +785,33 @@ async function hcConnect() {
   $('hcConn').disabled = false; boardState('hc', HC.on);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const HCA = { n: 0, tok: 0 };
+const HCA = { n: 0, tok: 0, col: 'green' };
+const HC_RGB = { red: [255, 0, 0], orange: [255, 90, 0], yellow: [255, 200, 0], green: [0, 200, 0], cyan: [0, 200, 200], blue: [0, 0, 255], purple: [150, 0, 255], white: [255, 255, 255] };
 const ringOf = (n, col) => Array.from({ length: 12 }, (_, i) => i < n ? col : 'black');
-async function ringFrame(cs) { simRingArr(cs); if (HC.on) await Board.send(`halo.led.show_ring('${cs.join(' ')}')`, 600); }
+const hcSend = code => HC.on ? Promise.race([Board.send(code, 800), sleep(900)]) : Promise.resolve();
+// 12칸 전체 그리기 (모두 같은 색이면 show_all / off_all 로 짧게)
+async function ringFrame(cs) {
+  simRingArr(cs);
+  if (!HC.on) return;
+  if (cs.every(c => c === cs[0])) return hcSend(cs[0] === 'black' ? 'halo.led.off_all()' : `halo.led.show_all(${HC_RGB[cs[0]].join(',')})`);
+  return hcSend(`halo.led.show_ring('${cs.join(' ')}')`);
+}
 // 정류장마다 승객 수만큼 불빛이 한 칸씩 늘거나 줄어요 (12칸 = 정원)
 async function hcShow(pct) {
   const tok = ++HCA.tok, to = Math.round(Math.min(100, Math.max(0, pct)) * 12 / 100), col = pct > 100 ? 'red' : pct > 80 ? 'orange' : 'green';
-  if (to === HCA.n) return ringFrame(ringOf(to, col));
-  const d = to > HCA.n ? 1 : -1;
-  while (HCA.n !== to) { if (tok !== HCA.tok) return; HCA.n += d; await ringFrame(ringOf(HCA.n, col)); await sleep(110); }
+  if (col !== HCA.col) { HCA.col = col; if (HCA.n > 0) await ringFrame(ringOf(HCA.n, col)); }
+  while (HCA.n !== to) {
+    if (tok !== HCA.tok) return;
+    if (to > HCA.n) { HCA.n++; simRingArr(ringOf(HCA.n, col)); await hcSend(`halo.led.show_single(${HCA.n},${HC_RGB[col].join(',')})`); }
+    else { simRingArr(ringOf(HCA.n - 1, col)); await hcSend(`halo.led.off_single(${HCA.n})`); HCA.n--; }
+    await sleep(160);
+  }
 }
 // 종점: 무지개가 한 바퀴 돌고 초록으로
 async function hcRainbow() {
   const tok = ++HCA.tok, R = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple'];
   for (let s = 0; s <= 12; s++) { if (tok !== HCA.tok) return; await ringFrame(Array.from({ length: 12 }, (_, i) => R[Math.floor(((i - s + 12) % 12) * 7 / 12)])); await sleep(90); }
-  if (tok !== HCA.tok) return; HCA.n = 12; await ringFrame(ringOf(12, 'green'));
+  if (tok !== HCA.tok) return; HCA.n = 12; HCA.col = 'green'; await ringFrame(ringOf(12, 'green'));
 }
 $('mbConn').onclick = mbConnect; $('mbFlash').onclick = mbFlash; $('hcConn').onclick = hcConnect;
 $('mbTest').onclick = () => runCheck('mb'); $('hcTest').onclick = () => runCheck('hc');
@@ -823,8 +835,8 @@ const MB_STEPS = [
   ['B 버튼을 눌러 보세요', async () => (await waitKey('off')) || '15초 동안 B 버튼 입력이 없었어요.'],
 ];
 const HC_STEPS = [
-  ['LED 고리 빨강 → 초록 → 파랑', async () => { for (const c of ['red', 'green', 'blue']) { await ringFrame(ringOf(12, c)); await sleep(450); } HCA.n = 0; await ringFrame(ringOf(0)); return true; }],
-  ['불빛이 한 칸씩 늘었다가 줄어드나요?', async () => { HCA.n = 0; await hcShow(100); await sleep(250); await hcShow(0); return true; }],
+  ['LED 고리 빨강 → 초록 → 파랑', async () => { for (const c of ['red', 'green', 'blue']) { await ringFrame(ringOf(12, c)); await sleep(450); } HCA.n = 0; HCA.col = 'green'; await ringFrame(ringOf(0)); return true; }],
+  ['불빛이 한 칸씩 늘었다가 줄어드나요?', async () => { HCA.n = 0; HCA.col = 'green'; await ringFrame(ringOf(0)); await hcShow(80); await sleep(250); await hcShow(0); return true; }],
   ['가운데 버튼을 눌러 보세요', async () => (await waitKey('toggle')) || '15초 동안 버튼 입력이 없었어요.'],
   ['터치 0 을 손가락으로 만져 보세요', async () => (await waitKey('on')) || '15초 동안 터치 0 입력이 없었어요.'],
   ['터치 1 을 손가락으로 만져 보세요', async () => (await waitKey('off')) || '15초 동안 터치 1 입력이 없었어요.'],
