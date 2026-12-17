@@ -1282,17 +1282,16 @@
     d.appendChild(ok);
     d.addEventListener('close', () => { ok.remove(); f.style.display = ''; }, { once: true });
   };
-  // 빠른 전송: 화면 이동 없이 보내고, 안 되면 FormSubmit 화면으로 보내요
+  // 빠른 전송: 보내기 시작하면 바로 완료 화면 (FormSubmit 답이 느려도 메일은 도착해요)
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (f._honey.value) return;
     b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중…';
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
-    try {
-      const r = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f), signal: ctl.signal });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
-      clearTimeout(t); m.textContent = ''; b.disabled = false; f.reset(); done();
-    } catch (err) { clearTimeout(t); m.textContent = '보내는 중… 확인 화면으로 넘어가요'; HTMLFormElement.prototype.submit.call(f); }
+    const req = fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f), keepalive: true });
+    // 1초 안에 연결 자체가 실패하면(인터넷 끊김 등) 알려 주고, 아니면 바로 완료
+    const fail = await Promise.race([req.then(() => false, () => true), new Promise(r => setTimeout(() => r(false), 1000))]);
+    b.disabled = false;
+    if (fail) { m.style.color = '#dc2626'; m.textContent = '보내지 못했어요. 인터넷 연결을 확인하거나 전화(0507-1349-2323)로 문의해 주세요.'; return; }
+    m.textContent = ''; f.reset(); done();
   });
   if (/[?&]sent=1/.test(location.search)) { history.replaceState(null, '', location.pathname); open(); done(); }
 
