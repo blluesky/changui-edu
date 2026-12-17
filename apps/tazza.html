@@ -190,7 +190,7 @@ textarea{width:100%;min-height:200px;border:1px solid var(--line);border-radius:
 <script src="../portal-bar.js" defer></script>
 <script src="tazza-texts.js?v=1"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="tazza-live.js?v=2"></script>
+<script src="tazza-live.js?v=3"></script>
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
 </head>
 <body>
@@ -1059,7 +1059,7 @@ function classJoin() {
   if (typeof mqtt === 'undefined') { $('#cMsg').textContent = '인터넷 연결을 확인해 주세요'; return; }
   store.room = room; store.name = name; saveStore(); $('#cMsg').textContent = '들어가는 중…'; $('#cGo').disabled = true;
   const to = setTimeout(() => { if (!CLS.on) { $('#cMsg').textContent = '연결이 안 돼요. 인터넷을 확인하고 다시 눌러 주세요.'; $('#cGo').disabled = false; } }, 10000);
-  classConnect(ok => { clearTimeout(to); $('#cGo').disabled = false; if (ok) { $('#classModal').classList.remove('open'); toast('🏫 ' + room + ' 반에 들어왔어요!'); } else $('#cMsg').textContent = '연결하지 못했어요'; });
+  classConnect(ok => { clearTimeout(to); $('#cGo').disabled = false; if (ok && TLIVE.list().length >= 50) { TLIVE.disconnect(); CLS.on = false; store.room = ''; saveStore(); drawClassBtn(); $('#cMsg').textContent = '자리가 꽉 찼어요 (최대 50명) 😢'; return; } if (ok) { $('#classModal').classList.remove('open'); toast('🏫 ' + room + ' 반에 들어왔어요!'); } else $('#cMsg').textContent = '연결하지 못했어요'; });
 }
 function classLeave() { TLIVE.disconnect(); CLS.on = false; store.room = ''; saveStore(); drawClassBtn(); $('#classModal').classList.remove('open'); drawRankStrip(); if (mode === 'live') startLive(); toast('반에서 나왔어요'); }
 $('#classBtn').onclick = e => { e.currentTarget.blur(); openClass(); };

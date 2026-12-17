@@ -97,7 +97,7 @@
   function onState(m) {
     if (!m || typeof m.id !== 'string' || m.id === T.myId) return;
     let p = T.peers.get(m.id);
-    if (!p) { if (T.peers.size >= 40) return; p = { id: m.id }; T.peers.set(m.id, p); }
+    if (!p) { if (T.peers.size >= 60) return; p = { id: m.id }; T.peers.set(m.id, p); }
     p.name = String(m.n || '?').slice(0, 8); p.r = num(m.r); p.st = ['play', 'fin', 'lobby'].includes(m.st) ? m.st : 'lobby';
     p.pct = Math.max(0, Math.min(1, num(m.p))); p.cpm = Math.round(num(m.cpm)); p.acc = Math.round(num(m.acc, 100)); p.ft = num(m.ft); p.last = Date.now();
   }

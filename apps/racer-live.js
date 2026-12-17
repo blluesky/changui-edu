@@ -57,7 +57,7 @@
   function onState(m) {
     if (!m || typeof m.id !== 'string' || m.id === L.myId) return;
     let p = L.peers.get(m.id);
-    if (!p) { if (L.peers.size >= 40) return; p = { id: m.id }; L.peers.set(m.id, p); }
+    if (!p) { if (L.peers.size >= 60) return; p = { id: m.id }; L.peers.set(m.id, p); }
     p.name = String(m.n || '?').slice(0, 8); p.col = num(m.c) | 0; p.md = m.md === 'gen' ? 'gen' : 'mb';
     p.r = num(m.r); p.s = num(m.s); p.st = ['play', 'fin', 'lobby'].includes(m.st) ? m.st : 'lobby';
     p.v = num(m.v); p.x = num(m.x); p.cn = num(m.cn); p.cr = num(m.cr); p.ft = num(m.ft); p.fz = num(m.fz, 1); p.last = Date.now();

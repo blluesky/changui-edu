@@ -187,7 +187,7 @@ body.live #liveBtn{background:#00c853;color:#fff;border-color:#00c853}
 <script src="vendor/blockly/msg/ko.js"></script>
 <script src="microbit/mbkit.js"></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="racer-live.js?v=1"></script>
+<script src="racer-live.js?v=2"></script>
 </head>
 <body>
 <header class="app-head">
@@ -644,7 +644,12 @@ function render(dt) {
   }
   const glows = [], night = G.theme.dark;
   GHOSTS = {};
-  if (LV.on && (G.state === 'play' || G.state === 'count' || G.state === 'finish')) for (const p of LIVE.list()) { if (p.r !== LV.race || p.st === 'lobby' || p.s !== G.stage) continue; const k = Math.floor(p.gz / SEG); (GHOSTS[k] = GHOSTS[k] || []).push({ z: p.gz, x: p.gx, col: p.col, name: p.name }); }
+  if (LV.on && (G.state === 'play' || G.state === 'count' || G.state === 'finish')) {
+    // 사람이 많아도 가볍게: 내 앞에 보이는 가까운 친구 차 15대만 그려요
+    const me = G.pos + PLAYERZ * 0.55, far = G.pos + DRAW * SEG;
+    LIVE.list().filter(p => p.r === LV.race && p.st !== 'lobby' && p.s === G.stage && p.gz > me && p.gz < far).sort((a, b) => a.gz - b.gz).slice(0, 15)
+      .forEach(p => { const k = Math.floor(p.gz / SEG); (GHOSTS[k] = GHOSTS[k] || []).push({ z: p.gz, x: p.gx, col: p.col, name: p.name }); });
+  }
   for (let n = vis.length - 1; n > 0; n--) {
     const seg = vis[n]; if (seg.p1.c.z <= DEPTH) continue;
     const clipY = seg.clip, needClip = true;
@@ -1142,7 +1147,7 @@ function liveJoin() {
   LIVE.connect(room, LV.myId, err => {
     clearTimeout(to); $('#lvGo').disabled = false;
     if (err) { $('#lvMsg').textContent = '연결하지 못했어요'; return; }
-    if (LIVE.list().length >= 30) { $('#lvMsg').textContent = '자리가 꽉 찼어요 (최대 30명) 😢'; LIVE.disconnect(); return; }
+    if (LIVE.list().length >= 50) { $('#lvMsg').textContent = '자리가 꽉 찼어요 (최대 50명) 😢'; LIVE.disconnect(); return; }
     LV.on = true; LV.name = name; LV.race = -1; LV.finT = 0;
     $('#liveJoin').classList.remove('open'); document.body.classList.add('live'); $('#liveBtn').textContent = '🏁 라이브 · 방 ' + LIVE.room;
     const q = new URLSearchParams(location.search); q.set('room', LIVE.room); history.replaceState(null, '', '?' + q.toString());
@@ -1200,7 +1205,7 @@ function liveRenderOv(force) {
 }
 function livePublish(force) {
   if (!LV.on) return;
-  const now = performance.now(), iv = (G.state === 'play' || G.state === 'count') ? 120 : 1000;
+  const now = performance.now(), iv = (G.state === 'play' || G.state === 'count') ? (LIVE.peers.size > 25 ? 200 : 120) : 1000;
   if (!force && now - LV.lastPub < iv) return; LV.lastPub = now;
   const racing = LIVE.game.st === 'run' && LV.race === LIVE.game.n;
   const st = racing && LV.finT ? 'fin' : racing && (G.state === 'play' || G.state === 'count' || G.state === 'finish') ? 'play' : 'lobby';
