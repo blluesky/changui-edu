@@ -1260,6 +1260,7 @@
     <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
     <input type="hidden" name="_subject" value="[교육포털] 수업 문의">
     <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
     <input type="hidden" name="_next" value="https://blluesky.github.io/changui-edu/?sent=1">
     <p class="msg" id="inqMsg" role="status"></p>
     <div class="row"><button type="button" id="inqClose">닫기</button><button type="submit" id="inqSend">보내기</button></div>
@@ -1268,24 +1269,33 @@
 <script>
 (() => {
   const d = document.getElementById('inquiry'), f = document.getElementById('inqForm'), m = document.getElementById('inqMsg'), b = document.getElementById('inqSend');
-  const open = () => { m.textContent = ''; d.showModal(); };
+  const open = () => { m.textContent = ''; d.querySelectorAll('.inq-ok').forEach(x => x.remove()); f.style.display = ''; if (!d.open) d.showModal(); };
   document.querySelectorAll('[data-inquiry]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); document.querySelector('nav')?.classList.remove('open'); open(); }));
   if (location.hash === '#inquiry') open();
   document.getElementById('inqClose').onclick = () => d.close();
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
-  f.addEventListener('submit', e => {
-    if (f._honey.value) { e.preventDefault(); return; }
-    b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중… 잠시 후 확인 화면으로 넘어가요';
-  });
-  if (/[?&]sent=1/.test(location.search)) {
-    history.replaceState(null, '', location.pathname);
-    open(); f.style.display = 'none';
-    const ok = document.createElement('div'); ok.style.cssText = 'padding:28px 24px;text-align:center';
+  const done = () => {
+    f.style.display = 'none';
+    const ok = document.createElement('div'); ok.className = 'inq-ok'; ok.style.cssText = 'padding:28px 24px;text-align:center';
     ok.innerHTML = '<div style="font-size:40px">✅</div><h2 style="margin:6px 0;color:#0b3a5b">문의가 접수되었어요</h2><p style="color:#5b6577;margin:0 0 16px">확인 후 연락드릴게요. 감사합니다!</p><button type="button" style="font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 22px;background:#0b3a5b;color:#fff;cursor:pointer">닫기</button>';
     ok.querySelector('button').onclick = () => d.close();
     d.appendChild(ok);
     d.addEventListener('close', () => { ok.remove(); f.style.display = ''; }, { once: true });
-  }
+  };
+  // 빠른 전송: 화면 이동 없이 보내고, 안 되면 FormSubmit 화면으로 보내요
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (f._honey.value) return;
+    b.disabled = true; m.style.color = '#0a6fa8'; m.textContent = '보내는 중…';
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(f), signal: ctl.signal });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      clearTimeout(t); m.textContent = ''; b.disabled = false; f.reset(); done();
+    } catch (err) { clearTimeout(t); m.textContent = '보내는 중… 확인 화면으로 넘어가요'; HTMLFormElement.prototype.submit.call(f); }
+  });
+  if (/[?&]sent=1/.test(location.search)) { history.replaceState(null, '', location.pathname); open(); done(); }
+
 })();
 </script>
 
