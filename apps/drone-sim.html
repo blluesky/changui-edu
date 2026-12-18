@@ -32,7 +32,12 @@ button,select{font:inherit;color:inherit}
 #msg.on{opacity:1}
 #orbitHint{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(8,20,36,.7);color:#fff;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
 #orbitHint.off{opacity:0}
-#cv{cursor:grab}#cv:active{cursor:grabbing}
+#camPad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,36px);gap:4px;background:rgba(8,20,36,.55);padding:6px;border-radius:14px;touch-action:none;user-select:none}
+#camPad button{width:36px;height:36px;border:0;border-radius:9px;background:rgba(255,255,255,.9);color:#0b3a5b;font-weight:900;font-size:16px;cursor:pointer;padding:0}
+#camPad button:hover{background:#fff}#camPad button:active{background:#fbbf24}
+#camPad button[data-p=reset]{background:#0b3a5b;color:#fff}
+#cv{cursor:move}
+
 .camsw{position:absolute;left:12px;bottom:12px;display:flex;gap:4px;background:rgba(8,20,36,.6);padding:4px;border-radius:12px}
 .camsw button{border:0;background:transparent;color:#cbd5e1;font-weight:800;font-size:13px;padding:6px 10px;border-radius:9px;cursor:pointer}
 .camsw button.on{background:#fff;color:var(--navy)}
@@ -94,7 +99,12 @@ kbd{display:inline-block;min-width:22px;text-align:center;background:#f1f5f9;bor
         <span id="hTime" style="display:none"></span>
       </div>
       <div id="msg"></div>
-      <div id="orbitHint">🖱️ 화면을 끌어서 둘러보기 · 휠로 가까이/멀리 · 두 번 클릭하면 따라가기</div>
+      <div id="orbitHint">🖱️ 끌면 상하좌우 이동 · 오른쪽 버튼(또는 Shift)으로 끌면 회전 · 휠로 가까이/멀리 · 두 번 클릭하면 따라가기</div>
+      <div id="camPad" title="화면 이동">
+        <button data-p="rl" title="왼쪽으로 돌기">↺</button><button data-p="up" title="위로">▲</button><button data-p="rr" title="오른쪽으로 돌기">↻</button>
+        <button data-p="left" title="왼쪽으로">◀</button><button data-p="reset" title="시점 원래대로">⟲</button><button data-p="right" title="오른쪽으로">▶</button>
+        <button data-p="in" title="가까이">＋</button><button data-p="down" title="아래로">▼</button><button data-p="out" title="멀리">－</button>
+      </div>
       <div class="camsw" id="cams">
         <button data-c="pilot">👀 조종사</button><button data-c="follow" class="on">🎥 따라가기</button><button data-c="top">🗺️ 위에서</button><button data-c="orbit">🖱️ 자유 시점</button>
       </div>
@@ -490,33 +500,70 @@ function updateMissionObjs() {
 function setCam(c) { OPT.cam = c; saveOpt(); [...$('cams').children].forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
 $('cams').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setCam(b.dataset.c); b.blur(); } });
 setCam(OPT.cam);
-const ORB = { az: 0.6, el: 0.45, dist: 5, drag: null, pts: new Map(), pinch: 0 };
+const ORB = { az: 0.6, el: 0.45, dist: 5, pts: new Map(), pinch: 0, mid: null, off: new THREE.Vector3(), btn: 0 };
 const droneTarget = () => T3(D.x, D.y, D.z + 0.12);
+const camLook = new THREE.Vector3();
 function startOrbit() {
   if (OPT.cam === 'orbit') return;
-  const v = camera.position.clone().sub(droneTarget()), d = Math.max(1.2, v.length());
-  ORB.dist = Math.min(d, 40); ORB.az = Math.atan2(v.x, v.z); ORB.el = clamp(Math.asin(v.y / d), -0.05, 1.45); setCam('orbit');
+  const t = droneTarget(), v = camera.position.clone().sub(camLook), d = Math.max(1.2, v.length());
+  ORB.off.copy(camLook).sub(t); ORB.dist = Math.min(d, 60); ORB.az = Math.atan2(v.x, v.z); ORB.el = clamp(Math.asin(v.y / d), -0.05, 1.5); setCam('orbit');
 }
-cv.addEventListener('pointerdown', e => { ORB.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); startOrbit(); audioInit(); hideHint(); });
+function resetView() { ORB.off.set(0, 0, 0); ORB.dist = 5; ORB.el = 0.45; ORB.az = -D.psi; ZOOM = 1; setCam('orbit'); say('⟲ 시점 원래대로', 0.8); }
+// 화면 상하좌우 이동 (dx, dy: 화면 픽셀)
+function panBy(dx, dy) {
+  startOrbit();
+  const k = ORB.dist * 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, H);
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  ORB.off.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+  if (ORB.off.length() > 35) ORB.off.setLength(35);
+  const ty = droneTarget().y + ORB.off.y; if (ty < 0) ORB.off.y -= ty;
+}
+function rotBy(dx, dy) { startOrbit(); ORB.az -= dx * 0.008; ORB.el = clamp(ORB.el + dy * 0.006, -0.05, 1.5); }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  ORB.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
+  ORB.btn = (e.button === 2 || e.shiftKey) ? 'rot' : 'pan'; ORB.mid = null; ORB.pinch = 0;
+  startOrbit(); audioInit(); hideHint(); e.preventDefault();
+});
 cv.addEventListener('pointermove', e => {
   const p = ORB.pts.get(e.pointerId); if (!p) return;
-  if (ORB.pts.size === 1) { ORB.az -= (e.clientX - p.x) * 0.008; ORB.el = clamp(ORB.el + (e.clientY - p.y) * 0.006, -0.05, 1.45); }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if (ORB.pts.size === 1) { if (ORB.btn === 'rot') rotBy(dx, dy); else panBy(dx, dy); }
   p.x = e.clientX; p.y = e.clientY;
-  if (ORB.pts.size === 2) { const [a, b] = [...ORB.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (ORB.pinch) ORB.dist = clamp(ORB.dist * ORB.pinch / d, 1.2, 40); ORB.pinch = d; }
+  if (ORB.pts.size === 2) { // 두 손가락: 벌리기=확대, 같이 끌기=회전
+    const [a, b] = [...ORB.pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (ORB.pinch) ORB.dist = clamp(ORB.dist * ORB.pinch / d, 1.2, 60); ORB.pinch = d;
+    if (ORB.mid) rotBy(m.x - ORB.mid.x, m.y - ORB.mid.y); ORB.mid = m;
+  }
 });
-['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { ORB.pts.delete(e.pointerId); ORB.pinch = 0; }));
+['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => { ORB.pts.delete(e.pointerId); ORB.pinch = 0; ORB.mid = null; }));
 cv.addEventListener('dblclick', () => { setCam('follow'); say('🎥 따라가기 시점', 0.8); });
+// 화면 안 이동 버튼 (누르고 있으면 계속 움직여요)
+const PADV = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0], rl: 'rl', rr: 'rr', in: 'in', out: 'out' };
+let padHold = null;
+$('camPad').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault(); hideHint(); audioInit();
+  if (b.dataset.p === 'reset') return resetView();
+  padHold = b.dataset.p; b.setPointerCapture(e.pointerId);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => $('camPad').addEventListener(t, () => { padHold = null; }));
+function padTick(dt) {
+  if (!padHold) return; const v = PADV[padHold], sp = 420 * dt;
+  if (v === 'rl') rotBy(-sp * 0.6, 0); else if (v === 'rr') rotBy(sp * 0.6, 0);
+  else if (v === 'in') { startOrbit(); ORB.dist = clamp(ORB.dist * (1 - dt * 1.2), 1.2, 60); }
+  else if (v === 'out') { startOrbit(); ORB.dist = clamp(ORB.dist * (1 + dt * 1.2), 1.2, 60); }
+  else panBy(v[0] * sp, v[1] * sp);
+}
 let ZOOM = 1;
 function zoomBy(k) { ZOOM = clamp(ZOOM * k, 0.5, 3); say('🔍 ' + Math.round(ZOOM * 100) + '%', 0.7); }
 cv.parentElement.addEventListener('wheel', e => {
   if (!e.target.closest('#cv')) return; e.preventDefault(); hideHint();
   if (e.ctrlKey) { zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1); return; }
-  startOrbit(); ORB.dist = clamp(ORB.dist * (e.deltaY > 0 ? 1.12 : 1 / 1.12), 1.2, 40);
+  startOrbit(); ORB.dist = clamp(ORB.dist * (e.deltaY > 0 ? 1.12 : 1 / 1.12), 1.2, 60);
 }, { passive: false });
 addEventListener('keydown', e => { if (e.key === '+' || e.key === '=') zoomBy(1.1); else if (e.key === '-') zoomBy(1 / 1.1); else if (e.key === '0') { ZOOM = 1; say('🔍 100%', 0.7); } });
 setTimeout(() => hideHint(), 9000);
 function hideHint() { const h = $('orbitHint'); if (h) h.classList.add('off'); }
-const camLook = new THREE.Vector3();
 function updateCam(dt) {
   const t = droneTarget();
   if (OPT.cam === 'pilot') { camera.position.copy(T3(0, -7, 1.6)); camLook.copy(T3(D.x, D.y, Math.max(0.3, D.z))); }
@@ -526,6 +573,7 @@ function updateCam(dt) {
     camLook.copy(T3(D.x + Math.sin(camYaw) * 2, D.y + Math.cos(camYaw) * 2, D.z + 0.1));
   } else if (OPT.cam === 'top') { camera.position.copy(T3(0, -9, 30)); camLook.copy(T3(0, 0.5, 0)); }
   else { // 🖱️ 자유 시점: 드론 둘레를 마우스로 돌려 봐요
+    t.add(ORB.off);
     camera.position.set(t.x + Math.sin(ORB.az) * Math.cos(ORB.el) * ORB.dist, t.y + Math.sin(ORB.el) * ORB.dist, t.z + Math.cos(ORB.az) * Math.cos(ORB.el) * ORB.dist);
     if (camera.position.y < 0.15) camera.position.y = 0.15; camLook.copy(t);
   }
@@ -734,7 +782,7 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; tNow += dt;
   if (cv.clientWidth !== W || cv.clientHeight !== H) resize();
-  readInput(dt); physics(dt); missionTick(dt); updateCam(dt);
+  readInput(dt); physics(dt); missionTick(dt); padTick(dt); updateCam(dt);
   render(); drawSticks(); hud(); soundTick(dt);
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').classList.remove('on'); }
   requestAnimationFrame(frame);
