@@ -104,6 +104,14 @@ const RES = [
     how: ['<b>Enter</b> 시동 → <b>W</b> 또는 왼쪽 스틱 위로 이륙', '<b>W S</b> 상승·하강 · <b>A D</b> 회전 · <b>↑ ↓</b> 앞뒤 · <b>← →</b> 옆으로', '<b>Space</b> 자동 이륙·착륙 · <b>R</b> 처음으로 · <b>C</b> 카메라 · <b>Ctrl+휠</b> 확대·축소']
   },
   {
+    id: 'drone-gate', cat: '시뮬레이터', icon: 'drone', tint: '#e6f2fb', catColor: ['#fff1e0', '#c2410c'],
+    title: '드론 게이트 비행 시뮬레이션',
+    desc: '주황색 링 8개를 순서대로 통과한 뒤 이륙장에 착륙하는 3D 드론 비행 게임이에요. 높이·속도·배터리 HUD, 따라가기·1인칭·위에서 카메라, 바람 세기와 비행 속도 설정, 터치 조이스틱을 지원해요.',
+    meta: ['웹', '설치 없음', '키보드·게임패드·터치'], tags: '드론 시뮬레이션 게이트 링 통과 비행 게임 착륙',
+    run: 'https://blluesky.github.io/drone-simulator/',
+    how: ['<b>Space</b> 이륙·착륙 · <b>R F</b> 상승·하강 · <b>Q E</b> 회전', '<b>W A S D</b> 또는 방향키로 앞뒤·옆으로 이동', '<b>C</b> 카메라 바꾸기 · <b>P</b> 일시 정지']
+  },
+  {
     id: 'drone-brc105', cat: '수업 자료', icon: 'drone', tint: '#e6f2fb', catColor: ['#e0f0fb', '#0a6fa8'],
     title: '드론 알아보기와 BRC-105 조종법',
     desc: '드론의 뜻과 역사, 종류, 나는 원리부터 BRC-105 충전·페어링·이륙·착륙·레버 조작, 비행 규칙과 안전 약속, 왕복·회전·링 통과 비행 활동까지 한 권에 담은 수업 자료입니다.',
@@ -162,7 +170,7 @@ function card(r) {
       <div class="meta">${r.meta.map(m => `<span>${m}</span>`).join('')}</div>
       <div class="acts">
         ${r.view ? `<a class="btn sec" href="${r.view}" target="_blank" rel="noopener">${EYE} 바로 보기</a>` : ''}
-        ${r.run ? `<a class="btn pri" href="${r.run}">▶ 바로 실행</a>` : ''}
+        ${r.run ? `<a class="btn pri" href="${r.run}"${/^https?:/.test(r.run) ? ' target="_blank" rel="noopener"' : ''}>▶ 바로 실행</a>` : ''}
         ${r.file ? `<a class="btn pri" href="${r.file}" download="${r.fileName}">${DL} 내려받기</a>` : ''}
       </div>
       ${r.how ? `<details><summary>사용 방법 보기</summary><ol>${r.how.map(h => `<li>${h}</li>`).join('')}</ol>${r.note ? `<div class="note">${r.note}</div>` : ''}</details>` : ''}
