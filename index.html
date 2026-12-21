@@ -655,6 +655,32 @@
     .ap .rv,.ap-title span,.ap-hero .ap-eyebrow,.ap-hero .ap-sub,.ap-hero .ap-cta,.lx-eye,.lx-down{opacity:1!important;transform:none!important}.lx-down{transform:translateX(-50%)!important}.lx-orbit{opacity:1!important}
     .ap-device{transform:none!important}
   }
+
+  /* ── 🎄 겨울·크리스마스 첫 화면 (2027년 1월 31일까지만, 2월 1일부터 원래대로) ── */
+  .ap-hero.xm-on{position:relative;overflow:hidden;background:radial-gradient(ellipse 110% 75% at 50% -10%,#1d3f8f 0%,#13265a 40%,#0b1733 75%,#070d1f 100%)}
+  .ap-hero.xm-on .lx-glow{background:radial-gradient(ellipse 45% 40% at 12% 105%,rgba(214,40,57,.35),transparent 70%),radial-gradient(ellipse 45% 40% at 88% 105%,rgba(31,122,77,.4),transparent 70%),radial-gradient(ellipse 60% 45% at 50% 0%,rgba(170,200,255,.3),transparent 70%)}
+  .ap-hero.xm-on .lx-ff,.ap-hero.xm-on .lx-grid{display:none}
+  .ap-hero.xm-on .lx-orbit circle{fill:#fff6d8}
+  .xm-snowc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .xm-garland{position:absolute;left:0;right:0;top:0;width:100%;height:auto;z-index:1;pointer-events:none}
+  .xm-garland circle{animation:xmTw 1.6s ease-in-out infinite alternate}
+  @keyframes xmTw{from{opacity:1}to{opacity:.35}}
+  .xm-town{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:0;pointer-events:none}
+  .xm-town .w{animation:xmTw 2.6s ease-in-out infinite alternate}
+  .xm-sleigh{position:absolute;top:16%;left:-220px;width:200px;z-index:0;pointer-events:none;animation:xmFly 22s linear 2s infinite;filter:drop-shadow(0 0 10px rgba(255,240,200,.35))}
+  @keyframes xmFly{0%{transform:translate(0,0)}25%{transform:translate(calc(25vw + 55px),-24px)}50%{transform:translate(calc(50vw + 110px),10px)}75%{transform:translate(calc(75vw + 165px),-18px)}100%{transform:translate(calc(100vw + 240px),0)}}
+  .ap-hero.xm-on > .lx-eye,.ap-hero.xm-on > .ap-title,.ap-hero.xm-on > .lx-flo,.ap-hero.xm-on > .ap-sub,.ap-hero.xm-on > .ap-cta,.ap-hero.xm-on > .xm-badge{position:relative;z-index:2}
+  .ap-hero.xm-on .lx-eye{color:#ffd9a0}
+  .ap-hero.xm-on .lx-eye span{background:linear-gradient(90deg,transparent,#ffd9a0)!important}
+  .ap-hero.xm-on .lx-eye span:last-child{background:linear-gradient(270deg,transparent,#ffd9a0)!important}
+  .ap-hero.xm-on .lx-gold{background:linear-gradient(100deg,#ff8a8a 0%,#ffe3a3 25%,#ff5c6c 45%,#fff1cf 55%,#7fe0a8 75%,#ffe3a3 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(255,120,120,.35))}
+  .xm-badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:8px 16px;border-radius:999px;background:rgba(214,40,57,.18);border:1px solid rgba(255,170,170,.35);color:#ffe3e3;font-weight:700;font-size:15px;text-decoration:none;backdrop-filter:blur(4px)}
+  .xm-badge:hover{background:rgba(214,40,57,.3)}
+  .xm-santa-btn{display:inline-block;padding:15px 30px;border-radius:999px;background:linear-gradient(135deg,#e0475a,#b3202f);color:#fff!important;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 10px 30px rgba(214,40,57,.35);transition:transform .25s}
+  .xm-santa-btn:hover{transform:translateY(-2px)}
+  .ap-hero.xm-on .ap-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  @media (max-width:600px){.xm-sleigh{width:130px;top:9%}.xm-badge{font-size:13px;padding:6px 12px}.xm-santa-btn{padding:13px 22px;font-size:15px}}
+  @media (prefers-reduced-motion:reduce){.xm-sleigh{display:none}.xm-garland circle,.xm-town .w{animation:none}}
 </style>
 
 <section class="ap-hero" aria-label="창의미래교육 교육포털 소개">
@@ -681,6 +707,53 @@
   <a class="lx-down" href="#ap-stats" aria-label="아래로"><span>SCROLL</span><i></i></a>
 </section>
 
+
+<script>
+/* 🎄 겨울·크리스마스 첫 화면: 2027년 1월 31일까지만 보여요. 2월 1일(한국 시각)부터는 저절로 원래 화면으로 돌아가요. */
+(function () {
+  var END = Date.parse('2027-02-01T00:00:00+09:00'), now = Date.now();
+  if (now >= END || /[?&]xmas=0/.test(location.search)) return;
+  var h = document.querySelector('.ap-hero'); if (!h) return;
+  h.classList.add('xm-on');
+  var d = new Date(now + 9 * 3600e3), m = d.getUTCMonth(), day = d.getUTCDate(), y = d.getUTCFullYear();
+  var eye = h.querySelector('.lx-eye');
+  var greet = m === 11 && day <= 25 ? 'Merry Christmas' : m === 11 ? 'Merry Christmas · Happy New Year' : 'Happy New Year ' + y;
+  if (eye) eye.innerHTML = '<span></span>' + greet + '<span></span>';
+  // 꼬마전구 줄
+  var bulbs = '', cols = ['#ff5a5a', '#ffe066', '#7dffa8', '#7dc7ff', '#ff9ef0'];
+  for (var i = 0; i <= 24; i++) { var x = i * 50, yy = 18 + Math.sin(i / 24 * Math.PI * 4) * 14 + 14; bulbs += '<circle cx="' + x + '" cy="' + (yy + 8) + '" r="6" fill="' + cols[i % 5] + '" style="animation-delay:' + ((i * 37) % 16) / 10 + 's;filter:drop-shadow(0 0 6px ' + cols[i % 5] + ')"/>'; }
+  var path = 'M0 32'; for (var k = 1; k <= 48; k++) { var px = k * 25; path += ' L' + px + ' ' + (18 + Math.sin(px / 1200 * Math.PI * 4) * 14 + 14); }
+  h.insertAdjacentHTML('afterbegin',
+    '<canvas class="xm-snowc" aria-hidden="true"></canvas>' +
+    '<svg class="xm-garland" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '" stroke="#26402f" stroke-width="2.5" fill="none"/>' + bulbs + '</svg>' +
+    '<svg class="xm-sleigh" viewBox="-80 -60 260 90" aria-hidden="true"><g fill="#f4d9a8"><ellipse cx="120" cy="-6" rx="24" ry="9"/><ellipse cx="75" cy="2" rx="24" ry="9"/></g><g stroke="#f4d9a8" stroke-width="3" fill="none"><path d="M140 -12 l8 -16 M146 -20 l10 -4 M95 -4 l8 -16 M101 -12 l10 -4"/><path d="M-6 6 L60 2" stroke-width="1.4"/></g><circle cx="148" cy="-12" r="4" fill="#ff4d4d"/><path d="M-50 -10 h60 q10 0 8 18 h-66 q-12 -8 -2 -18z" fill="#f4d9a8"/><path d="M-56 14 h70 q12 0 10 -10" stroke="#f4d9a8" stroke-width="3" fill="none"/><circle cx="-22" cy="-22" r="11" fill="#f4d9a8"/><path d="M-30 -30 l8 -14 l8 14z" fill="#f4d9a8"/></svg>' +
+    '<svg class="xm-town" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+      '<path d="M0 120 Q200 70 420 105 T820 95 T1200 90 V170 H0z" fill="#16294f"/>' +
+      '<g fill="#0f1f3d"><path d="M60 128 l26 -64 l26 64z"/><path d="M110 132 l18 -46 l18 46z"/><path d="M1060 118 l30 -72 l30 72z"/><path d="M1120 124 l20 -50 l20 50z"/><path d="M880 116 l18 -44 l18 44z"/></g>' +
+      '<g fill="#0f1f3d"><rect x="230" y="96" width="80" height="44"/><path d="M220 100 l50 -38 l50 38z"/><rect x="340" y="104" width="64" height="36"/><path d="M332 108 l40 -30 l40 30z"/><rect x="760" y="92" width="96" height="48"/><path d="M750 96 l58 -42 l58 42z"/><rect x="880" y="104" width="60" height="36"/><path d="M872 108 l38 -28 l38 28z"/></g>' +
+      '<g fill="#ffd66b" class="w"><rect x="244" y="108" width="14" height="12" rx="2"/><rect x="284" y="108" width="14" height="12" rx="2" style="animation-delay:.8s"/><rect x="356" y="114" width="12" height="11" rx="2" style="animation-delay:1.4s"/><rect x="776" y="104" width="16" height="13" rx="2" style="animation-delay:.4s"/><rect x="822" y="104" width="16" height="13" rx="2" style="animation-delay:1.8s"/><rect x="896" y="114" width="12" height="11" rx="2" style="animation-delay:1s"/></g>' +
+      '<g transform="translate(580,40)"><rect x="-6" y="78" width="12" height="16" fill="#3b2412"/><path d="M0 0 L34 46 L20 46 L44 80 L-44 80 L-20 46 L-34 46Z" fill="#1f7a4d"/><path d="M0 -12 l4 9 h10 l-8 6 l3 10 l-9 -6 l-9 6 l3 -10 l-8 -6 h10z" fill="#ffd66b"/>' +
+        '<g class="w"><circle cx="-12" cy="36" r="3.5" fill="#ff5a5a"/><circle cx="14" cy="50" r="3.5" fill="#ffe066" style="animation-delay:.6s"/><circle cx="-22" cy="66" r="3.5" fill="#7dc7ff" style="animation-delay:1.2s"/><circle cx="24" cy="70" r="3.5" fill="#ff9ef0" style="animation-delay:.3s"/><circle cx="2" cy="24" r="3" fill="#7dffa8" style="animation-delay:1.5s"/></g></g>' +
+      '<path d="M0 150 Q300 128 600 146 T1200 140 V170 H0z" fill="#eef6ff" opacity=".95"/></svg>');
+  // 산타 마을 안내
+  var sub = h.querySelector('.ap-sub');
+  if (sub) sub.insertAdjacentHTML('beforebegin', '<a class="xm-badge" href="apps/xmas/">🎄 겨울 특별관 「꿈틀 산타 마을」 놀이 18가지가 열렸어요 ›</a>');
+  var cta = h.querySelector('.ap-cta');
+  if (cta) cta.insertAdjacentHTML('afterbegin', '<a class="xm-santa-btn" href="apps/xmas/">🎅 산타 마을 놀러 가기</a>');
+  // 눈 내리기
+  var c = h.querySelector('.xm-snowc'), g = c.getContext('2d'), F = [], W = 0, H = 0;
+  function rs() { var r = h.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  rs(); addEventListener('resize', rs);
+  var n = Math.round(Math.min(140, W / 9));
+  for (var j = 0; j < n; j++) F.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.6, s: .25 + Math.random() * .8, p: Math.random() * 6 });
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop(t) {
+    g.clearRect(0, 0, W, H);
+    for (var q = 0; q < F.length; q++) { var f = F[q]; if (!reduce) { f.y += f.s; f.x += Math.sin(t / 1500 + f.p) * .35; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } } g.globalAlpha = .55 + f.r / 6; g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }
+    if (!reduce || !t) requestAnimationFrame(loop);
+  })(0);
+})();
+</script>
 <div class="ap-stats-wrap" id="ap-stats">
 <section class="ap-stats ap-light" aria-label="포털 한눈에 보기">
   <div class="ap-stat rv"><b class="ap-grad" data-count="0" id="apCount">0</b><span>개의 수업 프로그램</span></div>
