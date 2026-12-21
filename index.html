@@ -269,6 +269,24 @@
     section.cat{padding:20px;border-radius:22px}
   }
 
+  /* ── 휴대폰 햄버거 메뉴: 한 화면에 전체 메뉴가 보이도록 ── */
+  @media (max-width:900px){
+    nav{position:fixed!important;top:var(--navTop,84px)!important;max-height:calc(100dvh - var(--navTop,84px) - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    nav.open{display:block;animation:navIn .22s cubic-bezier(.2,.8,.2,1)}
+    @keyframes navIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+    nav ul{padding:10px 10px 12px;gap:2px}
+    nav li.dd{border-top:1px solid #eef2f7;padding-top:4px;margin-top:4px}
+    nav a.top{display:flex;align-items:center;gap:8px;padding:11px 10px;font-size:16px}
+    nav a.top .ni{width:22px;height:22px}
+    nav .drop{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px 8px!important}
+    nav .drop a{background:#f3f8fc;border-radius:10px;padding:10px 10px!important;font-size:13.5px!important;color:#24364d;line-height:1.3;white-space:normal}
+    nav .drop a:active{background:#e3f1fb}
+    nav li.xm-li a.xmas-top{padding-top:16px;font-size:17px;gap:0}
+    nav li.ask-li,nav li[data-closed]{margin-top:6px}
+    html.nav-lock{overflow:hidden;overscroll-behavior:none}
+    .menu-btn{transition:background .2s}
+    html.nav-lock .menu-btn{background:#0b3a5b;color:#fff}
+  }
   /* ── 창작 아이콘 · 한눈에 고르기 메뉴 ── */
   .ico{display:block;overflow:visible}
   .ico .spark{animation:ipulse 1.6s ease-in-out infinite;transform-origin:32px 7px}
@@ -401,7 +419,7 @@
 <header>
   <div class="bar">
     <div class="brandbox"><a class="logo" href="#ap" aria-label="창의미래교육 홈"><img src="img/logo.png" alt="창의미래교육"></a><div class="sub"><a class="sub-t" href="#ap" tabindex="-1">EDU PORTAL</a><a class="sub-ask" href="#inquiry" data-inquiry>✉️ 수업 문의</a></div></div>
-    <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+    <button class="menu-btn" aria-label="메뉴 열기" aria-expanded="false" onclick="toggleNav()">☰</button>
     <nav>
       <ul>
         <li class="xm-li"><a class="top xmas-top" href="apps/xmas/" title="꿈틀 산타 마을 · 크리스마스 특별관"><span class="xk">크</span>리스마스</a></li>
@@ -422,6 +440,22 @@
 </header>
 
 <!-- ═══════════ 소개 구간 (첫 화면 · 대표 프로그램 쇼케이스) ═══════════ -->
+<script>
+/* 휴대폰 메뉴 열기·닫기 (열려 있는 동안 뒤 화면은 스크롤되지 않아요) */
+function toggleNav(force) {
+  var n = document.querySelector('nav'), b = document.querySelector('.menu-btn'), on = force === undefined ? !n.classList.contains('open') : force;
+  n.classList.toggle('open', on); document.documentElement.classList.toggle('nav-lock', on);
+  if (b) { b.textContent = on ? '✕' : '☰'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? '메뉴 닫기' : '메뉴 열기'); }
+  if (on) { var hb = (b && b.closest('header') || b).getBoundingClientRect(); n.style.setProperty('--navTop', Math.max(8, Math.round(hb.bottom + 8)) + 'px'); n.scrollTop = 0; }
+}
+document.addEventListener('click', function (e) {
+  var n = document.querySelector('nav'); if (!n || !n.classList.contains('open')) return;
+  if (e.target.closest('nav a')) return toggleNav(false);
+  if (!e.target.closest('nav') && !e.target.closest('.menu-btn')) toggleNav(false);
+});
+addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleNav(false); });
+addEventListener('resize', function () { if (innerWidth > 900) toggleNav(false); });
+</script>
 <div class="ap" id="ap">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nanum+Myeongjo:wght@700;800&family=Gaegu:wght@700&display=swap">
@@ -1358,7 +1392,7 @@
 (() => {
   const d = document.getElementById('inquiry'), f = document.getElementById('inqForm'), m = document.getElementById('inqMsg'), b = document.getElementById('inqSend');
   const open = () => { m.textContent = ''; d.querySelectorAll('.inq-ok').forEach(x => x.remove()); f.style.display = ''; if (!d.open) d.showModal(); };
-  document.querySelectorAll('[data-inquiry]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); document.querySelector('nav')?.classList.remove('open'); open(); }));
+  document.querySelectorAll('[data-inquiry]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); toggleNav(false); open(); }));
   if (location.hash === '#inquiry') open();
   document.getElementById('inqClose').onclick = () => d.close();
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -1422,7 +1456,7 @@
 
   // 메뉴: 클릭 시 모바일 메뉴 닫기 + 현재 카테고리 강조
   const links = [...document.querySelectorAll('nav a')];
-  links.forEach(a => a.addEventListener('click', () => document.querySelector('nav').classList.remove('open')));
+  links.forEach(a => a.addEventListener('click', () => toggleNav(false)));
   const spy = () => {
     let last = null;
     document.querySelectorAll('.group:not(.hide), section.cat:not(.hide)').forEach(el => {
