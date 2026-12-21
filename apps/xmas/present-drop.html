@@ -133,10 +133,12 @@ function drawHouse(h) {
   g.fillRect(h.x + h.w * 0.15, wy, 22, 20); g.fillRect(h.x + h.w * 0.85 - 22, wy, 22, 20);
   g.fillStyle = '#5a2a14'; g.fillRect(h.x + h.w / 2 - 12, GROUND - 38, 24, 38);
 }
-const SLED = new Image(); SLED.src = 'sleigh.svg';
+// 움직이는 썰매 그림(다리·손이 흔들려요)은 판 위에 그림 태그로 얹어요
+const SLED = document.createElement('img'); SLED.src = 'sleigh.svg?v=2'; SLED.alt = ''; SLED.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:3;transform-origin:0 0';
+cv.parentElement.appendChild(SLED);
 function drawSleigh(x, y) {
-  // 썰매 가운데(선물 떨어지는 곳)가 x에 오도록 그려요
-  if (SLED.complete && SLED.naturalWidth) { const w = 320, h = w * 210 / 560; g.drawImage(SLED, x - w * 0.24, y - h * 0.58, w, h); }
+  const k = cv.clientWidth / W, w = 320, h = w * 210 / 560;
+  SLED.style.width = (w * k) + 'px'; SLED.style.transform = `translate(${(x - w * 0.24) * k}px, ${(y - h * 0.58) * k}px)`;
 }
 function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (run) update(dt); draw(); requestAnimationFrame(loop); }
 reset(); requestAnimationFrame(t => { last = t; loop(t); });
