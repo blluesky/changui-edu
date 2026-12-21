@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🦌 루돌프 달리기 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/reindeer-run.html">
+<meta property="og:title" content="🦌 루돌프 달리기 · 꿈틀 산타 마을">
+<meta property="og:description" content="스페이스바나 화면을 눌러 점프! 눈사람과 얼음을 넘고 별을 모아 멀리멀리 달려요.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="스페이스바나 화면을 눌러 점프! 눈사람과 얼음을 넘고 별을 모아 멀리멀리 달려요.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2)}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+  <div class="bar"><span class="xm-pill">🏃 거리 <b id="ds">0</b>m</span><span class="xm-pill">⭐ 별 <b id="st">0</b></span><span class="xm-pill">🏆 최고 <b id="bs">0</b>점</span><span style="color:#5b6b85;font-weight:600">스페이스바 · ↑ · 클릭 · 터치 = 점프 (공중에서 한 번 더!)</span></div>
+  <div class="stage"><canvas id="cv" width="1200" height="480"></canvas>
+    <div class="xm-over" id="ov"><h2>🦌 루돌프 달리기</h2><p>썰매 출발 전 몸풀기! 장애물을 넘고 ⭐을 모아요. 점수 = 거리 + 별 × 20</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">▶ 달리기</button></div>
+  </div>
+</main>
+<script>
+XM.head('🦌 루돌프 달리기', '점프! 점프!');
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1200, H = 480, GY = 400, RX = 180;
+const $ = id => document.getElementById(id);
+let S, run = false, last = 0;
+function reset() { S = { y: 0, vy: 0, jumps: 0, sp: 380, dist: 0, stars: 0, obs: [], items: [], next: 1.2, nextS: 0.6, t: 0, dead: false }; $('bs').textContent = XM.best('run').best; }
+function jump() { if (!run) return; if (S.jumps < 2) { S.vy = S.jumps ? 640 : 760; S.jumps++; XM.sfx.jump(); } }
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (run) jump(); else if (!$('ov').classList.contains('hide')) start(); } });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+$('go').onclick = start;
+function start() { reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); }
+function end() {
+  run = false; XM.sfx.thud(); const sc = Math.floor(S.dist / 10) + S.stars * 20, b = XM.best('run', sc);
+  $('ov').innerHTML = `<h2>앗, 쿵! 💥</h2><p>${Math.floor(S.dist / 10)}m 달리고 별 ${S.stars}개 · 점수 <b>${sc}</b>${b.isNew ? ' · 🏆 새 기록!' : ' · 최고 ' + b.best}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시 달리기</button>`;
+  $('ov').classList.remove('hide'); $('go').onclick = start; $('bs').textContent = b.best; if (b.isNew) { XM.confetti(); XM.sfx.win(); }
+}
+const OBS = [
+  { k: 'snowman', w: 46, h: 78 }, { k: 'ice', w: 56, h: 44 }, { k: 'gift', w: 44, h: 44 }, { k: 'tree', w: 50, h: 92 }, { k: 'bird', w: 50, h: 30, air: true },
+];
+function update(dt) {
+  S.t += dt; S.sp = Math.min(820, 380 + S.t * 9); S.dist += S.sp * dt;
+  S.vy -= 2000 * dt; S.y = Math.max(0, S.y + S.vy * dt); if (S.y === 0) { S.vy = 0; S.jumps = 0; }
+  S.next -= dt; if (S.next <= 0) {
+    const o = OBS[Math.random() * (S.t > 15 ? 5 : 4) | 0]; S.obs.push({ ...o, x: W + 40, y: o.air ? 120 + Math.random() * 40 : 0 });
+    if (S.t > 25 && Math.random() < 0.25) S.obs.push({ ...OBS[1], x: W + 40 + o.w + 30, y: 0 });
+    S.next = Math.max(0.55, 1.6 - S.t * 0.02) * (0.7 + Math.random() * 0.8);
+  }
+  S.nextS -= dt; if (S.nextS <= 0) { const n = 1 + (Math.random() * 4 | 0), base = 60 + Math.random() * 140; for (let i = 0; i < n; i++) S.items.push({ x: W + 40 + i * 50, y: base + Math.sin(i) * 20, got: false }); S.nextS = 1.2 + Math.random() * 1.5; }
+  for (const o of S.obs) o.x -= S.sp * dt; for (const s of S.items) s.x -= S.sp * dt;
+  S.obs = S.obs.filter(o => o.x > -80); S.items = S.items.filter(s => s.x > -40 && !s.got);
+  // 부딪힘 (몸통 상자를 조금 작게)
+  const rb = { x: RX - 34, y: GY - S.y - 60, w: 70, h: 52 };
+  for (const o of S.obs) { const ob = { x: o.x - o.w / 2 + 6, y: GY - o.y - o.h + 6, w: o.w - 12, h: o.h - 8 }; if (rb.x < ob.x + ob.w && rb.x + rb.w > ob.x && rb.y < ob.y + ob.h && rb.y + rb.h > ob.y) return end(); }
+  for (const s of S.items) if (Math.abs(s.x - RX) < 44 && Math.abs((GY - s.y) - (GY - S.y - 40)) < 48) { s.got = true; S.stars++; XM.bell(1568 + (S.stars % 5) * 120, 0.4, 0.1); }
+  $('ds').textContent = Math.floor(S.dist / 10); $('st').textContent = S.stars;
+}
+function draw(now) {
+  const off = S ? S.dist : now / 4;
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#ffb38a'); sk.addColorStop(0.5, '#ffd8b8'); sk.addColorStop(1, '#e6f2ff'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(950, 150, 60, 0, 7); g.fill();
+  layer(off * 0.15, '#c7b8e6', 300, 90, 340); layer(off * 0.35, '#9fb7e0', 340, 60, 210);
+  // 먼 나무
+  g.fillStyle = '#5f8fb0'; for (let i = 0; i < 14; i++) { const x = ((i * 130 - off * 0.55) % 1820 + 1820) % 1820 - 100; g.beginPath(); g.moveTo(x, GY); g.lineTo(x + 26, GY - 80 - (i % 3) * 15); g.lineTo(x + 52, GY); g.fill(); }
+  g.fillStyle = '#fff'; g.fillRect(0, GY, W, H - GY); g.fillStyle = '#dbeafe'; for (let i = 0; i < 30; i++) { const x = ((i * 90 - off) % 2700 + 2700) % 2700 - 100; g.fillRect(x, GY + 20 + (i % 4) * 14, 30, 4); }
+  if (S) {
+    for (const s of S.items) { g.save(); g.translate(s.x, GY - s.y); g.rotate(now / 400); star(0, 0, 16, '#f6c344'); g.restore(); }
+    for (const o of S.obs) drawObs(o, now);
+  }
+  drawDeer(RX, GY - (S ? S.y : 0), now, S && S.y > 0);
+}
+function layer(off, col, base, amp, period) { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, base - amp * Math.abs(Math.sin((x + off) / period))); g.lineTo(W, H); g.fill(); }
+function star(x, y, r, c) { g.fillStyle = c; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); g.strokeStyle = '#d4a017'; g.lineWidth = 2; g.stroke(); }
+function drawObs(o, now) {
+  const x = o.x, y = GY - o.y; g.save(); g.translate(x, y);
+  if (o.k === 'snowman') { g.fillStyle = '#fff'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; g.beginPath(); g.arc(0, -24, 24, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -60, 17, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#222'; g.fillRect(-14, -80, 28, 5); g.fillRect(-9, -96, 18, 17); g.fillStyle = '#f08a24'; g.beginPath(); g.moveTo(0, -60); g.lineTo(-16, -57); g.lineTo(0, -54); g.fill(); }
+  else if (o.k === 'ice') { g.fillStyle = '#a5d8ff'; g.fillRect(-28, -44, 56, 44); g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(-22, -38, 10, 30); g.strokeStyle = '#74b9e8'; g.lineWidth = 3; g.strokeRect(-28, -44, 56, 44); }
+  else if (o.k === 'gift') { g.fillStyle = '#7c3aed'; g.fillRect(-22, -44, 44, 44); g.fillStyle = '#f6c344'; g.fillRect(-4, -44, 8, 44); g.fillRect(-22, -26, 44, 8); }
+  else if (o.k === 'tree') { g.fillStyle = '#1f7a4d'; g.beginPath(); g.moveTo(0, -92); g.lineTo(25, -10); g.lineTo(-25, -10); g.fill(); g.fillStyle = '#7c4a2a'; g.fillRect(-6, -12, 12, 12); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -92); g.lineTo(9, -62); g.lineTo(-9, -62); g.fill(); }
+  else { const f = Math.sin(now / 80) * 10; g.fillStyle = '#334155'; g.beginPath(); g.ellipse(0, -15, 18, 10, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-4, -15); g.lineTo(-22, -25 - f); g.lineTo(6, -17); g.fill(); g.beginPath(); g.moveTo(4, -15); g.lineTo(22, -25 - f); g.lineTo(10, -14); g.fill(); g.fillStyle = '#f59e0b'; g.beginPath(); g.moveTo(-18, -15); g.lineTo(-26, -13); g.lineTo(-18, -11); g.fill(); }
+  g.restore();
+}
+function drawDeer(x, y, now, air) {
+  g.save(); g.translate(x, y); const k = air ? 0.6 : Math.sin(now / 70);
+  g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.ellipse(0, (S ? S.y : 0), 40, 6, 0, 0, 7); g.fill();
+  g.strokeStyle = '#7a4a22'; g.lineWidth = 8; g.lineCap = 'round';
+  [[-24, k], [-14, -k], [20, -k], [30, k]].forEach(([lx, s]) => { g.beginPath(); g.moveTo(lx, -34); g.lineTo(lx + s * 10, -6); g.stroke(); });
+  g.fillStyle = '#9a6235'; g.beginPath(); g.ellipse(2, -44, 40, 20, 0, 0, 7); g.fill();
+  g.fillStyle = '#f3e3cc'; g.beginPath(); g.ellipse(2, -36, 26, 9, 0, 0, 7); g.fill();
+  g.fillStyle = '#9a6235'; g.beginPath(); g.moveTo(26, -56); g.lineTo(40, -82); g.lineTo(52, -76); g.lineTo(38, -48); g.fill();
+  g.beginPath(); g.ellipse(52, -84, 16, 12, 0.3, 0, 7); g.fill();
+  g.strokeStyle = '#5a3416'; g.lineWidth = 4; g.beginPath(); g.moveTo(48, -94); g.lineTo(42, -116); g.moveTo(44, -106); g.lineTo(32, -112); g.moveTo(56, -94); g.lineTo(62, -118); g.moveTo(60, -108); g.lineTo(72, -112); g.stroke();
+  g.fillStyle = '#222'; g.beginPath(); g.arc(56, -88, 3, 0, 7); g.fill();
+  g.fillStyle = '#ff2d2d'; g.shadowColor = '#ff2d2d'; g.shadowBlur = 16 + Math.sin(now / 150) * 6; g.beginPath(); g.arc(68, -80, 7, 0, 7); g.fill(); g.shadowBlur = 0;
+  g.fillStyle = '#d62839'; g.fillRect(30, -64, 16, 7); g.fillStyle = '#f6c344'; g.beginPath(); g.arc(38, -54, 5, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-38, -50, 7, 5, -0.6, 0, 7); g.fill();
+  g.restore();
+}
+function loop(now) { const dt = Math.min(0.04, (now - last) / 1000); last = now; if (run) update(dt); draw(now); requestAnimationFrame(loop); }
+reset(); requestAnimationFrame(t => { last = t; loop(t); });
+</script>
+</body>
+</html>

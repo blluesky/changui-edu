@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>⛄ 눈사람 꾸미기 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/snowman.html">
+<meta property="og:title" content="⛄ 눈사람 꾸미기 · 꿈틀 산타 마을">
+<meta property="og:description" content="모자·목도리·표정·장갑을 골라 나만의 눈사람을 만들고 그림으로 저장해요.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="모자·목도리·표정·장갑을 골라 나만의 눈사람을 만들고 그림으로 저장해요.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px}
+@media (max-width:900px){.lay{grid-template-columns:1fr}}
+.view{border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.18);background:#fff}
+.view svg{display:block;width:100%;height:auto}
+.panel{display:flex;flex-direction:column;gap:12px}
+.grp h4{margin:0 0 6px;font-size:15px;font-weight:900;color:var(--navy)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:2px solid transparent;background:#f1f6fc;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;min-width:46px}
+.opts button.on{border-color:var(--red);background:#fff;box-shadow:0 2px 8px rgba(214,40,57,.2)}
+.opts button.col{width:34px;height:34px;min-width:0;padding:0;border-radius:50%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{font:inherit;font-weight:800;border:2px solid #dbe5f0;border-radius:12px;padding:8px 12px;width:100%}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+  <div class="lay">
+    <div class="view" id="view"></div>
+    <div class="panel xm-card">
+      <div class="grp"><h4>🎩 모자</h4><div class="opts" data-k="hat"></div></div>
+      <div class="grp"><h4>🧣 목도리 색</h4><div class="opts" data-k="scarf"></div></div>
+      <div class="grp"><h4>👀 눈</h4><div class="opts" data-k="eyes"></div></div>
+      <div class="grp"><h4>👄 입</h4><div class="opts" data-k="mouth"></div></div>
+      <div class="grp"><h4>🥕 코</h4><div class="opts" data-k="nose"></div></div>
+      <div class="grp"><h4>🧤 팔</h4><div class="opts" data-k="arms"></div></div>
+      <div class="grp"><h4>🔘 단추</h4><div class="opts" data-k="btn"></div></div>
+      <div class="grp"><h4>🖼️ 배경</h4><div class="opts" data-k="bg"></div></div>
+      <div class="grp"><h4>🏷️ 이름표</h4><input type="text" id="nm" maxlength="14" placeholder="눈사람 이름 (예: 말랑이)"></div>
+      <div class="row"><button class="xm-btn gold" id="rnd">🎲 아무거나</button><button class="xm-btn green" id="save">💾 그림 저장</button><button class="xm-btn" onclick="print()">🖨️ 인쇄</button></div>
+    </div>
+  </div>
+</main>
+<script>
+XM.head('⛄ 눈사람 꾸미기', '나만의 눈사람 만들기');
+const O = {
+  hat: [['없음', 'none'], ['🎩 신사', 'top'], ['🎅 산타', 'santa'], ['🧶 털모자', 'beanie'], ['👑 왕관', 'crown'], ['🦌 뿔', 'antler']],
+  scarf: ['#d62839', '#1f7a4d', '#3b82f6', '#f6c344', '#ec4899', '#7c3aed', 'none'],
+  eyes: [['● ●', 'dot'], ['^ ^', 'happy'], ['★ ★', 'star'], ['😉', 'wink'], ['😎', 'glass']],
+  mouth: [['웃음', 'smile'], ['활짝', 'grin'], ['오!', 'o'], ['메롱', 'tongue']],
+  nose: [['🥕 당근', 'carrot'], ['🔴 빨강', 'red'], ['⚫ 돌', 'coal']],
+  arms: [['나뭇가지', 'stick'], ['🧤 장갑', 'mitten'], ['만세!', 'up'], ['없음', 'none']],
+  btn: [['3개', 3], ['2개', 2], ['없음', 0], ['선물', 'gift']],
+  bg: [['☀️ 낮', 'day'], ['🌙 밤', 'night'], ['🌲 숲', 'forest'], ['🏠 마을', 'town']],
+};
+const S = { hat: 'santa', scarf: '#d62839', eyes: 'dot', mouth: 'smile', nose: 'carrot', arms: 'stick', btn: 3, bg: 'day', name: '' };
+try { Object.assign(S, JSON.parse(XM.ls('snowman') || '{}')); } catch (e) { }
+document.querySelectorAll('.opts').forEach(box => {
+  const k = box.dataset.k;
+  box.innerHTML = O[k].map(o => Array.isArray(o) ? `<button data-v="${o[1]}">${o[0]}</button>` : (o === 'none' ? `<button data-v="none">없음</button>` : `<button class="col" data-v="${o}" style="background:${o}"></button>`)).join('');
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; let v = b.dataset.v; if (k === 'btn' && v !== 'gift') v = +v; S[k] = v; draw(); XM.sfx.pop(); };
+});
+const nm = document.getElementById('nm'); nm.value = S.name; nm.oninput = () => { S.name = nm.value; draw(); };
+function hatSvg() {
+  switch (S.hat) {
+    case 'top': return '<rect x="225" y="118" width="150" height="14" rx="6" fill="#1f2937"/><rect x="250" y="40" width="100" height="84" rx="6" fill="#1f2937"/><rect x="250" y="100" width="100" height="14" fill="#d62839"/>';
+    case 'santa': return '<path d="M232 128 Q300 20 372 128z" fill="#d62839"/><path d="M300 40 Q350 30 380 82" stroke="#d62839" stroke-width="30" fill="none" stroke-linecap="round"/><circle cx="384" cy="92" r="16" fill="#fff"/><rect x="222" y="116" width="156" height="24" rx="12" fill="#fff"/>';
+    case 'beanie': return '<path d="M236 132 Q240 54 300 52 Q360 54 364 132z" fill="#3b82f6"/><g stroke="#93c5fd" stroke-width="6"><path d="M262 64 v64 M300 54 v76 M338 64 v64"/></g><rect x="230" y="118" width="140" height="22" rx="10" fill="#1d4ed8"/><circle cx="300" cy="46" r="16" fill="#f6c344"/>';
+    case 'crown': return '<path d="M246 130 L246 70 L273 98 L300 58 L327 98 L354 70 L354 130z" fill="#f6c344" stroke="#d4a017" stroke-width="3"/><circle cx="300" cy="104" r="7" fill="#d62839"/><circle cx="268" cy="112" r="5" fill="#3b82f6"/><circle cx="332" cy="112" r="5" fill="#1f7a4d"/>';
+    case 'antler': return '<g stroke="#8b5a2b" stroke-width="9" stroke-linecap="round" fill="none"><path d="M262 116 L240 60 M248 82 L222 74 M244 68 L250 44"/><path d="M338 116 L360 60 M352 82 L378 74 M356 68 L350 44"/></g>';
+  } return '';
+}
+function eyesSvg() {
+  switch (S.eyes) {
+    case 'happy': return '<path d="M262 166 q10 -12 20 0 M318 166 q10 -12 20 0" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    case 'star': return '<g fill="#f6c344" stroke="#1f2937" stroke-width="2"><path d="M272 150 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1z"/><path d="M328 150 l5 10 11 1 -8 7 3 11 -11 -6 -11 6 3 -11 -8 -7 11 -1z"/></g>';
+    case 'wink': return '<circle cx="272" cy="164" r="9" fill="#1f2937"/><circle cx="275" cy="161" r="3" fill="#fff"/><path d="M318 166 q10 -10 20 0" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    case 'glass': return '<g fill="#111"><rect x="252" y="152" width="42" height="26" rx="8"/><rect x="306" y="152" width="42" height="26" rx="8"/><rect x="292" y="158" width="16" height="5"/></g><path d="M260 158 l10 0" stroke="#fff" stroke-width="3" opacity=".6"/>';
+  } return '<circle cx="272" cy="164" r="9" fill="#1f2937"/><circle cx="328" cy="164" r="9" fill="#1f2937"/><circle cx="275" cy="161" r="3" fill="#fff"/><circle cx="331" cy="161" r="3" fill="#fff"/>';
+}
+function mouthSvg() {
+  switch (S.mouth) {
+    case 'grin': return '<path d="M266 206 Q300 240 334 206 Z" fill="#7a1f23"/><path d="M276 210 Q300 222 324 210" fill="#fff"/>';
+    case 'o': return '<ellipse cx="300" cy="214" rx="10" ry="13" fill="#1f2937"/>';
+    case 'tongue': return '<path d="M272 206 Q300 230 328 206" stroke="#1f2937" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M300 222 q-12 0 -10 14 q10 10 20 0 q2 -14 -10 -14z" fill="#f87171"/>';
+  } return [262, 276, 290, 304, 318, 332].map((x, i) => `<circle cx="${x + 2}" cy="${204 + Math.sin(i / 5 * Math.PI) * 14}" r="4.5" fill="#1f2937"/>`).join('');
+}
+function noseSvg() {
+  if (S.nose === 'red') return '<circle cx="300" cy="188" r="13" fill="#ef4444"/><circle cx="296" cy="184" r="4" fill="#fff" opacity=".7"/>';
+  if (S.nose === 'coal') return '<circle cx="300" cy="188" r="9" fill="#374151"/>';
+  return '<path d="M298 180 L360 192 L298 198 Z" fill="#f08a24"/><path d="M314 186 l4 8 M330 188 l3 6" stroke="#c2621a" stroke-width="2"/>';
+}
+function armsSvg() {
+  const stick = (d) => `<path d="${d}" stroke="#7c4a2a" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if (S.arms === 'none') return '';
+  if (S.arms === 'up') return stick('M220 300 L150 210 M170 236 L140 232 M178 248 L170 218') + stick('M380 300 L450 210 M430 236 L460 232 M422 248 L430 218');
+  let s = stick('M222 310 L130 270 M160 283 L140 252 M150 279 L120 290') + stick('M378 310 L470 270 M440 283 L460 252 M450 279 L480 290');
+  if (S.arms === 'mitten') s += `<g fill="${S.scarf === 'none' ? '#d62839' : S.scarf}"><circle cx="128" cy="270" r="18"/><circle cx="472" cy="270" r="18"/><ellipse cx="116" cy="256" rx="7" ry="10"/><ellipse cx="484" cy="256" rx="7" ry="10"/></g>`;
+  return s;
+}
+function btnSvg() {
+  if (S.btn === 'gift') return '<g transform="translate(272,300)"><rect width="56" height="48" rx="4" fill="#d62839"/><rect x="24" width="8" height="48" fill="#f6c344"/><rect y="18" width="56" height="8" fill="#f6c344"/><path d="M28 0 q-16 -18 -20 -4 q4 8 20 4 q16 4 20 -4 q-4 -14 -20 4" fill="#f6c344"/></g>';
+  const ys = S.btn === 3 ? [300, 340, 380] : S.btn === 2 ? [314, 364] : []; return ys.map(y => `<circle cx="300" cy="${y}" r="9" fill="#1f2937"/>`).join('');
+}
+function bgSvg() {
+  const flakes = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 600}" cy="${(i * 53) % 420}" r="${1.5 + (i % 3)}" fill="#fff" opacity=".8"/>`).join('');
+  switch (S.bg) {
+    case 'night': return `<rect width="600" height="600" fill="#132a5a"/><circle cx="500" cy="90" r="40" fill="#fff6d8"/>${flakes}<path d="M0 470 Q300 430 600 470 V600 H0z" fill="#e3efff"/>`;
+    case 'forest': return `<rect width="600" height="600" fill="#cfeee0"/>${[40, 110, 480, 550].map((x, i) => `<path d="M${x} 470 l40 -${150 + i * 10} l40 ${150 + i * 10}z" fill="#1f7a4d"/>`).join('')}${flakes}<path d="M0 470 Q300 440 600 470 V600 H0z" fill="#fff"/>`;
+    case 'town': return `<rect width="600" height="600" fill="#ffe7d6"/><g><rect x="20" y="350" width="110" height="120" fill="#e8a465"/><path d="M10 356 L75 300 L140 356z" fill="#a11d2b"/><rect x="40" y="380" width="26" height="24" fill="#ffd66b"/><rect x="470" y="330" width="110" height="140" fill="#9fc7e8"/><path d="M460 336 L525 280 L590 336z" fill="#1f7a4d"/><rect x="500" y="360" width="26" height="24" fill="#ffd66b"/></g>${flakes}<path d="M0 470 Q300 440 600 470 V600 H0z" fill="#fff"/>`;
+  } return `<rect width="600" height="600" fill="#bfe6ff"/><circle cx="510" cy="90" r="44" fill="#fff3a8"/>${flakes}<path d="M0 470 Q300 430 600 470 V600 H0z" fill="#fff"/>`;
+}
+function svg() {
+  const sc = S.scarf;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">${bgSvg()}
+  <ellipse cx="300" cy="520" rx="150" ry="22" fill="#000" opacity=".08"/>
+  <circle cx="300" cy="430" r="110" fill="#fff" stroke="#d6e6f5" stroke-width="4"/>
+  <circle cx="300" cy="320" r="82" fill="#fff" stroke="#d6e6f5" stroke-width="4"/>
+  ${armsSvg()}${btnSvg()}
+  <circle cx="300" cy="180" r="66" fill="#fff" stroke="#d6e6f5" stroke-width="4"/>
+  ${sc === 'none' ? '' : `<path d="M240 232 Q300 262 360 232 L364 250 Q300 282 236 250Z" fill="${sc}"/><path d="M330 250 l14 70 l-30 4 l-6 -66z" fill="${sc}"/><g stroke="#fff" stroke-width="3" opacity=".6"><path d="M318 312 h28"/></g>`}
+  <circle cx="258" cy="194" r="10" fill="#fca5a5" opacity=".6"/><circle cx="342" cy="194" r="10" fill="#fca5a5" opacity=".6"/>
+  ${eyesSvg()}${noseSvg()}${mouthSvg()}${hatSvg()}
+  ${S.name ? `<g><rect x="${300 - S.name.length * 13 - 24}" y="536" width="${S.name.length * 26 + 48}" height="46" rx="23" fill="#d62839"/><text x="300" y="568" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Pretendard, 'Malgun Gothic', sans-serif">${S.name.replace(/[<&>]/g, '')}</text></g>` : ''}
+  </svg>`;
+}
+function draw() {
+  document.getElementById('view').innerHTML = svg();
+  document.querySelectorAll('.opts').forEach(box => [...box.children].forEach(b => b.classList.toggle('on', String(S[box.dataset.k]) === b.dataset.v)));
+  XM.ls('snowman', JSON.stringify(S));
+}
+document.getElementById('rnd').onclick = () => { for (const k in O) { const o = O[k][Math.random() * O[k].length | 0]; S[k] = Array.isArray(o) ? o[1] : o; } draw(); XM.sfx.jingle(); };
+document.getElementById('save').onclick = () => {
+  const img = new Image(), c = document.createElement('canvas'); c.width = c.height = 1200;
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, 1200, 1200); XM.download(c, (S.name || '눈사람') + '.png'); XM.toast('💾 그림으로 저장했어요!'); XM.sfx.good(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg());
+};
+draw(); XM.snow(40);
+</script>
+</body>
+</html>

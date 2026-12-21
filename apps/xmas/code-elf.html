@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧝 코딩 요정 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/code-elf.html">
+<meta property="og:title" content="🧝 코딩 요정 · 꿈틀 산타 마을">
+<meta property="og:description" content="화살표 명령과 반복 블록으로 요정이 선물을 모두 주워 썰매까지 가도록 프로그래밍해요. 10단계 코딩 퍼즐.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="화살표 명령과 반복 블록으로 요정이 선물을 모두 주워 썰매까지 가도록 프로그래밍해요. 10단계 코딩 퍼즐.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px}
+@media (max-width:960px){.lay{grid-template-columns:1fr}}
+.boardbox{background:linear-gradient(180deg,#dff2ff,#f7fbff);border-radius:24px;padding:18px;box-shadow:0 14px 34px rgba(16,37,74,.15);display:flex;flex-direction:column;align-items:center;gap:10px}
+.lvls{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lvls button{width:40px;height:40px;border-radius:12px;border:0;background:#fff;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.lvls button.on{background:var(--red);color:#fff}
+.lvls button.ok{background:#22c55e;color:#fff}
+.lvls button.ok.on{background:var(--red)}
+.board{position:relative;display:grid;gap:4px;background:#bcd8f0;padding:6px;border-radius:18px;width:min(100%,520px)}
+.cell{aspect-ratio:1;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vw,40px);position:relative}
+.cell.trail{background:#fff6cf}
+.elf{position:absolute;font-size:clamp(26px,5.6vw,46px);transition:left .28s,top .28s;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));z-index:2}
+.elf.bump{animation:bump .3s}
+@keyframes bump{30%{transform:translateX(-6px) rotate(-10deg)}60%{transform:translateX(6px) rotate(10deg)}}
+.goal{font-weight:800;color:#33547a;text-align:center}
+.cmds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cmds button{border:0;border-radius:14px;padding:12px 4px;font-size:22px;font-weight:900;color:#fff;background:#3b82f6;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.cmds button.rep{background:#f59e0b;font-size:16px}
+.cmds button.end{background:#a16207;font-size:16px}
+.prog{min-height:120px;background:#f3f7fc;border:2px dashed #c6d6ea;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;margin:10px 0}
+.prog:empty::before{content:'위 블록을 눌러 명령을 쌓아요. 블록을 누르면 지워져요.';color:#8aa0bd;font-weight:600}
+.tk{border:0;border-radius:10px;padding:6px 10px;font-weight:900;font-size:18px;background:#3b82f6;color:#fff}
+.tk.rep{background:#f59e0b}.tk.end{background:#a16207;font-size:13px}
+.tk.in{margin-left:0;box-shadow:0 0 0 3px #fde68a inset}
+.tk.now{outline:4px solid var(--red);transform:scale(1.12)}
+.info{display:flex;justify-content:space-between;font-weight:800;color:#33547a;font-size:14px}
+.info .over{color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.hint{color:#5b6b85;font-size:14px;font-weight:600;margin-top:10px}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+<div class="lay">
+  <div class="boardbox">
+    <div class="lvls" id="lvls"></div>
+    <div class="goal" id="goal"></div>
+    <div class="board" id="board"></div>
+  </div>
+  <div class="xm-card">
+    <h3 style="margin:0 0 8px">🧩 명령 블록</h3>
+    <div class="cmds">
+      <button data-c="U">⬆️</button><button data-c="D">⬇️</button><button data-c="L">⬅️</button><button data-c="R">➡️</button>
+      <button class="rep" data-c="R2">🔁 2번</button><button class="rep" data-c="R3">🔁 3번</button><button class="rep" data-c="R4">🔁 4번</button><button class="end" data-c="E">반복 끝</button>
+    </div>
+    <div class="prog" id="prog"></div>
+    <div class="info"><span id="cnt"></span><span id="lim"></span></div>
+    <div class="btns" style="margin-top:10px"><button class="xm-btn green" id="run" style="font-size:18px">▶ 실행</button><button class="xm-btn" id="clr">🗑️ 모두 지우기</button><button class="xm-btn" id="undo">↩ 하나 지우기</button></div>
+    <p class="hint">🔁 반복 블록 다음에 넣은 명령은 <b>반복 끝</b>까지 여러 번 실행돼요. 예) 🔁3번 ➡️ ⬇️ 반복끝 = ➡️⬇️➡️⬇️➡️⬇️<br>선물 🎁을 모두 줍고 썰매 🛷에 도착하면 성공! 🌲와 울타리 밖으로는 갈 수 없어요.</p>
+  </div>
+</div>
+</main>
+<script>
+XM.head('🧝 코딩 요정', '선물을 모으는 코딩 퍼즐');
+const L = [
+  { m: ['.....', '.....', 'S...E', '.....', '.....'], t: '오른쪽으로 걸어 썰매까지 가요' },
+  { m: ['S....', '.....', '.....', '....E', '.....'], t: '오른쪽으로 갔다가 아래로!' },
+  { m: ['S.G..', '..T..', '.....', '..G.E', '.....'], t: '선물 두 개를 모두 주워요' },
+  { m: ['S..T.', 'TT.T.', 'G....', '.TTT.', '....E'], t: '나무를 피해 선물을 줍고 썰매로' },
+  { m: ['S.....', '......', '..G...', '......', '....G.', '.....E'], t: '계단 길! 반복을 써야 블록이 모자라지 않아요', lim: 3 },
+  { m: ['S...G', 'E.T..', '.TTT.', '..T..', 'G...G'], t: '네 모서리를 한 바퀴 돌아요', lim: 8 },
+  { m: ['S..T.', 'T....', 'T.G..', '.T...', 'T..TE'], t: '같은 모양이 두 번! 반복으로 짧게', lim: 5 },
+  { m: ['TTTTTTT', 'TTTTTTT', '.......', 'S.G.G.E', '.......', 'TTTTTTT', 'TTTTTTT'], t: '긴 복도를 블록 3개로!', lim: 3 },
+  { m: ['T....E', '....G.', 'T.....', '..G...', '......', 'S....T'], t: '오르막 계단을 올라가요', lim: 3 },
+  { m: ['S...G', 'TTTT.', 'G....', '.TTTT', 'G...E'], t: '꼬불꼬불 뱀 길 · 마지막 도전!', lim: 10 },
+];
+let lv = 0, prog = [], busy = false;
+const done = new Set((XM.ls('elf') || '').split(',').filter(Boolean).map(Number));
+const $ = id => document.getElementById(id);
+const ICON = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️', R2: '🔁2', R3: '🔁3', R4: '🔁4', E: '반복끝' };
+let st;
+function load(i) {
+  lv = i; prog = []; const lvl = L[i], m = lvl.m, n = m[0].length, rows = m.length;
+  st = { n, rows, cells: m.map(r => r.split('')), x: 0, y: 0, gifts: 0 };
+  m.forEach((r, y) => r.split('').forEach((c, x) => { if (c === 'S') { st.x = x; st.y = y; st.sx = x; st.sy = y; } if (c === 'G') st.gifts++; }));
+  $('goal').innerHTML = `<b>${i + 1}단계</b> · ${lvl.t}`;
+  $('board').style.gridTemplateColumns = `repeat(${n},1fr)`; $('board').style.width = `min(100%, ${n * 92}px)`;
+  drawBoard(); drawProg(); drawLv();
+}
+function drawLv() { $('lvls').innerHTML = L.map((_, i) => `<button class="${i === lv ? 'on' : ''} ${done.has(i) ? 'ok' : ''}" data-i="${i}">${done.has(i) ? '★' : i + 1}</button>`).join(''); }
+$('lvls').onclick = e => { const b = e.target.closest('button'); if (b && !busy) { load(+b.dataset.i); XM.sfx.click(); } };
+function drawBoard(trail = new Set(), got = new Set()) {
+  const EM = { T: '🌲', G: '🎁', E: '🛷', '.': '', S: '' };
+  $('board').innerHTML = st.cells.map((r, y) => r.map((c, x) => `<div class="cell ${trail.has(x + ',' + y) ? 'trail' : ''}">${c === 'G' && got.has(x + ',' + y) ? '' : EM[c]}</div>`).join('')).join('') + '<div class="elf" id="elf">🧝</div>';
+  placeElf(st.sx, st.sy);
+}
+function placeElf(x, y) {
+  const b = $('board'), cell = b.children[y * st.n + x]; if (!cell) return;
+  const e = $('elf'); e.style.left = (cell.offsetLeft + cell.offsetWidth / 2 - e.offsetWidth / 2) + 'px'; e.style.top = (cell.offsetTop + cell.offsetHeight / 2 - e.offsetHeight / 2) + 'px';
+}
+addEventListener('resize', () => !busy && placeElf(st.x, st.y));
+function blocks() { return prog.filter(t => t !== 'E').length; }
+function drawProg(now = -1) {
+  let depth = 0;
+  $('prog').innerHTML = prog.map((t, i) => { const cls = t[0] === 'R' && t.length === 2 ? 'rep' : t === 'E' ? 'end' : ''; if (t === 'E') depth = Math.max(0, depth - 1); const h = `<button class="tk ${cls} ${depth && !cls ? 'in' : ''} ${i === now ? 'now' : ''}" data-i="${i}">${ICON[t]}</button>`; if (cls === 'rep') depth++; return h; }).join('');
+  const lim = L[lv].lim; $('cnt').textContent = `블록 ${blocks()}개`;
+  $('lim').textContent = lim ? `최대 ${lim}개` : ''; $('lim').className = lim && blocks() > lim ? 'over' : '';
+}
+document.querySelector('.cmds').onclick = e => { const b = e.target.closest('button'); if (!b || busy) return; if (prog.length >= 40) return XM.toast('블록이 너무 많아요'); prog.push(b.dataset.c); drawProg(); XM.sfx.click(); };
+$('prog').onclick = e => { const b = e.target.closest('.tk'); if (!b || busy) return; prog.splice(+b.dataset.i, 1); drawProg(); XM.sfx.pop(); };
+$('clr').onclick = () => { if (!busy) { prog = []; drawProg(); } };
+$('undo').onclick = () => { if (!busy) { prog.pop(); drawProg(); } };
+// 프로그램 → 실제 이동 순서 (반복 블록 펼치기)
+function expand() {
+  function parse(i) { const out = []; while (i < prog.length) { const t = prog[i]; if (t === 'E') return [out, i + 1]; if (t.length === 2 && t[0] === 'R') { const [inner, j] = parse(i + 1); out.push({ rep: +t[1], inner, i }); i = j; } else { out.push({ d: t, i }); i++; } } return [out, i]; }
+  const steps = []; (function walk(list) { for (const n of list) { if (n.rep) for (let k = 0; k < n.rep; k++) walk(n.inner); else steps.push(n); } })(parse(0)[0]);
+  return steps;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+$('run').onclick = async () => {
+  if (busy) return; if (!prog.length) return XM.toast('먼저 명령 블록을 넣어요');
+  const lim = L[lv].lim; if (lim && blocks() > lim) { XM.sfx.bad(); return XM.toast(`블록을 ${lim}개 이하로 줄여 봐요. 🔁 반복을 써 보세요!`, 2400); }
+  busy = true; $('run').disabled = true;
+  let x = st.sx, y = st.sy; const got = new Set(), trail = new Set([x + ',' + y]); drawBoard(trail, got);
+  const steps = expand(); let fail = '';
+  for (const s of steps) {
+    drawProg(s.i);
+    const nx = x + (s.d === 'R') - (s.d === 'L'), ny = y + (s.d === 'D') - (s.d === 'U');
+    if (nx < 0 || ny < 0 || nx >= st.n || ny >= st.rows || st.cells[ny][nx] === 'T') { $('elf').classList.add('bump'); XM.sfx.thud(); fail = st.cells[ny] && st.cells[ny][nx] === 'T' ? '🌲 나무에 부딪혔어요!' : '🚧 울타리 밖으로는 못 가요!'; break; }
+    x = nx; y = ny; trail.add(x + ',' + y); placeElf(x, y); XM.tone(500 + steps.indexOf(s) % 8 * 40, 0.08, 'triangle', 0.08);
+    await sleep(320);
+    if (st.cells[y][x] === 'G' && !got.has(x + ',' + y)) { got.add(x + ',' + y); XM.sfx.good(); drawBoard(trail, got); placeElf(x, y); $('elf').style.transition = 'none'; placeElf(x, y); void $('elf').offsetWidth; $('elf').style.transition = ''; }
+    else [...$('board').children][y * st.n + x].classList.add('trail');
+  }
+  await sleep(200);
+  if (!fail) { if (st.cells[y][x] !== 'E') fail = '🛷 썰매에 도착하지 못했어요'; else if (got.size < st.gifts) fail = `🎁 선물을 ${st.gifts - got.size}개 더 주워야 해요`; }
+  if (fail) { XM.sfx.bad(); XM.toast(fail + ' 다시 해 봐요!', 2200); }
+  else {
+    done.add(lv); XM.ls('elf', [...done].join(',')); XM.sfx.win(); XM.confetti();
+    XM.toast(lv < L.length - 1 ? `🎉 ${lv + 1}단계 성공! 다음 단계로 가요` : '🏆 모든 단계를 해냈어요! 코딩 요정 인정!', 2400);
+    await sleep(1600); if (lv < L.length - 1) load(lv + 1); else drawLv();
+  }
+  drawProg(); busy = false; $('run').disabled = false; $('elf').classList.remove('bump');
+};
+load(Math.min(L.length - 1, [...Array(L.length).keys()].find(i => !done.has(i)) ?? 0));
+</script>
+</body>
+</html>

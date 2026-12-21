@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌍 세계의 크리스마스 퀴즈 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/world-quiz.html">
+<meta property="og:title" content="🌍 세계의 크리스마스 퀴즈 · 꿈틀 산타 마을">
+<meta property="og:description" content="나라마다 다른 크리스마스 풍습을 퀴즈로 알아봐요. 호주, 멕시코, 스웨덴, 이탈리아, 핀란드 등 12문제.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="나라마다 다른 크리스마스 풍습을 퀴즈로 알아봐요. 호주, 멕시코, 스웨덴, 이탈리아, 핀란드 등 12문제.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.qz{max-width:900px;margin:0 auto}
+.prog{display:flex;gap:4px;margin-bottom:14px}.prog i{flex:1;height:10px;border-radius:9px;background:#dbe5f0}.prog i.ok{background:#22c55e}.prog i.no{background:#f87171}.prog i.now{background:var(--gold)}
+.qcard{text-align:center;padding:28px}
+.flag{font-size:84px;line-height:1}
+.ctry{font-weight:900;color:var(--red);margin-top:6px}
+.q{font-size:clamp(22px,3vw,32px);font-weight:900;color:var(--navy);margin:10px 0 22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.opts{grid-template-columns:1fr}}
+.opts button{border:0;border-radius:18px;padding:18px;font-size:20px;font-weight:800;background:#f1f6fc;box-shadow:inset 0 -4px 0 rgba(16,37,74,.08);transition:transform .1s}
+.opts button:hover:not(:disabled){transform:translateY(-2px);background:#e3efff}
+.opts button.ok{background:#22c55e;color:#fff}.opts button.no{background:#f87171;color:#fff}
+.exp{margin-top:18px;background:#fffbea;border-radius:16px;padding:14px 18px;font-size:17px;font-weight:600;text-align:left;display:none}
+.exp.on{display:block}
+.end{text-align:center;padding:30px}.end .big{font-size:64px;font-weight:900;color:var(--red)}
+.globe{display:inline-block;animation:sp 6s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main class="xm-wrap qz">
+  <div class="prog" id="prog"></div>
+  <div class="xm-card qcard" id="box"></div>
+</main>
+<script>
+XM.head('🌍 세계의 크리스마스', '나라별 풍습 퀴즈');
+const Q = [
+  ['🇦🇺', '호주', '호주에서 크리스마스가 있는 12월은 어떤 계절일까요?', ['여름', '겨울', '봄', '가을'], '호주는 남반구라서 우리와 계절이 반대예요. 바닷가에서 크리스마스를 보내는 사람이 많아요.'],
+  ['🇲🇽', '멕시코', '멕시코에서 크리스마스 전 9일 동안 여는 행렬 축제 이름은?', ['포사다', '피냐타', '타코', '마리아치'], '「라스 포사다스」는 아기 예수가 태어날 곳을 찾던 이야기를 따라 집집마다 다니는 축제예요. 피냐타 터뜨리기도 함께 해요.'],
+  ['🇮🇹', '이탈리아', '이탈리아에서 1월 6일 밤에 착한 아이에게 사탕을 준다는 인물은?', ['마녀 베파나', '눈의 여왕', '요정 팅커', '산타의 동생'], '베파나는 빗자루를 탄 친절한 할머니 마녀예요. 장난꾸러기에게는 석탄(사탕으로 만든)을 준대요.'],
+  ['🇸🇪', '스웨덴', '스웨덴에서 12월 13일에 머리에 촛불 관을 쓰고 노래하는 날은?', ['루시아 축일', '한여름 축제', '눈사람의 날', '오로라 축제'], '어두운 겨울에 빛을 기다리는 마음을 담은 「성 루시아 축일」이에요.'],
+  ['🇪🇹', '에티오피아', '에티오피아는 크리스마스를 언제 보낼까요?', ['1월 7일', '12월 1일', '11월 25일', '2월 14일'], '에티오피아는 다른 달력을 써서 우리 달력으로 1월 7일쯤 크리스마스(겐나)를 보내요.'],
+  ['🇩🇪', '독일', '독일에서 널리 퍼져 전 세계로 전해진 크리스마스 풍습은?', ['크리스마스 트리', '불꽃놀이', '떡국 먹기', '물총 놀이'], '독일 사람들이 상록수를 집 안에 들여 장식하던 풍습이 세계로 퍼졌어요. 크리스마스 시장도 유명해요.'],
+  ['🇵🇭', '필리핀', '필리핀의 크리스마스 시즌이 특별한 까닭은?', ['9월부터 시작돼 아주 길어요', '하루만 해요', '여름에 해요', '눈이 꼭 와요'], '「-ber」로 끝나는 달(9월 September)부터 캐럴이 나오기 시작해 세계에서 가장 긴 크리스마스 시즌으로 불려요.'],
+  ['🇳🇴', '노르웨이', '노르웨이가 해마다 영국 런던에 보내는 크리스마스 선물은?', ['커다란 트리', '순록 썰매', '연어 100마리', '얼음 성'], '제2차 세계대전 때 도와준 고마움을 담아 1947년부터 트래펄가 광장에 트리를 보내고 있어요.'],
+  ['🇮🇸', '아이슬란드', '아이슬란드 이야기 속, 크리스마스 전에 하나씩 찾아오는 장난꾸러기 요정은 몇 명?', ['13명', '3명', '7명', '100명'], '「율 라즈」라고 불리는 13명의 요정이 크리스마스 전 13일 동안 하루에 한 명씩 와요.'],
+  ['🇨🇦', '캐나다', '캐나다에서 산타에게 편지를 보낼 때 쓰는 우편번호는?', ['H0H 0H0', 'ABC 123', 'XMAS 25', 'NORTH 1'], '「호호호」처럼 보이는 H0H 0H0! 편지를 보내면 산타의 답장이 온대요.'],
+  ['🇫🇮', '핀란드', '핀란드에서 「산타 마을」로 유명한 북극권 도시는?', ['로바니에미', '헬싱키', '오슬로', '코펜하겐'], '로바니에미에는 북극선이 지나가는 산타 마을이 있어 해마다 많은 사람이 찾아가요.'],
+  ['🇬🇧', '영국', '영국에서 크리스마스 식탁에 올리는 「크리스마스 크래커」는 무엇일까요?', ['양쪽에서 당기면 펑 터지는 종이 통', '바삭한 과자', '불꽃놀이', '썰매 경주'], '두 사람이 양 끝을 잡고 당기면 「펑!」 소리와 함께 종이 왕관, 작은 장난감, 농담 쪽지가 나와요.'],
+];
+let order, i, score, ans;
+const $ = id => document.getElementById(id);
+function shuffle(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.random() * (k + 1) | 0;[a[k], a[j]] = [a[j], a[k]]; } return a; }
+function start() { order = shuffle(Q); i = 0; score = 0; ans = []; show(); }
+function prog() { $('prog').innerHTML = order.map((_, k) => `<i class="${k < ans.length ? (ans[k] ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join(''); }
+function show() {
+  prog(); const [f, c, q, o, e] = order[i], opts = shuffle(o);
+  $('box').innerHTML = `<div class="flag">${f}</div><div class="ctry">${c} · ${i + 1}/${order.length}</div><div class="q">${q}</div><div class="opts">${opts.map(t => `<button>${t}</button>`).join('')}</div><div class="exp" id="exp"></div>`;
+  $('box').querySelector('.opts').onclick = ev => {
+    const b = ev.target.closest('button'); if (!b || b.disabled) return; const ok = b.textContent === o[0];
+    $('box').querySelectorAll('.opts button').forEach(x => { x.disabled = true; if (x.textContent === o[0]) x.classList.add('ok'); });
+    if (!ok) b.classList.add('no'); ans.push(ok); if (ok) { score++; XM.sfx.good(); } else XM.sfx.bad(); prog();
+    $('exp').innerHTML = `${ok ? '⭕ 정답!' : '❌ 정답은 <b>' + o[0] + '</b>'} — ${e}<div style="margin-top:10px;text-align:right"><button class="xm-btn red" id="nx">${i < order.length - 1 ? '다음 문제 ➜' : '결과 보기 🎁'}</button></div>`; $('exp').classList.add('on');
+    $('nx').onclick = () => { i++; if (i < order.length) show(); else end(); }; $('nx').focus();
+  };
+}
+function end() {
+  prog(); const b = XM.best('world', score), msg = score >= 11 ? '🌟 세계 크리스마스 박사!' : score >= 8 ? '🎅 산타의 여행 친구!' : '🦌 루돌프와 다시 여행해요!';
+  $('box').innerHTML = `<div class="end"><div style="font-size:60px"><span class="globe">🌍</span></div><div class="big">${score} / ${order.length}</div><h2>${msg}</h2><p style="font-weight:700;color:#5b6b85">${b.isNew ? '🏆 새 최고 기록!' : '최고 기록 ' + b.best + '문제'}</p><button class="xm-btn red" id="re" style="font-size:20px;padding:12px 26px">↻ 다시 풀기</button> <a class="xm-btn" href="tracker.html">🛷 산타 추적기로</a></div>`;
+  $('re').onclick = start; XM.sfx.win(); if (score >= 8) XM.confetti();
+}
+start(); XM.snow(30);
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎵 징글 밴드 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/jingle.html">
+<meta property="og:title" content="🎵 징글 밴드 · 꿈틀 산타 마을">
+<meta property="og:description" content="종 건반으로 징글벨을 따라 치고, 북·방울·박수 리듬을 찍어 우리만의 크리스마스 밴드를 만들어요.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="종 건반으로 징글벨을 따라 치고, 북·방울·박수 리듬을 찍어 우리만의 크리스마스 밴드를 만들어요.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.box{margin-bottom:16px}
+.box h3{margin:0 0 4px;font-weight:900;color:var(--navy)}
+.box p.s{margin:0 0 12px;color:#5b6b85;font-weight:600;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.key{position:relative;border:0;border-radius:18px 18px 24px 24px;height:clamp(140px,22vw,210px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;font-weight:900;color:#fff;font-size:clamp(16px,2.2vw,22px);box-shadow:inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .08s}
+.key::before{content:'🔔';position:absolute;top:14px;font-size:clamp(28px,4vw,42px);transition:transform .2s}
+.key small{font-size:12px;opacity:.85}
+.key.hit{transform:translateY(4px) scale(.98)}
+.key.hit::before{transform:rotate(-20deg) scale(1.15)}
+.key.next{outline:5px solid var(--gold);outline-offset:3px;animation:nx .7s infinite alternate}
+@keyframes nx{to{outline-color:#fff3b0}}
+.song{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lyr{font-size:20px;font-weight:800;color:#33547a;min-height:30px;letter-spacing:.02em}
+.lyr b{color:var(--red)}
+.seq{display:grid;grid-template-columns:110px repeat(16,1fr);gap:4px;align-items:center}
+.seq .nm{font-weight:800;font-size:14px;color:var(--navy);white-space:nowrap}
+.seq .st{aspect-ratio:1;border:0;border-radius:8px;background:#e8eef6;padding:0}
+.seq .st:nth-child(17n+6),.seq .st:nth-child(17n+10),.seq .st:nth-child(17n+14){margin-left:0}
+.seq .st.beat{background:#d6e1ee}
+.seq .st.on{background:var(--c)}
+.seq .st.now{box-shadow:0 0 0 3px var(--gold)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ctl input{accent-color:var(--red)}
+@media (max-width:700px){.seq{grid-template-columns:70px repeat(16,1fr)}.seq .nm{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+  <section class="xm-card box">
+    <h3>🔔 종 건반</h3><p class="s">건반을 누르거나 키보드 <b>A S D F G H J K</b>를 눌러요. '따라 치기'를 켜면 다음에 칠 종이 반짝여요.</p>
+    <div class="song"><button class="xm-btn red" id="learn">🎶 징글벨 따라 치기</button><button class="xm-btn" id="auto">▶ 징글벨 들어 보기</button><span class="lyr" id="lyr"></span></div>
+    <div class="keys" id="keys"></div>
+  </section>
+  <section class="xm-card box">
+    <h3>🥁 리듬 밴드</h3><p class="s">칸을 눌러 소리를 찍고 ▶ 연주를 눌러요. 위의 종 건반과 함께 치면 밴드 완성!</p>
+    <div class="seq" id="seq"></div>
+    <div class="ctl"><button class="xm-btn green" id="play">▶ 연주</button><button class="xm-btn" id="clear">🗑️ 지우기</button>
+      <span class="xm-seg" id="pre"><button data-p="0">썰매 리듬</button><button data-p="1">행진</button><button data-p="2">신나게</button></span>
+      <label style="font-weight:800">빠르기 <input type="range" id="bpm" min="70" max="160" value="110"> <b id="bpmv">110</b></label></div>
+  </section>
+</main>
+<script>
+XM.head('🎵 징글 밴드', '종 건반 · 리듬 밴드');
+const $ = id => document.getElementById(id);
+const NOTES = [['도', 523], ['레', 587], ['미', 659], ['파', 698], ['솔', 784], ['라', 880], ['시', 988], ['도', 1047]];
+const KEYS = 'asdfghjk', COLS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899'];
+$('keys').innerHTML = NOTES.map((n, i) => `<button class="key" data-i="${i}" style="background:${COLS[i]}">${n[0]}<small>${KEYS[i].toUpperCase()}</small></button>`).join('');
+function hit(i) {
+  XM.bell(NOTES[i][1], 1.4, 0.22); const k = $('keys').children[i]; k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 140);
+  if (learn) { if (i === SONG[pos][0]) { pos++; if (pos >= SONG.length) { learn = false; XM.confetti(); setTimeout(XM.sfx.win, 600); XM.toast('🎉 징글벨 완주!'); } showNext(); } else k.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 200); }
+}
+$('keys').addEventListener('pointerdown', e => { const b = e.target.closest('.key'); if (b) { e.preventDefault(); hit(+b.dataset.i); } });
+addEventListener('keydown', e => { if (e.repeat) return; const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) hit(i); });
+// 징글벨 (1857년 원곡 · 저작권 만료, 원래 영어 가사) — [음, 박자, 가사]
+const SONG = [[2, 1, 'Jin'], [2, 1, 'gle '], [2, 2, 'bells, '], [2, 1, 'jin'], [2, 1, 'gle '], [2, 2, 'bells, '], [2, 1, 'jin'], [4, 1, 'gle '], [0, 1.5, 'all '], [1, 0.5, 'the '], [2, 4, 'way! '],
+  [3, 1, 'Oh '], [3, 1, 'what '], [3, 1.5, 'fun '], [3, 0.5, 'it '], [3, 1, 'is '], [2, 1, 'to '], [2, 1, 'ride '], [2, 0.5, 'in '], [2, 0.5, 'a '], [2, 1, 'one '], [1, 1, 'horse '], [1, 1, 'o'], [2, 1, 'pen '], [1, 2, 'sleigh, '], [4, 2, 'hey!']];
+let learn = false, pos = 0;
+function showNext() {
+  [...$('keys').children].forEach((k, i) => k.classList.toggle('next', learn && SONG[pos] && SONG[pos][0] === i));
+  $('lyr').innerHTML = learn ? SONG.map((s, i) => i === pos ? `<b>${s[2]}</b>` : s[2]).join('') : '';
+}
+$('learn').onclick = () => { learn = !learn; pos = 0; $('learn').textContent = learn ? '⏹ 따라 치기 그만' : '🎶 징글벨 따라 치기'; showNext(); };
+$('auto').onclick = () => { let t = 0; const beat = 60 / 150; SONG.forEach(([n, d], i) => { XM.bell(NOTES[n][1], 1.2, 0.2, t); setTimeout(() => { const k = $('keys').children[n]; k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 140); }, t * 1000); t += d * beat; }); };
+// 리듬 시퀀서
+const INST = [
+  ['🔔 높은 종', '#f6c344', () => XM.bell(1319, 0.6, 0.12)],
+  ['🛎️ 낮은 종', '#fb923c', () => XM.bell(659, 0.8, 0.14)],
+  ['🎐 방울', '#a3e635', () => { XM.noise(0.12, 0.25, 7000, 0, 'highpass'); XM.noise(0.12, 0.18, 6000, 0.03, 'highpass'); }],
+  ['👏 박수', '#f472b6', () => { XM.noise(0.08, 0.5, 1800, 0, 'bandpass'); XM.noise(0.06, 0.4, 1600, 0.015, 'bandpass'); }],
+  ['🥁 작은북', '#60a5fa', () => { XM.noise(0.14, 0.5, 3000, 0, 'bandpass'); XM.tone(220, 0.08, 'triangle', 0.18, 0, 180); }],
+  ['🪘 큰북', '#a78bfa', () => XM.tone(120, 0.3, 'sine', 0.6, 0, 45)],
+];
+let grid = INST.map(() => Array(16).fill(0));
+const PRE = [
+  [[0, 4, 8, 12], [], [0, 2, 4, 6, 8, 10, 12, 14], [4, 12], [], [0, 8]],
+  [[0, 8], [4, 12], [], [], [2, 6, 10, 14], [0, 4, 8, 12]],
+  [[0, 3, 6, 8, 11, 14], [], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [4, 12], [4, 12], [0, 6, 8, 10]],
+];
+function drawSeq() {
+  $('seq').innerHTML = INST.map((ins, r) => `<div class="nm">${ins[0]}</div>` + grid[r].map((v, c) => `<button class="st ${v ? 'on' : ''} ${c % 4 === 0 ? 'beat' : ''}" style="--c:${ins[1]}" data-r="${r}" data-c="${c}"></button>`).join('')).join('');
+}
+$('seq').onclick = e => { const b = e.target.closest('.st'); if (!b) return; const r = +b.dataset.r, c = +b.dataset.c; grid[r][c] ^= 1; b.classList.toggle('on'); if (grid[r][c]) INST[r][2](); };
+$('pre').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = PRE[+b.dataset.p]; grid = INST.map((_, r) => Array.from({ length: 16 }, (_, c) => p[r].includes(c) ? 1 : 0)); drawSeq(); [...$('pre').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('clear').onclick = () => { grid = INST.map(() => Array(16).fill(0)); drawSeq(); };
+$('bpm').oninput = () => $('bpmv').textContent = $('bpm').value;
+let playing = false, step = 0, timer = null;
+function tick() {
+  const cells = $('seq').querySelectorAll('.st');
+  cells.forEach(c => c.classList.toggle('now', +c.dataset.c === step));
+  INST.forEach((ins, r) => grid[r][step] && ins[2]());
+  step = (step + 1) % 16; timer = setTimeout(tick, 60000 / +$('bpm').value / 4);
+}
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸ 멈춤' : '▶ 연주'; if (playing) { XM.ac(); step = 0; tick(); } else { clearTimeout(timer); $('seq').querySelectorAll('.now').forEach(c => c.classList.remove('now')); } };
+$('pre').children[0].click();
+XM.snow(30);
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 트리 꾸미기 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/tree.html">
+<meta property="og:title" content="🎄 트리 꾸미기 · 꿈틀 산타 마을">
+<meta property="og:description" content="장식을 끌어다 놓아 반짝이는 크리스마스 트리를 꾸미고 그림으로 저장해요.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="장식을 끌어다 놓아 반짝이는 크리스마스 트리를 꾸미고 그림으로 저장해요.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media (max-width:900px){.lay{grid-template-columns:1fr}}
+.stage{border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2);background:#10254a;touch-action:none;user-select:none}
+.stage svg{display:block;width:100%;height:auto}
+.orn{cursor:grab}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pal button{aspect-ratio:1;border:0;border-radius:14px;background:#f1f6fc;font-size:30px;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.pal button:hover{background:#e3efff}
+.pal svg{width:46px;height:46px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tip{color:#5b6b85;font-size:14px;font-weight:600;margin-top:10px}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.3}}
+.lit .bulb{animation:twk 1.2s infinite}
+.ghost{position:fixed;pointer-events:none;z-index:70;font-size:40px;transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+<div class="lay">
+  <div class="stage" id="stage"></div>
+  <div class="xm-card">
+    <h3 style="margin:0 0 8px">✨ 장식 상자</h3>
+    <div class="pal" id="pal"></div>
+    <div class="row"><button class="xm-btn gold" id="lights">💡 전구 끄기</button><button class="xm-btn" id="bgB">🌙 배경 바꾸기</button></div>
+    <div class="row"><button class="xm-btn" id="undo">↩ 되돌리기</button><button class="xm-btn" id="clr">🗑️ 모두 떼기</button><button class="xm-btn green" id="save">💾 저장</button></div>
+    <p class="tip">장식을 트리 위로 <b>끌어다 놓아요</b>. 붙인 장식은 다시 끌어 옮길 수 있고, 트리 밖으로 끌어내면 떨어져요.</p>
+  </div>
+</div>
+</main>
+<script>
+XM.head('🎄 트리 꾸미기', '나만의 크리스마스 트리');
+const $ = id => document.getElementById(id);
+const BALL = c => `<circle r="20" fill="${c}"/><circle r="20" fill="url(#shine)"/><rect x="-6" y="-26" width="12" height="8" rx="2" fill="#d4a017"/>`;
+const ITEMS = {
+  r: BALL('#e11d48'), b: BALL('#2563eb'), g: BALL('#f6c344'), p: BALL('#c026d3'), s: BALL('#e5e7eb'),
+  star: '<path d="M0 -38 L11 -12 L39 -12 L16 5 L25 33 L0 16 L-25 33 L-16 5 L-39 -12 L-11 -12Z" fill="#f6c344" stroke="#d4a017" stroke-width="3"/>',
+  cane: '🍭', bell: '🔔', bow: '🎀', bear: '🧸', gift: '🎁', cookie: '🍪', deer: '🦌', snowman: '⛄', sock: '🧦', heart: '💖',
+};
+const ORDER = ['r', 'b', 'g', 'p', 's', 'star', 'bell', 'bow', 'cane', 'cookie', 'heart', 'sock', 'bear', 'gift', 'deer', 'snowman'];
+const itemSvg = k => ITEMS[k].startsWith('<') ? ITEMS[k] : `<text font-size="46" text-anchor="middle" dominant-baseline="central" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${ITEMS[k]}</text>`;
+$('pal').innerHTML = ORDER.map(k => `<button data-k="${k}">${ITEMS[k].startsWith('<') ? `<svg viewBox="-42 -42 84 84"><defs><radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${ITEMS[k]}</svg>` : ITEMS[k]}</button>`).join('');
+let placed = [], lights = true, bg = 0;
+try { const sv = JSON.parse(XM.ls('tree') || '{}'); placed = sv.p || []; bg = sv.bg || 0; } catch (e) { }
+const BGS = ['#10254a', '#7a1f23', '#0f3d2e', '#5b3a8a'];
+function bulbs() {
+  const out = [], col = ['#ff5a5a', '#ffe66b', '#7dffa8', '#7dc7ff', '#ff9ef0'];
+  [[300, 220, 380, 250], [250, 330, 430, 365], [200, 450, 480, 490], [160, 570, 520, 610]].forEach(([x1, y1, x2, y2], j) => {
+    out.push(`<path d="M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 34} ${x2} ${y2}" stroke="#2d3748" stroke-width="2" fill="none"/>`);
+    for (let i = 0; i <= 8; i++) { const t = i / 8, x = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * (x1 + x2) / 2 + t * t * x2, y = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * (Math.max(y1, y2) + 34) + t * t * y2; out.push(`<circle class="bulb" cx="${x}" cy="${y + 4}" r="6" fill="${col[(i + j) % 5]}" style="animation-delay:${((i * 37 + j * 13) % 12) / 10}s" filter="url(#glow)"/>`); }
+  });
+  return out.join('');
+}
+function svg(forSave) {
+  const flakes = Array.from({ length: 50 }, (_, i) => `<circle cx="${(i * 131) % 700}" cy="${(i * 71) % 640}" r="${1 + (i % 3)}" fill="#fff" opacity=".6"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 760" width="700" height="760" id="tsvg" class="${lights ? 'lit' : ''}">
+  <defs><radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa36a"/><stop offset="1" stop-color="#14613c"/></linearGradient></defs>
+  <rect width="700" height="760" fill="${BGS[bg]}"/>${flakes}
+  <path d="M0 690 Q350 650 700 690 V760 H0z" fill="#eaf4ff"/>
+  <rect x="320" y="640" width="60" height="70" fill="#7c4a2a"/><path d="M296 700 h108 l-10 40 h-88z" fill="#a11d2b"/>
+  <path id="treeShape" d="M350 120 L450 260 L410 260 L500 390 L450 390 L550 520 L490 520 L600 660 L100 660 L210 520 L150 520 L250 390 L200 390 L290 260 L250 260 Z" fill="url(#leaf)"/>
+  <g fill="#fff" opacity=".85"><path d="M350 120 L380 162 Q350 150 320 162Z"/><path d="M290 260 q20 8 40 0 q20 8 40 0 q20 8 40 0 l40 0 l-160 0z" opacity=".5"/></g>
+  ${lights ? bulbs() : ''}
+  ${placed.map((o, i) => `<g class="orn" data-i="${i}" transform="translate(${o.x},${o.y})">${itemSvg(o.k)}</g>`).join('')}
+  </svg>`;
+}
+function draw() { $('stage').innerHTML = svg(); XM.ls('tree', JSON.stringify({ p: placed, bg })); }
+function svgPt(e) { const s = $('tsvg'), r = s.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 700, y: (e.clientY - r.top) / r.height * 760, inside: e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }; }
+// 끌기
+let drag = null, ghost = null;
+$('pal').addEventListener('pointerdown', e => {
+  const b = e.target.closest('button'); if (!b) return; e.preventDefault();
+  drag = { k: b.dataset.k, fromPal: true }; ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.innerHTML = b.innerHTML; document.body.appendChild(ghost); moveGhost(e); XM.sfx.click();
+});
+$('stage').addEventListener('pointerdown', e => {
+  const o = e.target.closest('.orn'); if (!o) return; e.preventDefault(); const i = +o.dataset.i;
+  drag = { i, k: placed[i].k }; o.style.opacity = .5;
+});
+function moveGhost(e) { if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; } }
+addEventListener('pointermove', e => {
+  if (!drag) return; moveGhost(e);
+  if (!drag.fromPal) { const p = svgPt(e), o = $('stage').querySelector(`.orn[data-i="${drag.i}"]`); if (o) o.setAttribute('transform', `translate(${p.x},${p.y})`); }
+});
+addEventListener('pointerup', e => {
+  if (!drag) return; const p = svgPt(e), onTree = p.inside && p.y < 700;
+  if (drag.fromPal) { if (onTree) { placed.push({ k: drag.k, x: Math.round(p.x), y: Math.round(p.y) }); XM.bell(988 + Math.random() * 500, 0.6, 0.12); } }
+  else if (onTree) { placed[drag.i].x = Math.round(p.x); placed[drag.i].y = Math.round(p.y); XM.sfx.pop(); }
+  else { placed.splice(drag.i, 1); XM.sfx.thud(); }
+  if (ghost) ghost.remove(); ghost = null; drag = null; draw();
+  if (placed.length === 20) { XM.toast('🌟 장식 20개! 정말 멋진 트리예요'); XM.confetti(); }
+});
+$('lights').onclick = () => { lights = !lights; $('lights').textContent = lights ? '💡 전구 끄기' : '💡 전구 켜기'; draw(); XM.sfx.click(); };
+$('bgB').onclick = () => { bg = (bg + 1) % BGS.length; draw(); };
+$('undo').onclick = () => { placed.pop(); draw(); };
+$('clr').onclick = () => { placed = []; draw(); };
+$('save').onclick = () => {
+  const img = new Image(), c = document.createElement('canvas'); c.width = 1400; c.height = 1520;
+  img.onload = () => { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); XM.download(c, '우리 트리.png'); XM.toast('💾 저장했어요!'); XM.sfx.good(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(true));
+};
+draw();
+</script>
+</body>
+</html>

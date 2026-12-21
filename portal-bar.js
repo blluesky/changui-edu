@@ -16,7 +16,7 @@
   var LOGO = base + 'img/logo.png';
   // 예방 캠페인 메뉴 숨김: ['예방 캠페인', '#campaigns'] 를 다시 넣으면 보여요
   var MENU = [
-    ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['데이터분석', 'apps/smart-bus.html'], ['자료실', 'apps/library.html'], ['강사 모집(마감)', '#work'], ['✉️ 수업 문의', '#inquiry']
+    ['<span class="cmp-xk">크</span>리스마스', 'apps/xmas/'], ['누구나 인공지능', '#ai'], ['누구나 코딩', '#coding'], ['누구나 미디어', '#media'], ['누구나 오피스', '#office'], ['데이터분석', 'apps/smart-bus.html'], ['자료실', 'apps/library.html'], ['강사 모집(마감)', '#work'], ['✉️ 수업 문의', '#inquiry']
   ];
 
   var css = [
@@ -33,6 +33,9 @@
     '#cmp-portal nav a{padding:8px 11px;font-size:14px;font-weight:600;color:#3a4556;border-radius:8px;transition:background .15s,color .15s;white-space:nowrap}',
     '#cmp-portal .cmp-menu{display:none;border:1px solid rgba(11,58,91,.15);background:#fff;color:#0b3a5b;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}',
     '#cmp-portal .cmp-drop{display:none}',
+    '#cmp-portal a[href$="apps/xmas/"]{color:#d62839!important;font-weight:900!important}',
+    '#cmp-portal .cmp-xk{position:relative;display:inline-block}',
+    '#cmp-portal .cmp-xk::before{content:"🎄";position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:12px;line-height:1}',
     '@media (max-width:1100px) and (min-width:861px){#cmp-portal nav a{padding:8px 7px;font-size:13.5px}#cmp-portal .cmp-sub{display:none}}',
     '#cmp-portal nav a:hover{background:#eef7fd;color:#0b3a5b}',
     '#cmp-portal .cmp-home{margin-left:8px;padding:9px 16px;border-radius:999px;color:#fff!important;font-weight:700;font-size:14px;background:linear-gradient(135deg,#0b3a5b,#0a8fd8);box-shadow:0 4px 12px rgba(10,111,168,.25);white-space:nowrap}',

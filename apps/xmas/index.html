@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎄 꿈틀 산타 마을 · 크리스마스 특별관</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/index.html">
+<meta property="og:title" content="🎄 꿈틀 산타 마을 · 크리스마스 특별관">
+<meta property="og:description" content="12월 한 달 동안 하루하루 열리는 크리스마스 놀이와 배움 — 선물 배달 게임, 코딩 요정, 눈송이 만들기, 징글 밴드, 산타 추적기까지.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="12월 한 달 동안 하루하루 열리는 크리스마스 놀이와 배움 — 선물 배달 게임, 코딩 요정, 눈송이 만들기, 징글 밴드, 산타 추적기까지.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer></script>
+<style>
+.hero{position:relative;max-width:1200px;margin:6px auto 0;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgba(16,37,74,.18);z-index:2}
+.hero svg{display:block;width:100%;height:auto}
+.hero .over{position:absolute;left:0;right:0;top:0;padding:clamp(16px,3vw,34px);color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hero .over h2{margin:0;font-size:clamp(26px,4.6vw,54px);font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.hero .over p{margin:8px 0 0;font-size:clamp(14px,1.7vw,19px);font-weight:600;opacity:.95}
+.cd{position:absolute;right:clamp(12px,2.4vw,28px);bottom:clamp(12px,2.4vw,28px);background:rgba(255,255,255,.94);border-radius:20px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.2);text-align:center;min-width:250px}
+.cd .lab{font-weight:800;color:var(--red);font-size:14px}
+.cd .nums{display:flex;gap:8px;justify-content:center;margin:4px 0}
+.cd .nums div{background:var(--navy);color:#fff;border-radius:12px;padding:6px 8px;min-width:54px}
+.cd .nums b{display:block;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.cd .nums small{font-size:11px;opacity:.75;font-weight:700}
+.cd a{display:block;margin-top:6px}
+#sleigh{transform-box:fill-box}
+.win{animation:tw 3s infinite alternate}
+@keyframes tw{0%{opacity:1}100%{opacity:.55}}
+.sec{display:flex;align-items:end;gap:12px;margin:30px 0 12px;flex-wrap:wrap}
+.sec h3{margin:0;font-size:24px;font-weight:900;color:var(--navy)}
+.sec p{margin:0;color:#5b6b85;font-weight:600}
+.sec .sp{flex:1}
+/* 대림절 달력 */
+.adv{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.adv button{position:relative;aspect-ratio:1;border:0;border-radius:16px;font-weight:900;font-size:22px;color:#fff;background:linear-gradient(160deg,#e0475a,#a11d2b);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);transition:transform .15s}
+.adv button:nth-child(3n+2){background:linear-gradient(160deg,#2f9a64,#145c39)}
+.adv button:nth-child(3n){background:linear-gradient(160deg,#3b6fd8,#1d3f8f)}
+.adv button:hover:not(.lock){transform:translateY(-3px) rotate(-2deg)}
+.adv button.lock{background:#dbe5f0;color:#9aabc2;box-shadow:none;cursor:default}
+.adv button.today{outline:4px solid var(--gold);outline-offset:2px;animation:bob 1.4s infinite}
+.adv button.seen::after{content:'✓';position:absolute;right:6px;top:2px;font-size:13px;opacity:.85}
+.adv button small{position:absolute;left:0;right:0;bottom:4px;font-size:10px;font-weight:700;opacity:.8}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.fact{display:none;margin-top:12px;background:#fffbea;border:2px dashed var(--gold);border-radius:18px;padding:14px 18px;font-size:17px;font-weight:600}
+.fact.on{display:block;animation:pop .35s}
+.fact b{color:var(--red)}
+@keyframes pop{0%{transform:scale(.95);opacity:0}100%{transform:none;opacity:1}}
+/* 놀이 카드 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.act{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:22px;overflow:hidden;text-decoration:none;box-shadow:0 8px 24px rgba(16,37,74,.10);transition:transform .2s,box-shadow .2s}
+.act:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 16px 34px rgba(16,37,74,.18)}
+.act .art{height:140px;display:flex;align-items:center;justify-content:center;font-size:74px;position:relative;overflow:hidden}
+.act .art::before{content:'';position:absolute;left:-10%;right:-10%;bottom:-40px;height:80px;background:#fff;border-radius:50%;opacity:.55}
+.act .art span{position:relative;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transition:transform .3s}
+.act:hover .art span{transform:scale(1.12) rotate(-6deg)}
+.act .body{padding:12px 16px 16px}
+.act .t{font-weight:900;font-size:19px;color:var(--navy)}
+.act .d{color:#5b6b85;font-size:14px;font-weight:600;margin-top:2px}
+.act .tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;color:var(--green2)}
+.act .day{position:absolute;right:12px;top:12px;background:var(--red);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900}
+.act.lock{pointer-events:none}
+.act.lock .art{filter:grayscale(1) brightness(1.1)}
+.act.lock .art::after{content:'🔒';position:absolute;font-size:44px;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.55)}
+.act.lock .d::after{content:attr(data-open);display:block;color:var(--red);font-weight:800;margin-top:4px}
+.act.new .day{background:var(--gold);color:#4a3300;animation:bob 1.4s infinite}
+.act.special{grid-column:span 2;background:linear-gradient(120deg,#10254a,#1d3f8f)}
+.act.special .t{color:#fff;font-size:24px}.act.special .d{color:#c7d6ee}
+@media (max-width:620px){.act.special{grid-column:auto}}
+.tip{margin-top:28px;color:#5b6b85;font-size:14px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div class="xm-wrap" style="padding-bottom:0">
+<section class="hero" id="hero">
+<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-label="눈 내리는 산타 마을 그림">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3f8f"/><stop offset=".55" stop-color="#3f7fd6"/><stop offset="1" stop-color="#9fd3ff"/></linearGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffe9a3"/></radialGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbeeff"/></linearGradient>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".8"><circle cx="90" cy="150" r="1.8"/><circle cx="240" cy="200" r="1.2"/><circle cx="420" cy="170" r="1.6"/><circle cx="620" cy="130" r="1.3"/><circle cx="760" cy="190" r="1.8"/><circle cx="980" cy="60" r="1.4"/><circle cx="1120" cy="170" r="1.6"/><circle cx="330" cy="90" r="1.1"/><circle cx="520" cy="60" r="1.5"/></g>
+  <circle cx="1040" cy="110" r="52" fill="url(#moon)"/><circle cx="1060" cy="98" r="9" fill="#f5dc8c" opacity=".6"/>
+  <!-- 썰매 -->
+  <g id="sleigh"><g transform="translate(0,0)">
+    <path d="M0 18 q14 10 30 0" stroke="#8b5a2b" stroke-width="3" fill="none"/>
+    <g fill="#8b5a2b"><ellipse cx="-34" cy="10" rx="12" ry="5"/><ellipse cx="-62" cy="10" rx="12" ry="5"/><path d="M-26 7 l6 -9 M-54 7 l6 -9" stroke="#8b5a2b" stroke-width="2"/></g>
+    <circle cx="-22" cy="4" r="2.4" fill="#ff3b3b"/>
+    <path d="M2 2 h28 q4 0 4 6 v6 h-34 z" fill="#d62839"/><circle cx="16" cy="-4" r="7" fill="#d62839"/><circle cx="16" cy="-6" r="4" fill="#ffe0c2"/><path d="M10 -10 l6 -8 l6 8z" fill="#d62839"/>
+    <path d="M-24 10 L2 10" stroke="#f6c344" stroke-width="1.4"/>
+  </g></g>
+  <!-- 산 -->
+  <path d="M0 360 L140 250 L230 320 L360 210 L470 300 L600 220 L740 320 L860 240 L980 310 L1100 230 L1200 290 V520 H0z" fill="#c9e3fb"/>
+  <path d="M120 266 L140 250 L160 266 L150 262 L140 270 L130 262z M340 226 L360 210 L380 226 L368 222 L360 230 L350 222z M580 236 L600 220 L620 236 L608 232 L600 240 L590 232z M840 256 L860 240 L880 256 L868 252 L860 260 L850 252z" fill="#fff"/>
+  <path d="M0 400 Q200 330 420 380 T820 370 T1200 360 V520 H0z" fill="url(#hill)"/>
+  <!-- 나무들 -->
+  <g fill="#1f7a4d"><path d="M70 400 l26 -70 l26 70z"/><path d="M110 405 l20 -55 l20 55z"/><path d="M1080 395 l28 -78 l28 78z"/><path d="M1140 400 l20 -54 l20 54z"/><path d="M880 392 l18 -50 l18 50z"/></g>
+  <g fill="#fff" opacity=".9"><path d="M86 356 l10 -26 l10 26 q-10 -6 -20 0z"/><path d="M1096 346 l12 -29 l12 29 q-12 -6 -24 0z"/></g>
+  <!-- 집들 -->
+  <g>
+    <rect x="200" y="350" width="110" height="80" fill="#e8a465"/><path d="M188 356 L255 300 L322 356z" fill="#a11d2b"/><path d="M188 356 L255 300 L322 356 L312 356 L255 310 L198 356z" fill="#fff"/>
+    <rect x="285" y="306" width="16" height="30" fill="#7c4a2a"/><rect x="282" y="302" width="22" height="7" fill="#fff"/>
+    <rect class="win" x="215" y="370" width="26" height="24" rx="3" fill="#ffd66b"/><rect class="win" x="268" y="370" width="26" height="24" rx="3" fill="#ffd66b" style="animation-delay:.7s"/><rect x="243" y="398" width="22" height="32" fill="#7c4a2a"/>
+    <rect x="380" y="372" width="90" height="66" fill="#9fc7e8"/><path d="M370 378 L425 332 L480 378z" fill="#1f7a4d"/><path d="M370 378 L425 332 L480 378 L470 378 L425 341 L380 378z" fill="#fff"/>
+    <rect class="win" x="394" y="388" width="22" height="20" rx="3" fill="#ffd66b" style="animation-delay:1.2s"/><rect x="430" y="400" width="20" height="38" fill="#33547a"/>
+  </g>
+  <!-- 산타 작업장 -->
+  <g>
+    <rect x="560" y="300" width="230" height="140" rx="6" fill="#c0392b"/>
+    <path d="M540 310 L675 220 L810 310z" fill="#7a1f23"/><path d="M540 310 L675 220 L810 310 L792 310 L675 233 L558 310z" fill="#fff"/>
+    <rect x="610" y="390" width="130" height="10" fill="#fff" opacity=".6"/>
+    <rect x="645" y="360" width="60" height="80" rx="30" fill="#5a2a14"/><circle cx="694" cy="402" r="3.5" fill="#f6c344"/>
+    <rect class="win" x="582" y="330" width="40" height="34" rx="5" fill="#ffd66b"/><rect class="win" x="728" y="330" width="40" height="34" rx="5" fill="#ffd66b" style="animation-delay:1.6s"/>
+    <rect x="608" y="270" width="134" height="26" rx="13" fill="#fff"/><text x="675" y="289" text-anchor="middle" font-size="17" font-weight="900" fill="#a11d2b" font-family="Pretendard, sans-serif">산타 작업장</text>
+    <g stroke="#f6c344" stroke-width="2"><path d="M560 300 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 24 0 q12 10 22 0" fill="none"/></g>
+    <g><circle cx="572" cy="305" r="3" fill="#ff5a5a" class="win"/><circle cx="620" cy="305" r="3" fill="#7dffa8" class="win" style="animation-delay:.5s"/><circle cx="668" cy="305" r="3" fill="#ffe66b" class="win" style="animation-delay:1s"/><circle cx="716" cy="305" r="3" fill="#7dc7ff" class="win" style="animation-delay:1.5s"/><circle cx="764" cy="305" r="3" fill="#ff5a5a" class="win" style="animation-delay:2s"/></g>
+  </g>
+  <!-- 큰 트리 -->
+  <g>
+    <rect x="928" y="400" width="20" height="40" fill="#7c4a2a"/>
+    <path d="M938 250 L990 330 L968 330 L1008 380 L982 380 L1020 420 L856 420 L894 380 L868 380 L908 330 L886 330z" fill="#1f7a4d"/>
+    <path d="M938 238 l5 11 h12 l-10 7 l4 12 l-11 -7 l-11 7 l4 -12 l-10 -7 h12z" fill="#f6c344"/>
+    <g><circle cx="920" cy="345" r="5" fill="#d62839" class="win"/><circle cx="958" cy="362" r="5" fill="#f6c344" class="win" style="animation-delay:.8s"/><circle cx="905" cy="398" r="5" fill="#3b82f6" class="win" style="animation-delay:1.3s"/><circle cx="975" cy="403" r="5" fill="#d62839" class="win" style="animation-delay:.3s"/><circle cx="940" cy="300" r="4" fill="#fff" class="win"/></g>
+  </g>
+  <!-- 눈사람 -->
+  <g><circle cx="510" cy="420" r="24" fill="#fff"/><circle cx="510" cy="382" r="17" fill="#fff"/><circle cx="504" cy="378" r="2" fill="#222"/><circle cx="516" cy="378" r="2" fill="#222"/><path d="M510 383 l12 3 l-12 2z" fill="#f08a24"/><rect x="497" y="358" width="26" height="6" fill="#222"/><rect x="502" y="342" width="16" height="18" fill="#222"/><path d="M494 395 q16 8 32 0" stroke="#d62839" stroke-width="6" fill="none"/></g>
+  <path d="M0 450 Q300 420 600 450 T1200 440 V520 H0z" fill="#fff"/>
+</svg>
+<div class="over"><h2>꿈틀 산타 마을</h2><p>12월 한 달 동안 매일 새 놀이가 열려요. 놀고, 만들고, 배우면서 크리스마스를 기다려요! 🎅</p></div>
+<div class="cd" id="cd"></div>
+</section>
+</div>
+
+<main class="xm-wrap">
+  <div class="sec"><div><h3>🗓️ 대림절 달력</h3><p>오늘까지의 문을 열면 크리스마스 이야기가 하나씩 나와요</p></div></div>
+  <div class="xm-card"><div class="adv" id="adv"></div><div class="fact" id="fact"></div></div>
+
+  <div class="sec"><div><h3>🎮 마을 놀이터</h3><p>날짜가 되면 새로운 놀이가 열려요</p></div><span class="sp"></span>
+    <button class="xm-btn" id="allBtn" title="수업에서 모든 놀이를 바로 쓸 수 있어요">🔓 선생님: 모두 열기</button></div>
+  <div class="grid" id="grid"></div>
+  <p class="tip">🔔 소리는 오른쪽 위 버튼으로 켜고 끌 수 있어요 · 큰 화면(전자칠판)에 띄워 반 전체가 함께 해도 좋아요</p>
+</main>
+
+<script>
+XM.head('🎄 꿈틀 산타 마을', '크리스마스 특별관', { home: true });
+XM.snow(80);
+const ACTS = [
+  { id: 'tracker', day: 24, e: '🛷', t: '산타 추적기', d: '12월 24일 밤, 산타가 지금 세계 어디쯤 날고 있을까요? 출발 전에는 연습 비행을 볼 수 있어요.', tag: '특별', bg: 'linear-gradient(135deg,#1d3f8f,#3f7fd6)', always: true, special: true },
+  { id: 'present-drop', day: 1, e: '🎁', t: '선물 배달 대작전', d: '썰매에서 선물을 떨어뜨려 굴뚝에 쏙!', tag: '게임', bg: '#ffd9de' },
+  { id: 'snowman', day: 2, e: '⛄', t: '눈사람 꾸미기', d: '모자·목도리·표정을 골라 나만의 눈사람', tag: '만들기', bg: '#dff1ff' },
+  { id: 'code-elf', day: 4, e: '🧝', t: '코딩 요정', d: '명령 블록으로 요정을 선물까지! 반복도 써 봐요', tag: '코딩', bg: '#dcf5e6' },
+  { id: 'snowflake', day: 6, e: '❄️', t: '눈송이 공방', d: '한 번 그리면 6방향 대칭 눈송이 완성', tag: '수학·미술', bg: '#e6ecff' },
+  { id: 'jingle', day: 8, e: '🎵', t: '징글 밴드', d: '종·북·방울로 박자를 찍어 연주해요', tag: '음악', bg: '#fff1cf' },
+  { id: 'tree', day: 10, e: '🎄', t: '트리 꾸미기', d: '장식을 끌어다 반짝이는 트리 완성', tag: '만들기', bg: '#d8f3e3' },
+  { id: 'reindeer-run', day: 12, e: '🦌', t: '루돌프 달리기', d: '점프! 장애물을 넘고 별을 모아요', tag: '게임', bg: '#ffe4cc' },
+  { id: 'math-factory', day: 14, e: '🧮', t: '요정 계산 공장', d: '선물 상자에 적힌 계산을 빨리 풀어요', tag: '수학', bg: '#efe2ff' },
+  { id: 'world-quiz', day: 16, e: '🌍', t: '세계의 크리스마스', d: '나라마다 다른 크리스마스 풍습 퀴즈', tag: '사회', bg: '#d9f2fb' },
+  { id: 'card', day: 18, e: '💌', t: '크리스마스 카드', d: '카드를 꾸며 인쇄하거나 그림으로 저장', tag: '만들기', bg: '#ffe0ea' },
+  { id: 'snowball', day: 20, e: '☃️', t: '눈덩이 던지기', d: '숨었다 나오는 눈사람을 눈덩이로 맞혀요', tag: '게임', bg: '#e3f0ff' },
+];
+const FACTS = [
+  '크리스마스 트리 풍습은 독일에서 널리 퍼졌어요. 상록수는 겨울에도 푸르러서 <b>희망</b>을 뜻했대요.',
+  '산타클로스는 4세기 튀르키예 지역의 <b>성 니콜라스</b> 이야기에서 시작됐어요. 가난한 사람을 몰래 도운 사람이었지요.',
+  '눈송이는 거의 언제나 <b>육각형</b> 모양이에요. 물 분자가 얼면서 6방향으로 붙기 때문이에요.',
+  '「징글벨」은 원래 크리스마스 노래가 아니라 <b>썰매 경주</b>를 노래한 곡이었어요.',
+  '호주는 12월이 <b>여름</b>이에요! 바닷가에서 크리스마스를 보내는 가족이 많아요.',
+  '루돌프의 빨간 코는 1939년 미국의 한 <b>동화책</b>에서 처음 등장했어요.',
+  '순록은 사슴 가운데 <b>암컷과 수컷 모두 뿔</b>이 나는 유일한 종류예요.',
+  '필리핀에서는 9월부터 크리스마스 준비를 시작해서 <b>세계에서 가장 긴</b> 크리스마스 시즌으로 유명해요.',
+  '일본에서는 크리스마스에 <b>딸기 케이크</b>를 먹는 가족이 많아요.',
+  '멕시코에서는 크리스마스 전 9일 동안 <b>포사다</b>라는 행렬 축제를 열어요.',
+  '노르웨이는 해마다 영국 런던 트래펄가 광장에 <b>큰 트리</b>를 선물해요. 전쟁 때 도와준 고마움의 표시래요.',
+  '크리스마스 카드는 1843년 영국에서 <b>처음 인쇄</b>되어 팔렸어요.',
+  '이탈리아에서는 1월 6일 밤 <b>마녀 베파나</b>가 착한 아이에게 사탕을 준다고 해요.',
+  '빨강과 초록은 크리스마스의 대표 색이에요. 초록은 <b>상록수</b>, 빨강은 <b>호랑가시나무 열매</b>를 떠올리게 해요.',
+  '지구를 하룻밤에 한 바퀴 돌려면 적도 기준으로 약 <b>4만 km</b>를 날아야 해요!',
+  '시간대 덕분에 산타는 <b>24시간이 넘게</b> 일할 수 있어요. 해를 따라 서쪽으로 날아가거든요.',
+  '스웨덴에서는 12월 13일 <b>루시아 축일</b>에 머리에 촛불 관을 쓰고 노래해요.',
+  '독일의 크리스마스 시장은 중세부터 열렸어요. 따뜻한 음료와 <b>생강 쿠키</b>가 유명해요.',
+  '우리나라는 1949년부터 12월 25일을 <b>공휴일</b>로 정했어요.',
+  '에티오피아는 다른 달력을 써서 <b>1월 7일</b>에 크리스마스를 보내요.',
+  '아이슬란드에는 크리스마스 전 13일 동안 하나씩 찾아오는 <b>13명의 장난꾸러기 요정</b> 이야기가 있어요.',
+  '캐나다 우체국에는 산타에게 보내는 편지 주소가 있어요. 우편번호는 <b>H0H 0H0</b>예요!',
+  '세상에서 가장 많이 녹음된 크리스마스 노래 중 하나는 「<b>고요한 밤 거룩한 밤</b>」이에요. 1818년 오스트리아에서 만들어졌어요.',
+  '오늘 밤 산타가 출발해요! <b>산타 추적기</b>에서 썰매가 어디쯤 왔는지 확인해 보세요. 🛷',
+  '<b>메리 크리스마스!</b> 오늘은 가족·친구에게 고마운 마음을 전해 보는 날이에요. 🎁',
+];
+// 날짜 계산 (12월에는 날짜에 따라 열리고, 그 밖의 달에는 모두 열려요)
+const now = new Date(), Y = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+const inDec = now.getMonth() === 11, today = inDec ? now.getDate() : 99;
+let ALL = XM.ls('all') === '1' || /[?&]all=1/.test(location.search);
+const seen = new Set((XM.ls('seen') || '').split(',').filter(Boolean));
+function isOpen(d) { return ALL || d <= today; }
+
+function drawAdv() {
+  $('#adv').innerHTML = Array.from({ length: 25 }, (_, i) => {
+    const d = i + 1, op = isOpen(d);
+    return `<button data-d="${d}" class="${op ? '' : 'lock'} ${inDec && d === today ? 'today' : ''} ${seen.has('' + d) ? 'seen' : ''}" ${op ? '' : 'disabled'}>${op ? d : '🔒'}<small>${op ? '' : d + '일'}</small></button>`;
+  }).join('');
+}
+$('#adv').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = +b.dataset.d;
+  const f = $('#fact'); f.innerHTML = `<b>12월 ${d}일</b> 🎁 ${FACTS[d - 1]}`; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  XM.bell([784, 880, 988, 1047, 1175][d % 5], 0.8); seen.add('' + d); XM.ls('seen', [...seen].join(',')); b.classList.add('seen');
+};
+function drawGrid() {
+  $('#grid').innerHTML = ACTS.map(a => {
+    const op = a.always || isOpen(a.day), fresh = inDec && op && today - a.day < 2 && today >= a.day;
+    return `<a class="act ${op ? '' : 'lock'} ${fresh ? 'new' : ''} ${a.special ? 'special' : ''}" href="${a.id}.html">
+      <div class="art" style="background:${a.bg}"><span>${a.e}</span></div><span class="tag">${a.tag}</span><span class="day">${a.special ? '12월 24일 출발' : fresh ? 'NEW!' : '12월 ' + a.day + '일'}</span>
+      <div class="body"><div class="t">${a.t}</div><div class="d" data-open="🔒 12월 ${a.day}일에 열려요">${a.d}</div></div></a>`;
+  }).join('');
+}
+function $(s) { return document.querySelector(s); }
+$('#allBtn').onclick = () => { ALL = !ALL; XM.ls('all', ALL ? '1' : '0'); paintAll(); drawAdv(); drawGrid(); XM.sfx.good(); };
+function paintAll() { $('#allBtn').textContent = ALL ? '🔒 날짜대로 열기' : '🔓 선생님: 모두 열기'; $('#allBtn').style.display = inDec ? '' : 'none'; }
+paintAll(); drawAdv(); drawGrid();
+
+// 산타 출발 카운트다운: 12월 24일 09:45 UTC (한국 시각 저녁 6시 45분)
+const DEP = Date.UTC(Y, 11, 24, 9, 45), END = Date.UTC(Y, 11, 25, 12);
+function tick() {
+  const t = Date.now(), el = $('#cd');
+  if (t < DEP) {
+    let s = Math.floor((DEP - t) / 1000); const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+    el.innerHTML = `<div class="lab">🛷 산타 출발까지</div><div class="nums"><div><b>${d}</b><small>일</small></div><div><b>${String(h).padStart(2, '0')}</b><small>시간</small></div><div><b>${String(m).padStart(2, '0')}</b><small>분</small></div><div><b>${String(s).padStart(2, '0')}</b><small>초</small></div></div><a class="xm-btn red" href="tracker.html">🗺️ 산타 추적기 보기</a>`;
+  } else if (t < END) el.innerHTML = `<div class="lab">🎅 지금 산타가 날고 있어요!</div><a class="xm-btn red" href="tracker.html" style="margin-top:8px">🛷 산타 어디쯤? 추적하기</a>`;
+  else el.innerHTML = `<div class="lab">🎄 메리 크리스마스!</div><div style="font-weight:800;margin:4px 0">산타가 무사히 북극에 돌아갔어요</div><a class="xm-btn red" href="tracker.html">🗺️ 산타의 여행 다시 보기</a>`;
+}
+tick(); setInterval(tick, 1000);
+// 썰매가 하늘을 가로질러 날아요
+const sl = document.getElementById('sleigh'); let sx = -100;
+(function fly() { sx += 1.4; if (sx > 1300) sx = -120; const y = 172 + Math.sin(sx / 120) * 14; sl.setAttribute('transform', `translate(${sx},${y}) scale(1.7)`); requestAnimationFrame(fly); })();
+document.getElementById('hero').addEventListener('click', e => { if (!e.target.closest('a')) XM.sfx.jingle(); });
+</script>
+</body>
+</html>

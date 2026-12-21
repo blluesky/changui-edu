@@ -1,0 +1,31 @@
+/* 꿈틀 산타 마을 공용 스타일 */
+:root{--red:#d62839;--red2:#a11d2b;--green:#1f7a4d;--green2:#145c39;--gold:#f6c344;--navy:#10254a;--sky:#bfe6ff;--snow:#f7fbff;--ink:#1d2433;--line:rgba(16,37,74,.12)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#dff2ff 0,#f4faff 420px,#fff 100%);min-height:100vh;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.xm-head{position:relative;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1200px;margin:0 auto;padding:14px 18px 6px}
+.xm-head h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:-.02em;color:var(--navy)}
+.xm-head h1 small{font-size:.55em;font-weight:700;color:#5b6b85;margin-left:8px}
+.xm-head .sp{flex:1}
+.xm-btn{border:0;border-radius:999px;padding:9px 16px;font-weight:800;background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(16,37,74,.12);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.xm-btn:hover{transform:translateY(-1px)}
+.xm-btn.red{background:var(--red);color:#fff}
+.xm-btn.green{background:var(--green);color:#fff}
+.xm-btn.gold{background:var(--gold);color:#4a3300}
+.xm-btn:disabled{opacity:.45;cursor:default;transform:none}
+.xm-wrap{max-width:1200px;margin:0 auto;padding:8px 18px 40px;position:relative;z-index:2}
+.xm-card{background:#fff;border-radius:22px;box-shadow:0 10px 30px rgba(16,37,74,.10);padding:18px}
+#xm-snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.xm-toast{position:fixed;left:50%;top:92px;transform:translate(-50%,-20px);background:var(--navy);color:#fff;font-weight:900;padding:12px 22px;border-radius:16px;font-size:18px;opacity:0;transition:.3s;z-index:50;pointer-events:none;text-align:center;max-width:90vw}
+.xm-toast.on{opacity:1;transform:translate(-50%,0)}
+.xm-pill{display:inline-flex;gap:6px;align-items:center;background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 8px rgba(16,37,74,.1)}
+.xm-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(16,37,74,.55);color:#fff;text-align:center;border-radius:inherit;z-index:4;padding:20px}
+.xm-over h2{margin:0;font-size:clamp(26px,4vw,44px);font-weight:900}
+.xm-over p{margin:0;font-size:18px;font-weight:600;opacity:.95}
+.xm-over.hide{display:none}
+.xm-seg{display:inline-flex;background:#eef4fb;border-radius:12px;padding:3px;gap:2px}
+.xm-seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-weight:800;color:#5b6b85}
+.xm-seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+@media print{.xm-head,.xm-noprint,#xm-snow{display:none!important}body{background:#fff}}

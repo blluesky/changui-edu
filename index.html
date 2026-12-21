@@ -82,6 +82,13 @@
   nav a.cta:hover,nav a.cta.on{color:#fff;transform:translateY(-1px);box-shadow:0 10px 22px rgba(10,111,168,.36)}
   /* 드롭다운 */
   nav li.dd{position:relative}
+  nav a.xmas-top{color:#d62839!important;font-weight:900}
+  nav a.xmas-top .xk{position:relative;display:inline-block}
+  nav a.xmas-top .xk::before{content:"🎄";position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:13px;line-height:1;animation:xkbob 1.6s ease-in-out infinite}
+  @keyframes xkbob{50%{transform:translate(-50%,-2px) rotate(-6deg)}}
+  @media (max-width:1400px) and (min-width:901px){nav a.top{padding:10px 5px!important}}
+  @media (max-width:1180px) and (min-width:901px){nav a.top{padding:10px 4px!important;font-size:14px!important}nav a.cta{padding:9px 10px!important}}
+  @media (max-width:1040px) and (min-width:901px){nav a.top{padding:10px 3px!important;font-size:13px!important}nav a.cta{padding:8px 8px!important;font-size:13px}}
   nav a.top{font-size:16px;font-weight:700;color:var(--navy);padding:10px 12px;white-space:nowrap}
   nav a.cta{white-space:nowrap}
   /* 메뉴가 늘어나 한 줄에 맞추기 */
@@ -397,6 +404,7 @@
     <button class="menu-btn" aria-label="메뉴 열기" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     <nav>
       <ul>
+        <li class="xm-li"><a class="top xmas-top" href="apps/xmas/" title="꿈틀 산타 마을 · 크리스마스 특별관"><span class="xk">크</span>리스마스</a></li>
         <li class="dd"><a class="top" href="#ai"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ai"/></svg>누구나 인공지능 <span class="caret">▾</span></a><div class="drop"><a href="#ai-game">🎮 AI 놀이터 (게임)</a><a href="#ai-fun">🧸 반짝 AI 게임</a><a href="#ai-arcade">🕹️ AI 오락실</a><a href="#ai-sup">🧑‍🏫 지도학습</a><a href="#ai-uns">🧩 비지도학습</a><a href="#ai-nn">🧠 신경망</a></div></li>
         <li class="dd"><a class="top" href="#coding"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-code"/></svg>누구나 코딩 <span class="caret">▾</span></a><div class="drop"><a href="#block">🧩 블록코딩 · 피지컬</a><a href="#game">🎮 코딩 게임</a><a href="#roblox">🧱 로블록스 스튜디오</a><a href="#play">🏫 교실 놀이</a></div></li>
         <li class="dd"><a class="top" href="#media"><svg class="ni ico" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-media"/></svg>누구나 미디어 <span class="caret">▾</span></a><div class="drop"><a href="#video">🎬 영상 · 미디어</a><a href="#design">🎨 디자인 · 이미지</a></div></li>
@@ -1101,6 +1109,8 @@
         <div class="em">🎱</div><div class="t">꿈틀 빙고</div><div class="d">학생마다 다른 빙고판 인쇄 · 큰 화면 추첨</div></a>
       <a class="card" href="apps/timer.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">⏰</div><div class="t">꿈틀 교실 타이머</div><div class="d">큰 타이머 · 스톱워치 · 조용하면 별이 쌓이는 소음 측정기</div></a>
+      <a class="card" href="apps/xmas/" target="_blank" rel="noopener"><span class="tag web">웹</span>
+        <div class="em">🎄</div><div class="t">꿈틀 산타 마을 (크리스마스)</div><div class="d">선물 배달 · 코딩 요정 · 징글 밴드 · 산타 추적기 등 12가지 크리스마스 놀이</div></a>
       <a class="card" href="apps/drone-sim.html" target="_blank" rel="noopener"><span class="tag web">웹</span>
         <div class="em">🚁</div><div class="t">꿈틀 드론 비행 시뮬레이터</div><div class="d">3D 드론 조종 연습 · 이륙·링 통과·정밀 착륙 미션 · 큰 화면에서 함께 해요</div></a>
       <a class="card" href="https://blluesky.github.io/drone-simulator/" target="_blank" rel="noopener"><span class="tag web">웹</span>
