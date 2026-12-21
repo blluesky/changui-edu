@@ -133,29 +133,10 @@ function drawHouse(h) {
   g.fillRect(h.x + h.w * 0.15, wy, 22, 20); g.fillRect(h.x + h.w * 0.85 - 22, wy, 22, 20);
   g.fillStyle = '#5a2a14'; g.fillRect(h.x + h.w / 2 - 12, GROUND - 38, 24, 38);
 }
+const SLED = new Image(); SLED.src = 'sleigh.svg';
 function drawSleigh(x, y) {
-  g.save(); g.translate(x, y);
-  // 순록 2마리
-  for (const [dx, dy] of [[150, -6], [100, 2]]) {
-    const k = Math.sin(performance.now() / 120 + dx) * 4;
-    g.fillStyle = '#8b5a2b'; g.beginPath(); g.ellipse(dx, dy, 26, 11, 0, 0, 7); g.fill();
-    g.fillRect(dx - 18, dy + 6, 5, 16 + k); g.fillRect(dx + 14, dy + 6, 5, 16 - k);
-    g.beginPath(); g.ellipse(dx + 28, dy - 12, 10, 8, -0.4, 0, 7); g.fill();
-    g.strokeStyle = '#6b4220'; g.lineWidth = 3; g.beginPath(); g.moveTo(dx + 26, dy - 20); g.lineTo(dx + 22, dy - 34); g.moveTo(dx + 24, dy - 28); g.lineTo(dx + 16, dy - 32); g.moveTo(dx + 32, dy - 20); g.lineTo(dx + 38, dy - 34); g.stroke();
-    if (dx === 150) { g.fillStyle = '#ff3b3b'; g.shadowColor = '#ff3b3b'; g.shadowBlur = 14; g.beginPath(); g.arc(dx + 38, dy - 10, 5, 0, 7); g.fill(); g.shadowBlur = 0; }
-  }
-  g.strokeStyle = '#f6c344'; g.lineWidth = 2; g.beginPath(); g.moveTo(40, 0); g.lineTo(90, 0); g.stroke();
-  // 썰매
-  g.fillStyle = '#d62839'; g.beginPath(); g.moveTo(-50, -14); g.lineTo(40, -14); g.quadraticCurveTo(50, -14, 46, 8); g.lineTo(-40, 8); g.quadraticCurveTo(-56, 0, -50, -14); g.fill();
-  g.strokeStyle = '#f6c344'; g.lineWidth = 4; g.beginPath(); g.moveTo(-50, 20); g.lineTo(42, 20); g.quadraticCurveTo(58, 20, 56, 6); g.stroke();
-  // 산타
-  g.fillStyle = '#d62839'; g.beginPath(); g.arc(0, -26, 18, 0, 7); g.fill();
-  g.fillStyle = '#ffe0c2'; g.beginPath(); g.arc(4, -48, 11, 0, 7); g.fill();
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(4, -40, 10, 0, Math.PI); g.fill();
-  g.fillStyle = '#d62839'; g.beginPath(); g.moveTo(-8, -54); g.lineTo(16, -54); g.lineTo(-4, -76); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-5, -76, 4, 0, 7); g.fill(); g.fillRect(-9, -57, 26, 5);
-  // 선물 자루
-  g.fillStyle = '#8b6b3a'; g.beginPath(); g.arc(-32, -24, 16, 0, 7); g.fill();
-  g.restore();
+  // 썰매 가운데(선물 떨어지는 곳)가 x에 오도록 그려요
+  if (SLED.complete && SLED.naturalWidth) { const w = 320, h = w * 210 / 560; g.drawImage(SLED, x - w * 0.24, y - h * 0.58, w, h); }
 }
 function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (run) update(dt); draw(); requestAnimationFrame(loop); }
 reset(); requestAnimationFrame(t => { last = t; loop(t); });

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210" width="560" height="210">
+<defs>
+  <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8743a"/><stop offset="1" stop-color="#8a5226"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef3b4b"/><stop offset="1" stop-color="#a3121f"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f6c344"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+  <linearGradient id="sack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c79a63"/><stop offset="1" stop-color="#8d6438"/></linearGradient>
+  <radialGradient id="rnose" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffb3b3"/><stop offset=".5" stop-color="#ff2d3d"/><stop offset="1" stop-color="#b3001b"/></radialGradient>
+  <radialGradient id="skin" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe6d2"/><stop offset="1" stop-color="#f6c7a6"/></radialGradient>
+  <filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="soft" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<!-- 반짝이 꼬리 -->
+<g fill="#fff6c9">
+  <circle cx="14" cy="150" r="2.2" opacity=".9"/><circle cx="32" cy="164" r="1.6" opacity=".7"/><circle cx="6" cy="172" r="1.3" opacity=".6"/><circle cx="40" cy="146" r="1.4" opacity=".8"/>
+  <path d="M22 134 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" opacity=".95"/>
+  <path d="M8 152 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" opacity=".8"/>
+</g>
+<path d="M48 158 Q20 150 0 160" stroke="#fff6c9" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round"/>
+<!-- 고삐 -->
+<path d="M196 112 Q260 100 314 128" stroke="#f6c344" stroke-width="2.2" fill="none"/>
+<path d="M196 116 Q300 92 428 114" stroke="#f6c344" stroke-width="2.2" fill="none"/>
+<g transform="translate(310,132)">
+    <path d="M18 10 Q30 24 46 28" stroke="#7a4a22" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-18 10 Q-30 24 -48 28" stroke="#7a4a22" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M-44 -6 q-10 -6 -8 -14 q6 4 10 8z" fill="#f3e6d2"/>
+    <ellipse cx="0" cy="0" rx="44" ry="19" fill="url(#fur)"/>
+    <ellipse cx="2" cy="9" rx="30" ry="8" fill="#ecd6b4" opacity=".9"/>
+    <path d="M28 8 Q44 18 60 18" stroke="#8f5628" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-26 8 Q-42 16 -60 14" stroke="#8f5628" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M24 -10 Q38 -26 50 -40 L62 -32 Q50 -18 36 2 Z" fill="url(#fur)"/>
+    <path d="M44 -52 q-2 -18 -14 -30 M40 -66 q-10 -2 -16 4 M44 -56 q10 -14 6 -28 M48 -70 q8 -4 12 -12" stroke="#e8cfa3" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M56 -54 q2 -18 14 -28 M62 -70 q8 -2 12 -10" stroke="#d9bb8a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="-48" rx="9" ry="4" transform="rotate(-35 44 -48)" fill="#8f5628"/>
+    <ellipse cx="44" cy="-48" rx="5" ry="2" transform="rotate(-35 44 -48)" fill="#e9b9a0"/>
+    <ellipse cx="60" cy="-42" rx="16" ry="13" transform="rotate(-12 60 -42)" fill="url(#fur)"/>
+    <ellipse cx="75" cy="-36" rx="10" ry="7.5" fill="#d8b48a"/>
+    <ellipse cx="82" cy="-37" rx="4.2" ry="3.4" fill="#3b2314"/>
+    <circle cx="63" cy="-47" r="3.6" fill="#2b1a10"/><circle cx="64.2" cy="-48.3" r="1.3" fill="#fff"/>
+    <path d="M58 -52 q5 -3 9 0" stroke="#5a3416" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    
+    <path d="M38 -22 Q48 -30 58 -26" stroke="#c81e2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="-20" r="5" fill="url(#gold)"/><path d="M45 -19 h6" stroke="#8a6a12" stroke-width="1.3"/>
+    <path d="M8 -18 Q12 0 8 18" stroke="#c81e2e" stroke-width="6" fill="none"/>
+    <path d="M8 -18 Q12 0 8 18" stroke="#f6c344" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
+  </g>
+<g transform="translate(424,116)">
+    <path d="M18 10 Q26 26 40 34" stroke="#7a4a22" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-18 10 Q-26 26 -44 32" stroke="#7a4a22" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M-44 -6 q-10 -6 -8 -14 q6 4 10 8z" fill="#f3e6d2"/>
+    <ellipse cx="0" cy="0" rx="44" ry="19" fill="url(#fur)"/>
+    <ellipse cx="2" cy="9" rx="30" ry="8" fill="#ecd6b4" opacity=".9"/>
+    <path d="M28 8 Q40 22 56 26" stroke="#8f5628" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-26 8 Q-40 20 -58 22" stroke="#8f5628" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M24 -10 Q38 -26 50 -40 L62 -32 Q50 -18 36 2 Z" fill="url(#fur)"/>
+    <path d="M44 -52 q-2 -18 -14 -30 M40 -66 q-10 -2 -16 4 M44 -56 q10 -14 6 -28 M48 -70 q8 -4 12 -12" stroke="#e8cfa3" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M56 -54 q2 -18 14 -28 M62 -70 q8 -2 12 -10" stroke="#d9bb8a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="44" cy="-48" rx="9" ry="4" transform="rotate(-35 44 -48)" fill="#8f5628"/>
+    <ellipse cx="44" cy="-48" rx="5" ry="2" transform="rotate(-35 44 -48)" fill="#e9b9a0"/>
+    <ellipse cx="60" cy="-42" rx="16" ry="13" transform="rotate(-12 60 -42)" fill="url(#fur)"/>
+    <ellipse cx="75" cy="-36" rx="10" ry="7.5" fill="#d8b48a"/>
+    <circle cx="83" cy="-37" r="9" fill="#ff3b3b" opacity=".35" filter="url(#glow)"/><circle cx="83" cy="-37" r="5.5" fill="url(#rnose)"/><circle cx="81.5" cy="-38.8" r="1.6" fill="#fff" opacity=".9"/>
+    <circle cx="63" cy="-47" r="3.6" fill="#2b1a10"/><circle cx="64.2" cy="-48.3" r="1.3" fill="#fff"/>
+    <path d="M58 -52 q5 -3 9 0" stroke="#5a3416" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    
+    <path d="M38 -22 Q48 -30 58 -26" stroke="#c81e2e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="-20" r="5" fill="url(#gold)"/><path d="M45 -19 h6" stroke="#8a6a12" stroke-width="1.3"/>
+    <path d="M8 -18 Q12 0 8 18" stroke="#c81e2e" stroke-width="6" fill="none"/>
+    <path d="M8 -18 Q12 0 8 18" stroke="#f6c344" stroke-width="1.6" fill="none" stroke-dasharray="3 4"/>
+  </g>
+<!-- 선물 자루 -->
+<path d="M58 104 Q44 64 72 52 Q86 46 100 54 Q118 70 104 104 Z" fill="url(#sack)"/>
+<path d="M74 52 q6 -10 16 -4 q-6 4 -4 8z" fill="#8d6438"/>
+<path d="M70 58 Q86 62 98 56" stroke="#5e3f1f" stroke-width="3" fill="none"/>
+<rect x="64" y="40" width="20" height="18" rx="2" fill="#2f9a64" transform="rotate(-12 74 49)"/><rect x="72" y="38" width="4" height="22" fill="#f6c344" transform="rotate(-12 74 49)"/>
+<rect x="88" y="44" width="16" height="15" rx="2" fill="#3b82f6" transform="rotate(10 96 52)"/><rect x="94" y="43" width="4" height="17" fill="#fff" transform="rotate(10 96 52)"/>
+<!-- 산타 -->
+<g>
+  <path d="M112 112 Q108 78 132 74 Q158 74 156 112 Z" fill="url(#red)"/>
+  <rect x="112" y="96" width="44" height="8" rx="2" fill="#1f2937"/><rect x="129" y="94.5" width="10" height="11" rx="2" fill="none" stroke="url(#gold)" stroke-width="2.4"/>
+  <path d="M132 74 v28" stroke="#fff" stroke-width="5" opacity=".95"/>
+  <path d="M150 84 Q172 70 176 52" stroke="url(#red)" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M150 84 Q172 70 176 52" stroke="#a3121f" stroke-width="11" fill="none" stroke-linecap="round" opacity=".25"/>
+  <rect x="169" y="52" width="15" height="7" rx="3.5" fill="#fff" transform="rotate(-20 176 55)"/><ellipse cx="177" cy="45" rx="7" ry="8.5" fill="#1f7a4d"/><ellipse cx="171" cy="47" rx="3" ry="4.5" fill="#1f7a4d" transform="rotate(-30 171 47)"/>
+  <circle cx="136" cy="58" r="17" fill="url(#skin)"/>
+  <path d="M120 60 Q122 92 138 92 Q154 92 154 60 Q146 70 137 66 Q128 70 120 60 Z" fill="#fff"/>
+  <path d="M124 64 q12 6 26 0" stroke="#e8eef6" stroke-width="2" fill="none"/>
+  <ellipse cx="138" cy="64" rx="9" ry="4" fill="#fff"/>
+  <circle cx="141" cy="60" r="3.4" fill="#f4a0a0"/>
+  <circle cx="133" cy="53" r="2.2" fill="#2b1a10"/><circle cx="145" cy="53" r="2.2" fill="#2b1a10"/>
+  <circle cx="128" cy="59" r="3.5" fill="#f9a8a8" opacity=".55"/>
+  <path d="M118 48 Q120 22 142 22 Q156 24 156 48 Z" fill="url(#red)"/>
+  <path d="M136 24 Q118 14 106 30" stroke="url(#red)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="104" cy="34" r="7" fill="#fff"/>
+  <rect x="116" y="42" width="40" height="10" rx="5" fill="#fff"/>
+</g>
+<!-- 썰매 -->
+<path d="M40 96 Q36 140 70 146 L176 146 Q204 146 206 112 Q206 98 194 96 Q186 120 168 122 L84 122 Q64 122 60 96 Z" fill="url(#red)"/>
+<path d="M40 96 Q36 140 70 146 L176 146 Q204 146 206 112" stroke="url(#gold)" stroke-width="3.5" fill="none"/>
+<path d="M60 96 Q64 122 84 122 L168 122 Q186 120 194 96" stroke="url(#gold)" stroke-width="2.5" fill="none"/>
+<path d="M88 132 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q8 6 16 0" stroke="#f6c344" stroke-width="2" fill="none" opacity=".9"/>
+<circle cx="62" cy="128" r="6" fill="none" stroke="#f6c344" stroke-width="2"/><circle cx="62" cy="128" r="2" fill="#f6c344"/>
+<path d="M78 146 L72 160 M168 146 L174 160" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+<path d="M30 162 L196 162 Q226 162 228 140 Q229 128 218 128 Q210 128 212 138" stroke="url(#gold)" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

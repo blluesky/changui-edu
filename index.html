@@ -667,8 +667,8 @@
   @keyframes xmTw{from{opacity:1}to{opacity:.35}}
   .xm-town{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:0;pointer-events:none}
   .xm-town .w{animation:xmTw 2.6s ease-in-out infinite alternate}
-  .xm-sleigh{position:absolute;top:16%;left:-220px;width:200px;z-index:0;pointer-events:none;animation:xmFly 22s linear 2s infinite;filter:drop-shadow(0 0 10px rgba(255,240,200,.35))}
-  @keyframes xmFly{0%{transform:translate(0,0)}25%{transform:translate(calc(25vw + 55px),-24px)}50%{transform:translate(calc(50vw + 110px),10px)}75%{transform:translate(calc(75vw + 165px),-18px)}100%{transform:translate(calc(100vw + 240px),0)}}
+  .xm-sleigh{position:absolute;top:15%;left:-320px;width:300px;height:auto;z-index:0;pointer-events:none;animation:xmFly 24s linear 1.5s infinite;filter:drop-shadow(0 6px 18px rgba(255,220,160,.25))}
+  @keyframes xmFly{0%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(calc(25vw + 80px),-26px) rotate(-5deg)}50%{transform:translate(calc(50vw + 160px),8px) rotate(1deg)}75%{transform:translate(calc(75vw + 240px),-20px) rotate(-4deg)}100%{transform:translate(calc(100vw + 340px),0) rotate(-2deg)}}
   .ap-hero.xm-on > .lx-eye,.ap-hero.xm-on > .ap-title,.ap-hero.xm-on > .lx-flo,.ap-hero.xm-on > .ap-sub,.ap-hero.xm-on > .ap-cta,.ap-hero.xm-on > .xm-badge{position:relative;z-index:2}
   .ap-hero.xm-on .lx-eye{color:#ffd9a0}
   .ap-hero.xm-on .lx-eye span{background:linear-gradient(90deg,transparent,#ffd9a0)!important}
@@ -679,7 +679,7 @@
   .xm-santa-btn{display:inline-block;padding:15px 30px;border-radius:999px;background:linear-gradient(135deg,#e0475a,#b3202f);color:#fff!important;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 10px 30px rgba(214,40,57,.35);transition:transform .25s}
   .xm-santa-btn:hover{transform:translateY(-2px)}
   .ap-hero.xm-on .ap-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-  @media (max-width:600px){.xm-sleigh{width:130px;top:9%}.xm-badge{font-size:13px;padding:6px 12px}.xm-santa-btn{padding:13px 22px;font-size:15px}}
+  @media (max-width:600px){.xm-sleigh{width:170px;top:8%;left:-190px}.xm-badge{font-size:13px;padding:6px 12px}.xm-santa-btn{padding:13px 22px;font-size:15px}}
   @media (prefers-reduced-motion:reduce){.xm-sleigh{display:none}.xm-garland circle,.xm-town .w{animation:none}}
 </style>
 
@@ -726,7 +726,7 @@
   h.insertAdjacentHTML('afterbegin',
     '<canvas class="xm-snowc" aria-hidden="true"></canvas>' +
     '<svg class="xm-garland" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="' + path + '" stroke="#26402f" stroke-width="2.5" fill="none"/>' + bulbs + '</svg>' +
-    '<svg class="xm-sleigh" viewBox="-80 -60 260 90" aria-hidden="true"><g fill="#f4d9a8"><ellipse cx="120" cy="-6" rx="24" ry="9"/><ellipse cx="75" cy="2" rx="24" ry="9"/></g><g stroke="#f4d9a8" stroke-width="3" fill="none"><path d="M140 -12 l8 -16 M146 -20 l10 -4 M95 -4 l8 -16 M101 -12 l10 -4"/><path d="M-6 6 L60 2" stroke-width="1.4"/></g><circle cx="148" cy="-12" r="4" fill="#ff4d4d"/><path d="M-50 -10 h60 q10 0 8 18 h-66 q-12 -8 -2 -18z" fill="#f4d9a8"/><path d="M-56 14 h70 q12 0 10 -10" stroke="#f4d9a8" stroke-width="3" fill="none"/><circle cx="-22" cy="-22" r="11" fill="#f4d9a8"/><path d="M-30 -30 l8 -14 l8 14z" fill="#f4d9a8"/></svg>' +
+    '<img class="xm-sleigh" src="apps/xmas/sleigh.svg" alt="" aria-hidden="true">' +
     '<svg class="xm-town" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
       '<path d="M0 120 Q200 70 420 105 T820 95 T1200 90 V170 H0z" fill="#16294f"/>' +
       '<g fill="#0f1f3d"><path d="M60 128 l26 -64 l26 64z"/><path d="M110 132 l18 -46 l18 46z"/><path d="M1060 118 l30 -72 l30 72z"/><path d="M1120 124 l20 -50 l20 50z"/><path d="M880 116 l18 -44 l18 44z"/></g>' +
