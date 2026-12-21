@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧠 크리스마스 짝 맞추기 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/memory.html">
+<meta property="og:title" content="🧠 크리스마스 짝 맞추기 · 꿈틀 산타 마을">
+<meta property="og:description" content="카드를 두 장씩 뒤집어 같은 그림을 찾아요. 혼자 하기, 두 모둠 대결, 세 가지 난이도.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="카드를 두 장씩 뒤집어 같은 그림을 찾아요. 혼자 하기, 두 모둠 대결, 세 가지 난이도.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;gap:10px;max-width:900px;margin:0 auto;perspective:900px}
+.cd{aspect-ratio:3/4;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.cd.open,.cd.done{transform:rotateY(180deg)}
+.cd>div{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(16,37,74,.15)}
+.cd .bk{background:linear-gradient(135deg,#d62839,#a11d2b);color:#fff;font-size:clamp(22px,4vw,40px)}
+.cd .bk::after{content:'';position:absolute;inset:8px;border:3px dashed rgba(255,255,255,.4);border-radius:10px}
+.cd .fr{background:#fff;transform:rotateY(180deg);font-size:clamp(30px,6vw,64px)}
+.cd.done .fr{background:#dcfce7;animation:pp .4s}
+@keyframes pp{50%{transform:rotateY(180deg) scale(1.08)}}
+.team{display:none;gap:8px}.team.on{display:flex}
+.team span{padding:6px 14px;border-radius:999px;font-weight:900;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.team span.turn{background:var(--gold)}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+  <div class="top">
+    <span class="xm-seg" id="lvl"><button data-v="6">쉬움 12장</button><button data-v="8" class="on">보통 16장</button><button data-v="12">어려움 24장</button></span>
+    <span class="xm-seg" id="mode"><button data-v="1" class="on">🙋 혼자</button><button data-v="2">⚔️ 두 모둠</button></span>
+    <span class="xm-pill" id="solo">🔁 <b id="mv">0</b>번 · ⏱️ <b id="tm">0</b>초</span>
+    <span class="team" id="team"><span id="t0">🔴 빨강 모둠 0</span><span id="t1">🟢 초록 모둠 0</span></span>
+    <button class="xm-btn red" id="new">↻ 새 게임</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+XM.head('🧠 크리스마스 짝 맞추기', '같은 그림 찾기');
+const $ = id => document.getElementById(id), PIC = ['🎅', '🤶', '🦌', '⛄', '🎄', '🎁', '🔔', '⭐', '🍪', '🧦', '🕯️', '❄️', '🛷', '🍭', '🐧', '🧸'];
+let pairs = 8, mode = 1, open = [], lock = false, moves = 0, t0 = 0, timer, found = 0, turn = 0, sc = [0, 0];
+function seg(id, f) { $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); f(+b.dataset.v); start(); }; }
+seg('lvl', v => pairs = v); seg('mode', v => mode = v);
+function start() {
+  const pics = PIC.slice().sort(() => Math.random() - .5).slice(0, pairs), deck = pics.concat(pics).sort(() => Math.random() - .5);
+  const cols = pairs === 12 ? 6 : pairs === 8 ? 4 : 4; $('grid').style.gridTemplateColumns = `repeat(${cols},1fr)`; $('grid').style.maxWidth = (cols * 140) + 'px';
+  $('grid').innerHTML = deck.map(p => `<div class="cd" data-p="${p}"><div class="bk">🎄</div><div class="fr">${p}</div></div>`).join('');
+  open = []; lock = false; moves = 0; found = 0; turn = 0; sc = [0, 0]; t0 = 0; clearInterval(timer); $('tm').textContent = 0; hud();
+  $('solo').style.display = mode === 1 ? '' : 'none'; $('team').classList.toggle('on', mode === 2);
+}
+function hud() { $('mv').textContent = moves; $('t0').textContent = `🔴 빨강 모둠 ${sc[0]}`; $('t1').textContent = `🟢 초록 모둠 ${sc[1]}`; $('t0').classList.toggle('turn', turn === 0); $('t1').classList.toggle('turn', turn === 1); }
+$('grid').onclick = e => {
+  const c = e.target.closest('.cd'); if (!c || lock || c.classList.contains('open') || c.classList.contains('done')) return;
+  if (!t0) { t0 = Date.now(); timer = setInterval(() => $('tm').textContent = Math.floor((Date.now() - t0) / 1000), 500); }
+  c.classList.add('open'); open.push(c); XM.tone(700 + open.length * 200, 0.08, 'sine', 0.08);
+  if (open.length === 2) {
+    moves++; lock = true; const [a, b] = open;
+    if (a.dataset.p === b.dataset.p) {
+      setTimeout(() => { a.classList.add('done'); b.classList.add('done'); open = []; lock = false; found++; if (mode === 2) sc[turn]++; XM.sfx.good(); hud(); if (found === pairs) win(); }, 350);
+    } else setTimeout(() => { a.classList.remove('open'); b.classList.remove('open'); open = []; lock = false; if (mode === 2) turn ^= 1; hud(); }, 900);
+    hud();
+  }
+};
+function win() {
+  clearInterval(timer); XM.sfx.win(); XM.confetti();
+  if (mode === 1) { const s = Math.floor((Date.now() - t0) / 1000), b = XM.best('mem' + pairs, moves, true); XM.toast(`🎉 다 찾았어요! ${moves}번 · ${s}초${b.isNew ? ' · 🏆 새 기록' : ''}`, 3000); }
+  else XM.toast(sc[0] === sc[1] ? `🤝 무승부! ${sc[0]} : ${sc[1]}` : `🏆 ${sc[0] > sc[1] ? '빨강' : '초록'} 모둠 승리! ${sc[0]} : ${sc[1]}`, 3500);
+}
+$('new').onclick = start; start(); XM.snow(30);
+</script>
+</body>
+</html>

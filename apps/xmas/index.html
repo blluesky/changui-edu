@@ -164,6 +164,12 @@ const ACTS = [
   { id: 'math-factory', day: 14, e: '🧮', t: '요정 계산 공장', d: '선물 상자에 적힌 계산을 빨리 풀어요', tag: '수학', bg: '#efe2ff' },
   { id: 'world-quiz', day: 16, e: '🌍', t: '세계의 크리스마스', d: '나라마다 다른 크리스마스 풍습 퀴즈', tag: '사회', bg: '#d9f2fb' },
   { id: 'card', day: 18, e: '💌', t: '크리스마스 카드', d: '카드를 꾸며 인쇄하거나 그림으로 저장', tag: '만들기', bg: '#ffe0ea' },
+  { id: 'penguin', day: 5, e: '🐧', t: '펭귄 얼음 미끄럼', d: '바위에 닿을 때까지 쭉! 생각하는 미끄럼 퍼즐', tag: '생각 퍼즐', bg: '#d6f0ff' },
+  { id: 'rhythm', day: 7, e: '🥁', t: '리듬 포장 대작전', d: '징글벨 박자에 맞춰 눌러 선물을 포장해요', tag: '음악 게임', bg: '#ffe1ec' },
+  { id: 'sorting', day: 9, e: '🧺', t: '선물 분류 공장', d: '장난감·먹을거리·옷! 기준에 맞게 나눠 담기', tag: '분류·AI 기초', bg: '#e7f7d4' },
+  { id: 'memory', day: 21, e: '🧠', t: '크리스마스 짝 맞추기', d: '같은 그림 카드 찾기 · 두 모둠 대결도 돼요', tag: '기억력', bg: '#fde8ff' },
+  { id: 'code-dance', day: 22, e: '💃', t: '코딩 댄스 파티', d: '산타의 춤을 보고 똑같이 코딩해요', tag: '코딩', bg: '#ece4ff' },
+  { id: 'gingerbread', day: 23, e: '🍪', t: '진저브레드 쿠키 꾸미기', d: '아이싱 펜과 사탕으로 쿠키 장식', tag: '만들기', bg: '#fbe3c8' },
   { id: 'snowball', day: 20, e: '☃️', t: '눈덩이 던지기', d: '숨었다 나오는 눈사람을 눈덩이로 맞혀요', tag: '게임', bg: '#e3f0ff' },
 ];
 const FACTS = [
@@ -212,7 +218,7 @@ $('#adv').onclick = e => {
   XM.bell([784, 880, 988, 1047, 1175][d % 5], 0.8); seen.add('' + d); XM.ls('seen', [...seen].join(',')); b.classList.add('seen');
 };
 function drawGrid() {
-  $('#grid').innerHTML = ACTS.map(a => {
+  $('#grid').innerHTML = ACTS.slice().sort((a, b) => (b.special ? 1 : 0) - (a.special ? 1 : 0) || a.day - b.day).map(a => {
     const op = a.always || isOpen(a.day), fresh = inDec && op && today - a.day < 2 && today >= a.day;
     return `<a class="act ${op ? '' : 'lock'} ${fresh ? 'new' : ''} ${a.special ? 'special' : ''}" href="${a.id}.html">
       <div class="art" style="background:${a.bg}"><span>${a.e}</span></div><span class="tag">${a.tag}</span><span class="day">${a.special ? '12월 24일 출발' : fresh ? 'NEW!' : '12월 ' + a.day + '일'}</span>

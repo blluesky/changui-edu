@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐧 펭귄 얼음 미끄럼 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/penguin.html">
+<meta property="og:title" content="🐧 펭귄 얼음 미끄럼 · 꿈틀 산타 마을">
+<meta property="og:description" content="미끄러운 얼음 위 펭귄은 바위에 부딪힐 때까지 멈추지 않아요. 가장 적은 횟수로 선물에 도착하는 길을 찾는 생각 퍼즐 10단계.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="미끄러운 얼음 위 펭귄은 바위에 부딪힐 때까지 멈추지 않아요. 가장 적은 횟수로 선물에 도착하는 길을 찾는 생각 퍼즐 10단계.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.wrapp{max-width:760px;margin:0 auto;text-align:center}
+.top{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.lv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.lv button{width:40px;height:40px;border:0;border-radius:12px;background:#fff;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.lv button.on{background:var(--red);color:#fff}.lv button.ok{background:#22c55e;color:#fff}.lv button.ok.on{background:var(--red)}
+.board{position:relative;display:grid;gap:3px;padding:8px;border-radius:22px;background:linear-gradient(160deg,#9fd8ff,#5fb2ec);box-shadow:0 14px 34px rgba(16,37,74,.2);margin:0 auto;touch-action:none}
+.c{aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#eaf7ff,#c9e9ff);display:flex;align-items:center;justify-content:center;font-size:clamp(18px,4.4vw,36px)}
+.c.rock{background:linear-gradient(135deg,#94a3b8,#64748b);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.c.goal{background:linear-gradient(135deg,#fff3c4,#ffe08a)}
+.pg{position:absolute;font-size:clamp(22px,5vw,40px);transition:left .25s cubic-bezier(.3,.7,.4,1),top .25s cubic-bezier(.3,.7,.4,1);pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:14px}
+.pad button{height:56px;border:0;border-radius:14px;background:#fff;font-size:26px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.info{font-weight:800;color:#33547a;margin:8px 0}
+</style>
+</head>
+<body>
+<main class="xm-wrap wrapp">
+  <div class="lv" id="lv"></div>
+  <div class="info" id="info"></div>
+  <div class="board" id="board"></div>
+  <div class="pad"><span></span><button data-d="U">⬆️</button><span></span><button data-d="L">⬅️</button><button id="rs" title="처음 자리로">↺</button><button data-d="R">➡️</button><span></span><button data-d="D">⬇️</button><span></span></div>
+  <p style="color:#5b6b85;font-weight:600">방향키 · 화면 버튼 · 판을 밀어서(스와이프) 움직여요. 펭귄은 🪨 바위나 울타리에 닿아야 멈춰요. 🎁 위에 딱 멈추면 성공!</p>
+</main>
+<script>
+XM.head('🐧 펭귄 얼음 미끄럼', '생각하는 미끄럼 퍼즐');
+const LV = [[["#...E.", ".#....", "S....#", "..#...", "......", "....#."], 2], [["..#..#", "......", "...S..", ".#....", "..#...", ".#..E."], 3], [["...S...", ".......", "....#..", "#..#...", "#......", "E.#....", "......."], 4], [["E#.....", "..#....", "#......", "#.#S...", "....#..", ".....#.", "#.....#"], 5], [["#.......", "......##", "........", "..#.....", ".S#..#..", ".......#", ".##E....", "#......."], 6], [[".......E", "...#....", "#.......", "..#.....", "....####", ".#.##..S", ".......#", "........"], 7], [["#.......S", ".##......", "......#.#", ".#.......", "..##....E", "#.#..#...", "#........", "......#..", "........."], 8], [[".##..#...", "...#.....", ".....#S..", ".........", "......#..", "..#......", "....#....", ".#E....#.", "#....#..."], 9], [["...E....S", ".....#...", ".........", "....#....", "......#..", "#.#.#....", "....#.#..", ".......#.", "#...#..#."], 10], [[".....###..", "..........", "...#......", "S#........", ".........#", "....#...#.", ".....#....", ".#.....###", "#....#.E..", "........#."], 11]];
+const $ = id => document.getElementById(id);
+const done = JSON.parse(XM.ls('penguin') || '{}');
+let L, n, g, x, y, sx, sy, ex, ey, moves, busy = false;
+function load(i) {
+  L = i; g = LV[i][0].map(r => r.split('')); n = g.length; moves = 0;
+  g.forEach((r, yy) => r.forEach((c, xx) => { if (c === 'S') { sx = xx; sy = yy; } if (c === 'E') { ex = xx; ey = yy; } }));
+  x = sx; y = sy; const b = $('board'); b.style.gridTemplateColumns = `repeat(${n},1fr)`; b.style.width = `min(100%, ${n * 66}px)`;
+  b.innerHTML = g.map(r => r.map(c => `<div class="c ${c === '#' ? 'rock' : c === 'E' ? 'goal' : ''}">${c === '#' ? '🪨' : c === 'E' ? '🎁' : ''}</div>`).join('')).join('') + '<div class="pg" id="pg">🐧</div>';
+  requestAnimationFrame(() => place(false)); info(); drawLv();
+}
+function info() { $('info').innerHTML = `<b>${L + 1}단계</b> · 움직인 횟수 <b>${moves}</b> · 최소 <b>${LV[L][1]}</b>번이면 ⭐⭐⭐`; }
+function drawLv() { $('lv').innerHTML = LV.map((_, i) => `<button class="${i === L ? 'on' : ''} ${done[i] ? 'ok' : ''}" data-i="${i}">${done[i] ? '★'.repeat(done[i]) : i + 1}</button>`).join(''); }
+$('lv').onclick = e => { const b = e.target.closest('button'); if (b && !busy) load(+b.dataset.i); };
+function place(anim = true) { const c = $('board').children[y * n + x], p = $('pg'); if (!anim) p.style.transition = 'none'; p.style.left = (c.offsetLeft + c.offsetWidth / 2 - p.offsetWidth / 2) + 'px'; p.style.top = (c.offsetTop + c.offsetHeight / 2 - p.offsetHeight / 2) + 'px'; if (!anim) { void p.offsetWidth; p.style.transition = ''; } }
+addEventListener('resize', () => place(false));
+function go(d) {
+  if (busy) return; const dx = (d === 'R') - (d === 'L'), dy = (d === 'D') - (d === 'U'); let nx = x, ny = y, k = 0;
+  while (nx + dx >= 0 && ny + dy >= 0 && nx + dx < n && ny + dy < n && g[ny + dy][nx + dx] !== '#') { nx += dx; ny += dy; k++; }
+  if (!k) { XM.sfx.bad(); return; }
+  x = nx; y = ny; moves++; $('pg').style.transform = dx < 0 ? 'scaleX(-1)' : ''; place(); XM.tone(700, 0.25, 'sine', 0.08, 0, 300); XM.noise(0.25, 0.08, 5000, 0, 'highpass'); info();
+  if (x === ex && y === ey) {
+    busy = true; const st = moves <= LV[L][1] ? 3 : moves <= LV[L][1] + 2 ? 2 : 1; done[L] = Math.max(done[L] || 0, st); XM.ls('penguin', JSON.stringify(done));
+    setTimeout(() => { XM.sfx.win(); XM.confetti(); XM.toast(`🎉 성공! ${'⭐'.repeat(st)} (${moves}번)`, 2000); }, 260);
+    setTimeout(() => { busy = false; if (L < LV.length - 1) load(L + 1); else drawLv(); }, 2200);
+  }
+}
+document.querySelector('.pad').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'rs') { x = sx; y = sy; moves = 0; place(); info(); } else go(b.dataset.d); };
+addEventListener('keydown', e => { const m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', KeyW: 'U', KeyS: 'D', KeyA: 'L', KeyD: 'R' }[e.code]; if (m) { e.preventDefault(); go(m); } if (e.code === 'KeyR') { x = sx; y = sy; moves = 0; place(); info(); } });
+let sw = null; $('board').addEventListener('pointerdown', e => sw = [e.clientX, e.clientY]);
+addEventListener('pointerup', e => { if (!sw) return; const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 30) return; go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); });
+const first = LV.findIndex((_, i) => !done[i]); load(first < 0 ? 0 : first); XM.snow(40);
+</script>
+</body>
+</html>

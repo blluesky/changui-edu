@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧺 선물 분류 공장 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/sorting.html">
+<meta property="og:title" content="🧺 선물 분류 공장 · 꿈틀 산타 마을">
+<meta property="og:description" content="컨베이어 벨트로 오는 선물을 장난감·먹을거리·옷 자루에 알맞게 나눠 담아요. 기준에 따라 분류하는 생각 놀이.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="컨베이어 벨트로 오는 선물을 장난감·먹을거리·옷 자루에 알맞게 나눠 담아요. 기준에 따라 분류하는 생각 놀이.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.fac{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#e0f2fe,#fef3c7);box-shadow:0 14px 34px rgba(16,37,74,.18);padding:18px 18px 22px}
+.belt{position:relative;height:120px;border-radius:16px;background:repeating-linear-gradient(90deg,#4b5563 0 30px,#374151 30px 60px);border-top:8px solid #9ca3af;border-bottom:8px solid #1f2937;overflow:hidden}
+.belt.go{animation:bm .5s linear infinite}@keyframes bm{to{background-position:-60px 0}}
+.it{position:absolute;top:12px;font-size:72px;line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));transition:transform .15s}
+.it.cur{transform:scale(1.15)}
+.it.cur::after{content:'';position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;background:var(--gold);border-radius:50%}
+.sacks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.sack{border:0;border-radius:30px 30px 46px 46px;padding:16px 8px;font-weight:900;font-size:20px;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18);transition:transform .1s}
+.sack:active,.sack.hit{transform:scale(.95)}
+.sack .e{display:block;font-size:44px}
+.sack small{display:block;font-size:13px;opacity:.85}
+.fly{position:fixed;font-size:60px;z-index:60;pointer-events:none;transition:all .35s ease-in}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+  <div class="top"><span class="xm-pill">🎁 점수 <b id="sc">0</b></span><span class="xm-pill">⏱️ <b id="tm">60</b>초</span><span class="xm-pill">🔥 연속 <b id="cb">0</b></span><span class="xm-pill">🏆 <b id="bs">0</b></span><span style="color:#5b6b85;font-weight:600">키보드 1 · 2 · 3 또는 자루를 눌러 담아요</span></div>
+  <div class="fac">
+    <div class="belt" id="belt"></div>
+    <div class="sacks" id="sacks"></div>
+    <div class="xm-over" id="ov"><h2>🧺 선물 분류 공장</h2><p>벨트 맨 앞(노란 점) 선물을 알맞은 자루에 담아요.<br>30초가 지나면 <b>분류 기준이 바뀌어요!</b> 잘 보세요.</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">▶ 시작</button></div>
+  </div>
+</main>
+<script>
+XM.head('🧺 선물 분류 공장', '기준에 따라 나누기');
+const $ = id => document.getElementById(id);
+const ITEMS = [
+  ['🧸', 'toy', 'warm'], ['🚂', 'toy', 'cool'], ['🪀', 'toy', 'warm'], ['🪁', 'toy', 'cool'], ['🎮', 'toy', 'cool'], ['🧩', 'toy', 'cool'], ['⚽', 'toy', 'cool'], ['🤖', 'toy', 'cool'], ['🎨', 'toy', 'warm'],
+  ['🍪', 'food', 'warm'], ['🍭', 'food', 'warm'], ['🍫', 'food', 'warm'], ['🍩', 'food', 'warm'], ['🍎', 'food', 'warm'], ['🧁', 'food', 'warm'], ['🍊', 'food', 'warm'], ['🥛', 'food', 'cool'], ['🍇', 'food', 'cool'],
+  ['🧣', 'wear', 'warm'], ['🧤', 'wear', 'cool'], ['🧦', 'wear', 'warm'], ['🎩', 'wear', 'cool'], ['👟', 'wear', 'cool'], ['🧥', 'wear', 'warm'], ['👒', 'wear', 'warm'], ['👓', 'wear', 'cool'],
+];
+const RULES = [
+  { name: '종류로 나누기', key: 1, sacks: [['toy', '🧸', '장난감', '#2563eb'], ['food', '🍪', '먹을거리', '#ea580c'], ['wear', '🧣', '입는 것', '#16a34a']] },
+  { name: '먹을 수 있나요?', key: 1, sacks: [['food', '😋', '먹을 수 있어요', '#ea580c'], ['toy', '🎲', '가지고 놀아요', '#2563eb'], ['wear', '👕', '몸에 걸쳐요', '#16a34a']] },
+];
+let S, run = false, last = 0;
+function rule() { return RULES[S && S.t < 30 ? 1 : 0]; }
+function drawSacks() { const r = rule(); $('sacks').innerHTML = r.sacks.map((s, i) => `<button class="sack" data-i="${i}" style="background:${s[3]}"><span class="e">${s[1]}</span>${s[2]}<small>${i + 1}번</small></button>`).join(''); }
+function start() {
+  S = { t: 60, sc: 0, cb: 0, items: [], x: 0, sp: 55, switched: false }; run = true; $('ov').classList.add('hide'); $('belt').classList.add('go');
+  $('belt').querySelectorAll('.it').forEach(e => e.remove()); for (let i = 0; i < 6; i++) add(i * 130 - 120); drawSacks(); XM.sfx.jingle(); hud();
+}
+function add(x) { const it = ITEMS[Math.random() * ITEMS.length | 0], el = document.createElement('div'); el.className = 'it'; el.textContent = it[0]; $('belt').appendChild(el); S.items.push({ it, el, x }); }
+function hud() { $('sc').textContent = S.sc; $('tm').textContent = Math.ceil(S.t); $('cb').textContent = S.cb; }
+function front() { return S.items.reduce((a, b) => (b.x > a.x ? b : a), S.items[0]); }
+function put(i) {
+  if (!run) return; const f = front(); if (!f) return; const r = rule(), ok = r.sacks[i][0] === f.it[1], sack = $('sacks').children[i];
+  sack.classList.add('hit'); setTimeout(() => sack.classList.remove('hit'), 120);
+  const a = f.el.getBoundingClientRect(), b = sack.getBoundingClientRect(), fl = document.createElement('div'); fl.className = 'fly'; fl.textContent = f.it[0]; fl.style.left = a.left + 'px'; fl.style.top = a.top + 'px'; document.body.appendChild(fl);
+  requestAnimationFrame(() => { fl.style.left = (b.left + b.width / 2 - 30) + 'px'; fl.style.top = (b.top + 10) + 'px'; fl.style.transform = 'scale(.4)'; fl.style.opacity = ok ? 1 : 0; }); setTimeout(() => fl.remove(), 400);
+  f.el.remove(); S.items.splice(S.items.indexOf(f), 1);
+  if (ok) { S.cb++; S.sc += 10 + Math.min(S.cb, 10) * 2; XM.bell(988 + Math.min(S.cb, 8) * 70, 0.4, 0.14); S.sp = Math.min(150, S.sp + 1.5); }
+  else { S.cb = 0; S.sc = Math.max(0, S.sc - 5); XM.sfx.bad(); XM.toast(`${f.it[0]}은(는) 「${r.sacks.find(s => s[0] === f.it[1])[2]}」 자루예요`, 1300); }
+  const minX = Math.min(...S.items.map(o => o.x), 200); add(minX - 130); hud();
+}
+$('sacks').onclick = e => { const b = e.target.closest('.sack'); if (b) put(+b.dataset.i); };
+addEventListener('keydown', e => { const i = ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].indexOf(e.code) % 3; if (i >= 0 && ['Digit1', 'Digit2', 'Digit3', 'Numpad1', 'Numpad2', 'Numpad3'].includes(e.code)) put(i); else if (e.code === 'Space' && !run) { e.preventDefault(); start(); } });
+$('go').onclick = start;
+function end() { run = false; $('belt').classList.remove('go'); const b = XM.best('sort', S.sc); $('ov').innerHTML = `<h2>🧺 분류 끝!</h2><p>점수 <b>${S.sc}</b>${b.isNew ? ' · 🏆 새 기록!' : ' · 최고 ' + b.best}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시</button>`; $('ov').classList.remove('hide'); $('go').onclick = start; $('bs').textContent = b.best; XM.sfx.win(); if (b.isNew) XM.confetti(); }
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (run) {
+    S.t -= dt; if (S.t <= 0) { S.t = 0; hud(); end(); }
+    if (!S.switched && S.t < 30) { S.switched = true; drawSacks(); XM.sfx.win(); XM.toast('🔀 기준이 바뀌었어요! 자루 순서를 잘 보세요', 2200); }
+    const lim = $('belt').clientWidth - 90, f = front();
+    for (const o of S.items) { o.x += S.sp * dt; o.el.style.left = o.x + 'px'; o.el.classList.toggle('cur', o === f); }
+    if (f && f.x > lim) { f.el.remove(); S.items.splice(S.items.indexOf(f), 1); S.cb = 0; S.sc = Math.max(0, S.sc - 5); XM.sfx.thud(); const minX = Math.min(...S.items.map(o => o.x), 200); add(minX - 130); }
+    if (run) hud();
+  }
+  requestAnimationFrame(loop);
+}
+$('bs').textContent = XM.best('sort').best; drawSacks(); requestAnimationFrame(t => { last = t; loop(t); });
+</script>
+</body>
+</html>

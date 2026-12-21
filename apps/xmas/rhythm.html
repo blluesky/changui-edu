@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎁 리듬 포장 대작전 · 꿈틀 산타 마을</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/xmas/rhythm.html">
+<meta property="og:title" content="🎁 리듬 포장 대작전 · 꿈틀 산타 마을">
+<meta property="og:description" content="징글벨 음악에 맞춰 떨어지는 음표를 박자에 딱 맞게 눌러 선물을 포장해요. 리듬 게임.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="징글벨 음악에 맞춰 떨어지는 음표를 박자에 딱 맞게 눌러 선물을 포장해요. 리듬 게임.">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="stylesheet" href="xmas.css?v=1">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<script src="xmas.js?v=1"></script>
+<script src="../../portal-bar.js" defer data-mode="float"></script>
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+@media (max-width:900px){.lay{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2);background:#10254a}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.side{display:flex;flex-direction:column;gap:12px}
+.gift{position:relative;height:200px;display:flex;align-items:flex-end;justify-content:center}
+.gift .box{width:150px;height:var(--h,0px);background:#d62839;border-radius:10px 10px 6px 6px;transition:height .25s;position:relative;overflow:hidden}
+.gift .box::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:#f6c344}
+.gift .bow{position:absolute;bottom:calc(var(--h,0px) - 6px);font-size:54px;opacity:var(--b,0);transition:.3s}
+.big{font-size:34px;font-weight:900;color:var(--red)}
+</style>
+</head>
+<body>
+<main class="xm-wrap">
+<div class="lay">
+  <div class="stage"><canvas id="cv" width="800" height="640"></canvas>
+    <div class="xm-over" id="ov"><h2>🎁 리듬 포장 대작전</h2><p>음표가 아래 선에 닿을 때 맞는 칸을 눌러요!<br>키보드 <b>D F J K</b> 또는 방향키 <b>← ↓ ↑ →</b> · 화면 칸을 직접 터치해도 돼요</p>
+      <div class="xm-seg" id="spd" style="background:rgba(255,255,255,.2)"><button data-v="0.8">천천히</button><button data-v="1" class="on">보통</button><button data-v="1.25">빠르게</button></div>
+      <button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">▶ 시작</button></div></div>
+  <div class="side xm-card">
+    <div>점수<div class="big" id="sc">0</div></div>
+    <div>연속 <b id="cb">0</b> · 최고 연속 <b id="mcb">0</b></div>
+    <div class="gift" id="gift"><div class="bow">🎀</div><div class="box"></div></div>
+    <div style="text-align:center;font-weight:800;color:#33547a" id="pct">포장 0%</div>
+    <div>🏆 최고 점수 <b id="bs">0</b></div>
+  </div>
+</div>
+</main>
+<script>
+XM.head('🎁 리듬 포장 대작전', '박자에 맞춰 포장해요');
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 800, H = 640, HIT = 560, $ = id => document.getElementById(id);
+const LANES = 4, LW = W / LANES, LCOL = ['#ef4444', '#22c55e', '#3b82f6', '#f6c344'], KEYS = [['KeyD', 'ArrowLeft'], ['KeyF', 'ArrowDown'], ['KeyJ', 'ArrowUp'], ['KeyK', 'ArrowRight']], LBL = ['D ←', 'F ↓', 'J ↑', 'K →'];
+// 징글벨(1857, 저작권 만료) 멜로디: [음 높이(Hz), 박자]
+const E = 659, G = 784, C = 523, D = 587, F = 698, G5 = 784;
+const MEL = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, .5], [E, 4], [F, 1], [F, 1], [F, 1.5], [F, .5], [F, 1], [E, 1], [E, 1], [E, .5], [E, .5], [E, 1], [D, 1], [D, 1], [E, 1], [D, 2], [G5, 2],
+  [E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, .5], [E, 4], [F, 1], [F, 1], [F, 1.5], [F, .5], [F, 1], [E, 1], [E, 1], [E, .5], [E, .5], [G, 1], [G, 1], [F, 1], [D, 1], [C, 4]];
+const laneOf = f => ({ 523: 0, 587: 1, 659: 1, 698: 2, 784: 3 })[f];
+let S = null, run = false, speed = 1;
+$('spd').onclick = e => { const b = e.target.closest('button'); if (!b) return; speed = +b.dataset.v; [...$('spd').children].forEach(x => x.classList.toggle('on', x === b)); };
+function start() {
+  const beat = 0.5 / speed; let t = 2; const notes = [];
+  MEL.forEach(([f, d], i) => { let l = laneOf(f); if (f === E && i % 4 === 2) l = 2; if (f === E && i % 4 === 0) l = 0; notes.push({ t, l, f, hit: 0 }); t += d * beat; });
+  S = { notes, t0: performance.now() / 1000, sc: 0, cb: 0, mcb: 0, good: 0, fx: [], press: [0, 0, 0, 0], end: t + 1.5 };
+  run = true; $('ov').classList.add('hide'); XM.ac(); upd();
+}
+$('go').onclick = start;
+const now = () => performance.now() / 1000 - S.t0, FALL = 1.6;
+function press(l) {
+  if (!run) return; S.press[l] = 0.15; const t = now();
+  const n = S.notes.filter(n => !n.hit && n.l === l && Math.abs(n.t - t) < 0.18).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+  if (!n) { XM.tone(180, 0.06, 'square', 0.03); return; }
+  const dt = Math.abs(n.t - t), perfect = dt < 0.07; n.hit = perfect ? 2 : 1; S.cb++; S.mcb = Math.max(S.mcb, S.cb); S.good++;
+  S.sc += (perfect ? 100 : 60) + Math.min(S.cb, 30) * 5; XM.bell(n.f, 0.8, 0.2);
+  S.fx.push({ l, txt: perfect ? '딱 맞아요!' : '좋아요', c: perfect ? '#fde68a' : '#bbf7d0', t: 0.6 }); upd();
+}
+addEventListener('keydown', e => { if (e.repeat) return; const l = KEYS.findIndex(k => k.includes(e.code)); if (l >= 0) { e.preventDefault(); press(l); } else if (e.code === 'Space' && !run) { e.preventDefault(); start(); } });
+cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); press(Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4))); e.preventDefault(); });
+function upd() {
+  $('sc').textContent = S.sc; $('cb').textContent = S.cb; $('mcb').textContent = S.mcb;
+  const p = Math.round(S.good / S.notes.length * 100); $('pct').textContent = `포장 ${p}%`;
+  $('gift').style.setProperty('--h', Math.min(130, p * 1.3) + 'px'); $('gift').style.setProperty('--b', p >= 90 ? 1 : 0);
+}
+function end() {
+  run = false; const p = Math.round(S.good / S.notes.length * 100), b = XM.best('rhythm', S.sc);
+  $('ov').innerHTML = `<h2>${p >= 90 ? '🎀 완벽한 포장!' : p >= 60 ? '🎁 포장 완료!' : '📦 조금 더 연습해요'}</h2><p>점수 <b>${S.sc}</b> · 맞힌 음표 ${S.good}/${S.notes.length} · 최고 연속 ${S.mcb}${b.isNew ? ' · 🏆 새 기록!' : ''}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시 하기</button>`;
+  $('ov').classList.remove('hide'); $('go').onclick = start; $('bs').textContent = b.best; XM.sfx.win(); if (p >= 90) XM.confetti();
+}
+let last = performance.now();
+function loop(ms) {
+  const dt = (ms - last) / 1000; last = ms;
+  g.fillStyle = '#10254a'; g.fillRect(0, 0, W, H);
+  for (let l = 0; l < 4; l++) {
+    const pr = S ? S.press[l] : 0; g.fillStyle = pr > 0 ? LCOL[l] + '55' : (l % 2 ? '#132d5a' : '#0f2750'); g.fillRect(l * LW, 0, LW, H);
+    g.fillStyle = LCOL[l]; g.globalAlpha = 0.9; g.beginPath(); g.arc(l * LW + LW / 2, HIT, 36 + (pr > 0 ? 6 : 0), 0, 7); g.lineWidth = 6; g.strokeStyle = LCOL[l]; g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = '#fff'; g.font = '800 18px Pretendard,sans-serif'; g.textAlign = 'center'; g.fillText(LBL[l], l * LW + LW / 2, H - 16);
+    if (S) S.press[l] -= dt;
+  }
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, HIT); g.lineTo(W, HIT); g.stroke();
+  if (S && run) {
+    const t = now();
+    for (const n of S.notes) {
+      if (n.hit) continue;
+      if (t - n.t > 0.2) { n.hit = -1; S.cb = 0; upd(); S.fx.push({ l: n.l, txt: '놓쳤어요', c: '#fca5a5', t: 0.5 }); continue; }
+      const y = HIT - (n.t - t) / FALL * HIT; if (y < -40) continue;
+      const cx = n.l * LW + LW / 2; g.save(); g.translate(cx, y);
+      g.fillStyle = LCOL[n.l]; g.fillRect(-28, -28, 56, 56); g.fillStyle = '#fff'; g.fillRect(-5, -28, 10, 56); g.fillRect(-28, -5, 56, 10); g.restore();
+    }
+    for (const f of S.fx) { f.t -= dt; g.globalAlpha = Math.max(0, f.t / 0.6); g.fillStyle = f.c; g.font = '900 26px Pretendard,sans-serif'; g.fillText(f.txt, f.l * LW + LW / 2, HIT - 70 - (0.6 - f.t) * 60); } g.globalAlpha = 1;
+    S.fx = S.fx.filter(f => f.t > 0);
+    if (t > S.end) end();
+  }
+  requestAnimationFrame(loop);
+}
+$('bs').textContent = XM.best('rhythm').best; requestAnimationFrame(loop);
+</script>
+</body>
+</html>
