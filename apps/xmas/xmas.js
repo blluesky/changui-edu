@@ -9,10 +9,10 @@
     const h = document.createElement('header'); h.className = 'xm-head xm-noprint';
     h.innerHTML = `<a class="cmp-brand" href="../../" title="창의미래교육 교육포털"><img src="../../img/logo.png" alt="창의미래교육"></a>
       <h1>${title}${sub ? ` <small>${sub}</small>` : ''}</h1><span class="sp"></span>
-      ${opts.home ? '' : '<a class="xm-btn" href="index.html">🏘️ 산타 마을로</a>'}
+      ${opts.home ? '' : '<a class="xm-btn" href="index.html" title="산타 마을로">🏘️<span class="xm-t"> 산타 마을로</span></a>'}
       <button class="xm-btn" id="xm-snd" title="소리 켜기/끄기"></button>`;
     document.body.prepend(h);
-    const b = h.querySelector('#xm-snd'), paint = () => b.textContent = XM.muted ? '🔇 소리 꺼짐' : '🔔 소리 켜짐';
+    const b = h.querySelector('#xm-snd'), paint = () => b.innerHTML = XM.muted ? '🔇<span class="xm-t"> 소리 꺼짐</span>' : '🔔<span class="xm-t"> 소리 켜짐</span>';
     b.onclick = () => { XM.muted = !XM.muted; LS('mute', XM.muted ? '1' : '0'); paint(); if (!XM.muted) XM.bell(1047, 0.4); b.blur(); };
     paint();
   };

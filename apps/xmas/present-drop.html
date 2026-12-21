@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="썰매에서 선물을 떨어뜨려 집집마다 굴뚝에 쏙! 60초 동안 몇 개나 배달할 수 있을까요?">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2);background:#10254a}
@@ -35,7 +35,11 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
 </main>
 <script>
 XM.head('🎁 선물 배달 대작전', '굴뚝에 선물을 쏙!');
-const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1200, H = 560, GROUND = 500, SX = 300;
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), H = 560, GROUND = 500;
+let W = 1200, SX = 300;
+// 폰처럼 좁은 화면에서는 판을 덜 납작하게 (가로 길이를 줄여요)
+function fit() { const cw = cv.parentElement.clientWidth || 1200, want = Math.min(innerHeight * 0.62, cw * 1.05); W = Math.round(Math.max(620, Math.min(1200, H * cw / want))); if (cv.width !== W) cv.width = W; SX = Math.min(300, W * 0.24); }
+fit();
 const $ = id => document.getElementById(id);
 let S, run = false, last = 0;
 const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * 300, r: Math.random() * 1.6 + 0.3, p: Math.random() * 6 }));
@@ -58,7 +62,7 @@ function drop() {
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (run) drop(); else if (!$('ov').classList.contains('hide')) start(); } });
 cv.addEventListener('pointerdown', e => { e.preventDefault(); drop(); });
 $('go').onclick = start;
-function start() { reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); last = performance.now(); }
+function start() { fit(); reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); last = performance.now(); }
 function end() {
   run = false; const b = XM.best('drop', S.score);
   $('ov').innerHTML = `<h2>${S.score >= 300 ? '🌟 최고의 배달부!' : '🎅 배달 끝!'}</h2><p>점수 <b>${S.score}</b>점${b.isNew ? ' · 🏆 새 최고 기록!' : ' · 최고 ' + b.best + '점'}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시 하기</button>`;
@@ -99,7 +103,7 @@ function draw() {
   g.fillStyle = sk; g.fillRect(0, 0, W, H);
   const tt = performance.now() / 1000;
   for (const s of stars) { g.globalAlpha = 0.5 + 0.5 * Math.sin(tt * 2 + s.p); g.fillStyle = '#fff'; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); } g.globalAlpha = 1;
-  g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(1040, 90, 46, 0, 7); g.fill();
+  g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(W - 160, 90, 46, 0, 7); g.fill();
   const off = S ? S.dist : tt * 50;
   g.fillStyle = '#2b4f8f'; g.beginPath(); g.moveTo(0, H);
   for (let x = 0; x <= W + 40; x += 40) g.lineTo(x, 400 - 60 * Math.abs(Math.sin((x + off * 0.2) / 260)) - 20 * Math.sin((x + off * 0.2) / 90)); g.lineTo(W, H); g.fill();

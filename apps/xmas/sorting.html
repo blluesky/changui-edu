@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="컨베이어 벨트로 오는 선물을 장난감·먹을거리·옷 자루에 알맞게 나눠 담아요. 기준에 따라 분류하는 생각 놀이.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -31,6 +31,14 @@
 .sack:active,.sack.hit{transform:scale(.95)}
 .sack .e{display:block;font-size:44px}
 .sack small{display:block;font-size:13px;opacity:.85}
+@media (max-width:640px){
+  .fac{padding:12px 10px 14px;min-height:290px}
+  .belt{height:84px}
+  .it{font-size:50px;top:10px}
+  .sacks{gap:8px;margin-top:12px}
+  .sack{font-size:14px;padding:12px 4px;border-radius:22px 22px 34px 34px}
+  .sack .e{font-size:32px}
+}
 .fly{position:fixed;font-size:60px;z-index:60;pointer-events:none;transition:all .35s ease-in}
 </style>
 </head>
@@ -60,7 +68,7 @@ function rule() { return RULES[S && S.t < 30 ? 1 : 0]; }
 function drawSacks() { const r = rule(); $('sacks').innerHTML = r.sacks.map((s, i) => `<button class="sack" data-i="${i}" style="background:${s[3]}"><span class="e">${s[1]}</span>${s[2]}<small>${i + 1}번</small></button>`).join(''); }
 function start() {
   S = { t: 60, sc: 0, cb: 0, items: [], x: 0, sp: 55, switched: false }; run = true; $('ov').classList.add('hide'); $('belt').classList.add('go');
-  $('belt').querySelectorAll('.it').forEach(e => e.remove()); for (let i = 0; i < 6; i++) add(i * 130 - 120); drawSacks(); XM.sfx.jingle(); hud();
+  $('belt').querySelectorAll('.it').forEach(e => e.remove()); const gap = innerWidth < 640 ? 90 : 130; for (let i = 0; i < 6; i++) add(i * gap - 120); drawSacks(); XM.sfx.jingle(); hud();
 }
 function add(x) { const it = ITEMS[Math.random() * ITEMS.length | 0], el = document.createElement('div'); el.className = 'it'; el.textContent = it[0]; $('belt').appendChild(el); S.items.push({ it, el, x }); }
 function hud() { $('sc').textContent = S.sc; $('tm').textContent = Math.ceil(S.t); $('cb').textContent = S.cb; }

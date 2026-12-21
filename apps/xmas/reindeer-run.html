@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="스페이스바나 화면을 눌러 점프! 눈사람과 얼음을 넘고 별을 모아 멀리멀리 달려요.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2)}
@@ -33,7 +33,10 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:pointer}
 </main>
 <script>
 XM.head('🦌 루돌프 달리기', '점프! 점프!');
-const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1200, H = 480, GY = 400, RX = 180;
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), H = 480, GY = 400;
+let W = 1200, RX = 180;
+function fit() { const cw = cv.parentElement.clientWidth || 1200, want = Math.min(innerHeight * 0.55, cw * 0.95); W = Math.round(Math.max(640, Math.min(1200, H * cw / want))); if (cv.width !== W) cv.width = W; RX = Math.min(180, W * 0.2); }
+fit();
 const $ = id => document.getElementById(id);
 let S, run = false, last = 0;
 function reset() { S = { y: 0, vy: 0, jumps: 0, sp: 380, dist: 0, stars: 0, obs: [], items: [], next: 1.2, nextS: 0.6, t: 0, dead: false }; $('bs').textContent = XM.best('run').best; }
@@ -41,7 +44,7 @@ function jump() { if (!run) return; if (S.jumps < 2) { S.vy = S.jumps ? 640 : 76
 addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (run) jump(); else if (!$('ov').classList.contains('hide')) start(); } });
 cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 $('go').onclick = start;
-function start() { reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); }
+function start() { fit(); reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); }
 function end() {
   run = false; XM.sfx.thud(); const sc = Math.floor(S.dist / 10) + S.stars * 20, b = XM.best('run', sc);
   $('ov').innerHTML = `<h2>앗, 쿵! 💥</h2><p>${Math.floor(S.dist / 10)}m 달리고 별 ${S.stars}개 · 점수 <b>${sc}</b>${b.isNew ? ' · 🏆 새 기록!' : ' · 최고 ' + b.best}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시 달리기</button>`;
@@ -70,7 +73,7 @@ function update(dt) {
 function draw(now) {
   const off = S ? S.dist : now / 4;
   const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#ffb38a'); sk.addColorStop(0.5, '#ffd8b8'); sk.addColorStop(1, '#e6f2ff'); g.fillStyle = sk; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(950, 150, 60, 0, 7); g.fill();
+  g.fillStyle = '#fff1c4'; g.beginPath(); g.arc(W - 250, 150, 60, 0, 7); g.fill();
   layer(off * 0.15, '#c7b8e6', 300, 90, 340); layer(off * 0.35, '#9fb7e0', 340, 60, 210);
   // 먼 나무
   g.fillStyle = '#5f8fb0'; for (let i = 0; i < 14; i++) { const x = ((i * 130 - off * 0.55) % 1820 + 1820) % 1820 - 100; g.beginPath(); g.moveTo(x, GY); g.lineTo(x + 26, GY - 80 - (i % 3) * 15); g.lineTo(x + 52, GY); g.fill(); }

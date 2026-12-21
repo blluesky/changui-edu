@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="컨베이어 벨트 위 선물 상자에 적힌 계산 문제를 빨리 풀어 포장을 끝내요. 덧셈·뺄셈·구구단·섞어서.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -34,6 +34,15 @@
 .box.ok{animation:ok .45s forwards}
 @keyframes ok{to{transform:translateY(-140px) scale(.6) rotate(15deg);opacity:0}}
 .ans{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
+@media (max-width:640px){
+  .fac{height:230px}
+  .box{width:104px;height:78px;font-size:21px;bottom:84px}
+  .elf{font-size:42px;left:8px}
+  .chute{width:56px;height:130px;font-size:28px}
+  #inp{font-size:28px!important;width:150px!important}
+  .pad{grid-template-columns:repeat(6,1fr)!important;width:100%}
+  .pad button{height:48px}
+}
 #inp{font:inherit;font-size:34px;font-weight:900;width:180px;text-align:center;border:4px solid #dbe5f0;border-radius:18px;padding:6px}
 #inp.bad{border-color:var(--red);animation:sh .25s}
 @keyframes sh{30%{transform:translateX(-8px)}70%{transform:translateX(8px)}}
@@ -93,9 +102,9 @@ function loop(now) {
     S.next -= dt;
     if (run && S.next <= 0 && S.boxes.filter(b => !b.done).length < 4) {
       const qq = q(), el = document.createElement('div'); el.className = 'box'; el.style.background = COL[R(0, 5)]; el.innerHTML = `<span>${qq.t}</span>`; $('fac').appendChild(el);
-      S.boxes.push({ ...qq, x: 90, el, done: false }); S.next = Math.max(1.4, 3.6 - S.sc * 0.06);
+      S.boxes.push({ ...qq, x: innerWidth < 640 ? 50 : 90, el, done: false }); S.next = Math.max(1.4, 3.6 - S.sc * 0.06);
     }
-    const lim = $('fac').clientWidth - 90 - 150;
+    const bw = (S.boxes[0] && S.boxes[0].el.offsetWidth) || 150, lim = $('fac').clientWidth - $('fac').querySelector('.chute').offsetWidth - bw;
     for (const b of S.boxes) if (!b.done) { b.x += S.sp * dt; b.el.style.left = b.x + 'px'; if (b.x > lim) { b.done = true; b.el.remove(); S.miss++; XM.sfx.thud(); XM.toast(`앗! ${b.t} = ${b.a}`); if (S.miss >= 3 && run) end('📦 상자가 3개 넘어갔어요'); } }
     S.boxes = S.boxes.filter(b => !(b.done && !b.el.isConnected));
     const c = cur(); S.boxes.forEach(b => b.el.classList.toggle('cur', b === c));

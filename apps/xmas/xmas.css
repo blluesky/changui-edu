@@ -28,4 +28,30 @@ a{color:inherit}
 .xm-seg{display:inline-flex;background:#eef4fb;border-radius:12px;padding:3px;gap:2px}
 .xm-seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-weight:800;color:#5b6b85}
 .xm-seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+/* 스마트폰 */
+@media (max-width:640px){
+  .xm-head{padding:8px 12px 2px;gap:6px;flex-wrap:nowrap}
+  .xm-head .cmp-brand{display:none!important}
+  .xm-head h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .xm-head h1 small{display:none}
+  .xm-head .xm-btn{padding:8px 11px;font-size:15px}
+  .xm-head .xm-t{display:none}
+  .xm-wrap{padding:6px 10px 70px}
+  .xm-card{padding:14px;border-radius:18px}
+  .xm-pill{padding:4px 10px;font-size:13px}
+  .xm-over{gap:8px;padding:12px}
+  .xm-over h2{font-size:22px}
+  .xm-over p{font-size:13.5px}
+  .xm-over .xm-btn{font-size:16px!important;padding:9px 20px!important}
+  .xm-toast{top:64px;font-size:15px;padding:10px 16px}
+  .xm-seg{flex-wrap:wrap}
+  .xm-seg button{padding:6px 9px;font-size:13px}
+}
+/* 태블릿 */
+@media (min-width:641px) and (max-width:1024px){
+  .xm-head h1{font-size:22px}
+  .xm-wrap{padding:8px 14px 70px}
+}
+/* 터치 기기는 누르기 쉽게 */
+@media (pointer:coarse){button,.xm-btn{touch-action:manipulation}}
 @media print{.xm-head,.xm-noprint,#xm-snow{display:none!important}body{background:#fff}}

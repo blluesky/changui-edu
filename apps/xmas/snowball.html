@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="눈 언덕 뒤에서 쏙쏙 나오는 눈사람을 눈덩이로 맞혀요. 요정은 맞히면 안 돼요! 45초 순발력 게임.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .stage{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(16,37,74,.2)}
@@ -33,11 +33,14 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 </main>
 <script>
 XM.head('☃️ 눈덩이 던지기', '순발력 게임');
-const cv = document.getElementById('cv'), g = cv.getContext('2d'), W = 1200, H = 600, $ = id => document.getElementById(id);
-const HOLES = [[200, 300], [480, 280], [760, 300], [1030, 290], [330, 460], [620, 450], [900, 470]];
+const cv = document.getElementById('cv'), g = cv.getContext('2d'), H = 600, $ = id => document.getElementById(id);
+let W = 1200, HOLES;
+// 좁은 화면(폰 세로)에서는 정사각형 판에 구멍 5개
+function fit() { const narrow = (cv.parentElement.clientWidth || 1200) < 700; W = narrow ? 620 : 1200; if (cv.width !== W) cv.width = W; HOLES = narrow ? [[160, 250], [460, 240], [160, 410], [460, 400], [310, 545]] : [[200, 300], [480, 280], [760, 300], [1030, 290], [330, 460], [620, 450], [900, 470]]; }
+fit();
 let S, run = false, last = 0, aim = { x: 600, y: 300 };
 function reset() { S = { t: 45, sc: 0, pop: HOLES.map(() => null), balls: [], fx: [], next: 0.5, splat: [] }; $('bs').textContent = XM.best('snowball').best; }
-function start() { reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); }
+function start() { fit(); reset(); run = true; $('ov').classList.add('hide'); XM.sfx.jingle(); }
 function end() { run = false; const b = XM.best('snowball', S.sc); $('ov').innerHTML = `<h2>⏰ 끝!</h2><p>점수 <b>${S.sc}</b>${b.isNew ? ' · 🏆 새 기록!' : ' · 최고 ' + b.best}</p><button class="xm-btn red" id="go" style="font-size:20px;padding:12px 28px">↻ 다시</button>`; $('ov').classList.remove('hide'); $('go').onclick = start; $('bs').textContent = b.best; XM.sfx.win(); if (b.isNew) XM.confetti(); }
 $('go').onclick = start;
 function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }

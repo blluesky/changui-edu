@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="징글벨 음악에 맞춰 떨어지는 음표를 박자에 딱 맞게 눌러 선물을 포장해요. 리듬 게임.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
@@ -28,6 +28,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .gift .box{width:150px;height:var(--h,0px);background:#d62839;border-radius:10px 10px 6px 6px;transition:height .25s;position:relative;overflow:hidden}
 .gift .box::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:18px;margin-left:-9px;background:#f6c344}
 .gift .bow{position:absolute;bottom:calc(var(--h,0px) - 6px);font-size:54px;opacity:var(--b,0);transition:.3s}
+@media (max-width:900px){.side{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.gift{height:110px;width:120px}.gift .box{width:90px}.gift .bow{font-size:36px}}
 .big{font-size:34px;font-weight:900;color:var(--red)}
 </style>
 </head>
@@ -79,7 +80,7 @@ cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); 
 function upd() {
   $('sc').textContent = S.sc; $('cb').textContent = S.cb; $('mcb').textContent = S.mcb;
   const p = Math.round(S.good / S.notes.length * 100); $('pct').textContent = `포장 ${p}%`;
-  $('gift').style.setProperty('--h', Math.min(130, p * 1.3) + 'px'); $('gift').style.setProperty('--b', p >= 90 ? 1 : 0);
+  $('gift').style.setProperty('--h', Math.min($('gift').clientHeight - 40, p * 1.3) + 'px'); $('gift').style.setProperty('--b', p >= 90 ? 1 : 0);
 }
 function end() {
   run = false; const p = Math.round(S.good / S.notes.length * 100), b = XM.best('rhythm', S.sc);

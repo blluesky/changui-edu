@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="카드를 두 장씩 뒤집어 같은 그림을 찾아요. 혼자 하기, 두 모둠 대결, 세 가지 난이도.">
 <link rel="icon" href="../../img/favicon.png">
-<link rel="stylesheet" href="xmas.css?v=1">
+<link rel="stylesheet" href="xmas.css?v=2">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
-<script src="xmas.js?v=1"></script>
+<script src="xmas.js?v=2"></script>
 <script src="../../portal-bar.js" defer data-mode="float"></script>
 <style>
 .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
@@ -29,6 +29,7 @@
 .cd .fr{background:#fff;transform:rotateY(180deg);font-size:clamp(30px,6vw,64px)}
 .cd.done .fr{background:#dcfce7;animation:pp .4s}
 @keyframes pp{50%{transform:rotateY(180deg) scale(1.08)}}
+@media (max-width:640px){.grid{gap:6px}.cd>div{border-radius:10px}}
 .team{display:none;gap:8px}.team.on{display:flex}
 .team span{padding:6px 14px;border-radius:999px;font-weight:900;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .team span.turn{background:var(--gold)}
@@ -53,7 +54,7 @@ function seg(id, f) { $(id).onclick = e => { const b = e.target.closest('button'
 seg('lvl', v => pairs = v); seg('mode', v => mode = v);
 function start() {
   const pics = PIC.slice().sort(() => Math.random() - .5).slice(0, pairs), deck = pics.concat(pics).sort(() => Math.random() - .5);
-  const cols = pairs === 12 ? 6 : pairs === 8 ? 4 : 4; $('grid').style.gridTemplateColumns = `repeat(${cols},1fr)`; $('grid').style.maxWidth = (cols * 140) + 'px';
+  const cols = pairs === 12 ? (innerWidth < 640 ? 4 : 6) : 4; $('grid').style.gridTemplateColumns = `repeat(${cols},1fr)`; $('grid').style.maxWidth = (cols * 140) + 'px';
   $('grid').innerHTML = deck.map(p => `<div class="cd" data-p="${p}"><div class="bk">🎄</div><div class="fr">${p}</div></div>`).join('');
   open = []; lock = false; moves = 0; found = 0; turn = 0; sc = [0, 0]; t0 = 0; clearInterval(timer); $('tm').textContent = 0; hud();
   $('solo').style.display = mode === 1 ? '' : 'none'; $('team').classList.toggle('on', mode === 2);
