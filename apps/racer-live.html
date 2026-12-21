@@ -65,7 +65,7 @@ ol li .t{color:#86efac}
 </style>
 <script src="../portal-bar.js" defer></script>
 <script src="vendor/mqtt.min.js"></script>
-<script src="racer-live.js?v=2"></script>
+<script src="racer-live.js?v=3"></script>
 </head>
 <body>
 <header class="app-head">
@@ -92,8 +92,9 @@ ol li .t{color:#86efac}
     <button class="btn" id="lobbyBtn">⏹ 경주 끝내고 대기실로</button>
     <span class="lbl">🏆 순위</span>
     <ol id="rank"></ol>
+    <button class="btn" style="height:40px;font-size:15px;background:#334" id="rkReset">🧹 경주 순위 초기화</button>
     <div style="flex:1"></div>
-    <p class="note">• 모든 학생 화면의 시간은 이 화면의 시계에 맞춰져요. 경주 중에는 이 창을 닫지 마세요.<br>• 반마다 다른 방 번호를 쓰면 섞이지 않아요. 주소 끝 <b>?room=번호</b>로 방을 정할 수 있어요.<br>• 공개 중계 서버를 쓰니 이름은 별명으로 써요.</p>
+    <p class="note">• 모든 학생 화면의 시간은 이 화면의 시계에 맞춰져요. 경주 중에는 이 창을 닫지 마세요.<br>• 반마다 다른 방 번호를 쓰면 섞이지 않아요. 주소 끝 <b>?room=번호</b>로 방을 정할 수 있어요.<br>• 🧹 초기화를 누르면 학생 화면의 순위도 함께 비워져요.<br>• 공개 중계 서버를 쓰니 이름은 별명으로 써요.</p>
   </aside>
 </div>
 <div id="count"></div>
@@ -113,7 +114,8 @@ const joinUrl = location.origin + location.pathname.replace(/racer-live\.html$/,
 $('#joinUrl').textContent = joinUrl.replace(/^https?:\/\//, '');
 $('#stageSel').innerHTML = STAGE_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
 $('#stageSel').value = localStorage.getItem('kk-live-stage') || '0';
-const myId = 'teacher-' + Math.random().toString(36).slice(2, 8);
+// 새로고침해도 같은 선생님으로 이어지게 번호를 기억해요
+const myId = sessionStorage.getItem('kk-rc-tid') || 'teacher-' + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('kk-rc-tid', myId);
 if (typeof mqtt === 'undefined') $('#net').textContent = '📡 인터넷 연결을 확인해 주세요';
 else L.connect(room, myId, err => {
   if (err) return;
@@ -129,6 +131,10 @@ $('#startBtn').onclick = () => {
   L.teacherStart(+$('#stageSel').value); beep(660, 0.12);
 };
 $('#lobbyBtn').onclick = () => { if (phase() === 'race' && !confirm('경주를 끝내고 대기실로 돌아갈까요?')) return; L.teacherLobby(+$('#stageSel').value); };
+$('#rkReset').onclick = () => {
+  if (!L.connected) { alert('아직 서버에 연결되지 않았어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+  if (confirm(phase() === 'race' ? '지금 경주 중이에요. 경주를 끝내고 순위를 초기화할까요?' : '경주 순위를 초기화할까요?')) L.resetRace(+$('#stageSel').value);
+};
 let AC = null; function beep(f, d) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d + 0.02); } catch (e) {} }
 // lobby · count · race · done
 function phase() {
@@ -153,7 +159,7 @@ function frame(now) {
   $('#timer').textContent = ph === 'lobby' ? '⏳ 대기 중' : ph === 'count' ? '준비!' : `⏱ ${mm}:${ss}`;
   $('#startBtn').disabled = !(ph === 'lobby' || ph === 'done');
   $('#startBtn').textContent = ph === 'lobby' ? '▶ 출발 승인! (모두 함께)' : ph === 'done' ? '▶ 같은 반으로 다시 경주!' : ph === 'count' ? '⏳ 곧 출발해요…' : '🏁 경주 중…';
-  $('#lobbyBtn').disabled = ph === 'lobby';
+  $('#lobbyBtn').disabled = ph === 'lobby'; $('#rkReset').disabled = ph === 'lobby' || ph === 'count';
   $('#state').textContent = ph === 'lobby' ? STAGE_NAMES[g.stage] + ' 준비' : ph === 'done' ? '🏁 모두 골인했어요!' : (g.n + '번째 경주 · ' + STAGE_NAMES[g.stage]);
   if (ph !== 'lobby' && +$('#stageSel').value !== g.stage && document.activeElement !== $('#stageSel')) $('#stageSel').value = g.stage;
   render(ph);

@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const q = new URLSearchParams(location.search);
-  const BROKER = q.get('broker') || 'wss://broker.emqx.io:8084/mqtt';
+  const BROKER = q.get('broker') || 'wss://broker.hivemq.com:8884/mqtt' /* 기록이 남으려면 retain이 되는 서버여야 해요 (emqx 공개 서버는 안 돼요) */;
   const COUNT_MS = 4000;
   const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
   const T = {
@@ -24,6 +24,7 @@
     T.client = c; let first = true;
     c.on('connect', () => {
       T.connected = true; T.onConn && T.onConn(true);
+      T.recs.clear(); T.onRec && T.onRec(''); // 끊긴 사이 초기화된 기록이 남지 않게 새로 받아요
       c.subscribe([T.topic + '/s/+', T.topic + '/game', T.topic + '/clock', T.topic + '/rec/#'], { qos: 0 });
       if (first) { first = false; setTimeout(() => cb && cb(null), 800); }
     });
@@ -58,19 +59,25 @@
     const key = recKey(lang, ch);
     if (!T.recs.has(key)) T.recs.set(key, new Map());
     T.recs.get(key).set(T.myId, { id: T.myId, name: rec.n, cpm: rec.cpm, acc: rec.acc, sec: rec.sec, t: Date.now() });
-    T.pub('/rec/' + lang + '/' + ch + '/' + T.myId, { n: rec.n, cpm: rec.cpm, acc: rec.acc, sec: rec.sec, t: Date.now() }, { qos: 1, retain: true });
+    if (T.client) T.client.publish(T.topic + '/rec/' + lang + '/' + ch + '/' + T.myId, JSON.stringify({ n: rec.n, cpm: rec.cpm, acc: rec.acc, sec: rec.sec, t: Date.now() }), { qos: 1, retain: true }); // 잠깐 끊겨도 다시 이어지면 보내요
   };
   // 점수 = 타수 × 정확도(%) — 오타 없이 정확할수록 점수가 높아요
   T.score = r => Math.round((r.cpm || 0) * (r.acc == null ? 100 : r.acc) / 100);
   // 순위: 점수 높은 순 → 정확도 높은 순 → 먼저 세운 기록
   T.recList = (lang, ch) => [...(T.recs.get(recKey(lang, ch)) || new Map()).values()].sort((a, b) => T.score(b) - T.score(a) || b.acc - a.acc || a.t - b.t);
   T.myRec = (lang, ch) => (T.recs.get(recKey(lang, ch)) || new Map()).get(T.myId) || null;
-  T.clearRecs = (lang, ch) => {
+  // 초기화: 서버가 받았다고 답한 기록만 화면에서도 지워요 → 모두 지워지면 true
+  T.clearRecs = async (lang, ch) => {
+    if (!T.client || !T.connected) return false;
+    const jobs = [];
     for (const [key, box] of T.recs) {
       if (lang != null && key !== recKey(lang, ch)) continue;
-      for (const id of box.keys()) T.pub('/rec/' + key + '/' + id, '', { qos: 1, retain: true });
-      box.clear(); T.onRec && T.onRec(key);
+      for (const id of [...box.keys()]) jobs.push(new Promise(ok => {
+        const to = setTimeout(() => ok(false), 8000);
+        T.client.publish(T.topic + '/rec/' + key + '/' + id, '', { qos: 1, retain: true }, e => { clearTimeout(to); if (!e) { box.delete(id); T.onRec && T.onRec(key); } ok(!e); });
+      }));
     }
+    return (await Promise.all(jobs)).every(Boolean);
   };
 
   /* ── 모두 같은 시계 (선생님 화면 기준) ── */
@@ -84,6 +91,7 @@
   }
   function onGame(m) {
     if (!m || !(Number(m.n) >= 0)) return;
+    if (m.st === 'run' && Date.now() - Number(m.start) > 20 * 60000) m = Object.assign({}, m, { st: 'lobby' }); // 지난 시간에 끝내지 않은 대결
     const by = typeof m.by === 'string' ? m.by : '';
     if (by && by !== T.game.by) { T.clk = []; T.clkSrc = by; if (by === T.myId) { T.off = 0; T.synced = true; } }
     T.game = { n: Number(m.n), st: m.st === 'run' ? 'run' : 'lobby', start: Number(m.start) || 0, lang: m.lang === 'en' ? 'en' : 'ko', ch: Math.max(0, Number(m.ch) | 0), by };
@@ -91,6 +99,8 @@
   }
   T.teacherStart = (lang, ch) => { const g = { n: T.game.n + 1, st: 'run', start: Date.now() + COUNT_MS, lang, ch, by: T.myId }; T.off = 0; T.synced = true; T.clk = []; T.clkSrc = T.myId; onGame(g); T.pub('/game', g, { qos: 1, retain: true }); T.clock(); };
   T.teacherLobby = (lang, ch) => { const g = { n: T.game.n, st: 'lobby', start: T.game.start, lang: lang || T.game.lang, ch: ch == null ? T.game.ch : ch, by: T.myId }; onGame(g); T.pub('/game', g, { qos: 1, retain: true }); };
+  // 대결 순위 초기화: 대결 번호를 하나 올려서 지난 결과가 모든 화면에서 빠져요
+  T.resetRace = (lang, ch) => { const g = { n: T.game.n + 1, st: 'lobby', start: 0, lang, ch, by: T.myId }; onGame(g); T.pub('/game', g, { qos: 1, retain: true }); };
   T.clock = () => T.pub('/clock', { id: T.myId, t: Math.round(T.now()) });
 
   /* ── 실시간 대결 친구 상태 ── */

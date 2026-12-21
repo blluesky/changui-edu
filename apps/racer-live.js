@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const q = new URLSearchParams(location.search);
-  const BROKER = q.get('broker') || 'wss://broker.emqx.io:8084/mqtt';
+  const BROKER = q.get('broker') || 'wss://broker.hivemq.com:8884/mqtt' /* 기록이 남으려면 retain이 되는 서버여야 해요 (emqx 공개 서버는 안 돼요) */;
   const COUNT_MS = 4000;
   const L = {
     room: '', topic: '', client: null, connected: false, myId: '',
@@ -44,6 +44,7 @@
   }
   function onGame(m) {
     if (!m || !(Number(m.n) >= 0)) return;
+    if (m.st === 'run' && Date.now() - Number(m.start) > 20 * 60000) m = Object.assign({}, m, { st: 'lobby' }); // 지난 시간에 끝내지 않은 경주
     const by = typeof m.by === 'string' ? m.by : '';
     if (by && by !== L.game.by) { L.clk = []; L.clkSrc = by; if (by === L.myId) { L.off = 0; L.synced = true; } }
     L.game = { n: Number(m.n), st: m.st === 'run' ? 'run' : 'lobby', start: Number(m.start) || 0, stage: Math.max(0, Math.min(5, Number(m.stage) | 0)), by };
@@ -52,6 +53,8 @@
   // 선생님 화면
   L.teacherStart = stage => { const g = { n: L.game.n + 1, st: 'run', start: Date.now() + COUNT_MS, stage, by: L.myId }; L.off = 0; L.synced = true; L.clk = []; L.clkSrc = L.myId; onGame(g); L.pub('/game', g, { qos: 1, retain: true }); L.clock(); };
   L.teacherLobby = stage => { const g = { n: L.game.n, st: 'lobby', start: L.game.start, stage: stage == null ? L.game.stage : stage, by: L.myId }; onGame(g); L.pub('/game', g, { qos: 1, retain: true }); };
+  // 순위 초기화: 경주 번호를 하나 올려서 지난 결과가 모든 화면에서 빠져요
+  L.resetRace = stage => { const g = { n: L.game.n + 1, st: 'lobby', start: 0, stage, by: L.myId }; onGame(g); L.pub('/game', g, { qos: 1, retain: true }); };
   L.clock = () => L.pub('/clock', { id: L.myId, t: Math.round(L.now()) });
   // 친구들 상태 (위치는 끊김 없이 앞으로 굴리며 부드럽게 따라가기)
   function onState(m) {
