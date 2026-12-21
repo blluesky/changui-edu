@@ -1,13 +1,13 @@
 // 🖥️ 꿈틀 컴퓨터 첫걸음 · 학생 화면과 선생님 화면이 함께 쓰는 부분
-// 공개 실시간 중계 서버(MQTT)를 쓰므로, 이름과 점수는 선생님만 풀 수 있게 잠가서(공개 열쇠 암호화) 보내요.
-// 여기 있는 PUB은 '잠그는' 열쇠라 공개돼도 괜찮아요. '푸는' 열쇠는 선생님 전용 주소(#k=…)에만 있어요.
+// 공개 실시간 중계 서버(MQTT)를 쓰므로, 이름과 점수는 그대로 보이지 않게 바꿔서 보내요.
+// 선생님 화면은 비밀번호 없이 열려요 → 선생님 화면을 여는 사람은 누구나 결과를 볼 수 있어요 (별명이나 번호를 써요).
 // 결과는 서버에 남겨 두는(retain) 메시지라 선생님이 나중에 화면을 열어도 볼 수 있어요.
 (() => {
   'use strict';
   const BROKER = new URLSearchParams(location.search).get('broker') || 'wss://broker.hivemq.com:8884/mqtt' /* 결과를 남겨 두려면 retain이 되는 서버여야 해요 (emqx 공개 서버는 안 돼요) */;
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = u => btoa(String.fromCharCode(...u)), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const PUB = { kty: 'EC', crv: 'P-256', x: 'M96kXSTftBlJ4ivmGv6ZLAW1Q8RHqwGQC6ZeMQoDZdw', y: 'glVJQ5Kcek_6YvS6k8YSn5CA62sFW-kPISZnj9IcHG4' }, TOPIC = 'kkcom-v2/d73c872b42273a4b30320ea8', EC = { name: 'ECDH', namedCurve: 'P-256' };
+  const PUB = { kty: 'EC', crv: 'P-256', x: 'v4m6pC1mhBqxvFCGXAvtAnL-7R5lK65i5QisGJn2I2Y', y: 'NmiT_6C3YIHN1DdlyoWSQDZ9ZWrPoQpBFPCWfy7YKNE' }, TOPIC = 'kkcom-v3/0ba16a5e1034fa24ab6d899a', EC = { name: 'ECDH', namedCurve: 'P-256' };
   const C = { topic: TOPIC, client: null, connected: false }; let pub = null, priv = null;
   C.STEPS = [['mouse', '🖱️', '마우스'], ['key', '⌨️', '키보드'], ['hs', '🧩', '하드웨어·소프트웨어'], ['power', '🔌', '켜기·끄기'], ['desk', '🗂️', '바탕화면'], ['safe', '🤝', '약속']];
   C.QUIZ = ['본체 찾기', '키보드 찾기', '아이콘 여는 방법', '오른쪽 버튼이 하는 일', '휠 찾기', '글자 지우는 키', '띄어 쓰는 키', '하드웨어 고르기', '소프트웨어 고르기', '바르게 끄는 방법', '휴지통', '이름 붙이기'];

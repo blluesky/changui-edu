@@ -43,35 +43,38 @@ td.nm{text-align:left;font-weight:900;font-size:17px}
 .note{color:var(--muted);font-size:14px}
 #detail{border:0;border-radius:20px;padding:22px;max-width:560px;width:92%}#detail::backdrop{background:rgba(8,30,50,.5)}
 #detail li{margin:6px 0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:10px 16px;font-weight:800;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+#tbl.easy td{white-space:normal}.bad{display:inline-block;background:#fde8df;color:#9a3412;border-radius:8px;padding:2px 9px;margin:2px;font-size:14px;font-weight:700}
 </style>
 <script src="vendor/mqtt.min.js"></script>
-<script src="computer-basic-live.js?v=2"></script>
+<script src="computer-basic-live.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
   <h1>🖥️ 꿈틀 컴퓨터 첫걸음 · 선생님 화면</h1>
   <div class="join">
-    <div class="url"><small>학생은 이 주소로 들어와서 이름만 쓰면 돼요 (교육포털 → 누구나 오피스 → 꿈틀 컴퓨터 첫걸음)</small><span id="url"></span></div>
+    <div class="url"><small>학생은 이 주소로 들어와서 별명이나 번호만 쓰면 돼요 (교육포털 → 누구나 오피스 → 꿈틀 컴퓨터 첫걸음)</small><span id="url"></span></div>
     <button class="btn" id="copy">주소 복사</button>
   </div>
   <div class="bar">
+    <span class="seg" role="group" aria-label="날짜"><button data-day="1" aria-pressed="true">오늘</button><button data-day="" aria-pressed="false">모든 날</button></span>
+    <span class="seg" role="group" aria-label="표 모양"><button data-view="1" aria-pressed="true">간단히</button><button data-view="" aria-pressed="false">자세히</button></span>
     <button class="btn" id="hide">🙈 이름 가리기</button><button class="btn" id="csv">⬇️ 엑셀용으로 저장</button>
-    <button class="btn" id="day" aria-pressed="true">📅 오늘 것만 보는 중</button><button class="btn danger" id="clear">🗑️ 결과 모두 지우기</button>
+    <button class="btn danger" id="clear">🗑️ 결과 모두 지우기</button>
     <span class="net" id="net" role="status">연결하는 중…</span>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="box"><h2>학생별 결과 <span class="note">(이름을 누르면 틀린 문제를 자세히 볼 수 있어요)</span></h2><div id="tbl"></div></div>
   <div class="box" id="rateBox" hidden><h2>문제별 정답률</h2><div class="rates" id="rates"></div></div>
-  <p class="note">• 이 화면은 <b>선생님 전용 주소</b>로 한 번 열면 이 컴퓨터가 기억해요. 전용 주소를 아는 사람은 결과를 볼 수 있으니 학생에게 알려 주지 마세요.<br>• 함께 쓰는 컴퓨터라면 다 본 뒤 <button class="del" id="lock" style="text-decoration:underline;color:inherit;font-weight:800">이 컴퓨터에서 잠그기</button>를 눌러 주세요.<br>• 수업이 끝나면 <b>엑셀용으로 저장</b>한 다음 <b>결과 모두 지우기</b>를 눌러 주세요.</p>
+  <p class="note">• 이 화면은 비밀번호가 없어서 누구나 볼 수 있어요. 학생은 <b>별명이나 번호</b>로 들어오게 해 주세요.<br>• 수업이 끝나면 <b>엑셀용으로 저장</b>한 다음 <b>결과 모두 지우기</b>를 눌러 주세요.</p>
 </div>
 <dialog id="detail"></dialog>
-<dialog id="gate" style="border:0;border-radius:20px;padding:26px;max-width:460px;width:92%"><form id="gf"><h2 style="margin-top:0">🔒 선생님 전용 화면이에요</h2><p>받은 <b>선생님 전용 주소</b>로 열거나, 그 주소를 아래에 붙여 넣어 주세요.</p><input id="gk" aria-label="선생님 전용 주소" autocomplete="off" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:10px"><p id="ge" role="alert" style="color:#c2410c;font-weight:700"></p><button class="btn">열기</button> <a href="computer-basic.html">학생 화면으로 가기</a></form></dialog>
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), C = KCOM, N = C.QUIZ.length;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const S = new Map(); let hidden = false, today = true;
+const S = new Map(); let hidden = false, today = true, easy = localStorage.getItem('kk-com-view') !== 'full';
 // 받은 결과는 이 컴퓨터에도 적어 둬요 (서버에서 사라져도 볼 수 있게)
 try { JSON.parse(localStorage.getItem('kk-com-seen') || '[]').forEach(([id, d]) => S.set(id, d)); } catch (e) {}
 let kt; const keep = () => { clearTimeout(kt); kt = setTimeout(() => { try { localStorage.setItem('kk-com-seen', JSON.stringify([...S])); } catch (e) {} }, 400); };
@@ -88,16 +91,21 @@ const joinUrl = () => location.origin + location.pathname.replace(/computer-basi
 const isToday = t => new Date(t).toDateString() === new Date().toDateString();
 const list = () => [...S.entries()].filter(([, d]) => !today || isToday(d.t)).sort((a, b) => a[1].n.localeCompare(b[1].n, 'ko', { numeric: true }));
 const mmss = s => s >= 60 ? Math.floor(s / 60) + '분 ' + s % 60 + '초' : s + '초';
+// 간단히 보기: 옆으로 밀지 않아도 한눈에
+const easyTable = L => '<table><thead><tr><th style="text-align:left">이름</th><th>실습</th><th>점수</th><th style="text-align:left">틀린 문제</th><th></th></tr></thead><tbody>' + L.map(([id, d], i) => {
+  const n = C.STEPS.filter(([k]) => d.p[k] >= 100).length, bad = d.q ? d.q.a.map((a, k) => a === 0 ? k : -1).filter(k => k >= 0) : [];
+  return `<tr><td class="nm"><button class="del" style="color:inherit;font-weight:900" data-see="${esc(id)}">${hidden ? '학생 ' + (i + 1) : esc(d.n)}</button></td><td><span class="pg${n === C.STEPS.length ? ' ok' : ''}"><i style="width:${n / C.STEPS.length * 100}%"></i></span> ${n}/${C.STEPS.length}</td><td class="sc">${d.q ? d.q.score + '<small class="n">/' + N + (d.q.done ? '' : ' 푸는 중') + '</small>' : '<span class="n">—</span>'}</td><td style="text-align:left">${bad.map(k => `<span class="bad">${C.QUIZ[k]}</span>`).join('') || (d.q && d.q.done ? '🎉 모두 맞힘' : '')}</td><td><button class="del" data-del="${esc(id)}" aria-label="지우기">✕</button></td></tr>`; }).join('') + '</tbody></table>';
 function draw() {
   const L = list(), done = L.filter(([, d]) => d.q && d.q.done), avg = done.length ? done.reduce((a, [, d]) => a + d.q.score, 0) / done.length : 0;
   $('#kpis').innerHTML = [['들어온 학생', L.length + '명'], ['퀴즈를 마친 학생', done.length + '명'], ['평균', done.length ? avg.toFixed(1) + ' / ' + N : '—'], ['모두 맞힌 학생', done.filter(([, d]) => d.q.score === N).length + '명']].map(([a, b]) => `<div class="kpi"><small>${a}</small><b>${b}</b></div>`).join('');
-  $('#tbl').innerHTML = L.length ? '<table><thead><tr><th style="text-align:left">이름</th>' + C.STEPS.map(s => `<th title="${s[2]}">${s[1]}<br>${s[2].split('·')[0]}</th>`).join('') + '<th>점수</th>' + C.QUIZ.map((t, i) => `<th class="q" title="${t}">${i + 1}</th>`).join('') + '<th>처음 점수</th><th>걸린 시간</th><th></th></tr></thead><tbody>' +
+  $('#tbl').className = easy ? 'easy' : '';
+  $('#tbl').innerHTML = L.length && easy ? easyTable(L) : L.length ? '<table><thead><tr><th style="text-align:left">이름</th>' + C.STEPS.map(s => `<th title="${s[2]}">${s[1]}<br>${s[2].split('·')[0]}</th>`).join('') + '<th>점수</th>' + C.QUIZ.map((t, i) => `<th class="q" title="${t}">${i + 1}</th>`).join('') + '<th>처음 점수</th><th>걸린 시간</th><th></th></tr></thead><tbody>' +
     L.map(([id, d], i) => `<tr><td class="nm"><button class="del" style="color:inherit;font-weight:900" data-see="${esc(id)}">${hidden ? '학생 ' + (i + 1) : esc(d.n)}</button></td>` +
       C.STEPS.map(([k]) => `<td title="${d.p[k]}%"><span class="pg${d.p[k] >= 100 ? ' ok' : ''}"><i style="width:${d.p[k]}%"></i></span></td>`).join('') +
       `<td class="sc">${d.q ? d.q.score + (d.q.done ? '' : '<small class="n"> 푸는 중</small>') : '<span class="n">—</span>'}</td>` +
       C.QUIZ.map((_, k) => { const a = d.q && d.q.a[k]; return `<td>${a === 1 ? '<span class="o">○</span>' : a === 0 ? '<span class="x">✕</span>' : '<span class="n">·</span>'}</td>`; }).join('') +
       `<td>${d.q && d.q.first != null ? d.q.first + (d.q.tries > 1 ? ` <small class="n">(${d.q.tries}번 풂)</small>` : '') : ''}</td><td>${d.q && d.q.done ? mmss(d.q.sec) : ''}</td><td><button class="del" data-del="${esc(id)}" aria-label="지우기">✕</button></td></tr>`).join('') + '</tbody></table>'
-    : `<div class="empty">아직 들어온 학생이 없어요.<br>학생이 이름을 쓰고 시작하면 여기에 바로 나와요.</div>`;
+    : `<div class="empty">아직 들어온 학생이 없어요.<br>학생이 별명을 쓰고 시작하면 여기에 바로 나와요.</div>`;
   $('#rateBox').hidden = !done.length;
   $('#rates').innerHTML = C.QUIZ.map((t, k) => { const r = done.length ? Math.round(done.filter(([, d]) => d.q.a[k] === 1).length / done.length * 100) : 0; return `<div class="rate${r < 60 ? ' low' : ''}"><span>${k + 1}. ${t}</span><span><i style="width:${r}%"></i></span><b>${r}%</b></div>`; }).join('');
 }
@@ -110,8 +118,9 @@ $('#tbl').addEventListener('click', e => {
     $('#detail').showModal();
   }
 });
-$('#day').onclick = () => { today = !today; $('#day').textContent = today ? '📅 오늘 것만 보는 중' : '🗓️ 모든 날 보는 중'; $('#day').setAttribute('aria-pressed', today); draw(); };
-$('#lock').onclick = () => { localStorage.removeItem('kk-com-tkey'); localStorage.removeItem('kk-com-seen'); location.href = 'computer-basic.html'; };
+const seg = (k, f) => document.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { f(!!b.dataset[k]); sync(); draw(); });
+const sync = () => [['day', today], ['view', easy]].forEach(([k, v]) => document.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', !!b.dataset[k] === v)));
+seg('day', v => { today = v; }); seg('view', v => { easy = v; localStorage.setItem('kk-com-view', v ? 'easy' : 'full'); }); sync();
 $('#hide').onclick = () => { hidden = !hidden; $('#hide').textContent = hidden ? '👀 이름 보이기' : '🙈 이름 가리기'; draw(); };
 $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(joinUrl()); $('#copy').textContent = '복사했어요!'; } catch (e) { $('#copy').textContent = '주소를 직접 복사해 주세요'; } setTimeout(() => { $('#copy').textContent = '주소 복사'; }, 1800); };
 $('#clear').onclick = async () => {
@@ -126,14 +135,8 @@ $('#csv').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
   a.download = '컴퓨터첫걸음_' + new Date().toLocaleDateString('sv-SE') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-const keyOf = s => { const m = String(s).match(/[#&]k=([\w-]{43})/) || String(s).trim().match(/^([\w-]{43})$/); return m ? m[1] : ''; };
-async function tryKey(k) {
-  if (!k || !(await C.unlock(k))) return false;
-  localStorage.setItem('kk-com-tkey', k); history.replaceState(null, '', location.pathname); if ($('#gate').open) $('#gate').close(); start(); return true;
-}
-$('#gate').addEventListener('cancel', e => e.preventDefault());
-$('#gf').onsubmit = async e => { e.preventDefault(); if (!(await tryKey(keyOf($('#gk').value)))) $('#ge').textContent = '맞는 주소가 아니에요. 주소를 처음부터 끝까지 복사했는지 확인해 주세요.'; };
-(async () => { if (!(await tryKey(keyOf(location.hash))) && !(await tryKey(localStorage.getItem('kk-com-tkey') || ''))) $('#gate').showModal(); })();
+localStorage.removeItem('kk-com-tkey'); if (location.hash) history.replaceState(null, '', location.pathname);
+C.unlock('_ounqvprAkyLf7X6oHqhcTlVQRn5HJEPgeuftYAF8Mg').then(ok => { if (ok) start(); else $('#net').textContent = '🔴 이 브라우저에서는 열 수 없어요'; });
 })();
 </script>
 <script src="../portal-bar.js?v=10" defer></script>
