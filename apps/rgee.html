@@ -350,6 +350,7 @@ async function connect(all) {
     const fw = await readReg(6, 1, 600); ble.fw = fw ? fw.v : 0; log(`모델 ${ble.model || '?'} · 펌웨어 ${ble.fw || '?'}`);
     const nm = (d.name || '알쥐') + (ble.model ? ` · 모델 ${ble.model}${ble.model === 470 ? ' (RB-100)' : ''}` : '') + (ble.fw ? ` · 펌웨어 ${ble.fw}` : '');
     setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
+    if (!ble.model || ble.model === 470) await pairing();
     await lcdMode(); sound(1032);
   } catch (e) {
     if (e && e.name === 'NotFoundError') dlgSt('기기를 고르지 않았어요. 알쥐 전원을 켜고 다시 「기기 찾기」를 눌러요. 목록에 없으면 「모든 기기에서 찾기」를 눌러요.');
@@ -386,6 +387,30 @@ function wheels(left, right) { // 왼쪽·오른쪽 바퀴 -100 ~ 100
   return write(710, 2, (left & 255) | ((right & 255) << 8)).then(ok => { if (!ok) lastMotor = ''; }); // 알블록 조종기와 같은 방식 (아래 바이트 왼쪽, 위 바이트 오른쪽)
 }
 function drive(dir, sp) { sp = clamp(Math.abs(sp), 0, 100); const k = sp * .3; return ({ f: () => wheels(sp, sp), b: () => wheels(-sp, -sp), l: () => wheels(-sp, sp), r: () => wheels(sp, -sp), fl: () => wheels(sp - k * 1.6, sp), fr: () => wheels(sp, sp - k * 1.6), bl: () => wheels(-sp + k * 1.6, -sp), br: () => wheels(-sp, -sp + k * 1.6), s: () => wheels(0, 0) }[dir] || (() => wheels(0, 0)))(); }
+const FCH = [111,179,194,72,11,142,137,218,224,223,47,157,49,129,165,22,106,162,144,85,66,183,78,100,146,86,231,141,175,143,56,235,68,208,167,75,168,19,87,99,110,58,191,90,178,249,52,102,15,238,159,118,252,12,206,135,1,187,220,239,212,246,79,18,203,44,134,95,14,211,23,43,42,36,24,0,32,152,113,233,125,236,124,188,213,192,244,17,150,69,181,30,115,37,186,158,245,122,10,166,64,147,237,105,254,205,253,164,117,153,76,34,202,21,196,67,109,20,221,51,189,184,38,104,28,46,65,57,9,92,8,131,182,107,243,145,185,94,50,172,54,62,155,210,198,89,88,163,48,2,251,200,180,154,241,74,204,112,156,151,101,132,228,59,35,216,84,230,130,83,138,41,174,63,225,173,128,160,127,171,176,114,226,217,250,193,161,82,234,61,170,45,190,177,248,55,209,97,149,219,222,133,29,207,27,93,80,26,98,227,25,73,199,81,229,108,240,4,3,232,139,242,13,71,195,169,40,116,103,126,70,119,77,214,215,96,247,33,148,123,120,16,121,255,7,60,136,39,31,5,201,91,140,53,6,197];
+function pairHash(d4, mac, nm) {
+  const M = FCH, n0 = (0x92 + nm[0] * 3 + nm[1] * 11) & 255, n1 = (0x31 + nm[0] * 5 + nm[1] * 7) & 255, mi = mac[5] | (mac[4] << 8) | (mac[3] << 16);
+  const k0 = (M[mac[5]] * 3 + M[mac[4]] * 11 + M[mac[3]] * 5 + n0 * 7 + n1) & 255, k1 = (M[mac[5]] * 5 + M[mac[4]] + M[mac[3]] * 7 + n0 * 3 + n1 * 5) & 255, k2 = (M[mac[5]] * 11 + M[mac[4]] * 7 + M[mac[3]] * 3 + n0 * 5 + n1 * 11) & 255;
+  const kv = (k2 << 16) | (k1 << 8) | k0, tok = d4[0] + (d4[1] << 8) + (d4[2] << 16) + (d4[3] << 24);
+  let nt = ((((tok >> 16) & 255) << 24) | ((tok & 255) << 16) | (((tok >> 24) & 255) << 8) | ((tok >> 8) & 255)) & 0xffffffff; if (nt < 0) nt += 4294967296;
+  let h1 = (nt + 0x25C9F64E) & 0xffffffff; if (h1 < 0) h1 += 4294967296;
+  const r = (BigInt(h1) * BigInt(kv) & 0xffffffffn) + (BigInt(mi) * 11497n & 0xffffffffn) + BigInt(tok);
+  return Number(r & 0xffffffffn);
+}
+async function pairing() { // 알블록이 연결할 때 하는 인증: 시간 맞추기 → 앱 알림 → 인증 패킷
+  const nmR = await readReg(410, 30, 700), macR = await readReg(440, 12, 700);
+  if (!macR) { log('MAC 주소를 못 읽어 인증을 건너뛰어요', 'err'); return; }
+  const macStr = String.fromCharCode(...macR.raw.slice(9, 21)).replace(/[^0-9a-fA-F]/g, ''), mac = (macStr.match(/../g) || []).map(x => parseInt(x, 16));
+  if (mac.length < 6) { log('MAC 주소 형식이 달라요: ' + macStr, 'err'); return; }
+  const nb = nmR ? nmR.raw.slice(9, 11) : [0, 0]; ble.mac = macStr;
+  ble.rname = nmR ? new TextDecoder().decode(new Uint8Array(nmR.raw.slice(9, 39))).replace(/\0[\s\S]*$/, '') : '';
+  const t = new Date(), y = t.getFullYear();
+  await sendRaw(packet(0x03, [400 & 255, 400 >> 8, y & 255, y >> 8, t.getMonth() + 1, t.getDate(), t.getHours(), t.getMinutes(), t.getSeconds()]));
+  await sleepRaw(200); await write(5066, 1, 2);
+  const tok = [0, 1, 2, 3].map(() => Math.random() * 256 | 0), info = pairHash([t.getMinutes(), t.getHours(), t.getDate(), t.getMonth() + 1], mac, nb);
+  await sendRaw(packet(0xf9, [0x07, 0x00, 0x02, ...tok, ...le(info, 4)])); await sleepRaw(250);
+  log(`🔐 알쥐 인증 (MAC ${macStr}${ble.rname ? ' · 이름 ' + ble.rname : ''})`);
+}
 async function lcdMode() { // 엔트리(로보티즈 알쥐)와 같은 시작 순서: 앱 코딩 모드 → 바이패스 → BLE 포트 → 센서 자동 보고
   if (!ble.live || ble.lcd) return; ble.lcd = true; log('앱 코딩 모드로 바꿔요');
   await write(21, 2, 7); await write(66, 2, 0); await write(710, 2, 0); lastMotor = '0,0';
