@@ -129,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <body>
 <header>
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-1</span></small></h1>
+  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-2</span></small></h1>
   <nav class="tabs" role="tablist">
     <button data-v="home" aria-selected="true">🏠 처음</button>
     <button data-v="control">🎮 조종</button>
@@ -232,7 +232,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
     <div class="sens" id="sens" style="margin-top:12px"></div>
   </div>
   <div class="panel" style="margin-top:14px">
-    <div class="row"><h3 style="margin:0">🧾 통신 기록</h3><button id="pingBtn">🔎 모델 번호 읽기</button><button id="clrLog">지우기</button><label class="note"><input type="checkbox" id="logTx" checked> 보낸 패킷도 보기</label></div>
+    <div class="row"><h3 style="margin:0">🧾 통신 기록</h3><button id="pingBtn">🔎 모델 번호 읽기</button><button id="cpLog" style="background:#dcfce7">📋 기록 복사</button><button id="clrLog">지우기</button><label class="note"><input type="checkbox" id="logTx" checked> 보낸 패킷도 보기</label></div>
     <p class="note">알쥐와 주고받은 프로토콜 2.0 패킷이에요. 연결이 잘 안 될 때 이 화면을 캡처해 알려 주세요.</p>
     <div id="log"></div>
   </div>
@@ -254,7 +254,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 'use strict';
 const $ = id => document.getElementById(id);
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-1';
+const APP_V = '2026.12.29-2';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('rgee.v' + m[1])) { sessionStorage.setItem('rgee.v' + m[1], '1'); location.replace(location.pathname + '?v=' + m[1] + location.hash); } }).catch(() => { });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
@@ -552,6 +552,7 @@ $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
 $('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 17); await sleepRaw(500); lastMotor = ''; await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
+$('cpLog').onclick = async () => { const t = `버전 ${APP_V} · ${navigator.userAgent}\n` + $('log').innerText; try { await navigator.clipboard.writeText(t); toast('📋 복사했어요! 채팅에 붙여넣기 해 주세요'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('log')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Ctrl+C로 복사해 주세요'); } };
 $('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
 paintMon();
 
