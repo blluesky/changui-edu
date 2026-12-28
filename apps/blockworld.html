@@ -33,7 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 .hb{font-size:14px}
 .hb.on{background:var(--ink);color:#fff}
 .wrap{flex:1;display:grid;grid-template-columns:minmax(380px,44%) 1fr;min-height:0}
-.wrap.big{grid-template-columns:0 1fr}
+.wrap.big{grid-template-columns:1fr}
 .wrap.big .left{display:none}
 .left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:#fff}
 .tabs{display:flex;gap:6px;padding:8px;overflow-x:auto;border-bottom:1px solid var(--line);align-items:center;flex:none}
@@ -138,7 +138,10 @@ body.touch #hint{display:none}
   <div class="field">방 코드 (선생님이 알려 준 코드)<input id="mpRoom" maxlength="12" placeholder="예: 5반"></div>
   <button id="mpJoin" style="background:var(--acc);color:#fff;width:100%">🚪 방에 들어가기</button>
   <p class="note" id="mpStat">같은 방 코드로 들어오면, 같은 바탕 장면에 있는 친구가 내 세상에 보여요. 「모두에게 신호 보내기」 블록으로 친구 게임에도 신호를 보낼 수 있어요. 채팅 대신 이모티콘 인사만 할 수 있어요. 한 방에 50명까지.</p>
-  <div id="tcBox" style="display:none"><b>🧑‍🏫 선생님 도구</b><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="tcPlay">▶ 모두 플레이</button><button id="tcStop">⏹ 모두 멈춤</button></div></div>
+  <p class="note" id="tcLink">🧑‍🏫 선생님이신가요? <a href="?teacher=1" style="font-weight:800;color:var(--acc)">선생님 화면으로 열기 ›</a></p>
+  <div id="tcBox" style="display:none;background:#f0f9ff;border-radius:14px;padding:10px 12px;margin-top:8px"><b>🧑‍🏫 선생님 도구</b>
+    <p class="note" style="margin:4px 0">1) 방 코드를 정해 학생들에게 알려 주세요 → 2) 방에 들어가면 아래에 학생 목록(장면·점수)이 보여요 → 3) 모두 함께 시작·멈춤</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="tcCode">🎲 방 코드 만들기</button><button id="tcCopy">📋 학생용 주소 복사</button></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="tcPlay">▶ 모두 플레이</button><button id="tcStop">⏹ 모두 멈춤</button></div></div>
   <div class="plist" id="plist"></div>
 </div>
 <div class="drawer" id="tpDr"><h3>🎬 장면 추가 <button class="cl" data-cl>✕</button></h3><div class="tpls" id="tpls"></div><p class="note">장면마다 블록 코드가 따로 있어요. 「장면 바꾸기」 블록으로 다음 장면으로 넘어가요. 점수는 이어져요.</p></div>
@@ -662,7 +665,10 @@ const net = { on: false, cli: null, room: '', peers: new Map(), last: 0,
 const curTpl = () => PROJ ? PROJ.scenes[curScene].tpl : '';
 function netScene() { net.peers.forEach(p => { if (p.av) p.av.visible = false; }); }
 $('#mpName').value = localStorage.getItem('kkbw.name') || ''; $('#mpRoom').value = new URLSearchParams(location.search).get('room') || localStorage.getItem('kkbw.room') || '';
-if (TEACHER) $('#tcBox').style.display = 'block';
+if (TEACHER) { $('#tcBox').style.display = 'block'; $('#tcLink').style.display = 'none'; if (!$('#mpName').value) $('#mpName').value = '선생님'; document.title = '🧑‍🏫 선생님 · ' + document.title; setTimeout(() => openDr('mpDr'), 400); }
+if (!TEACHER && new URLSearchParams(location.search).get('room')) setTimeout(() => { openDr('mpDr'); $('#mpName').focus(); }, 400);
+$('#tcCode').onclick = () => { $('#mpRoom').value = '반' + (1000 + Math.floor(Math.random() * 9000)); $('#mpRoom').focus(); };
+$('#tcCopy').onclick = async () => { const r = $('#mpRoom').value.trim(); if (!r) { $('#mpRoom').focus(); return; } const u = location.origin + location.pathname + '?room=' + encodeURIComponent(r); try { await navigator.clipboard.writeText(u); banner('📋 학생용 주소를 복사했어요', 1.6); } catch (e) { prompt('학생들에게 이 주소를 알려 주세요', u); } };
 $('#mpJoin').onclick = () => {
   if (net.on) { try { net.pub('p/' + ME.id, '', true); net.cli.end(true); } catch (e) { } net.on = false; net.peers.forEach(p => { scene.remove(p.av); p.tag && p.tag.remove(); }); net.peers.clear(); paintNet(); return; }
   const name = $('#mpName').value.trim() || '친구', room = $('#mpRoom').value.trim().replace(/[^0-9a-zA-Z가-힣_-]/g, '');
@@ -710,7 +716,16 @@ $('#saveBtn').onclick = () => { storeCurrent(); const a = document.createElement
 $('#loadBtn').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = async () => { const f = $('#fileIn').files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!p.scenes || !p.scenes.length) throw 0; if (RUN.on) stop(); PROJ = p; PROJ.score = 0; curScene = 0; openScene(0, true); saveLocal(); banner('📂 게임을 불러왔어요', 1.5); } catch (e) { alert('블록월드 게임 파일이 아니에요.'); } $('#fileIn').value = ''; };
 $('#newBtn').onclick = () => { if (!confirm('지금 게임을 지우고 예제 게임으로 새로 시작할까요? (먼저 💾 저장해 두면 좋아요)')) return; if (RUN.on) stop(); PROJ = defaultProject(); curScene = 0; openScene(0, true); saveLocal(); };
-$('#bigBtn').onclick = () => { $('#wrap').classList.toggle('big'); $('#bigBtn').classList.toggle('on'); setTimeout(() => { resize(); Blockly.svgResize(ws); }, 50); };
+function setBig(on) {
+  $('#wrap').classList.toggle('big', on); $('#bigBtn').classList.toggle('on', on); $('#bigBtn').innerHTML = on ? '↩️<span class="t"> 블록 보기</span>' : '🖥️<span class="t"> 크게</span>';
+  setTimeout(() => { resize(); Blockly.svgResize(ws); if (on) cv.focus(); }, 60);
+}
+$('#bigBtn').onclick = () => {
+  const on = !$('#wrap').classList.contains('big'); setBig(on);
+  // 되면 전체 화면으로 (Esc로 빠져나오면 블록 화면으로 돌아와요)
+  try { if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); else if (!on && document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#wrap').classList.contains('big')) setBig(false); setTimeout(resize, 80); });
 function openDr(id) { document.querySelectorAll('.drawer').forEach(d => d.classList.toggle('on', d.id === id && !d.classList.contains('on'))); if (id === 'msDr') drawMissions(); if (id === 'mpDr') paintNet(); }
 function closeDr() { document.querySelectorAll('.drawer').forEach(d => d.classList.remove('on')); }
 $('#msBtn').onclick = () => openDr('msDr'); $('#mpBtn').onclick = () => openDr('mpDr');
