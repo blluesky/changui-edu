@@ -181,6 +181,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
         <button data-d="l">◀</button><button data-d="s" class="stop">멈춤</button><button data-d="r">▶</button>
         <button data-d="dl">↙</button><button data-d="d">▼</button><button data-d="dr">↘</button>
       </div>
+      <div class="row" style="justify-content:center"><button id="fixDrive" style="font-size:13px;background:#fef3c7">🔧 바퀴가 안 움직이면 눌러요</button></div>
       <h3 style="margin-top:12px">🤸 동작</h3>
       <div class="acts" id="acts"></div>
       <div class="kbd"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 운전 · <kbd>스페이스</kbd> 멈춤 · <kbd>1</kbd>~<kbd>4</kbd> 동작</div>
@@ -292,8 +293,16 @@ const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', RXC = '6e400002-b5a3-f393-e0
 const ble = { dev: null, w: null, n: null, live: false, q: Promise.resolve(), buf: [], wait: null, model: 0, info: 0, lastInfo: 0, motor: null, motorBusy: false };
 function sendRaw(p, quiet) {
   if (!ble.live) return Promise.resolve();
-  ble.q = ble.q.then(async () => { try { if (!quiet) log('▶ ' + hex(p), 'tx'); await (ble.w.writeValueWithoutResponse && ble.wnr ? ble.w.writeValueWithoutResponse(p) : ble.w.writeValue(p)); } catch (e) { log('보내기 실패: ' + e.message, 'err'); } });
-  return ble.q;
+  let ok = false;
+  ble.q = ble.q.then(async () => {
+    if (!quiet) log('▶ ' + hex(p), 'tx');
+    for (let i = 0; i < 3 && !ok && ble.w; i++) { // 블루투스가 바쁠 때 한 번에 안 들어가는 기기가 있어 다시 보내요
+      try { await (ble.w.writeValueWithoutResponse && ble.wnr ? ble.w.writeValueWithoutResponse(p) : ble.w.writeValue(p)); ok = true; }
+      catch (e) { log('보내기 다시 시도: ' + e.message, 'err'); await sleepRaw(60); }
+    }
+    await sleepRaw(15); // 패킷 사이 간격 (엔트리처럼 천천히)
+  });
+  return ble.q.then(() => ok);
 }
 function write(addr, size, val) { return sendRaw(pWrite(addr, size, val)); }
 function readReg(addr, size, ms = 500) {
@@ -320,7 +329,7 @@ function onPacket(p) {
     return;
   }
   log('◀ ' + hex(p) + (p[8] ? `  (오류 ${p[8]})` : ''));
-  if (p[7] === 0x55 && ble.wait) { const n = ble.wait.size; let v = 0; for (let i = 0; i < n; i++) v += (p[9 + i] || 0) * 256 ** i; ble.wait.done({ v, id: p[4], err: p[8], raw: p }); }
+  if (p[7] === 0x55 && ble.wait && len - 4 === ble.wait.size) { // 쓰기 응답이 아니라 읽기 응답만 const n = ble.wait.size; let v = 0; for (let i = 0; i < n; i++) v += (p[9 + i] || 0) * 256 ** i; ble.wait.done({ v, id: p[4], err: p[8], raw: p }); }
 }
 async function connect(all) {
   if (!navigator.bluetooth) return openDlg();
@@ -338,7 +347,8 @@ async function connect(all) {
     let r = await readReg(0, 2, 700);
     if (r && r.id === 100) { log('모드 초기화 (주소 21 ← 0)'); await write(21, 2, 0); await sleepRaw(1000); r = await readReg(0, 2, 700); }
     ble.model = r ? r.v : 0;
-    const nm = (d.name || '알쥐') + (ble.model ? ` · 모델 ${ble.model}${ble.model === 470 ? ' (RB-100)' : ''}` : '');
+    const fw = await readReg(6, 1, 600); ble.fw = fw ? fw.v : 0; log(`모델 ${ble.model || '?'} · 펌웨어 ${ble.fw || '?'}`);
+    const nm = (d.name || '알쥐') + (ble.model ? ` · 모델 ${ble.model}${ble.model === 470 ? ' (RB-100)' : ''}` : '') + (ble.fw ? ` · 펌웨어 ${ble.fw}` : '');
     setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
     await lcdMode(); sound(1032);
   } catch (e) {
@@ -367,15 +377,18 @@ $('btnConn').onclick = () => ble.live ? disconnect() : openDlg(); $('heroConn').
 
 /* ───────────── 알쥐 명령 (로봇 + 가상 알쥐 함께) ───────────── */
 const S = { l: 0, r: 0, face: 2841, led: [0, 0], action: '', actT: 0, note: '' };
-let lastMotor = '';
+let lastMotor = '', lastMotorT = 0;
+// 움직이는 동안에는 바퀴 명령을 0.4초마다 다시 보내요 (명령을 놓친 몸체도 따라 움직이게)
+setInterval(() => { if (ble.live && (S.l || S.r) && performance.now() - lastMotorT > 380) { lastMotorT = performance.now(); write(710, 2, (S.l & 255) | ((S.r & 255) << 8)); } }, 100);
 function wheels(left, right) { // 왼쪽·오른쪽 바퀴 -100 ~ 100
   left = Math.round(clamp(left, -100, 100)); right = Math.round(clamp(right, -100, 100)); S.l = left; S.r = right;
-  const key = left + ',' + right; if (key === lastMotor) return Promise.resolve(); lastMotor = key;
-  return write(710, 2, (left & 255) | ((right & 255) << 8)); // 알블록 조종기와 같은 방식 (아래 바이트 왼쪽, 위 바이트 오른쪽)
+  const key = left + ',' + right, now = performance.now(); if (key === lastMotor && now - lastMotorT < 300) return Promise.resolve(); lastMotor = key; lastMotorT = now;
+  return write(710, 2, (left & 255) | ((right & 255) << 8)).then(ok => { if (!ok) lastMotor = ''; }); // 알블록 조종기와 같은 방식 (아래 바이트 왼쪽, 위 바이트 오른쪽)
 }
 function drive(dir, sp) { sp = clamp(Math.abs(sp), 0, 100); const k = sp * .3; return ({ f: () => wheels(sp, sp), b: () => wheels(-sp, -sp), l: () => wheels(-sp, sp), r: () => wheels(sp, -sp), fl: () => wheels(sp - k * 1.6, sp), fr: () => wheels(sp, sp - k * 1.6), bl: () => wheels(-sp + k * 1.6, -sp), br: () => wheels(-sp, -sp + k * 1.6), s: () => wheels(0, 0) }[dir] || (() => wheels(0, 0)))(); }
 async function lcdMode() { // 엔트리(로보티즈 알쥐)와 같은 시작 순서: 앱 코딩 모드 → 바이패스 → BLE 포트 → 센서 자동 보고
   if (!ble.live || ble.lcd) return; ble.lcd = true; log('앱 코딩 모드로 바꿔요');
+  await write(21, 2, 7); await write(66, 2, 0); await write(710, 2, 0); lastMotor = '0,0';
   await write(21, 2, 20); await write(19, 1, 1); await write(20, 1, 0); await write(23, 1, 1); await sleepRaw(300);
 }
 async function face(code) { // 알쥐 화면은 「패킷 코딩 모드」에서만 바꿀 수 있어요
@@ -505,6 +518,7 @@ function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈�
 async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) await lcdMode(); }
 $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
+$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 0); await sleepRaw(500); await lcdMode(); lastMotor = ''; await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
 $('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
 paintMon();
