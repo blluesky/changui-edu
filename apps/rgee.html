@@ -129,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <body>
 <header>
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-2</span></small></h1>
+  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-3</span></small></h1>
   <nav class="tabs" role="tablist">
     <button data-v="home" aria-selected="true">🏠 처음</button>
     <button data-v="control">🎮 조종</button>
@@ -173,6 +173,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 
 <!-- 조종 -->
 <section id="vControl" class="hide">
+  <div class="panel hide" id="bodyWarn" style="background:#fff1f2;border-color:#fda4af;margin-bottom:12px"><h3 style="color:#be123c">⚠ 알쥐 뇌가 몸체(바퀴)를 찾지 못했어요</h3><p class="note" style="color:#881337;font-size:14px">연결은 됐지만 바퀴 모터가 인식되지 않아 움직이지 않아요. ① 전원을 끄고 ② 알쥐 화면(뇌)을 몸체에서 뺐다가 <b>딸깍 소리가 나게 끝까지</b> 다시 끼우고 ③ 전원을 켠 뒤 다시 연결해 주세요. 그래도 안 되면 배터리를 충전해 주세요.</p></div>
   <div class="ctl">
     <div class="panel">
       <h3>🕹️ 운전 <small>끌거나 방향키·WASD</small></h3>
@@ -254,7 +255,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 'use strict';
 const $ = id => document.getElementById(id);
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-2';
+const APP_V = '2026.12.29-3';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('rgee.v' + m[1])) { sessionStorage.setItem('rgee.v' + m[1], '1'); location.replace(location.pathname + '?v=' + m[1] + location.hash); } }).catch(() => { });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
@@ -357,6 +358,7 @@ async function connect(all) {
     setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
     let nopair = false; try { nopair = localStorage.getItem('rgee.nopair') === '1'; } catch (e) { }
     if ((!ble.model || ble.model === 470) && !nopair) { ble.pairT = performance.now(); await pairing(); }
+    await checkBody();
     sound(1032); // 알블록처럼 바퀴·소리·동작은 모드를 바꾸지 않고 바로 보내요
   } catch (e) {
     if (e && e.name === 'NotFoundError') dlgSt('기기를 고르지 않았어요. 알쥐 전원을 켜고 다시 「기기 찾기」를 눌러요. 목록에 없으면 「모든 기기에서 찾기」를 눌러요.');
@@ -418,6 +420,13 @@ async function pairing() { // 알블록이 연결할 때 하는 인증: 시간 �
   const tok = [0, 1, 2, 3].map(() => Math.random() * 256 | 0), info = pairHash([t.getMinutes(), t.getHours(), t.getDate(), t.getMonth() + 1], mac, nb);
   await sendRaw(packet(0xf9, [0x07, 0x00, 0x02, ...tok, ...le(info, 4)])); await sleepRaw(250);
   log(`🔐 알쥐 인증 (MAC ${macStr}${ble.rname ? ' · 이름 ' + ble.rname : ''})`);
+}
+async function checkBody() { // 주소 700: 알쥐 뇌(RB-100)가 알아챈 몸체 종류 (0이면 바퀴 모터를 못 찾은 상태)
+  const r = await readReg(700, 1, 700); ble.body = r ? r.v : -1;
+  const nm = { 0: '몸체 못 찾음', 1: '몸체 1번(알쥐)', 2: '몸체 2번' }[ble.body] || ('몸체 ' + ble.body);
+  log('🦿 ' + nm + ' (주소 700 = ' + ble.body + ')', ble.body === 0 ? 'err' : '');
+  $('bodyWarn').classList.toggle('hide', ble.body !== 0);
+  return ble.body;
 }
 async function lcdMode() { // 화면(표정)·센서를 쓸 때만 패킷 코딩 모드로 (알블록 센서 모니터와 같은 방식)
   if (!ble.live || ble.lcd) return; ble.lcd = true; log('패킷 코딩 모드 (주소 21 ← 20)');
@@ -550,7 +559,7 @@ function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈�
 async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) { await lcdMode(); await write(23, 1, 1); } else await write(23, 1, 0); }
 $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
-$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 17); await sleepRaw(500); lastMotor = ''; await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
+$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 17); await sleepRaw(500); lastMotor = ''; if ((await checkBody()) === 0) { toast('⚠ 몸체를 찾지 못했어요 (위 안내를 봐요)'); return; } await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
 $('cpLog').onclick = async () => { const t = `버전 ${APP_V} · ${navigator.userAgent}\n` + $('log').innerText; try { await navigator.clipboard.writeText(t); toast('📋 복사했어요! 채팅에 붙여넣기 해 주세요'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('log')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Ctrl+C로 복사해 주세요'); } };
 $('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
