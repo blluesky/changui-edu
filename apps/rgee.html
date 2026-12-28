@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>알쥐 코딩 스튜디오 · R-GEE 블루투스 조종·블록코딩</title>
 <meta property="og:type" content="website">
@@ -127,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <body>
 <header>
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · RB-100</small></h1>
+  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-1</span></small></h1>
   <nav class="tabs" role="tablist">
     <button data-v="home" aria-selected="true">🏠 처음</button>
     <button data-v="control">🎮 조종</button>
@@ -251,6 +253,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+// 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
+const APP_V = '2026.12.29-1';
+fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('rgee.v' + m[1])) { sessionStorage.setItem('rgee.v' + m[1], '1'); location.replace(location.pathname + '?v=' + m[1] + location.hash); } }).catch(() => { });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
 
