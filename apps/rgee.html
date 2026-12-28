@@ -340,7 +340,7 @@ async function connect(all) {
     ble.model = r ? r.v : 0;
     const nm = (d.name || '알쥐') + (ble.model ? ` · 모델 ${ble.model}${ble.model === 470 ? ' (RB-100)' : ''}` : '');
     setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
-    sound(1032);
+    await lcdMode(); sound(1032);
   } catch (e) {
     if (e && e.name === 'NotFoundError') dlgSt('기기를 고르지 않았어요. 알쥐 전원을 켜고 다시 「기기 찾기」를 눌러요. 목록에 없으면 「모든 기기에서 찾기」를 눌러요.');
     else dlgSt('연결하지 못했어요: ' + (e && e.message || e));
@@ -374,10 +374,13 @@ function wheels(left, right) { // 왼쪽·오른쪽 바퀴 -100 ~ 100
   return write(710, 2, (left & 255) | ((right & 255) << 8)); // 알블록 조종기와 같은 방식 (아래 바이트 왼쪽, 위 바이트 오른쪽)
 }
 function drive(dir, sp) { sp = clamp(Math.abs(sp), 0, 100); const k = sp * .3; return ({ f: () => wheels(sp, sp), b: () => wheels(-sp, -sp), l: () => wheels(-sp, sp), r: () => wheels(sp, -sp), fl: () => wheels(sp - k * 1.6, sp), fr: () => wheels(sp, sp - k * 1.6), bl: () => wheels(-sp + k * 1.6, -sp), br: () => wheels(-sp, -sp + k * 1.6), s: () => wheels(0, 0) }[dir] || (() => wheels(0, 0)))(); }
-async function lcdMode() { if (!ble.live || ble.lcd) return; ble.lcd = true; log('화면 코딩 모드 (주소 21 ← 20)'); await write(21, 2, 20); await sleepRaw(350); }
+async function lcdMode() { // 엔트리(로보티즈 알쥐)와 같은 시작 순서: 앱 코딩 모드 → 바이패스 → BLE 포트 → 센서 자동 보고
+  if (!ble.live || ble.lcd) return; ble.lcd = true; log('앱 코딩 모드로 바꿔요');
+  await write(21, 2, 20); await write(19, 1, 1); await write(20, 1, 0); await write(23, 1, 1); await sleepRaw(300);
+}
 async function face(code) { // 알쥐 화면은 「패킷 코딩 모드」에서만 바꿀 수 있어요
   S.face = code; document.querySelectorAll('#faces button').forEach(b => b.classList.toggle('on', +b.dataset.f === code));
-  if (!ble.live) return; await lcdMode(); await write(163, 2, code); await write(162, 1, 1); await write(210, 2, code); // 알블록과 같은 순서: 배경 지정 → 화면 갱신 → 배경 그림 그리기
+  if (!ble.live) return; await lcdMode(); await write(163, 2, code); await write(162, 1, 1); // 표정 배경(163) → 화면 갱신(162)
 }
 async function lcdReset() { if (!ble.live) return; ble.lcd = false; monOn = false; paintMon(); await write(21, 2, 17); toast('알쥐 화면을 원래대로 돌렸어요'); }
 function sound(idx) { simSound(idx); return write(110, 2, idx); }
@@ -499,7 +502,7 @@ let monOn = false;
 $('sens').innerHTML = SENS.map(([k, n, , , mx]) => `<div class="sv"><b>${n}</b><span class="v" id="sv_${k}">0</span><div class="bar"><i id="sb_${k}"></i></div></div>`).join('');
 function paintSens() { for (const [k, , , , mx] of SENS) { const v = SV[k], el = $('sv_' + k); if (!el) continue; el.textContent = k === 'joy' ? (['−', '←', '→', '↑', '↓', '↖', '↗', '↙', '↘'][v] || v) : (k === 'enter' || k === 'back' || k === 'shake') ? (v ? '눌림/있음' : '−') : v; $('sb_' + k).style.width = clamp(Math.abs(v) / mx * 100, 0, 100) + '%'; } }
 function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈춤' : '▶ 센서 보기 시작'; $('monSt').textContent = monOn ? '알쥐가 보내는 센서 값을 보여 줘요' : ble.live ? '눌러서 센서 값을 받아요' : '연결 전에는 가상 알쥐의 센서 값(앞 벽까지 거리)을 보여 줘요'; }
-async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) { ble.lcd = true; await write(21, 2, 20); await write(23, 1, 1); } else { ble.lcd = false; await write(21, 2, 17); } }
+async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) await lcdMode(); }
 $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
