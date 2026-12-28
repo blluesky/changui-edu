@@ -129,7 +129,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 <body>
 <header>
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-3</span></small></h1>
+  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · 버전 <span id="appV">2026.12.29-4</span></small></h1>
   <nav class="tabs" role="tablist">
     <button data-v="home" aria-selected="true">🏠 처음</button>
     <button data-v="control">🎮 조종</button>
@@ -184,7 +184,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
         <button data-d="l">◀</button><button data-d="s" class="stop">멈춤</button><button data-d="r">▶</button>
         <button data-d="dl">↙</button><button data-d="d">▼</button><button data-d="dr">↘</button>
       </div>
-      <div class="row" style="justify-content:center"><button id="fixDrive" style="font-size:13px;background:#fef3c7">🔧 바퀴가 안 움직이면 눌러요</button></div>
+      <div class="row" style="justify-content:center"><button id="fixDrive" style="font-size:13px;background:#fef3c7">🔧 바퀴 점검 (왼쪽→오른쪽→함께)</button></div>
       <h3 style="margin-top:12px">🤸 동작</h3>
       <div class="acts" id="acts"></div>
       <div class="kbd"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 운전 · <kbd>스페이스</kbd> 멈춤 · <kbd>1</kbd>~<kbd>4</kbd> 동작</div>
@@ -255,7 +255,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
 'use strict';
 const $ = id => document.getElementById(id);
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-3';
+const APP_V = '2026.12.29-4';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('rgee.v' + m[1])) { sessionStorage.setItem('rgee.v' + m[1], '1'); location.replace(location.pathname + '?v=' + m[1] + location.hash); } }).catch(() => { });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
@@ -559,7 +559,16 @@ function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈�
 async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) { await lcdMode(); await write(23, 1, 1); } else await write(23, 1, 0); }
 $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
-$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 17); await sleepRaw(500); lastMotor = ''; if ((await checkBody()) === 0) { toast('⚠ 몸체를 찾지 못했어요 (위 안내를 봐요)'); return; } await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
+$('fixDrive').onclick = async () => {
+  if (!ble.live) { openDlg(); return; } toast('🔧 바퀴를 점검해요'); ble.lcd = false;
+  await write(21, 2, 17); await sleepRaw(400); lastMotor = '';
+  if ((await checkBody()) === 0) { toast('⚠ 몸체를 찾지 못했어요 (위 안내를 봐요)'); return; }
+  log('🔧 바퀴 모터 힘 켜기 (주소 722 ← 1)'); await write(722, 1, 1); await sleepRaw(300);
+  toast('⬅ 왼쪽 바퀴만 돌려요'); await wheels(45, 0); await sleepRaw(900); await wheels(0, 0); await sleepRaw(400);
+  toast('➡ 오른쪽 바퀴만 돌려요'); await wheels(0, 45); await sleepRaw(900); await wheels(0, 0); await sleepRaw(400);
+  toast('⬆ 두 바퀴 함께'); await wheels(45, 45); await sleepRaw(900); await wheels(0, 0);
+  toast('어느 바퀴가 돌았는지 확인해요');
+};
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
 $('cpLog').onclick = async () => { const t = `버전 ${APP_V} · ${navigator.userAgent}\n` + $('log').innerText; try { await navigator.clipboard.writeText(t); toast('📋 복사했어요! 채팅에 붙여넣기 해 주세요'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('log')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Ctrl+C로 복사해 주세요'); } };
 $('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
