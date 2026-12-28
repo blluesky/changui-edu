@@ -9,10 +9,10 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/blockworld.html">
 <meta property="og:title" content="꿈틀 블록월드 · 블록코딩 3D 게임 만들기">
-<meta property="og:description" content="로블록스처럼 3D 세상에서 캐릭터를 움직이고, 블록코딩으로 나만의 게임을 만들어요. 자동차·나무를 끌어다 놓고 코딩, 자동차 경주장, 친구와 함께 플레이, 단계별 미션.">
+<meta property="og:description" content="로블록스처럼 3D 세상에서 캐릭터를 움직이고, 블록코딩으로 나만의 게임을 만들어요. 자동차·비행기·헬리콥터·보트를 몰고, NPC·관중과 함께하는 예제 게임, 친구와 함께 플레이, 단계별 미션.">
 <meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="로블록스처럼 3D 세상에서 캐릭터를 움직이고, 블록코딩으로 나만의 게임을 만들어요. 자동차·나무를 끌어다 놓고 코딩, 자동차 경주장, 친구와 함께 플레이, 단계별 미션.">
+<meta name="description" content="로블록스처럼 3D 세상에서 캐릭터를 움직이고, 블록코딩으로 나만의 게임을 만들어요. 자동차·비행기·헬리콥터·보트를 몰고, NPC·관중과 함께하는 예제 게임, 친구와 함께 플레이, 단계별 미션.">
 <link rel="icon" href="../img/favicon.png">
 <style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
 <style>
@@ -40,7 +40,7 @@ button:disabled{opacity:.45;cursor:default}
 .split:hover,.split.on{background:#bae6fd}
 .wrap.big .left{display:none}
 .left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:#fff}
-.tabs{display:flex;gap:6px;padding:8px;overflow-x:auto;border-bottom:1px solid var(--line);align-items:center;flex:none}
+.tabs{display:flex;gap:6px;padding:8px;overflow-x:auto;border-bottom:1px solid var(--line);align-items:center;flex:none}.tabs .tab{flex:none}body.playing .gtools,body.touch.playing #cmp-portal,body.touch.playing #cmp-top{display:none!important}
 .tab{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#f1f5f9;box-shadow:none;font-size:14px}
 .tab.on{background:var(--acc);color:#fff}
 .tab .x{font-size:11px;opacity:.7;padding:0 2px}
@@ -67,6 +67,8 @@ button:disabled{opacity:.45;cursor:default}
 .joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.75)}
 .jumpb{position:absolute;right:22px;bottom:26px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.8);font-size:30px;display:none;z-index:5}
 body.touch .joy,body.touch .jumpb{display:block}
+body.touch .downb{display:none;right:116px}body.touch .right.fly .downb{display:block}
+.tpls .th{grid-column:1/-1;font-weight:900;font-size:15px;margin:6px 0 0}.tpls button.gm{background:#fff7e0;border:2px solid #ffc400}
 body.touch #hint{display:none}
 /* 서랍(미션·함께하기·장면 추가) */
 .drawer{position:fixed;right:12px;top:62px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(15,23,42,.28);padding:16px;z-index:50;display:none}
@@ -135,7 +137,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   .wrap{display:flex;flex-direction:column}
   .left{height:58vh;border-right:0;border-bottom:1px solid var(--line)}
   .right{height:68vh;flex:none}
-  .wrap.big .right{height:calc(100vh - 60px)}
+  body.bigm{overflow:hidden;height:100vh;height:100dvh}body.bigm .wrap{flex:1;min-height:0}body.bigm .wrap.big .right{height:auto;flex:1}
   .app-head h1 small{display:none}
   .app-head h1{font-size:17px}
   .hb .t{display:none}
@@ -148,6 +150,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
+  <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
   <button class="hb" id="msBtn">🎯<span class="t"> 미션</span></button>
   <button class="hb" id="lkBtn">🧑<span class="t"> 캐릭터</span></button>
   <button class="hb" id="mpBtn">👥<span class="t"> 함께 하기</span></button>
@@ -172,6 +175,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
     <div class="emobar" id="emobar"><button data-e="👋">👋</button><button data-e="😀">😀</button><button data-e="👍">👍</button><button data-e="🎉">🎉</button><button data-e="❤️">❤️</button><button data-e="🙌">🙌</button></div>
     <div class="joy" id="joy"><i></i></div>
     <button class="jumpb" id="jumpb">⤒</button>
+    <button class="jumpb downb" id="downb" title="아래로">⤓</button>
     <div class="gtools"><button id="buildBtn" title="물건을 끌어다 놓고 꾸며요">🧰 꾸미기</button></div>
     <div class="pal" id="pal"></div>
     <div class="selp" id="selp"></div>
@@ -180,7 +184,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   </section>
 </div>
 
-<div class="drawer" id="msDr"><h3>🎯 단계별 미션 <button class="cl" data-cl>✕</button></h3><div class="prog"><i id="msProg"></i></div><div id="msList"></div><p class="note">미션을 누르면 힌트가 보여요. 블록을 만들고 ▶ 플레이하면 저절로 확인돼요. (초등 4~6학년 기준)</p></div>
+<div class="drawer" id="msDr"><h3>🎯 단계별 미션 <button class="cl" data-cl>✕</button></h3><div class="prog"><i id="msProg"></i></div><div id="msList"></div><p class="note">미션을 누르면 힌트가 보여요. 블록을 만들고 ▶ 플레이하면 저절로 확인돼요.</p></div>
 <div class="drawer" id="mpDr"><h3>👥 친구와 함께 하기 <button class="cl" data-cl>✕</button></h3>
   <div class="field">내 이름<input id="mpName" maxlength="10" placeholder="예: 3번 지우"></div>
   <div class="field">방 코드 (선생님이 알려 준 코드)<input id="mpRoom" maxlength="12" placeholder="예: 5반"></div>
@@ -199,7 +203,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   <div class="lkh">색</div><div id="lkCols"></div>
   <div style="display:flex;gap:6px;margin-top:10px"><button id="lkRnd">🎲 아무거나</button><button id="lkReset">↺ 기본 색</button></div>
   <p class="note">고른 캐릭터는 저장되고, 함께 하기에서 친구 화면에도 똑같이 보여요. 블록(💬 모양·소리)으로도 바꿀 수 있어요.</p></div>
-<div class="drawer" id="tpDr"><h3>🎬 장면 추가 <button class="cl" data-cl>✕</button></h3><div class="tpls" id="tpls"></div><p class="note">장면마다 블록 코드가 따로 있어요. 「장면 바꾸기」 블록으로 다음 장면으로 넘어가요. 점수는 이어져요.</p></div>
+<div class="drawer" id="tpDr"><h3>🎮 예제 게임 · 장면 추가 <button class="cl" data-cl>✕</button></h3><div class="tpls" id="tpls"></div><p class="note">장면마다 블록 코드가 따로 있어요. 「장면 바꾸기」 블록으로 다음 장면으로 넘어가요. 점수는 이어져요.</p></div>
 
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/blockly/blockly_compressed.js"></script>
@@ -214,7 +218,7 @@ if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch')
 
 /* ───────────── 색 · 장면 바탕 ───────────── */
 const COLORS = [['🔴 빨강', '#e53935'], ['🟠 주황', '#fb8c00'], ['🟡 노랑', '#fdd835'], ['🟢 초록', '#43a047'], ['🔵 파랑', '#1e88e5'], ['🟣 보라', '#8e24aa'], ['🩷 분홍', '#ec407a'], ['⚪ 흰색', '#f5f5f5'], ['⚫ 검정', '#263238'], ['🩶 회색', '#90a4ae'], ['🟤 갈색', '#8d6e63'], ['✨ 금색', '#ffc107'], ['🌈 무지개', 'rainbow']];
-const KINDS = [['보통', 'normal'], ['🔥 용암(닿으면 처음으로)', 'lava'], ['🦘 점프대', 'spring'], ['🪙 코인(점수 +1)', 'coin'], ['🏁 결승점', 'goal'], ['🚩 체크포인트', 'check'], ['🧊 얼음(미끄러움)', 'ice'], ['👻 통과 블록', 'ghost']];
+const KINDS = [['보통', 'normal'], ['🔥 용암(닿으면 처음으로)', 'lava'], ['🦘 점프대', 'spring'], ['🪙 코인(점수 +1)', 'coin'], ['🏁 결승점', 'goal'], ['🚩 체크포인트', 'check'], ['🧊 얼음(미끄러움)', 'ice'], ['👻 통과 블록', 'ghost'], ['🌊 물(배가 떠요)', 'water']];
 // 바탕 장면: 이름이 있는 물체는 블록에서 고를 수 있어요
 function P(name, shape, pos, size, color, kind = 'normal', extra = {}) { return Object.assign({ name, shape, pos, size, color, kind }, extra); }
 // 경주장 가운데 길 (컴퓨터 차가 따라 달려요)
@@ -236,9 +240,77 @@ function raceTrack() {
   a.push(P('결승선', 'box', [30, 2.5, 0], [15, 5, .6], '#ffffff', 'ghost', { op: .12 }));
   a.push(P('통과문1', 'box', [0, 2.5, -70], [.6, 5, 15], '#00e5ff', 'ghost', { op: .12 }), P('통과문2', 'box', [-30, 2.5, 0], [15, 5, .6], '#00e5ff', 'ghost', { op: .12 }), P('통과문3', 'box', [0, 2.5, 70], [.6, 5, 15], '#00e5ff', 'ghost', { op: .12 }));
   // 관중석 · 코인 · 나무
+  for (let i = 0; i < 4; i++) a.push(D3('tierfans', '', [47.2, 4.6, -16.5 + i * 11], { ry: Math.PI / 2 }));
+  for (const z of [-22, 0, 22]) a.push(D3('stand', '', [-42.5, 1.5, z], { ry: -Math.PI / 2, color: '#ffb74d' }));
   a.push(P('관중석', 'box', [47, 1.5, 0], [6, 3, 44], '#90a4ae'), P('', 'box', [49, 3.8, 0], [3, 1.6, 44], '#b0bec5'), P('관중석 지붕', 'box', [48, 7, 0], [8, .4, 46], '#1e88e5'));
   for (let i = 0; i < 5; i++) a.push(P('코인' + (i + 1), 'cyl', [-30 + (i % 2 ? 3 : -3), 1.2, -20 + i * 10], [1.4, .3, 1.4], '#ffc107', 'coin'));
   for (let i = 0; i < 16; i++) { const t = i / 16 * Math.PI * 2, x = Math.cos(t) * 62, z = Math.sin(t) * 95; if (x > 40) continue; a.push(P('', 'cyl', [x, 1.5, z], [1, 3, 1], '#7c4a2a'), P('', 'ball', [x, 4.2, z], [3.6, 3.6, 3.6], i % 2 ? '#2e7d32' : '#388e3c')); }
+  return a;
+}
+// 모델로 만든 물체 (바탕 장면용)
+function D3(model, name, pos, extra) { return Object.assign({ name, model, pos }, extra || {}); }
+// 비행기 하늘 길 [x, z, 높이]
+const SKY_PATH = [[0, -20, 13], [0, -70, 14], [30, -112, 20], [80, -125, 24], [116, -80, 25], [122, 0, 22], [106, 62, 22], [60, 95, 22], [16, 84, 18], [0, 52, 14], [0, 20, 13]];
+function skyField() {
+  const a = [P('', 'box', [0, -.5, 0], [640, 1, 640], '#7cb342'), P('활주로', 'box', [0, -.44, 25], [34, 1, 120], '#455a64')];
+  for (let i = 0; i < 9; i++) a.push(P('', 'box', [0, .07, -25 + i * 12], [.8, .04, 6], '#ffffff'));
+  a.push(P('', 'box', [0, .08, 40], [32, .04, 2], '#ffffff', 'normal', { tex: 'check' }));
+  [[0, 14, -70, 0], [80, 24, -125, 1], [122, 22, 0, 0], [60, 22, 95, 1]].forEach(([x, y, z, r], i) => a.push(D3('ring', '하늘 고리' + (i + 1), [x, y, z], { ry: r * Math.PI / 2 })));
+  a.push(D3('ring', '결승선', [0, 13, 20], { color: '#ffffff' }));
+  for (let i = 0; i < 5; i++) a.push(D3('stand', '', [24, 1.5, -10 + i * 16], { ry: Math.PI / 2, color: ['#e53935', '#fdd835', '#1e88e5'][i % 3] }));
+  for (let i = 0; i < 2; i++) a.push(D3('stand', '', [-24, 1.5, 6 + i * 14], { ry: -Math.PI / 2, color: '#43a047' }));
+  a.push(P('관제탑', 'cyl', [-34, 7, 48], [5, 14, 5], '#eceff1'), P('', 'cyl', [-34, 15.5, 48], [9, 3, 9], '#4fc3f7'), P('', 'cyl', [-34, 17.3, 48], [10, .6, 10], '#e53935'));
+  a.push(P('격납고', 'box', [-38, 4, 74], [18, 8, 16], '#90a4ae'), P('', 'box', [-28.9, 3, 74], [.3, 6, 11], '#37474f'));
+  [[30, 18, -80], [100, 26, -110], [122, 24, -40], [116, 22, 36], [84, 22, 84], [28, 20, 90]].forEach((c, i) => a.push(P('하늘 코인' + (i + 1), 'cyl', c, [2.6, .5, 2.6], '#ffc107', 'coin')));
+  [[60, 16, 0, '#e53935'], [45, 24, -60, '#8e24aa'], [75, 20, 45, '#fb8c00'], [-60, 22, -50, '#1e88e5'], [160, 26, 50, '#43a047']].forEach(([x, y, z, c]) => a.push(D3('balloon', '', [x, y, z], { color: c })));
+  for (let i = 0; i < 16; i++) { const t = i * 2.4, r = 50 + (i * 41) % 170; a.push(D3('cloud', '', [40 + Math.cos(t) * r, 34 + (i * 7) % 18, -10 + Math.sin(t) * r], { ry: t })); }
+  for (let i = 0; i < 26; i++) { const t = i * 2.4, r = 45 + (i * 29) % 120, x = 45 + Math.cos(t) * r, z = -10 + Math.sin(t) * r; if (x > -42 && x < 32 && z > -50) continue; a.push(D3(i % 3 ? 'tree' : 'pine', '', [x, i % 3 ? 3 : 3.5, z])); }
+  return a;
+}
+function rescueSea() {
+  const a = [P('바다', 'box', [0, -1, 0], [640, 1, 640], '#0ea5e9', 'water'), P('', 'cyl', [0, -.5, 0], [60, 2, 60], '#ffe082'), P('병원 섬', 'cyl', [0, -.5, 0], [52, 2.2, 52], '#7cb342')];
+  a.push(P('병원', 'box', [0, 5, -15], [18, 9, 9], '#ffffff'), P('', 'box', [0, 6.5, -10.4], [3.6, 1.1, .3], '#e53935'), P('', 'box', [0, 6.5, -10.4], [1.1, 3.6, .32], '#e53935'), P('', 'box', [0, 1.9, -10.4], [3, 2.8, .2], '#4fc3f7'));
+  a.push(P('병원 착륙장', 'cyl', [0, .7, 6], [13, .3, 13], '#eceff1')); for (const x of [-1.6, 1.6]) a.push(P('', 'box', [x, .87, 6], [.8, .06, 5], '#e53935')); a.push(P('', 'box', [0, .87, 6], [3, .06, .8], '#e53935'));
+  a.push(D3('stand', '', [-15, 2.1, 7], { ry: -Math.PI / 2 }), D3('fans', '', [9, 1.35, -8], { ry: Math.PI }));
+  a.push(P('바위섬', 'ball', [58, -2, -34], [18, 8, 18], '#8d6e63'), D3('pine', '', [62, 4.9, -37]));
+  a.push(P('등대', 'cyl', [-62, 8, -24], [5, 18, 5], '#ffffff'), P('', 'cyl', [-62, 6, -24], [5.1, 3, 5.1], '#e53935'), P('', 'cyl', [-62, 12.5, -24], [5.1, 3, 5.1], '#e53935'), P('등대 꼭대기', 'cyl', [-62, 17.3, -24], [10, .6, 10], '#fdd835'), P('', 'ball', [-62, -3, -24], [18, 8, 18], '#78909c'));
+  a.push(P('뗏목', 'box', [34, -.2, 62], [8, .6, 8], '#a1887f'), P('', 'cyl', [36.5, 2, 64], [.3, 4, .3], '#6d4c41'), P('', 'box', [36.5, 3.4, 62.6], [.1, 1.6, 2.6], '#ffffff'));
+  a.push(P('큰 배', 'box', [-48, .8, 54], [9, 3.4, 24], '#e53935'), P('', 'box', [-48, 4, 61], [6, 3.4, 7], '#ffffff'), P('', 'cyl', [-48, 7, 62], [2, 3, 2], '#263238'), P('', 'box', [-48, 2.55, 54], [8.4, .2, 23.4], '#d7a86e'));
+  for (let i = 0; i < 14; i++) { const t = i * 2.4, r = 40 + (i * 37) % 130; a.push(D3('cloud', '', [Math.cos(t) * r, 32 + (i * 7) % 16, Math.sin(t) * r], { ry: t })); }
+  a.push(D3('balloon', '', [30, 22, -70], { color: '#ec407a' }), D3('balloon', '', [-90, 26, 20], { color: '#fdd835' }));
+  for (let i = 0; i < 8; i++) { const t = i * .785 + .2, x = Math.cos(t) * 23, z = Math.sin(t) * 23; if (z < -14 || x > 14) continue; a.push(D3('tree', '', [x, 3.6, z])); }
+  return a;
+}
+// 보트 물길 [x, z]
+const BOAT_PATH = [[0, 0], [0, -40], [20, -76], [55, -86], [86, -62], [82, -22], [62, 10], [82, 44], [62, 80], [26, 86], [2, 62], [0, 25]];
+function boatLake() {
+  const a = [P('호수', 'box', [0, -1, 0], [640, 1, 640], '#0ea5e9', 'water')];
+  a.push(P('선착장', 'box', [-15, -.2, 28], [10, 1, 60], '#a1887f'), P('육지', 'box', [-55, -.3, 10], [72, 1.2, 170], '#8bc34a'));
+  for (let i = 0; i < 4; i++) a.push(D3('stand', '', [-23, 1.8, 6 + i * 13], { ry: -Math.PI / 2, color: ['#1e88e5', '#fdd835'][i % 2] }));
+  a.push(D3('fans', '', [-12.4, 1.05, 2], { ry: -Math.PI / 2 }));
+  a.push(P('결승선', 'box', [0, 2.2, 25], [17, 5.4, 1.2], '#ffffff', 'ghost', { op: .14 }), P('', 'cyl', [-8.8, 3, 25], [.7, 7, .7], '#eceff1'), P('', 'cyl', [8.8, 3, 25], [.7, 7, .7], '#eceff1'), P('출발 아치', 'box', [0, 6.8, 25], [18.4, 1.4, .8], '#ffffff', 'normal', { tex: 'check' }));
+  [[20, -76, -.8], [82, -22, 0], [62, 80, Math.PI / 2]].forEach(([x, z, ry], i) => { a.push(P('통과문' + (i + 1), 'box', [x, 2, z], [19, 5, 1.4], '#fff176', 'ghost', { op: .3, ry })); for (const s of [-1, 1]) a.push(P('', 'cyl', [x + Math.cos(ry) * 9.8 * s, 1.4, z - Math.sin(ry) * 9.8 * s], [1.6, 4, 1.6], s < 0 ? '#e53935' : '#43a047')); });
+  [[42, -36, 34, 30], [36, 44, 30, 36], [112, 10, 26, 40]].forEach(([x, z, w, d]) => { a.push(P('', 'ball', [x, -3, z], [w, 9, d], '#ffe082')); });
+  [[42, -36], [36, 44], [112, 10]].forEach(([x, z], i) => { for (const [dx, dz] of [[-4, 2], [3, -4], [4, 4]]) a.push(P('', 'cyl', [x + dx, 3, z + dz], [.7, 5, .7], '#8d6e63'), P('', 'ball', [x + dx, 5.8, z + dz], [4.6, 1.7, 4.6], '#43a047')); });
+  BOAT_PATH.forEach(([x, z], i) => { if (i % 2 && i < 11) a.push(P('물 코인' + ((i + 1) / 2), 'cyl', [x, .8, z], [1.8, .4, 1.8], '#ffc107', 'coin')); });
+  [[-1, -22], [66, 28]].forEach(([x, z], i) => a.push(P('물 점프대' + (i + 1), 'box', [x, .1, z], [6, .5, 8], '#ff7043', 'normal', { rx: i ? 0 : .22, ry: 0 })));
+  a.splice(a.length - 1, 1);
+  for (let i = 0; i < 8; i++) a.push(D3('cloud', '', [Math.cos(i * 2.4) * (60 + i * 14), 34 + i % 3 * 5, Math.sin(i * 2.4) * (60 + i * 14)], { ry: i }));
+  a.push(D3('balloon', '', [40, 24, -36], { color: '#e53935' }), D3('balloon', '', [36, 20, 44], { color: '#8e24aa' }));
+  for (let i = 0; i < 6; i++) a.push(D3('tree', '', [-34 - (i % 2) * 8, 3.3, -40 + i * 18]));
+  return a;
+}
+function village() {
+  const a = [P('', 'box', [0, -.5, 0], [300, 1, 300], '#8bc34a'), P('광장', 'cyl', [0, -.42, 0], [44, 1, 44], '#e6cfa6'), P('', 'box', [0, -.44, 40], [7, 1, 50], '#e6cfa6')];
+  a.push(P('분수', 'cyl', [0, .5, 0], [8, 1, 8], '#b0bec5'), P('', 'cyl', [0, .9, 0], [7, .4, 7], '#4fc3f7'), P('', 'cyl', [0, 2, 0], [1, 3, 1], '#cfd8dc'), P('물방울', 'ball', [0, 4, 0], [1.8, 1.8, 1.8], '#81d4fa', 'ghost'));
+  a.push(P('무대', 'box', [0, .6, -26], [22, 1.4, 9], '#7b1fa2'), P('', 'box', [0, 5.5, -30.6], [22, 9, .5], '#4a148c'), P('무대 별', 'box', [0, 7, -30.2], [3, 3, .3], '#ffc107', 'normal'));
+  for (const s of [-1, 1]) a.push(P('', 'cyl', [s * 10.4, 5, -22.4], [.5, 9, .5], '#ffc107'), P('', 'box', [s * 8.6, 2.5, -28], [2, 2.6, 1.6], '#263238'));
+  a.push(P('', 'box', [0, 9.6, -22.4], [21.4, .7, .7], '#e53935'));
+  for (const x of [-7, 0, 7]) a.push(D3('fans', '', [x, .85, -12.5]));
+  [[-32, -10, '#ffe0b2', -1], [-34, 8, '#b3e5fc', -1], [-28, 26, '#f8bbd0', -1], [32, -10, '#c8e6c9', 1], [34, 8, '#fff9c4', 1], [28, 26, '#d1c4e9', 1]].forEach(([x, z, c, s]) => a.push(D3('house', '', [x, 2.5, z], { ry: s * Math.PI / 2, color: c })));
+  ['#e53935', '#fdd835', '#1e88e5', '#43a047'].forEach((c, i) => { const x = -13.5 + i * 9, z = 15 + (i % 3 ? 3 : 0); a.push(P('', 'box', [x, .7, z], [4, 1.4, 1.8], '#a1887f'), P('', 'box', [x, 3.6, z], [4.8, .4, 3], c)); for (const s of [-1, 1]) a.push(P('', 'cyl', [x + s * 2, 1.8, z - 1], [.2, 3.6, .2], '#eceff1')); });
+  for (let i = 0; i < 26; i++) { const t = i / 26 * 6.283, r = 48 + (i * 13) % 16; if (Math.abs(Math.cos(t) * r) < 6) continue; a.push(D3(i % 3 ? 'tree' : 'pine', '', [Math.cos(t) * r, i % 3 ? 3 : 3.5, Math.sin(t) * r])); }
+  a.push(D3('balloon', '', [-20, 18, -46], { color: '#fb8c00' }), D3('balloon', '', [26, 22, -52], { color: '#26c6da' }));
   return a;
 }
 const TPL = {
@@ -273,7 +345,7 @@ const TPL = {
     a.push(P('착륙장', 'box', [0, 22, -50], [12, 1, 12], '#ffffff', 'goal'), P('빨간 행성', 'ball', [40, 30, -60], [16, 16, 16], '#ef5350', 'ghost'), P('푸른 행성', 'ball', [-50, 10, -30], [24, 24, 24], '#42a5f5', 'ghost'));
     for (let i = 0; i < 6; i++) a.push(P('우주 코인' + (i + 1), 'cyl', [Math.cos(i) * 5, 1.2, Math.sin(i) * 5], [1.4, .3, 1.4], '#ffc107', 'coin'));
     a.push(P('로켓 몸통', 'cyl', [-9, 4, 4], [2.4, 7, 2.4], '#eceff1'), P('로켓 머리', 'ball', [-9, 8, 4], [2.4, 2.4, 2.4], '#e53935'));
-    return a; } },
+    return a; }, placed: [{ t: 'ufo', name: 'UFO1', x: 4, z: -4 }, { t: 'npc_alien', name: '외계인 친구', ry: Math.PI, x: -4, z: -4, ai: 'wave', say: ['삐리삐리~ UFO 타 볼래?'] }] },
   island: { n: '🏝️ 보물섬', d: '바다에 빠지지 않게 섬을 건너 보물을 찾아요', sky: 'day', g: 1, spawn: [0, 1, 18], build() {
     const a = [P('바다', 'box', [0, -1.2, 0], [200, 1, 200], '#039be5', 'lava'), P('큰 섬', 'ball', [0, -6, 14], [26, 14, 26], '#ffe082'), P('작은 섬', 'ball', [18, -6, -12], [16, 13, 16], '#ffe082'), P('보물 섬', 'ball', [-6, -6, -30], [18, 14, 18], '#ffe082')];
     [[3, 16], [-5, 12], [20, -12], [-8, -30]].forEach(([x, z]) => a.push(P('', 'cyl', [x, 3, z], [.6, 6, .6], '#8d6e63'), P('', 'ball', [x, 6.4, z], [4, 1.6, 4], '#43a047')));
@@ -286,8 +358,23 @@ const TPL = {
     a.push(P('분수', 'cyl', [0, .5, 0], [5, 1, 5], '#4fc3f7'), P('옥상 깃발', 'box', [16, 30, 16], [2, 2, .3], '#e53935', 'goal'), P('엘리베이터', 'box', [10, .5, 10], [3, 1, 3], '#ffd54f'));
     for (let i = 0; i < 6; i++) a.push(P('코인' + (i + 1), 'cyl', [0, 1, -10 - i * 8], [1.4, .3, 1.4], '#ffc107', 'coin'));
     return a; }, placed: [{ t: 'bus', name: '버스1', x: -3, z: 30, c: '#fbc02d' }, { t: 'car', name: '자동차1', x: 3, z: 20, c: '#1e88e5' }] },
+  sky: { n: '✈️ 비행기 하늘 경주', d: '고리를 통과하며 하늘을 2바퀴! 관중이 응원해요', game: 1, sky: 'day', g: 1, spawn: [14, 0, 46], path: SKY_PATH, build: skyField, starter: () => skyBlocks(),
+    placed: [{ t: 'plane', name: '빨간 비행기', x: 0, z: 48, c: '#e53935' }, { t: 'plane', name: '파란 비행기', x: -10, z: 48, c: '#1e88e5' }, { t: 'plane', name: '노란 비행기', x: 10, z: 60, c: '#fdd835' }, { t: 'plane', name: '초록 비행기', x: -10, z: 60, c: '#43a047' },
+      { t: 'npc_human', name: '정비사', ry: Math.PI / 2, x: 18.5, z: 40, c: '#fb8c00', hat: 'cap', ai: 'wave', say: ['↑로 달리다가 스페이스로 이륙!', '노란 고리가 다음 고리야!'] }, { t: 'npc_robot', name: '안내 로봇', x: -19, z: 34, ai: 'wander', say: ['삐빅! 비행 준비 완료'] }] },
+  rescue: { n: '🚁 헬리콥터 구조대', d: '바다에서 손 흔드는 친구 4명을 태워 병원으로!', game: 1, sky: 'day', g: 1, spawn: [15, 1, 12], build: rescueSea, starter: () => rescueBlocks(),
+    placed: [{ t: 'heli', name: '구조 헬기', x: 16, z: 3, c: '#e53935' }, { t: 'heli', name: '방송 헬기', x: 14, z: -6, c: '#1e88e5' },
+      { t: 'npc_human', name: '친구1', x: 56, z: -33, c: '#fb8c00', ai: 'help' }, { t: 'npc_bunny', name: '친구2', x: -62, z: -24, ai: 'help' }, { t: 'npc_bear', name: '친구3', x: 33, z: 61, ai: 'help' }, { t: 'npc_penguin', name: '친구4', x: -48, z: 48, ai: 'help' },
+      { t: 'npc_human', name: '의사 선생님', ry: Math.PI, x: 6, z: -5, c: '#ffffff', ai: 'wave', say: ['친구들을 부탁해!', '착륙장에 내려 주면 돼'] }] },
+  boat: { n: '🚤 보트 물길 경주', d: '물 위를 쌩쌩! 부표를 지나 2바퀴 먼저 돌아요', game: 1, sky: 'sunset', g: 1, spawn: [-14, 1, 40], path: BOAT_PATH, build: boatLake, starter: () => boatBlocks(),
+    placed: [{ t: 'boat', name: '빨간 보트', x: -4, z: 36, c: '#e53935' }, { t: 'boat', name: '파란 보트', x: 4, z: 36, c: '#1e88e5' }, { t: 'boat', name: '노란 보트', x: -4, z: 44, c: '#fdd835' }, { t: 'boat', name: '초록 보트', x: 4, z: 44, c: '#43a047' },
+      { t: 'npc_penguin', name: '펭귄 선장', ry: -Math.PI / 2, x: -13, z: 34, hat: 'cap', ai: 'wave', say: ['물길을 따라 출발~', '주황색 점프대를 타 봐!'] }, { t: 'npc_cat', name: '낚시 고양이', ry: -Math.PI / 2, x: -14, z: 52, say: ['오늘은 물고기가 많다냥'] }] },
+  village: { n: '🎪 NPC 마을 축제', d: '마을 친구들과 이야기하고 숨은 고양이 3마리를 찾아요', game: 1, sky: 'sunset', g: 1, spawn: [0, 0, 34], build: village, starter: () => villageBlocks(),
+    placed: [{ t: 'npc_human', name: '촌장님', ry: Math.PI, x: 4, z: 9, c: '#6d4c41', hat: 'top', ai: 'wave', say: [] }, { t: 'npc_bunny', name: '토끼 가수', ry: Math.PI, x: 0, z: -25, hat: 'flower', say: [] }, { t: 'npc_robot', name: '로봇 드러머', ry: Math.PI, x: -5, z: -26, say: [] }, { t: 'npc_dino', name: '꼬마 공룡', ry: Math.PI, x: -6, z: 22, say: [] },
+      { t: 'npc_bear', name: '곰 아저씨', x: 12, z: 6, ai: 'wander', say: ['꿀차 한 잔 할래?', '고양이? 집 뒤에서 봤어!'] }, { t: 'npc_penguin', name: '펭귄 배달부', x: -12, z: -2, hat: 'cap', ai: 'wander', say: ['배달 왔어요~', '축제가 곧 시작돼!'] }, { t: 'npc_human', name: '꽃집 누나', x: 14, z: 20, c: '#ec407a', hat: 'flower', ai: 'wander', say: ['무대 옆도 찾아봤어?', '꽃향기 맡고 가~'] },
+      { t: 'npc_cat', name: '고양이1', x: -41, z: 8, say: ['야옹~'] }, { t: 'npc_cat', name: '고양이2', x: 41, z: -10, c: '#f5f5f5', say: ['냐아~'] }, { t: 'npc_cat', name: '고양이3', x: 13.5, z: -30, c: '#263238', say: ['미야옹!'] },
+      { t: 'flower', name: '꽃1', x: 9, z: 9 }, { t: 'flower', name: '꽃2', x: -9, z: 9, c: '#fdd835' }] },
   blank: { n: '⬜ 빈 땅', d: '아무것도 없는 넓은 땅 · 블록으로 직접 세상을 만들어요', sky: 'day', g: 1, spawn: [0, 0, 6], build() { return [P('땅', 'box', [0, -.5, 0], [400, 1, 400], '#a5d6a7')]; } },
-  race: { n: '🏎️ 자동차 경주장', d: '경주차를 타고 트랙을 3바퀴! 컴퓨터 차·친구와 경주해요', sky: 'day', g: 1, spawn: [19, 0, 10], path: RACE_PATH, build: raceTrack, starter: () => raceBlocks(),
+  race: { n: '🏎️ 자동차 경주장', game: 1, d: '경주차를 타고 트랙을 3바퀴! 컴퓨터 차·친구와 경주해요', sky: 'day', g: 1, spawn: [19, 0, 10], path: RACE_PATH, build: raceTrack, starter: () => raceBlocks(),
     placed: [{ t: 'kart', name: '빨간차', x: 27, z: 6, c: '#e53935' }, { t: 'kart', name: '파란차', x: 33, z: 6, c: '#1e88e5' }, { t: 'kart', name: '노란차', x: 27, z: 12, c: '#fdd835' }, { t: 'kart', name: '초록차', x: 33, z: 12, c: '#43a047' },
       { t: 'ramp', name: '점프 경사로', x: 0, z: 10 }, { t: 'cone', name: '라바콘1', x: -6, z: -8 }, { t: 'cone', name: '라바콘2', x: 6, z: -8 }, { t: 'moto', name: '오토바이1', x: 14, z: 12 }, { t: 'lamp', name: '신호등', x: 20.5, z: -3 }] },
 };
@@ -314,10 +401,33 @@ let parts = []; const byName = new Map();
 function colorOf(c) { return c === 'rainbow' ? '#' + new THREE.Color().setHSL(Math.random(), .75, .55).getHexString() : c; }
 const checkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g.fillRect(i * 16, j * 16, 16, 16); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; return t; })();
 
+const waterTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#e8f6ff'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineCap = 'round'; for (const [x, y] of [[10, 24], [74, 44], [30, 78], [86, 104]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 9, y - 9, x + 18, y); g.quadraticCurveTo(x + 27, y + 9, x + 36, y); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+
 /* ───────────── 꾸미기 물건 (자동차 · 나무 · 집 …) ───────────── */
 const M3 = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, metalness: .08 }, o || {}));
 const GLASS = () => M3('#a7dcff', { transparent: true, opacity: .5, roughness: .1, metalness: .3 });
-const GEO2 = { cone: new THREE.ConeGeometry(.5, 1, 18), roof: new THREE.ConeGeometry(.5, 1, 4) };
+const GEO2 = { cone: new THREE.ConeGeometry(.5, 1, 18), roof: new THREE.ConeGeometry(.5, 1, 4), ring: new THREE.TorusGeometry(6.6, .42, 10, 40), blob: new THREE.SphereGeometry(.5, 12, 9) };
+const SHARED = new Set([...Object.values(GEO), ...Object.values(GEO2)]);
+function rotor(g, x, y, z, axis, k, make) { const r = new THREE.Group(); r.position.set(x, y, z); g.add(r); make(r); (g.userData.rotors ||= []).push({ o: r, axis, k }); }
+/* 관중: 여러 명을 한 번에 그려서 느려지지 않아요 */
+const FANC = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ec407a', '#f5f5f5', '#26c6da'], SKIN = ['#ffd9b3', '#f1c27d', '#e0ac69', '#8d5524', '#ffe0bd'], HAIR = ['#263238', '#5d4037', '#795548', '#212121', '#ffb300'];
+function crowd(g, seats) {
+  const n = seats.length, mk = (k, cols) => { const m = new THREE.InstancedMesh(GEO.box, M3('#ffffff'), n * k); m.frustumCulled = false; m.raycast = () => { }; for (let i = 0; i < n * k; i++) m.setColorAt(i, new THREE.Color(cols[(Math.random() * cols.length) | 0])); g.add(m); return m; };
+  const C = { seats, ph: seats.map(() => Math.random() * 6.28), body: mk(1, FANC), head: mk(1, SKIN), hair: mk(1, HAIR), arms: mk(2, SKIN) };
+  const c = new THREE.Color(); for (let i = 0; i < n; i++) { C.head.getColorAt(i, c); C.arms.setColorAt(i * 2, c); C.arms.setColorAt(i * 2 + 1, c); }
+  g.userData.crowd = C; crowdPose(C, 0, .2);
+}
+const _cm = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _ce = new THREE.Euler(), _cp = new THREE.Vector3(), _cs = new THREE.Vector3();
+function crowdPose(C, t, e) {
+  const set = (m, i, x, y, z, sx, sy, sz, rx = 0, rz = 0) => { m.setMatrixAt(i, _cm.compose(_cp.set(x, y, z), _cq.setFromEuler(_ce.set(rx, 0, rz)), _cs.set(sx, sy, sz))); };
+  C.seats.forEach(([x, y, z], i) => {
+    const p = C.ph[i], j = Math.abs(Math.sin(t * (e > .5 ? 7 : 2) + p)) * (e > .5 ? .38 : .05), Y = y + j, up = e > .5 || Math.sin(t * .6 + p * 3) > .75, w = Math.sin(t * 9 + p) * .35;
+    set(C.body, i, x, Y + .42, z, .52, .84, .34); set(C.head, i, x, Y + 1.04, z, .4, .4, .38); set(C.hair, i, x, Y + 1.27, z + .03, .44, .14, .42);
+    for (const s of [-1, 1]) up ? set(C.arms, i * 2 + (s > 0 ? 1 : 0), x + s * .38 + w * .16, Y + 1.12, z, .14, .62, .14, 0, -s * .25 - w * .5) : set(C.arms, i * 2 + (s > 0 ? 1 : 0), x + s * .34, Y + .55, z - .08, .14, .56, .14, .35, 0);
+  });
+  for (const m of [C.body, C.head, C.hair, C.arms]) m.instanceMatrix.needsUpdate = true;
+}
+const HIT = () => new THREE.MeshBasicMaterial({ visible: false });
 function kid(g, geo, mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); m.castShadow = m.receiveShadow = true; g.add(m); return m; }
 function wheels(g, list, r, w) { const tire = M3('#1f2326', { roughness: .95 }), rim = M3('#cfd8dc', { metalness: .7, roughness: .3 }); for (const [x, y, z] of list) { const wg = new THREE.Group(); wg.position.set(x, y, z); g.add(wg); kid(wg, GEO.cyl, tire, 0, 0, 0, r * 2, w, r * 2, 0, 0, Math.PI / 2); kid(wg, GEO.box, rim, 0, 0, 0, w * 1.04, r * 1.15, r * .26); (g.userData.wheels ||= []).push(wg); } }
 // size: 부딪히는 상자 크기 · seat: [바닥에서 높이, 앞뒤, 캐릭터 크기, 숨기기]
@@ -342,6 +452,31 @@ const MODELS = {
     kid(g, GEO.box, P, 0, b + 1.75, 0, 2.8, 2.5, 7.9); kid(g, GEO.box, gl, 0, b + 2.25, .3, 2.86, .8, 6.6); kid(g, GEO.box, gl, 0, b + 2.05, -3.96, 2.5, 1.1, .06); kid(g, GEO.box, M3('#ffffff'), 0, b + 3.05, 0, 2.6, .1, 7.4);
     kid(g, GEO.box, M3('#263238'), 0, b + .6, 0, 2.7, .3, 7.6);
     wheels(g, [[-1.32, b + .55, -2.6], [1.32, b + .55, -2.6], [-1.32, b + .55, 2.6], [1.32, b + .55, 2.6]], .55, .4); } },
+  plane: { n: '비행기', e: '✈️', size: [6.4, 2.1, 5.6], color: '#e53935', veh: { max: 36, acc: 14, turn: 1.35, fly: 'plane', climb: 12 }, seat: [.62, .35, .6], build(g, P) { const b = -1.05, w = M3('#ffffff'), dk = M3('#263238');
+    kid(g, GEO.cyl, P, 0, b + 1.0, -.3, 1.15, 3.2, 1.15, Math.PI / 2); kid(g, GEO2.cone, P, 0, b + 1.02, 2.0, 1.12, 2.2, 1.12, Math.PI / 2); kid(g, GEO.cyl, dk, 0, b + 1.0, -2.05, 1.0, .35, 1.0, Math.PI / 2);
+    kid(g, GEO.box, P, 0, b + .82, -.75, 6.4, .14, 1.4); for (const s of [-1, 1]) { kid(g, GEO.box, w, s * 2.5, b + .83, -.75, .7, .16, 1.42); }
+    kid(g, GEO.box, P, 0, b + 1.1, 2.45, 2.5, .1, .7); kid(g, GEO.box, P, 0, b + 1.6, 2.5, .12, 1.0, .75); kid(g, GEO.box, w, 0, b + 1.85, 2.5, .14, .25, .76);
+    kid(g, GEO.box, GLASS(), 0, b + 1.72, -.45, .9, .45, .06, -.4); kid(g, GEO.box, dk, 0, b + 1.5, .8, .7, .5, .14);
+    rotor(g, 0, b + 1.0, -2.3, 'z', 34, r => { kid(r, GEO.box, dk, 0, 0, 0, 2.1, .2, .06); kid(r, GEO.box, dk, 0, 0, 0, .2, 2.1, .06); kid(r, GEO.ball, M3('#ffc107'), 0, 0, -.08, .4, .4, .5); });
+    for (const s of [-1, 1]) kid(g, GEO.box, dk, s * .85, b + .5, -.8, .1, .6, .1); wheels(g, [[-.85, b + .27, -.8], [.85, b + .27, -.8], [0, b + .2, 2.3]], .27, .2); } },
+  heli: { n: '헬리콥터', e: '🚁', size: [2.3, 2.8, 6], color: '#e53935', veh: { max: 24, acc: 12, turn: 1.7, fly: 'heli', climb: 10 }, seat: [.62, -.75, .56], build(g, P) { const b = -1.4, dk = M3('#37474f'), w = M3('#ffffff');
+    kid(g, GEO.ball, P, 0, b + 1.4, .15, 2.1, 1.9, 2.6); kid(g, GEO.ball, GLASS(), 0, b + 1.35, -.95, 1.9, 1.75, 2.1); kid(g, GEO.box, P, 0, b + .58, -.7, 1.3, .16, 1.9);
+    kid(g, GEO.box, P, 0, b + 1.6, 2.2, .34, .4, 2.6); kid(g, GEO.box, P, 0, b + 2.0, 3.0 - .2, .12, 1.1, .6); kid(g, GEO.box, w, 0, b + 1.45, .5, 2.14, .28, .9);
+    kid(g, GEO.cyl, dk, 0, b + 2.45, .1, .22, .5, .22);
+    rotor(g, 0, b + 2.72, .1, 'y', 20, r => { kid(r, GEO.box, dk, 0, 0, 0, 6.4, .05, .3); kid(r, GEO.box, dk, 0, 0, 0, .3, .05, 6.4); }); rotor(g, .16, b + 2.1, 2.85, 'x', 30, r => { kid(r, GEO.box, dk, 0, 0, 0, .05, 1.2, .14); kid(r, GEO.box, dk, 0, 0, 0, .05, .14, 1.2); });
+    for (const s of [-1, 1]) { kid(g, GEO.cyl, dk, s * .85, b + .08, -.1, .14, 2.9, .14, Math.PI / 2); for (const z of [-.8, .7]) kid(g, GEO.box, dk, s * .78, b + .35, z, .08, .6, .08, 0, 0, s * .25); } } },
+  ufo: { n: 'UFO', e: '🛸', size: [4.4, 1.9, 4.4], shape: 'cyl', color: '#90a4ae', veh: { max: 28, acc: 18, turn: 2.2, fly: 'heli', climb: 13 }, seat: [.62, 0, .56], build(g, P) { const b = -.95; P.metalness = .5; P.roughness = .3;
+    kid(g, GEO.ball, P, 0, b + .6, 0, 4.4, 1.0, 4.4); kid(g, GEO.ball, GLASS(), 0, b + 1.0, 0, 2.2, 1.8, 2.2); kid(g, GEO.cyl, M3('#37474f'), 0, b + .12, 0, 1.6, .24, 1.6);
+    rotor(g, 0, b + .6, 0, 'y', 3, r => { for (let i = 0; i < 8; i++) { const c = FANC[i % 7], t = i * .785; kid(r, GEO2.blob, M3(c, { emissive: c, emissiveIntensity: .8 }), Math.cos(t) * 2.05, 0, Math.sin(t) * 2.05, .34, .34, .34); } }); } },
+  boat: { n: '보트', e: '🚤', size: [2.2, 1.3, 5], color: '#1e88e5', veh: { max: 30, acc: 12, turn: 2.2, boat: 1 }, seat: [.3, .45, .62], build(g, P) { const b = -.65, w = M3('#ffffff'), dk = M3('#263238');
+    kid(g, GEO.box, P, 0, b + .28, .5, 2.1, .75, 3.8); kid(g, GEO.box, P, 0, b + .28, -1.4, 1.48, .74, 1.48, 0, Math.PI / 4); kid(g, GEO.box, w, 0, b + .68, .5, 2.2, .1, 3.8); kid(g, GEO.box, w, 0, b + .68, -1.4, 1.55, .1, 1.55, 0, Math.PI / 4);
+    kid(g, GEO.box, dk, 0, b + .74, .7, 1.5, .06, 2.4); kid(g, GEO.box, GLASS(), 0, b + 1.02, -.55, 1.8, .6, .06, -.5); kid(g, GEO.box, w, 0, b + .95, 1.15, 1.4, .5, .2); kid(g, GEO.box, dk, 0, b + .7, 2.45, .6, .9, .4); } },
+  ring: { n: '하늘 고리', e: '⭕', size: [14, 14, 3], kind: 'ghost', color: '#00e5ff', build(g, P) { P.emissive = P.color.clone(); P.emissiveIntensity = .45; kid(g, GEO2.ring, P, 0, 0, 0, 1, 1, 1); } },
+  balloon: { n: '열기구', e: '🎈', size: [7, 11, 7], kind: 'ghost', color: '#e53935', build(g, P) { const b = -5.5; kid(g, GEO.ball, P, 0, b + 7.4, 0, 7, 7.4, 7); kid(g, GEO.cyl, M3('#ffffff'), 0, b + 7.4, 0, 7.04, .8, 7.04); kid(g, GEO.box, M3('#8d6e63'), 0, b + .8, 0, 1.9, 1.5, 1.9); for (const x of [-.8, .8]) for (const z of [-.8, .8]) kid(g, GEO.box, M3('#5d4037'), x, b + 2.8, z, .07, 2.8, .07); } },
+  cloud: { n: '구름', e: '☁️', size: [14, 5, 7], kind: 'ghost', color: '#ffffff', build(g, P) { P.roughness = 1; P.emissive = new THREE.Color('#90a4ae'); P.emissiveIntensity = .35; [[0, 0, 0, 8, 5, 6], [-4.2, -.6, .4, 6, 3.6, 5], [4, -.5, -.3, 6.4, 4, 5], [1.6, .9, .8, 5, 3.4, 4.6]].forEach(c => { kid(g, GEO2.blob, P, ...c).castShadow = false; }); } },
+  stand: { n: '관중석', e: '🏟️', size: [9.6, 3, 4], color: '#1e88e5', crowd: 1, build(g, P) { const b = -1.5, s = []; for (let r = 0; r < 3; r++) { const h = .5 + r * .65; kid(g, GEO.box, P, 0, b + h / 2, -1.33 + r * 1.33, 9.6, h, 1.32); for (let i = 0; i < 9; i++) if ((i * 7 + r * 5) % 11) s.push([-4.2 + i * 1.05, b + h, -1.3 + r * 1.33]); } crowd(g, s); } },
+  fans: { n: '관중', e: '🙌', size: [6, 1.6, 2.4], kind: 'ghost', color: '#ffffff', crowd: 1, build(g) { const s = []; for (let i = 0; i < 6; i++) s.push([-2.5 + i, -.8, -.6]); for (let i = 0; i < 5; i++) s.push([-2 + i, -.8, .6]); kid(g, GEO.box, HIT(), 0, 0, 0, 6, 1.6, 2.4); crowd(g, s); } },
+  tierfans: { n: '관중', e: '🙌', size: [11, 3.2, 5], kind: 'ghost', color: '#ffffff', build(g) { const s = []; for (let i = 0; i < 10; i++) { s.push([-4.9 + i * 1.08, -1.6, -1.9], [-4.4 + i * 1.08, -1.6, -.6], [-4.9 + i * 1.08, 0, 1.6]); } crowd(g, s); } },
   tree: { n: '나무', e: '🌳', size: [3, 6, 3], shape: 'cyl', color: '#43a047', build(g, P) { const b = -3; kid(g, GEO.cyl, M3('#795548'), 0, b + 1.4, 0, .7, 2.8, .7); kid(g, GEO.ball, P, 0, b + 3.6, 0, 3, 2.8, 3); kid(g, GEO.ball, P, 0, b + 5.0, 0, 2.1, 2, 2.1); } },
   pine: { n: '소나무', e: '🌲', size: [3, 7, 3], shape: 'cyl', color: '#2e7d32', build(g, P) { const b = -3.5; kid(g, GEO.cyl, M3('#6d4c41'), 0, b + .8, 0, .6, 1.6, .6); for (let i = 0; i < 3; i++) kid(g, GEO2.cone, P, 0, b + 2.4 + i * 1.5, 0, 3 - i * .7, 2.4, 3 - i * .7); } },
   house: { n: '집', e: '🏠', size: [6, 5, 6], color: '#ffe0b2', build(g, P) { const b = -2.5; kid(g, GEO.box, P, 0, b + 1.6, 0, 6, 3.2, 6); kid(g, GEO2.roof, M3('#c62828'), 0, b + 4.1, 0, 8.6, 1.8, 8.6, 0, Math.PI / 4); kid(g, GEO.box, M3('#6d4c41'), 0, b + 1, -3.02, 1.2, 2, .06); const w = M3('#90caf9', { roughness: .2 }); for (const s of [-1, 1]) kid(g, GEO.box, w, s * 1.8, b + 2, -3.02, 1, 1, .06); kid(g, GEO.box, M3('#8d6e63'), 1.6, b + 4.3, .8, .7, 1.4, .7); } },
@@ -351,10 +486,16 @@ const MODELS = {
   snowman: { n: '눈사람', e: '⛄', size: [2, 3.4, 2], shape: 'cyl', color: '#fafafa', build(g, P) { const b = -1.7; kid(g, GEO.ball, P, 0, b + 1, 0, 2, 2, 2); kid(g, GEO.ball, P, 0, b + 2.2, 0, 1.4, 1.4, 1.4); kid(g, GEO.ball, P, 0, b + 2.95, 0, .9, .9, .9); kid(g, GEO2.cone, M3('#ff9800'), 0, b + 2.95, -.55, .16, .45, .16, -Math.PI / 2); for (const s of [-1, 1]) kid(g, GEO.ball, M3('#212121'), s * .17, b + 3.1, -.38, .1, .1, .1); } },
   flower: { n: '꽃', e: '🌸', size: [1, 1.1, 1], kind: 'ghost', color: '#ec407a', build(g, P) { const b = -.55; kid(g, GEO.cyl, M3('#43a047'), 0, b + .4, 0, .08, .8, .08); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; kid(g, GEO.ball, P, Math.cos(a) * .22, b + .88, Math.sin(a) * .22, .3, .14, .3); } kid(g, GEO.ball, M3('#ffeb3b'), 0, b + .9, 0, .24, .18, .24); } },
 };
-function buildModel(t, color) { const MD = MODELS[t], g = new THREE.Group(), inner = new THREE.Group(), paint = M3(colorOf(color || MD.color)); inner.scale.set(1 / MD.size[0], 1 / MD.size[1], 1 / MD.size[2]); g.add(inner); MD.build(inner, paint); g.userData.wheels = inner.userData.wheels || []; return { g, inner, paint }; }
+// NPC: 캐릭터 모양 그대로, 스스로 걷고 말하는 친구들
+const NPCS = [['human', '🧑', '사람', '#1e88e5'], ['robot', '🤖', '로봇', '#607d8b'], ['cat', '🐱', '고양이', '#ff9800'], ['bear', '🐻', '곰', '#8d6e63'], ['bunny', '🐰', '토끼', '#f8bbd0'], ['penguin', '🐧', '펭귄', '#263238'], ['dino', '🦖', '공룡', '#43a047'], ['alien', '👽', '외계인', '#7e57c2']];
+for (const [t, e, n, c] of NPCS) MODELS['npc_' + t] = { n, e, size: [1.2, 2.5, 1.2], shape: 'cyl', color: c, npc: t, build() { } };
+function buildModel(t, color) { const MD = MODELS[t], g = new THREE.Group(), inner = new THREE.Group(), paint = M3(colorOf(color || MD.color)); inner.scale.set(1 / MD.size[0], 1 / MD.size[1], 1 / MD.size[2]); g.add(inner); MD.build(inner, paint); g.userData.wheels = inner.userData.wheels || []; g.userData.rotors = inner.userData.rotors || []; g.userData.crowd = inner.userData.crowd || null; return { g, inner, paint }; }
 // 꾸미기 상자 (끌어다 놓는 물건)
 const PAL = [
   ['car', '🚗', '자동차', { model: 'car' }], ['kart', '🏎️', '경주차', { model: 'kart' }], ['moto', '🏍️', '오토바이', { model: 'moto' }], ['bus', '🚌', '버스', { model: 'bus' }],
+  ['plane', '✈️', '비행기', { model: 'plane' }], ['heli', '🚁', '헬리콥터', { model: 'heli' }], ['boat', '🚤', '보트', { model: 'boat' }], ['ufo', '🛸', 'UFO', { model: 'ufo' }],
+  ...NPCS.map(([t, e, n]) => ['npc_' + t, e, n, { model: 'npc_' + t }]), ['stand', '🏟️', '관중석', { model: 'stand' }], ['fans', '🙌', '관중', { model: 'fans' }],
+  ['ring', '⭕', '하늘 고리', { model: 'ring', lift: 5 }], ['balloon', '🎈', '열기구', { model: 'balloon', lift: 8 }], ['cloud', '☁️', '구름', { model: 'cloud', lift: 16 }], ['water', '🌊', '물', { shape: 'box', size: [24, .3, 24], color: '#0ea5e9', kind: 'water' }],
   ['tree', '🌳', '나무', { model: 'tree' }], ['pine', '🌲', '소나무', { model: 'pine' }], ['flower', '🌸', '꽃', { model: 'flower' }], ['house', '🏠', '집', { model: 'house' }], ['snowman', '⛄', '눈사람', { model: 'snowman' }],
   ['cone', '🚧', '라바콘', { model: 'cone' }], ['lamp', '🚦', '신호등', { model: 'lamp' }], ['fence', '🪵', '울타리', { model: 'fence' }],
   ['road', '🛣️', '도로', { shape: 'box', size: [8, .1, 12], color: '#455a64' }], ['ramp', '⛰️', '경사로', { shape: 'box', size: [4, .5, 7], color: '#ffb74d', rx: -.32 }],
@@ -372,21 +513,24 @@ function addPart(d) {
     d = Object.assign({ shape: MD.shape || 'box', kind: MD.kind || 'normal' }, d, { size: d.size || MD.size.slice() });
     const o = buildModel(d.model, d.color); m = o.g; mat = o.paint; m.position.set(...d.pos); m.scale.set(...d.size);
     if (d.kind === 'lava') { mat.emissive.set('#ff3d00'); mat.emissiveIntensity = .55; }
+    if (MD.npc) { const r = d.rec || d, av = makeAvatar({ type: MD.npc, hat: r.hat || 'none', face: r.face || 'happy', col: { body: colorOf(d.color || MD.color) } }), bm = av.userData.roles.filter(x => x[1] === 'body').map(x => x[0]); av.traverse(q => { if (q.material && bm.includes(q.material)) q.material = mat; }); av.position.y = -1.25; av.rotation.y = Math.PI; o.inner.add(av); m.userData.av = av; }
   } else {
-    const tex = (d.tex === 'check' ? checkTex : studTex).clone(); tex.needsUpdate = true; tex.repeat.set(Math.max(1, d.size[0] / 2), Math.max(1, (d.tex ? d.size[1] : d.size[2]) / 2));
+    const wtr = d.kind === 'water', tex = (d.tex === 'check' ? checkTex : wtr ? waterTex : studTex).clone(); tex.needsUpdate = true; tex.repeat.set(Math.max(1, d.size[0] / (wtr ? 12 : 2)), Math.max(1, (d.tex ? d.size[1] : d.size[2]) / (wtr ? 12 : 2)));
     const tr = d.kind === 'ghost' || d.op != null;
-    mat = new THREE.MeshStandardMaterial({ color: colorOf(d.color), roughness: d.kind === 'ice' ? .15 : .75, metalness: d.kind === 'coin' ? .5 : .05, map: (d.shape === 'box' && d.kind !== 'lava') || d.tex ? tex : null, transparent: tr, opacity: d.op != null ? d.op : d.kind === 'ghost' ? .55 : 1, depthWrite: !(d.op != null), emissive: d.kind === 'lava' ? '#ff3d00' : d.kind === 'coin' ? '#664400' : '#000', emissiveIntensity: d.kind === 'lava' ? .55 : .3 });
+    mat = new THREE.MeshStandardMaterial({ color: colorOf(d.color), roughness: d.kind === 'ice' ? .15 : wtr ? .3 : .75, metalness: d.kind === 'coin' ? .5 : .05, map: (d.shape === 'box' && d.kind !== 'lava') || d.tex ? tex : null, transparent: tr, opacity: d.op != null ? d.op : d.kind === 'ghost' ? .55 : 1, depthWrite: !(d.op != null), emissive: d.kind === 'lava' ? '#ff3d00' : d.kind === 'coin' ? '#664400' : '#000', emissiveIntensity: d.kind === 'lava' ? .55 : .3 });
     m = new THREE.Mesh(GEO[d.shape] || GEO.box, mat); m.position.set(...d.pos); m.scale.set(...d.size); m.castShadow = d.kind !== 'lava' && d.op == null; m.receiveShadow = true;
   }
   m.rotation.order = 'YXZ'; if (d.ry) m.rotation.y = d.ry; if (d.rx) m.rotation.x = d.rx;
   world.add(m);
-  const p = { name: d.name || '', kind: d.kind || 'normal', shape: d.shape, mesh: m, mat, model: d.model || null, rec: d.rec || null, base: d.size.slice(), box: new THREE.Box3(), prev: m.position.clone(), solid: d.kind !== 'ghost' && d.kind !== 'coin', visible: true, spin: null, tw: null, delta: new THREE.Vector3(), big: d.size[0] * d.size[2] > 1500 };
+  const p = { name: d.name || '', kind: d.kind || 'normal', shape: d.shape, mesh: m, mat, model: d.model || null, rec: d.rec || null, base: d.size.slice(), box: new THREE.Box3(), prev: m.position.clone(), solid: d.kind !== 'ghost' && d.kind !== 'coin' && !(MD && MD.npc), visible: true, spin: null, tw: null, delta: new THREE.Vector3(), big: d.size[0] * d.size[2] > 1500 };
   m.userData.part = p;
   if (MD && MD.veh) p.veh = Object.assign({}, MD.veh, { spd: 0, steer: 0, vy: 0, onG: false, auto: null, lap: 0, cp: 0, odo: 0, inFin: false, wp: -1, lane: 0, rank: 1, stuck: 0, rev: 0, home: { pos: m.position.clone(), yaw: m.rotation.y } });
+  if (MD && MD.npc) { const r = d.rec || d; p.npc = { av: m.userData.av, mode: r.ai || 'idle', say: r.say || null, home: null, to: null, goal: null, wait: Math.random() * 2, hop: 0, next: 0, ph: Math.random() * 6 }; }
+  if (m.userData.crowd) p.crowd = m.userData.crowd;
   m.updateMatrixWorld(true); p.box.setFromObject(m); parts.push(p); if (p.name) { if (!byName.has(p.name)) byName.set(p.name, []); byName.get(p.name).push(p); }
   return p;
 }
-function disposeMesh(m) { m.traverse(o => { if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); }
+function disposeMesh(m) { m.traverse(o => { if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !SHARED.has(o.geometry)) o.geometry.dispose(); }); }
 function clearWorld() { for (const p of parts) { world.remove(p.mesh); disposeMesh(p.mesh); } parts = []; byName.clear(); }
 function removePart(p) { world.remove(p.mesh); disposeMesh(p.mesh); const i = parts.indexOf(p); if (i >= 0) parts.splice(i, 1); const a = byName.get(p.name); if (a) { a.splice(a.indexOf(p), 1); if (!a.length) byName.delete(p.name); } }
 
@@ -468,7 +612,7 @@ function setLook(l, save) {
 }
 let GRAV = 38, gMul = 1;
 const R = .45, HGT = 2.4, SPH = [R, 1.2, HGT - R];
-const keys = {}; let joy = { x: 0, y: 0 }, jumpReq = false;
+const keys = {}; let joy = { x: 0, y: 0 }, jumpReq = false; const HOLD = { up: false, dn: false };
 function plBox(p = PL.pos) { return new THREE.Box3(new THREE.Vector3(p.x - R, p.y, p.z - R), new THREE.Vector3(p.x + R, p.y + HGT, p.z + R)); }
 // 모양을 그대로 따라 닿았는지 계산해요 (돌아간 상자, 공, 원기둥도 정확하게)
 const _v = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion();
@@ -580,11 +724,11 @@ function physics(dt) {
 const RAY = new THREE.Raycaster(), DOWN = new THREE.Vector3(0, -1, 0);
 const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 function partOf(o) { while (o && !(o.userData && o.userData.part)) o = o.parent; return o ? o.userData.part : null; }
-function raceGates() { const g = []; for (const p of parts) { const m = /^통과문(\d+)$/.exec(p.name); if (m && p.visible) g.push([+m[1], p]); } return g.sort((a, b) => a[0] - b[0]).map(x => x[1]); }
+function raceGates() { const g = []; for (const p of parts) { const m = /^(?:통과문|하늘 고리)(\d+)$/.exec(p.name); if (m && p.visible) g.push([+m[1], p]); } return g.sort((a, b) => a[0] - b[0]).map(x => x[1]); }
 function raceFinish() { const a = byName.get('결승선'); return a && a[0] && a[0].visible ? a[0] : null; }
-function racePath() { const T = TPL[curTpl()]; if (T && T.path) return T.path; const a = raceGates().map(p => [p.mesh.position.x, p.mesh.position.z]), f = raceFinish(); if (f) a.push([f.mesh.position.x, f.mesh.position.z]); return a; }
+function racePath() { const T = TPL[curTpl()]; if (T && T.path) return T.path; const a = raceGates().map(p => [p.mesh.position.x, p.mesh.position.z, p.mesh.position.y]), f = raceFinish(); if (f) a.push([f.mesh.position.x, f.mesh.position.z, f.mesh.position.y]); return a; }
 function laneOf(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) | 0; return [-3, -1, 1, 3][Math.abs(h) % 4]; }
-function carHome(p, why) { const v = p.veh, h = v.home; p.mesh.position.copy(h.pos); p.mesh.rotation.set(0, h.yaw, 0); v.spd = v.vy = 0; v.wp = -1; if (why && PL.car === p) { banner(why, 1.2); sfx('boom'); } }
+function carHome(p, why) { const v = p.veh, h = v.home; p.mesh.position.copy(h.pos); p.mesh.rotation.set(0, h.yaw, 0); v.spd = v.vy = 0; v.wp = -1; v.alt = null; if (why && PL.car === p) { banner(why, 1.2); sfx('boom'); } }
 function vehicles(dt) {
   const vs = parts.filter(p => p.veh && p.visible); if (!vs.length) return;
   const solids = parts.filter(q => q.visible && q.solid), meshes = solids.map(q => q.mesh), gates = raceGates(), fin = raceFinish(), c = new THREE.Vector3(), nh = new THREE.Vector3();
@@ -597,21 +741,25 @@ function vehicles(dt) {
       if (path.length) {
         if (v.wp < 0 || v.wp >= path.length) { let bi = 0, bd = Infinity; path.forEach((q, i) => { const d = Math.hypot(q[0] - m.position.x, q[1] - m.position.z); if (d < bd) { bd = d; bi = i; } }); v.wp = (bi + 1) % path.length; }
         const a = path[v.wp], b = path[(v.wp + 1) % path.length], dl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = a[0] + (b[1] - a[1]) / dl * v.lane, tz = a[1] - (b[0] - a[0]) / dl * v.lane;
-        if (Math.hypot(tx - m.position.x, tz - m.position.z) < 6 + Math.abs(v.spd) * .15) v.wp = (v.wp + 1) % path.length;
+        if (Math.hypot(tx - m.position.x, tz - m.position.z) < (v.fly ? 11 : v.boat ? 8 : 6) + Math.abs(v.spd) * .15) v.wp = (v.wp + 1) % path.length;
+        v.ty = a[2] || 12;
         const diff = wrapA(Math.atan2(-(tx - m.position.x), -(tz - m.position.z)) - m.rotation.y), tgt = Math.min(v.auto.spd, v.max) * (1 - Math.min(.5, Math.abs(diff) * .5));
         st = clamp(diff * 2.4, -1, 1); th = v.spd < tgt - .5 ? 1 : v.spd > tgt + 1.5 ? -.6 : 0;
       } else { // 경주로가 없으면 앞으로 달리다가 막히면 방향을 바꿔요
         const tgt = Math.min(v.auto.spd, v.max); th = v.spd < tgt - .5 ? 1 : v.spd > tgt + 1.5 ? -.6 : 0; if (v.wt > 0) { v.wt -= dt; st = v.wst; }
       }
-      if (v.rev > 0) { v.rev -= dt; th = -1; st = -st; } else if (th > 0 && Math.abs(v.spd) < .8) { v.stuck += dt; if (v.stuck > 1.6) { v.stuck = 0; v.rev = .9; v.lane = clamp(v.lane + (v.lane > 0 ? -4 : 4), -5, 5); v.wst = Math.random() < .5 ? -1 : 1; v.wt = 2; } } else v.stuck = 0;
+      if (v.fly) v.rev = v.stuck = 0; else if (v.rev > 0) { v.rev -= dt; th = -1; st = -st; } else if (th > 0 && Math.abs(v.spd) < .8) { v.stuck += dt; if (v.stuck > 1.6) { v.stuck = 0; v.rev = .9; v.lane = clamp(v.lane + (v.lane > 0 ? -4 : 4), -5, 5); v.wst = Math.random() < .5 ? -1 : 1; v.wt = 2; } } else v.stuck = 0;
     }
     th = clamp(th, -1, 1); st = clamp(st, -1, 1);
+    const mine = PL.car === p, plane = v.fly === 'plane', air = plane && !v.onG && (mine || v.auto);
+    if (air && th === 0 && !(v.auto && !mine)) th = v.spd < 17 ? .5 : 0;
     if (v.auto && v.auto.mode === 'const' && PL.car !== p) { if (!RUN.lock) v.spd = lerp(v.spd, clamp(v.auto.spd, -v.max * .5, v.max), Math.min(1, dt * 2)); st = v.auto.steer; }
     else if (th > 0) v.spd += (v.spd < 0 ? v.acc * 2.2 : v.acc) * th * dt;
     else if (th < 0) v.spd += (v.spd > 0 ? v.acc * 2.2 : v.acc * .6) * th * dt;
     else v.spd -= Math.sign(v.spd) * Math.min(Math.abs(v.spd), (2.5 + Math.abs(v.spd) * .5) * dt);
-    v.spd = clamp(v.spd, -v.max * .4, v.max); v.steer = lerp(v.steer, st, Math.min(1, dt * 8));
-    if (v.onG) m.rotation.y += v.steer * v.turn * clamp(Math.abs(v.spd) / 7, 0, 1) * Math.sign(v.spd) * dt;
+    v.spd = clamp(v.spd, air ? 11 : -v.max * .4, v.max); v.steer = lerp(v.steer, st, Math.min(1, dt * 8));
+    if (v.fly && !v.onG) m.rotation.y += v.steer * v.turn * dt;
+    else if (v.onG) m.rotation.y += v.steer * v.turn * clamp(Math.abs(v.spd) / 7, 0, 1) * Math.sign(v.spd) * dt;
     const yaw = m.rotation.y, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
     m.position.x += fx * v.spd * dt; m.position.z += fz * v.spd * dt; v.odo += Math.abs(v.spd) * dt;
     // 벽·다른 차에 부딪혀요 (낮은 턱·바닥은 그냥 넘어가요)
@@ -624,31 +772,53 @@ function vehicles(dt) {
         nh.set(sf.n.x, 0, sf.n.z).normalize(); m.position.addScaledVector(nh, r - sf.d + .01); const hd = fx * nh.x + fz * nh.z;
         if (hd * Math.sign(v.spd) < -.5) { if (Math.abs(v.spd) > 8 && PL.car === p) sfx('bump'); v.spd *= -.25; } else v.spd *= .97; }
     }
+    if (v.fly || v.boat) { m.position.x = clamp(m.position.x, -290, 290); m.position.z = clamp(m.position.z, -290, 290); }
     // 땅 위에 붙어 달려요 (경사로에서는 점프!)
     const bot = m.position.y - half; RAY.ray.origin.set(m.position.x, bot + .7, m.position.z); RAY.ray.direction.copy(DOWN); RAY.far = 80;
     let gy = -Infinity, gn = null, gp = null;
     for (const h of RAY.intersectObjects(meshes, true)) { const hp = partOf(h.object); if (!hp || hp === p) continue; gy = h.point.y; gp = hp; gn = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null; break; }
+    if (v.fly) flyTick(p, v, m, half, gp && gp.kind === 'water' ? gy + .5 : gy, st, dt);
+    else { if (v.boat) { m.rotation.z = lerp(m.rotation.z, v.steer * .16 * clamp(v.spd / 14, -1, 1) + Math.sin(performance.now() / 520 + v.home.pos.x) * .035, Math.min(1, dt * 6)); if (gp && gp.big && gp.kind !== 'water') { v.spd = clamp(v.spd, -3, 3); if (mine && !boatTold) { boatTold = 1; banner('🚤 보트는 물 위에서 쌩쌩 달려요', 1.8); } } }
     v.vy -= GRAV * gMul * dt; const ny = bot + v.vy * dt;
     if (ny <= gy + .02) { v.vy = v.onG ? clamp((gy - bot) / dt, -30, 22) : 0; m.position.y = gy + half; v.onG = true;
       if (gp && gp.kind === 'spring' && RUN.on) { v.vy = 20; v.onG = false; sfx('spring'); }
       const pitch = gn ? Math.atan2(-(gn.x * fx + gn.z * fz), gn.y) : 0; m.rotation.x = lerp(m.rotation.x, pitch, Math.min(1, dt * 10));
-    } else { m.position.y = ny + half; v.onG = false; m.rotation.x = lerp(m.rotation.x, 0, Math.min(1, dt * 2)); }
+    } else { m.position.y = ny + half; v.onG = false; m.rotation.x = lerp(m.rotation.x, 0, Math.min(1, dt * 2)); } }
+    const live = mine || v.auto || v.alt != null; v.rpm = lerp(v.rpm || 0, live ? 1 : v.onG ? 0 : .5, Math.min(1, dt * 1.6)); for (const r of m.userData.rotors) r.o.rotation[r.axis] += r.k * v.rpm * dt;
     for (const w of m.userData.wheels || []) w.rotation.x -= v.spd * dt / .4;
     m.updateMatrixWorld(); p.box.setFromObject(m);
     // 용암·추락이면 처음 자리로
     if (m.position.y < -40) carHome(p, '😵 떨어졌어요!');
-    else for (const q of parts) if (q.kind === 'lava' && q.visible && q.box.intersectsBox(p.box)) { c.set(m.position.x, m.position.y - half, m.position.z); if (surf(q, c).d < .5) { carHome(p, '🔥 앗 뜨거! 처음 자리로'); break; } }
+    else for (const q of parts) if ((q.kind === 'lava' || (q.kind === 'water' && !v.boat && !v.fly)) && q.visible && q.box.intersectsBox(p.box)) { c.set(m.position.x, m.position.y - half, m.position.z); if (surf(q, c).d < .5) { carHome(p, q.kind === 'lava' ? '🔥 앗 뜨거! 처음 자리로' : '💦 첨벙! 처음 자리로'); break; } }
     // 통과문을 차례로 지나 결승선을 넘으면 한 바퀴
     c.copy(m.position);
-    if (v.cp < gates.length && surf(gates[v.cp], c).d < .4) { v.cp++; if (PL.car === p) sfx('bell'); }
-    const inF = !!fin && surf(fin, c).d < .4;
-    if (inF && !v.inFin && v.odo > 30 && v.cp >= gates.length) { v.lap++; v.cp = 0; v.odo = 0; STATS.lap = true; if (PL.car === p) { banner(`🏁 ${v.lap}바퀴!`, 1.2); sfx('win'); } fireLap(p); }
+    const tol = v.fly || v.boat ? (mine ? 1.2 : 7) : .4;
+    if (v.cp < gates.length && surf(gates[v.cp], c).d < tol) { v.cp++; if (mine) { sfx('bell'); if (v.fly) sayAt(avatar, `통과! ${v.cp}/${gates.length}`, 1); } }
+    const inF = !!fin && surf(fin, c).d < tol;
+    if (inF && !v.inFin && v.odo > 30 && v.cp >= gates.length) { v.lap++; v.cp = 0; v.odo = 0; STATS.lap = true; if (PL.car === p) { banner(`🏁 ${v.lap}바퀴!`, 1.2); sfx('win'); cheer(4); } fireLap(p); }
     v.inFin = inF;
   }
+  RACE.next = PL.car ? gates[PL.car.veh.cp] || fin : null;
+  if (PL.car) [...gates, ...(fin ? [fin] : [])].forEach((g, i) => { if (g.model !== 'ring') return; const c = g === RACE.next ? '#ffd600' : i < PL.car.veh.cp ? '#00e676' : g === fin ? '#ffffff' : '#00b8d4'; g.mat.color.set(c); g.mat.emissive.set(c); });
   // 순위
   const racers = vs.filter(p => p.veh.auto || PL.car === p || p.veh.lap || p.veh.cp);
   const prog = p => { const v = p.veh, nx = gates[v.cp] || fin; return v.lap * 1000 + v.cp * 50 - (nx ? nx.mesh.position.distanceTo(p.mesh.position) / 20 : 0); };
   racers.forEach(p => { const me = prog(p); p.veh.rank = 1 + racers.filter(o => o !== p && prog(o) > me).length; });
+}
+let boatTold = 0; const RACE = { next: null };
+// 하늘을 나는 탈것: 스페이스 = 위로, Z = 아래로, 손을 떼면 그 높이로 날아요
+function flyTick(p, v, m, half, gy, st, dt) {
+  const mine = PL.car === p, plane = v.fly === 'plane', bot = m.position.y - half; let up = 0;
+  if (mine && PL.ctrl && !RUN.lock) { up = (keys[' '] || HOLD.up ? 1 : 0) - (keys.z || HOLD.dn ? 1 : 0); if (up) v.alt = null; }
+  const tgt = v.alt != null ? v.alt : v.auto && !mine ? (v.auto.mode === 'track' ? v.ty : 12) : null;
+  if (!up && tgt != null && !RUN.lock) { up = clamp((tgt - m.position.y) * .3, -1, 1); if (mine && Math.abs(tgt - m.position.y) < .6) v.alt = null; }
+  let vy = up * v.climb; if (!mine && !v.auto && v.alt == null) vy = -6;
+  if (plane && v.onG && v.spd < 10) vy = Math.min(0, vy); if (m.position.y > 80 && vy > 0) vy = 0;
+  v.vy = lerp(v.vy, vy, Math.min(1, dt * 3.5)); const ny = bot + v.vy * dt;
+  if (ny <= gy + .02 && v.vy <= .4) { if (mine && !v.onG && v.vy < -3) sfx('bump'); m.position.y = gy + half; v.onG = true; v.vy = Math.max(0, v.vy); } else { m.position.y = Math.max(ny, gy) + half; v.onG = false; }
+  const k = Math.min(1, dt * 4), px = v.onG ? 0 : plane ? clamp(v.vy / Math.max(14, v.spd), -.5, .5) : -v.spd / v.max * .22;
+  m.rotation.x = lerp(m.rotation.x, px, k); m.rotation.z = lerp(m.rotation.z, v.onG ? 0 : v.steer * (plane ? .6 : .22), k);
+  if (mine && m.position.y > 10) STATS.fly = true;
 }
 function nearVeh() { let best = null, bd = 2.4; for (const p of parts) if (p.veh && p.visible) { const d = p.box.distanceToPoint(PL.pos.clone().add(new THREE.Vector3(0, 1, 0))); if (d < bd) { bd = d; best = p; } } return best; }
 function sitPose(a) { const u = a.userData; u.legL.rotation.x = u.legR.rotation.x = -1.45; u.armL.rotation.x = u.armR.rotation.x = -1.1; }
@@ -657,20 +827,21 @@ function seatPlayer() {
   PL.pos.copy(m.position).add(new THREE.Vector3(0, -m.scale.y / 2 + s[0] * k, s[1] * k).applyEuler(m.rotation)); PL.yaw = m.rotation.y;
   avatar.position.copy(PL.pos); avatar.rotation.set(0, m.rotation.y + Math.PI, 0); avatar.scale.setScalar(s[2] * k * (PL.preK || 1)); avatar.visible = !s[3]; sitPose(avatar);
 }
-function carTouching(p) { const out = new Set(), m = p.mesh, c = new THREE.Vector3(), r = Math.min(m.scale.x, m.scale.z) / 2, L = Math.max(0, m.scale.z / 2 - r), fx = -Math.sin(m.rotation.y), fz = -Math.cos(m.rotation.y), bb = p.box.clone().expandByScalar(.3);
-  for (const q of parts) { if (q === p || !q.visible || !bb.intersectsBox(q.box)) continue; for (const k of [-1, 0, 1]) { c.set(m.position.x + fx * L * k, m.position.y, m.position.z + fz * L * k); if (surf(q, c).d < r + .15) { out.add(q); break; } } } return out; }
+function carTouching(p) { const out = new Set(), m = p.mesh, c = new THREE.Vector3(), r = Math.max(Math.min(m.scale.x, m.scale.z), p.veh.fly || p.veh.boat ? m.scale.y : 0) / 2, L = Math.max(0, m.scale.z / 2 - r), fx = -Math.sin(m.rotation.y), fz = -Math.cos(m.rotation.y), bb = p.box.clone().expandByScalar(p.veh.fly ? 2.6 : .3);
+  for (const q of parts) { if (q === p || !q.visible || !bb.intersectsBox(q.box)) continue; for (const k of [-1, 0, 1]) { c.set(m.position.x + fx * L * k, m.position.y, m.position.z + fz * L * k); if (surf(q, c).d < r + (p.veh.fly && q.npc ? 2.4 : .15)) { out.add(q); break; } } } return out; }
 function rideTick(dt) {
   const p = PL.car; if (!p.visible || !parts.includes(p)) { exitCar(true); return; }
-  seatPlayer(); PL.vel.set(0, 0, 0); PL.ground = null; FRAME++;
+  seatPlayer(); PL.vel.set(0, 0, 0); PL.ground = null; jumpReq = false; FRAME++;
   const now = carTouching(p); for (const q of now) if (!touching.has(q)) onTouch(q); touching = now;
-  if (ENG && AC) { const t = AC.currentTime, sp = Math.abs(p.veh.spd); ENG.o.frequency.setTargetAtTime(38 + sp * 3.2, t, .08); ENG.g.gain.setTargetAtTime(.02 + Math.min(sp, 40) * .0011, t, .1); }
+  if (ENG && AC) { const t = AC.currentTime, sp = Math.abs(p.veh.spd); ENG.o.frequency.setTargetAtTime(p.veh.fly === 'plane' ? 62 + sp * 2.4 : p.veh.fly ? 26 + sp * .4 + Math.max(0, p.veh.vy) : 38 + sp * 3.2, t, .08); ENG.g.gain.setTargetAtTime(.02 + Math.min(sp, 40) * .0011, t, .1); }
 }
 let ENG = null;
 function engine(on) { const a = on ? ac() : AC; if (!a) return; if (on && !ENG) { try { const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 40; f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0; o.connect(f).connect(g).connect(a.destination); o.start(); ENG = { o, g }; } catch (e) { } } if (!on && ENG) { try { ENG.o.stop(); } catch (e) { } ENG = null; } }
 function enterCar(p) {
   if (!p || PL.car === p || BUILD) return; if (PL.car) exitCar(true);
-  PL.car = p; p.veh.auto = null; PL.preK = avatar.scale.x; PL.auto = null; STATS.ride = true; sfx('horn'); engine(true); camDist = Math.max(camDist, 10);
-  if (!enterCar.told) { enterCar.told = 1; banner('🚗 방향키·WASD로 운전 · F 키로 내려요', 2.2); }
+  PL.car = p; p.veh.auto = null; PL.preK = avatar.scale.x; PL.auto = null; STATS.ride = true; sfx('horn'); engine(true); camDist = Math.max(camDist, p.veh.fly ? 16 : 10);
+  const kd = p.veh.fly ? 'fly' : p.veh.boat ? 'boat' : 'car', tc = document.body.classList.contains('touch'); enterCar.told ||= {};
+  if (!enterCar.told[kd]) { enterCar.told[kd] = 1; banner(kd === 'fly' ? (tc ? '✈️ 조이스틱으로 날고 ⤒ 위로 · ⤓ 아래로' : '✈️ 방향키로 날고 · 스페이스 위로 · Z 아래로') : kd === 'boat' ? '🚤 방향키·WASD로 운전 · F 키로 내려요' : '🚗 방향키·WASD로 운전 · F 키로 내려요', 2.6); }
 }
 function exitCar(quiet) {
   const p = PL.car; if (!p) return; PL.car = null; engine(false); avatar.visible = true; avatar.scale.setScalar(PL.preK || 1);
@@ -679,6 +850,59 @@ function exitCar(quiet) {
 }
 function toggleRide() { if (PL.car) exitCar(); else enterCar(nearVeh()); }
 function lerpAngle(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * t; }
+/* ───────────── NPC · 관중 ───────────── */
+const NPC_SAY = ['안녕! 반가워 👋', '오늘 날씨 좋다~', '같이 놀자!', '여기 정말 재미있어!', '화이팅! 💪'];
+let CHEER = 0; function cheer(sec) { CHEER = performance.now() + sec * 1000; if (parts.some(p => p.crowd)) sfx('cheer'); }
+function footGround(x, y, z) { RAY.ray.origin.set(x, y, z); RAY.ray.direction.copy(DOWN); RAY.far = 12; for (const h of RAY.intersectObjects(parts.filter(q => q.visible && q.solid && !q.veh).map(q => q.mesh), true)) { const q = partOf(h.object); if (q) return { y: h.point.y, q }; } return null; }
+function npcStep(p, a, s) { // a: 가는 방향, 막히면 옆으로 돌아가요
+  const m = p.mesh, foot = m.position.y - m.scale.y / 2;
+  for (const d of [0, .7, -.7, 1.4, -1.4]) {
+    const x = m.position.x - Math.sin(a + d) * s, z = m.position.z - Math.cos(a + d) * s, lx = m.position.x - Math.sin(a + d) * (s + .4), lz = m.position.z - Math.cos(a + d) * (s + .4), g = footGround(lx, foot + 1.3, lz);
+    if (!g || g.q.kind === 'water' || g.q.kind === 'lava' || g.y - foot > 1.2 || foot - g.y > 1.6) continue;
+    if (parts.some(q => q !== p && q.solid && q.visible && !q.big && lx > q.box.min.x - .3 && lx < q.box.max.x + .3 && lz > q.box.min.z - .3 && lz < q.box.max.z + .3 && q.box.max.y > foot + 1.2 && q.box.min.y < foot + 2)) continue;
+    m.position.set(x, lerp(m.position.y, g.y + m.scale.y / 2, .35), z); m.rotation.y = lerpAngle(m.rotation.y, a + d, .2); return true;
+  } return false;
+}
+function npcTick(dt, now) {
+  for (const p of parts) {
+    const n = p.npc; if (!n || !p.visible) continue; const m = p.mesh, av = n.av, u = av.userData, t = now / 1000 + n.ph;
+    if (!n.home) { n.home = m.position.clone(); n.ry = m.rotation.y; }
+    const dx = PL.pos.x - m.position.x, dz = PL.pos.z - m.position.z, dist = Math.hypot(dx, dz), sameY = Math.abs(PL.pos.y - m.position.y) < 6; let sp = 0;
+    if (RUN.on && !p.tw) {
+      let go = null, v = 2.2;
+      if (n.goal) { go = n.goal; v = 4.5; n.goal.t -= dt; if (n.goal.t <= 0) { n.goal.done(); n.goal = go = null; } }
+      else if (n.mode === 'follow') { if (dist > 26 && PL.ground) { const g = footGround(PL.pos.x + 1.6, PL.pos.y + 1.5, PL.pos.z + 1.6); if (g && g.q.kind !== 'water' && g.q.kind !== 'lava') m.position.set(PL.pos.x + 1.6, g.y + m.scale.y / 2, PL.pos.z + 1.6); } else if (dist > 2.8) { go = PL.pos; v = Math.min(PL.speed * .96, 2 + dist); } }
+      else if (n.mode === 'wander') { n.wait -= dt; if (dist < 3.2 && sameY) { n.to = null; n.wait = 1.2; } if (!n.to && n.wait <= 0) { const a = Math.random() * 6.28, r = 2 + Math.random() * 6; n.to = { x: n.home.x + Math.cos(a) * r, z: n.home.z + Math.sin(a) * r }; } go = n.to; }
+      if (go) {
+        const gx = go.x - m.position.x, gz = go.z - m.position.z, d = Math.hypot(gx, gz);
+        if (d < (go === PL.pos ? 2.4 : .45)) { if (n.goal) { const f = n.goal.done; n.goal = null; n.home.copy(m.position); f(); } n.to = null; n.wait = 1 + Math.random() * 3; }
+        else if (npcStep(p, Math.atan2(-gx, -gz), Math.min(d, v * dt))) sp = v; else if (n.to) { n.to = null; n.wait = .6; }
+      }
+      // 달려오는 차는 폴짝 피해요
+      if (n.hop <= 0) for (const q of parts) if (q.veh && !q.veh.fly && q.visible && Math.abs(q.veh.spd) > 5) { const ax = m.position.x - q.mesh.position.x, az = m.position.z - q.mesh.position.z; if (Math.hypot(ax, az) < 4.2 && Math.abs(q.mesh.position.y - m.position.y) < 3) { n.hop = .55; n.ha = Math.atan2(-ax, -az); if (!bubbles.has(m)) sayAt(m, '앗, 깜짝이야!', 1.2); break; } }
+      if (n.hop > 0) { n.hop -= dt; npcStep(p, n.ha, 6 * dt); }
+      if (dist < 4.5 && sameY && now > n.next && !bubbles.has(m) && n.mode !== 'help' && !(n.say && !n.say.length)) { const L = n.say || NPC_SAY; n.next = now + 9000; sayAt(m, L[(Math.random() * L.length) | 0], 2.4); }
+      if (n.mode === 'help' && now > n.next) { n.next = now + 5000 + Math.random() * 3000; if (Math.hypot(dx, dz) < 60) sayAt(m, ['살려 줘요!', '여기예요 🙋', '도와주세요!'][(Math.random() * 3) | 0], 2.2); }
+    }
+    if (!sp && n.mode !== 'dance') m.rotation.y = lerpAngle(m.rotation.y, dist < 9 && sameY && RUN.on ? Math.atan2(-dx, -dz) : n.mode === 'follow' ? m.rotation.y : n.ry, Math.min(1, dt * 5));
+    // 동작
+    animAvatar(av, sp * 1.5, n.hop > 0, dt); u.armL.rotation.z = u.armR.rotation.z = 0; let y = n.hop > 0 ? Math.sin(n.hop / .55 * Math.PI) * 1 : 0, tw = 0;
+    if (!sp && n.hop <= 0) {
+      if (n.mode === 'wave' || (dist < 4.5 && sameY && RUN.on && n.mode === 'idle')) { u.armR.rotation.x = -2.9; u.armR.rotation.z = Math.sin(t * 9) * .4; }
+      else if (n.mode === 'help') { u.armL.rotation.x = u.armR.rotation.x = -2.9; u.armL.rotation.z = Math.sin(t * 8) * .5; u.armR.rotation.z = -Math.sin(t * 8) * .5; y = Math.abs(Math.sin(t * 4)) * .25; }
+      else if (n.mode === 'cheer') { u.armL.rotation.x = u.armR.rotation.x = -2.8 + Math.sin(t * 12) * .25; y = Math.abs(Math.sin(t * 6)) * .7; }
+      else if (n.mode === 'dance') { u.armL.rotation.x = -1.6 + Math.sin(t * 7) * 1.2; u.armR.rotation.x = -1.6 - Math.sin(t * 7) * 1.2; u.legL.rotation.x = Math.sin(t * 7) * .4; u.legR.rotation.x = -Math.sin(t * 7) * .4; y = Math.abs(Math.sin(t * 7)) * .22; tw = Math.sin(t * 3.5) * .7; }
+      else y = Math.sin(t * 2) * .015;
+    }
+    av.position.y = -1.25 + y; av.rotation.y = Math.PI + tw;
+  }
+}
+let crowdAt = 0;
+function crowdTick(now) { if (now - crowdAt < 45) return; crowdAt = now; const e = now < CHEER ? 1 : .2; for (const p of parts) if (p.crowd && p.visible && p.mesh.position.distanceToSquared(camera.position) < 32400) crowdPose(p.crowd, now / 1000, e); }
+// 다음 고리·통과문을 가리키는 화살표
+const GUIDE = new THREE.Group(); { const sp = new THREE.Shape(); [[0, 1.5], [1.05, .3], [.42, .3], [.42, -1], [-.42, -1], [-.42, .3], [-1.05, .3]].forEach(([x, y], i) => i ? sp.lineTo(x, y) : sp.moveTo(x, y)); const g = new THREE.ShapeGeometry(sp), A = (c, k, o) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, depthTest: false, transparent: true, fog: false })); m.scale.setScalar(k); m.position.y = o; m.renderOrder = 8 + (k < 1.1 ? 1 : 0); GUIDE.add(m); }; A('#7a4b00', 1.22, -.03); A('#ffd600', 1, 0); GUIDE.visible = false; scene.add(GUIDE); }
+// 위 = 앞, 왼쪽·오른쪽·아래(뒤)로 돌며 다음 고리 쪽을 가리켜요
+function guideTick() { const c = PL.car, on = !!(c && (c.veh.fly || c.veh.boat) && RACE.next && RUN.on); GUIDE.visible = on; if (!on) return; const p = c.mesh.position, t = RACE.next.mesh.position; GUIDE.position.set(p.x, p.y + c.mesh.scale.y / 2 + 4, p.z); GUIDE.quaternion.copy(camera.quaternion); GUIDE.rotateZ(wrapA(Math.atan2(-(t.x - p.x), -(t.z - p.z)) - camYaw)); }
 let touching = new Set();
 function onTouch(p) {
   if (!RUN.on) return;
@@ -686,7 +910,9 @@ function onTouch(p) {
   else if (p.kind === 'spring') { if (PL.car) { PL.car.veh.vy = 20; PL.car.veh.onG = false; } else { PL.vel.y = PL.jumpPow * 1.8; PL.ground = null; } sfx('spring'); }
   else if (p.kind === 'coin') { p.visible = false; p.mesh.visible = false; addScore(1); sfx('coin'); }
   else if (p.kind === 'check') { if (!p._on) { p._on = true; p.mat.color.set('#22c55e'); PL.spawn.set(PL.pos.x, p.box.max.y + .05, PL.pos.z); if (PL.car) PL.car.veh.home = { pos: PL.car.mesh.position.clone(), yaw: PL.car.mesh.rotation.y }; banner('🚩 체크포인트!', 1); sfx('bell'); } }
-  else if (p.kind === 'goal') { if (!RUN.goal) { RUN.goal = true; sfx('win'); banner('🏁 결승점 도착!', 2); confetti(); } }
+  else if (p.kind === 'goal') { if (!RUN.goal) { RUN.goal = true; sfx('win'); banner('🏁 결승점 도착!', 2); confetti(); cheer(4); } }
+  else if (p.kind === 'water' && !PL.car) { sfx('splash'); respawn('💦 첨벙! 물에 빠졌어요'); }
+  if (p.npc) STATS.npc = true;
   fireTouch(p);
 }
 
@@ -728,7 +954,7 @@ const camLook = new THREE.Vector3();
 function updateCam(dt) {
   let t;
   if (BUILD) t = BT.clone();
-  else if (PL.car) { const m = PL.car.mesh; t = m.position.clone().add(new THREE.Vector3(0, 1, 0)); if (!drag && Math.abs(PL.car.veh.spd) > 2) camYaw = lerpAngle(camYaw, m.rotation.y + (PL.car.veh.spd < 0 ? Math.PI : 0), Math.min(1, dt * 2.2)); }
+  else if (PL.car) { const m = PL.car.mesh; t = m.position.clone().add(new THREE.Vector3(0, 1, 0)); if (!drag && (Math.abs(PL.car.veh.spd) > 2 || PL.car.veh.fly)) camYaw = lerpAngle(camYaw, m.rotation.y + (PL.car.veh.spd < 0 ? Math.PI : 0), Math.min(1, dt * 2.2)); }
   else t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0));
   camLook.lerp(t, Math.min(1, dt * (BUILD ? 14 : 10)));
   const c = camLook.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist));
@@ -748,21 +974,23 @@ addEventListener('keydown', e => {
   if (!keys[k]) { keys[k] = true; if (k === 'f' && !BUILD && !e.repeat) toggleRide(); if (RUN.on) fireKey(k); }
 });
 addEventListener('keyup', e => { const k = KEYNAME(e); if (k) keys[k] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('blur', () => { HOLD.up = HOLD.dn = false; for (const k in keys) keys[k] = false; });
 { const J = $('#joy'), knob = J.querySelector('i'); let id = null;
   const set = e => { const r = J.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, m = Math.min(1, Math.hypot(x, y) / (r.width / 2 - 10)), a = Math.atan2(y, x); joy = { x: Math.cos(a) * m, y: Math.sin(a) * m }; knob.style.transform = `translate(${joy.x * 38}px,${joy.y * 38}px)`; };
   J.addEventListener('pointerdown', e => { id = e.pointerId; J.setPointerCapture(id); set(e); e.preventDefault(); });
   J.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); });
   ['pointerup', 'pointercancel'].forEach(t => J.addEventListener(t, e => { if (e.pointerId === id) { id = null; joy = { x: 0, y: 0 }; knob.style.transform = ''; } }));
-  $('#jumpb').addEventListener('pointerdown', e => { e.preventDefault(); jumpReq = true; if (RUN.on) fireKey(' '); }); }
+  $('#jumpb').addEventListener('pointerdown', e => { e.preventDefault(); jumpReq = true; if (RUN.on) fireKey(' '); });
+  for (const [s, k] of [['#jumpb', 'up'], ['#downb', 'dn']]) { const b = $(s); b.addEventListener('pointerdown', e => { e.preventDefault(); HOLD[k] = true; try { b.setPointerCapture(e.pointerId); } catch (er) { } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => { HOLD[k] = false; })); } }
 
 /* ───────────── 소리 · 효과 ───────────── */
 let AC; function ac() { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 addEventListener('pointerdown', ac, { capture: true });
 function tone(f, d = .15, type = 'sine', v = .15, at = 0, f2) { const a = ac(); if (!a) return; const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .05); }
+function noise(d, f, v) { const a = ac(); if (!a) return; const n = a.sampleRate * d | 0, b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (.7 + .3 * Math.sin(i / 900)); const s = a.createBufferSource(), q = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(v, t + d * .2); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(q).connect(g).connect(a.destination); s.start(t); }
 function sfx(k) {
   ({ coin: () => { tone(988, .08, 'square', .08); tone(1319, .2, 'square', .08, .07); }, jump: () => tone(330, .18, 'triangle', .1, 0, 660), spring: () => tone(200, .35, 'sine', .2, 0, 900), boom: () => { tone(120, .4, 'sawtooth', .15, 0, 40); }, bell: () => { tone(1047, .6, 'sine', .14); tone(1568, .5, 'sine', .08, .05); },
-    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .14, i * .12)), pop: () => tone(600, .08, 'sine', .14, 0, 1200), horn: () => { tone(392, .28, 'square', .09); tone(330, .32, 'square', .08, .3); }, bump: () => tone(110, .18, 'sawtooth', .12, 0, 45), magic: () => [880, 1175, 1568, 2093].forEach((f, i) => tone(f, .25, 'sine', .08, i * .06)) }[k] || (() => { }))();
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .35, 'triangle', .14, i * .12)), pop: () => tone(600, .08, 'sine', .14, 0, 1200), horn: () => { tone(392, .28, 'square', .09); tone(330, .32, 'square', .08, .3); }, bump: () => tone(110, .18, 'sawtooth', .12, 0, 45), cheer: () => noise(1.9, 1100, .16), splash: () => noise(.5, 700, .22), magic: () => [880, 1175, 1568, 2093].forEach((f, i) => tone(f, .25, 'sine', .08, i * .06)) }[k] || (() => { }))();
 }
 let bt = 0; function banner(t, sec = 2) { const b = $('#banner'); b.textContent = t; b.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('on'), sec * 1000); }
 function confetti() { const cols = ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#ec407a']; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.25, .25, .05), new THREE.MeshBasicMaterial({ color: cols[i % 5] })); m.position.copy(PL.pos).add(new THREE.Vector3(0, 2.5, 0)); m.userData.v = new THREE.Vector3((Math.random() - .5) * 10, 8 + Math.random() * 8, (Math.random() - .5) * 10); scene.add(m); FX.push(m); } }
@@ -779,11 +1007,12 @@ function sceneById(id) { return PROJ.scenes.find(s => s.id === id); }
 function uid() { return 's' + Math.random().toString(36).slice(2, 8); }
 function tplPlaced(k) { return (TPL[k].placed || []).map(r => Object.assign({ id: uid(), ry: 0, sc: 1 }, r)); }
 function defaultProject() {
-  const s1 = uid(), s2 = uid(), s3 = uid();
+  const s1 = uid(), s2 = uid(), s3 = uid(), G = (n, k) => ({ id: uid(), name: n, tpl: k, blocks: TPL[k].starter(), placed: tplPlaced(k) });
   return { v: 1, score: 0, example: true, scenes: [
     { id: s1, name: '1. 초원', tpl: 'grass', blocks: exampleBlocks1(s2), placed: tplPlaced('grass') },
     { id: s2, name: '2. 장애물 코스', tpl: 'obby', blocks: exampleBlocks2() },
-    { id: s3, name: '3. 자동차 경주장', tpl: 'race', blocks: raceBlocks(), placed: tplPlaced('race') }] };
+    { id: s3, name: '3. 자동차 경주장', tpl: 'race', blocks: raceBlocks(), placed: tplPlaced('race') },
+    G('4. 비행기 경주', 'sky'), G('5. 헬기 구조대', 'rescue'), G('6. 보트 경주', 'boat'), G('7. 마을 축제', 'village')] };
 }
 function saveLocal() { try { storeCurrent(); localStorage.setItem(LSKEY, JSON.stringify(PROJ)); } catch (e) { } }
 function loadLocal() { try { const p = JSON.parse(localStorage.getItem(LSKEY)); if (p && p.scenes && p.scenes.length) return p; } catch (e) { } return null; }
@@ -794,7 +1023,7 @@ const EXTRA_NAMES = new Set(), EXTRA_SCENES = new Set();
 function partOptions(withAny) {
   const S = PROJ && PROJ.scenes[curScene], names = new Set(S ? TNAMES[S.tpl] : []);
   if (S && S.placed) S.placed.forEach(r => names.add(r.name));
-  if (ws) ws.getBlocksByType('bw_create', false).forEach(b => { const v = b.getFieldValue('NAME'); if (v) names.add(v); });
+  if (ws) ['bw_create', 'bw_npc_make'].forEach(ty => ws.getBlocksByType(ty, false).forEach(b => { const v = b.getFieldValue('NAME'); if (v) names.add(v); }));
   EXTRA_NAMES.forEach(n => names.add(n));
   const o = [...names].filter(Boolean).map(n => [n, n]);
   if (withAny) o.unshift(['🪙 아무 코인', '*coin'], ['🔥 아무 용암', '*lava'], ['👤 다른 친구', '*friend']);
@@ -803,7 +1032,15 @@ function partOptions(withAny) {
 function sceneOptions() { const o = (PROJ ? PROJ.scenes : []).map(s => [s.name, s.id]); EXTRA_SCENES.forEach(id => { if (!o.some(x => x[1] === id)) o.push(['(지운 장면)', id]); }); return o.length ? o : [['(장면 없음)', '']]; }
 const KEY_OPT = [['스페이스', ' '], ['엔터', 'enter'], ['↑', 'arrowup'], ['↓', 'arrowdown'], ['←', 'arrowleft'], ['→', 'arrowright']].concat('abcdefghijklmnopqrstuvwxyz'.split('').map(c => [c.toUpperCase(), c])).concat('0123456789'.split('').map(c => [c, c]));
 const obj = (withAny) => ({ type: 'field_dropdown', name: 'OBJ', options: function () { return partOptions(withAny); } });
-const EXTRA_VEH = new Set();
+const EXTRA_VEH = new Set(), EXTRA_NPC = new Set(), isNpc = t => { const T = PALM[t]; return !!(T && T[3].model && MODELS[T[3].model].npc); };
+function npcOptions() {
+  const S = PROJ && PROJ.scenes[curScene], names = new Set(); if (S) (S.placed || []).forEach(r => { if (isNpc(r.t)) names.add(r.name); });
+  if (ws) ws.getBlocksByType('bw_npc_make', false).forEach(b => { const v = b.getFieldValue('NAME'); if (v) names.add(v); });
+  parts.forEach(p => { if (p.npc && p.name) names.add(p.name); }); EXTRA_NPC.forEach(n => names.add(n));
+  const o = [...names].filter(Boolean).map(n => [n, n]); return o.length ? o : [['(NPC 없음 · 🧰 꾸미기로 놓아요)', '']];
+}
+const npcF = { type: 'field_dropdown', name: 'NPC', options: function () { return npcOptions(); } }, C_NPC = '#0ea5a4';
+const NPC_DO = [['🧍 가만히 있기', 'idle'], ['👋 손 흔들기', 'wave'], ['🚶 돌아다니기', 'wander'], ['🏃 나를 따라오기', 'follow'], ['💃 춤추기', 'dance'], ['🙌 환호하기', 'cheer'], ['🆘 도와달라고 하기', 'help']];
 function vehOptions(sp) {
   const S = PROJ && PROJ.scenes[curScene], names = new Set();
   if (S) { (S.placed || []).forEach(r => { const T = PALM[r.t]; if (T && T[3].model && MODELS[T[3].model].veh) names.add(r.name); }); }
@@ -873,8 +1110,14 @@ Blockly.common.defineBlocksWithJsonArray([
   { type: 'bw_autodrive', message0: '🤖 %1 를 속도 %2 로 경주로 따라 자동 운전', args0: [veh(false), NUM('S')], previousStatement: null, nextStatement: null, colour: C_CAR, inputsInline: true, tooltip: '경주장 길을 따라 컴퓨터가 운전해요. 경주장이 아니면 통과문 → 결승선 순서로 달려요' },
   { type: 'bw_vstop', message0: '🛑 %1 멈추기', args0: [veh('me')], previousStatement: null, nextStatement: null, colour: C_CAR },
   { type: 'bw_vset', message0: '⚙️ %1 의 %2 을(를) %3 (으)로', args0: [veh('me'), { type: 'field_dropdown', name: 'P', options: [['최고 속도', 'max'], ['가속 힘', 'acc'], ['핸들 감도', 'turn']] }, NUM('V')], previousStatement: null, nextStatement: null, colour: C_CAR, inputsInline: true },
-  { type: 'bw_vinfo', message0: '🚗 %1 의 %2', args0: [veh('me'), { type: 'field_dropdown', name: 'P', options: [['바퀴 수', 'lap'], ['순위', 'rank'], ['속도', 'spd']] }], output: 'Number', colour: C_CAR },
+  { type: 'bw_vinfo', message0: '🚗 %1 의 %2', args0: [veh('me'), { type: 'field_dropdown', name: 'P', options: [['바퀴 수', 'lap'], ['순위', 'rank'], ['속도', 'spd'], ['높이', 'alt']] }], output: 'Number', colour: C_CAR },
   { type: 'bw_riding', message0: '🚗 차를 타고 있나?', output: 'Boolean', colour: C_CAR },
+  { type: 'bw_alt', message0: '🛫 %1 를 높이 %2 까지 날아오르게 하기', args0: [veh('me'), NUM('N')], previousStatement: null, nextStatement: null, colour: C_CAR, inputsInline: true, tooltip: '비행기·헬리콥터·UFO만 날 수 있어요. 비행기는 달리면서 떠올라요' },
+  { type: 'bw_npc_make', message0: '🧑 NPC %1 만들기 이름 %2 위치 x %3 y %4 z %5', args0: [{ type: 'field_dropdown', name: 'T', options: NPCS.map(t => [t[1] + ' ' + t[2], t[0]]) }, { type: 'field_input', name: 'NAME', text: '새 친구' }, NUM('X'), NUM('Y'), NUM('Z')], previousStatement: null, nextStatement: null, colour: C_NPC, inputsInline: true, tooltip: '스스로 움직이고 말하는 친구를 만들어요' },
+  { type: 'bw_npc_say', message0: '💬 NPC %1 가 %2 말하기 %3 초', args0: [npcF, { type: 'input_value', name: 'T' }, NUM('S')], previousStatement: null, nextStatement: null, colour: C_NPC, inputsInline: true },
+  { type: 'bw_npc_do', message0: '🎭 NPC %1 에게 %2 시키기', args0: [npcF, { type: 'field_dropdown', name: 'D', options: NPC_DO }], previousStatement: null, nextStatement: null, colour: C_NPC },
+  { type: 'bw_npc_walk', message0: '🚶 NPC %1 를 x %2 z %3 로 걸어가게 하기', args0: [npcF, NUM('X'), NUM('Z')], previousStatement: null, nextStatement: null, colour: C_NPC, inputsInline: true, tooltip: '도착할 때까지 기다렸다가 다음 블록으로 넘어가요' },
+  { type: 'bw_cheer', message0: '📣 관중 %1 초 동안 환호하기', args0: [NUM('S')], previousStatement: null, nextStatement: null, colour: C_NPC, inputsInline: true, tooltip: '장면에 있는 관중과 관중석이 모두 환호해요' },
   { type: 'bw_horn', message0: '📯 빵빵 경적 울리기', previousStatement: null, nextStatement: null, colour: C_CAR },
 ]);
 const JS = javascript.javascriptGenerator, O = javascript.Order;
@@ -906,6 +1149,9 @@ Object.assign(JS.forBlock, {
   bw_drive: b => `await w.drive(${q(b.getFieldValue('VEH'))}, ${V(b, 'S', '10')}, ${V(b, 'H')});\n`, bw_autodrive: b => `await w.autodrive(${q(b.getFieldValue('VEH'))}, ${V(b, 'S', '15')});\n`,
   bw_vstop: b => `await w.vstop(${q(b.getFieldValue('VEH'))});\n`, bw_vset: b => `await w.vset(${q(b.getFieldValue('VEH'))}, ${q(b.getFieldValue('P'))}, ${V(b, 'V', '30')});\n`,
   bw_vinfo: b => [`w.vinfo(${q(b.getFieldValue('VEH'))}, ${q(b.getFieldValue('P'))})`, O.FUNCTION_CALL], bw_riding: () => ['w.riding()', O.FUNCTION_CALL], bw_horn: () => "await w.sound('horn');\n",
+  bw_alt: b => `await w.alt(${q(b.getFieldValue('VEH'))}, ${V(b, 'N', '10')});\n`, bw_cheer: b => `await w.cheer(${V(b, 'S', '3')});\n`,
+  bw_npc_make: b => `await w.npcMake(${q(b.getFieldValue('T'))}, ${q(b.getFieldValue('NAME'))}, ${V(b, 'X')}, ${V(b, 'Y')}, ${V(b, 'Z')});\n`, bw_npc_say: b => `await w.npcSay(${q(b.getFieldValue('NPC'))}, ${V(b, 'T', "''")}, ${V(b, 'S', '2')});\n`,
+  bw_npc_do: b => `await w.npcDo(${q(b.getFieldValue('NPC'))}, ${q(b.getFieldValue('D'))});\n`, bw_npc_walk: b => `await w.npcWalk(${q(b.getFieldValue('NPC'))}, ${V(b, 'X')}, ${V(b, 'Z')});\n`,
 });
 
 /* 도구 상자 */
@@ -917,14 +1163,15 @@ const TOOLBOX = { kind: 'categoryToolbox', contents: [
   { kind: 'category', name: '🧍 플레이어', colour: C_PL, contents: [{ kind: 'block', type: 'bw_walk', inputs: { N: sh(5) } }, { kind: 'block', type: 'bw_turn', inputs: { N: sh(90) } }, { kind: 'block', type: 'bw_jump' }, { kind: 'block', type: 'bw_tp', inputs: { X: sh(0), Y: sh(10), Z: sh(0) } }, { kind: 'block', type: 'bw_tp_obj' }, { kind: 'block', type: 'bw_pset', inputs: { V: sh(16) } }, { kind: 'block', type: 'bw_ctrl' }, { kind: 'block', type: 'bw_pinfo' }] },
   { kind: 'category', name: '💬 모양·소리', colour: C_LOOK, contents: [{ kind: 'block', type: 'bw_say', inputs: { T: tx('안녕!'), S: sh(2) } }, { kind: 'block', type: 'bw_banner', inputs: { T: tx('시작!'), S: sh(2) } }, { kind: 'block', type: 'bw_sound' }, { kind: 'block', type: 'bw_look', fields: { T: 'robot' } }, { kind: 'block', type: 'bw_hat', fields: { H: 'crown' } }, { kind: 'block', type: 'bw_face', fields: { F: 'cool' } }, { kind: 'block', type: 'bw_pcolor' }] },
   { kind: 'category', name: '🧱 물체', colour: C_OBJ, contents: [{ kind: 'block', type: 'bw_create', inputs: { X: sh(0), Y: sh(1), Z: sh(-6), W: sh(4), H: sh(1), D: sh(4) } }, { kind: 'block', type: 'bw_move', inputs: { X: sh(0), Y: sh(4), Z: sh(0), S: sh(1) } }, { kind: 'block', type: 'bw_goto', inputs: { X: sh(0), Y: sh(1), Z: sh(0) } }, { kind: 'block', type: 'bw_rotate', inputs: { N: sh(90), S: sh(1) } }, { kind: 'block', type: 'bw_spin', inputs: { N: sh(90) } }, { kind: 'block', type: 'bw_color' }, { kind: 'block', type: 'bw_show' }, { kind: 'block', type: 'bw_scale', inputs: { N: sh(2) } }, { kind: 'block', type: 'bw_kind' }, { kind: 'block', type: 'bw_delete' }, { kind: 'block', type: 'bw_oinfo' }] },
-  { kind: 'category', name: '🚗 탈것', colour: C_CAR, contents: [{ kind: 'block', type: 'bw_ride' }, { kind: 'block', type: 'bw_unride' }, { kind: 'block', type: 'bw_countdown' }, { kind: 'block', type: 'bw_autodrive', inputs: { S: sh(18) } }, { kind: 'block', type: 'bw_drive', inputs: { S: sh(12), H: sh(0) } }, { kind: 'block', type: 'bw_vstop' }, { kind: 'block', type: 'bw_vset', inputs: { V: sh(40) } }, { kind: 'block', type: 'bw_vinfo' }, { kind: 'block', type: 'bw_riding' }, { kind: 'block', type: 'bw_horn' }, { kind: 'block', type: 'bw_lap' }] },
+  { kind: 'category', name: '🚗 탈것', colour: C_CAR, contents: [{ kind: 'block', type: 'bw_ride' }, { kind: 'block', type: 'bw_unride' }, { kind: 'block', type: 'bw_countdown' }, { kind: 'block', type: 'bw_autodrive', inputs: { S: sh(18) } }, { kind: 'block', type: 'bw_drive', inputs: { S: sh(12), H: sh(0) } }, { kind: 'block', type: 'bw_alt', inputs: { N: sh(15) } }, { kind: 'block', type: 'bw_vstop' }, { kind: 'block', type: 'bw_vset', inputs: { V: sh(40) } }, { kind: 'block', type: 'bw_vinfo' }, { kind: 'block', type: 'bw_riding' }, { kind: 'block', type: 'bw_horn' }, { kind: 'block', type: 'bw_lap' }] },
+  { kind: 'category', name: '🧑 NPC·관중', colour: C_NPC, contents: [{ kind: 'block', type: 'bw_npc_make', inputs: { X: sh(3), Y: sh(0), Z: sh(0) } }, { kind: 'block', type: 'bw_npc_say', inputs: { T: tx('반가워!'), S: sh(2) } }, { kind: 'block', type: 'bw_npc_do', fields: { D: 'follow' } }, { kind: 'block', type: 'bw_npc_walk', inputs: { X: sh(0), Z: sh(0) } }, { kind: 'block', type: 'bw_cheer', inputs: { S: sh(3) } }] },
   { kind: 'category', name: '🌍 세상', colour: C_WD, contents: [{ kind: 'block', type: 'bw_scene' }, { kind: 'block', type: 'bw_sky' }, { kind: 'block', type: 'bw_gravity' }, { kind: 'block', type: 'bw_score', inputs: { N: sh(1) } }, { kind: 'block', type: 'bw_score_set', inputs: { N: sh(0) } }, { kind: 'block', type: 'bw_score_get' }, { kind: 'block', type: 'bw_timer' }, { kind: 'block', type: 'bw_win', inputs: { T: tx('보물을 찾았어요!') } }, { kind: 'block', type: 'bw_friends' }] },
   { kind: 'category', name: '🔁 제어', colour: C_CT, contents: [{ kind: 'block', type: 'bw_wait', inputs: { S: sh(1) } }, { kind: 'block', type: 'bw_forever' }, { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: sh(10) } }, { kind: 'block', type: 'controls_whileUntil' }, { kind: 'block', type: 'controls_for', inputs: { FROM: sh(1), TO: sh(10), BY: sh(1) } }, { kind: 'block', type: 'controls_if' }, { kind: 'block', type: 'controls_if', extraState: { hasElse: true } }] },
   { kind: 'category', name: '🧮 계산', colour: '#59c059', contents: [{ kind: 'block', type: 'math_number' }, { kind: 'block', type: 'math_arithmetic', inputs: { A: sh(1), B: sh(1) } }, { kind: 'block', type: 'math_random_int', inputs: { FROM: sh(1), TO: sh(10) } }, { kind: 'block', type: 'logic_compare', inputs: { A: sh(0), B: sh(0) } }, { kind: 'block', type: 'logic_operation' }, { kind: 'block', type: 'logic_negate' }, { kind: 'block', type: 'logic_boolean' }, { kind: 'block', type: 'text' }, { kind: 'block', type: 'text_join' }] },
   { kind: 'category', name: '📦 변수', colour: '#ff8c1a', custom: 'VARIABLE' },
 ] };
 // 3D에서 고른 물체가 도구 상자 블록에 미리 들어가요
-for (const t of Object.keys(Blockly.Blocks)) if (t.startsWith('bw_')) { const B = Blockly.Blocks[t], init = B.init; B.init = function () { init.call(this); if (SEL && this.workspace && this.workspace.isFlyout) for (const f of ['OBJ', 'VEH']) { const fd = this.getField(f); if (fd) try { if (fd.getOptions(false).some(o => o[1] === SEL)) fd.setValue(SEL); } catch (e) { } } }; }
+for (const t of Object.keys(Blockly.Blocks)) if (t.startsWith('bw_')) { const B = Blockly.Blocks[t], init = B.init; B.init = function () { init.call(this); if (SEL && this.workspace && this.workspace.isFlyout) for (const f of ['OBJ', 'VEH', 'NPC']) { const fd = this.getField(f); if (fd) try { if (fd.getOptions(false).some(o => o[1] === SEL)) fd.setValue(SEL); } catch (e) { } } }; }
 ws = Blockly.inject('blockly', { toolbox: TOOLBOX, renderer: 'zelos', media: 'vendor/blockly/media/', trashcan: true, zoom: { controls: true, wheel: true, startScale: .72 }, grid: { spacing: 24, length: 2, colour: '#eceff4', snap: true }, move: { scrollbars: true, drag: true, wheel: false } });
 
 const blk = (type, fields, inputs) => ({ kind: 'block', type, fields, inputs });
@@ -932,15 +1179,17 @@ ws.registerToolboxCategoryCallback('SELOBJ', () => {
   if (!SEL) return [{ kind: 'label', text: '👆 3D 화면에서 물체를 누르면' }, { kind: 'label', text: '그 물체를 움직이는 블록이 여기에 모여요' }, { kind: 'label', text: '🧰 꾸미기로 자동차·나무를 끌어다 놓을 수도 있어요' }];
   const O = { OBJ: SEL }, Vh = { VEH: SEL }, out = [{ kind: 'label', text: `🎯 「${SEL}」 블록` }];
   if (SELP && SELP.veh) out.push(blk('bw_ride', Vh), blk('bw_autodrive', Vh, { S: sh(18) }), blk('bw_drive', Vh, { S: sh(12), H: sh(2) }), blk('bw_vstop', Vh), blk('bw_vset', Vh, { V: sh(40) }), blk('bw_lap', Vh), blk('bw_vinfo', Vh));
+  if (SELP && SELP.veh && SELP.veh.fly) out.push(blk('bw_alt', Vh, { N: sh(15) }));
+  if (SELP && SELP.npc) out.push(blk('bw_npc_say', { NPC: SEL }, { T: tx('반가워!'), S: sh(2) }), blk('bw_npc_do', { NPC: SEL, D: 'follow' }), blk('bw_npc_walk', { NPC: SEL }, { X: sh(0), Z: sh(0) }));
   out.push(blk('bw_click', O), blk('bw_touch', O), blk('bw_touching', O), blk('bw_move', O, { X: sh(0), Y: sh(3), Z: sh(0), S: sh(1) }), blk('bw_goto', O, { X: sh(0), Y: sh(1), Z: sh(0) }), blk('bw_rotate', O, { N: sh(90), S: sh(1) }), blk('bw_spin', O, { N: sh(90) }), blk('bw_color', O), blk('bw_show', O), blk('bw_scale', O, { N: sh(2) }), blk('bw_kind', O), blk('bw_delete', O), blk('bw_oinfo', O), blk('bw_tp_obj', O));
   return out;
 });
-function refOf(b) { for (const f of ['OBJ', 'VEH', 'NAME']) if (b.getField(f)) { const v = b.getFieldValue(f); if (v && v[0] !== '*') return v; } return ''; }
+function refOf(b) { for (const f of ['OBJ', 'VEH', 'NPC', 'NAME']) if (b.getField(f)) { const v = b.getFieldValue(f); if (v && v[0] !== '*') return v; } return ''; }
 ws.addChangeListener(e => {
   if (loading || RUN.on) return;
   let n = '';
   if (e.type === Blockly.Events.SELECTED && e.newElementId) { const b = ws.getBlockById(e.newElementId); n = b ? refOf(b) : ''; }
-  else if (e.type === Blockly.Events.BLOCK_CHANGE && (e.name === 'OBJ' || e.name === 'VEH')) n = e.newValue;
+  else if (e.type === Blockly.Events.BLOCK_CHANGE && ['OBJ', 'VEH', 'NPC'].includes(e.name)) n = e.newValue;
   const p = n && byName.get(n) && byName.get(n)[0]; if (p && p !== SELP) select(p, 'block');
 });
 
@@ -954,6 +1203,35 @@ function raceBlocks() {
     { type: 'bw_key', x: 680, y: 20, fields: { K: 'h' }, inputs: { DO: { block: { type: 'bw_horn' } } } },
     { type: 'bw_click', x: 680, y: 170, fields: { OBJ: '신호등' }, inputs: { DO: { block: { type: 'bw_say', inputs: { T: t('초록불! 출발~'), S: n(1.5) } } } } },
   ] } };
+}
+
+/* 하늘·구조·보트·마을 예제 */
+const EX = { n: v => ({ shadow: { type: 'math_number', fields: { NUM: v } } }), t: v => ({ shadow: { type: 'text', fields: { TEXT: v } } }), b: (type, fields, inputs, extraState) => { const o = { type }; if (fields) o.fields = fields; if (inputs) o.inputs = inputs; if (extraState) o.extraState = extraState; return o; },
+  seq: (...a) => { for (let i = a.length - 2; i >= 0; i--) a[i].next = { block: a[i + 1] }; return { block: a[0] }; },
+  me: P => ({ block: { type: 'bw_vinfo', fields: { VEH: '*me', P } } }), join: (...a) => ({ block: { type: 'text_join', extraState: { itemCount: a.length }, inputs: Object.fromEntries(a.map((x, i) => ['ADD' + i, typeof x === 'string' ? { block: { type: 'text', fields: { TEXT: x } } } : x])) } }),
+  ge: (a, v) => ({ block: { type: 'logic_compare', fields: { OP: 'GTE' }, inputs: { A: a, B: { shadow: { type: 'math_number', fields: { NUM: v } } } } } }), score: () => ({ block: { type: 'bw_score_get' } }),
+  at: (o, x, y) => Object.assign(o, { x, y }), all: (...a) => ({ blocks: { languageVersion: 0, blocks: a } }) };
+function raceLike(me, others, msg, laps, fast, norm, extra) {
+  const { n, t, b, seq, join, ge, at, all } = EX, m = EX.me;
+  return all(at(b('bw_start', null, { DO: seq(b('bw_ride', { VEH: me }), b('bw_banner', null, { T: t(msg), S: n(3) }), b('bw_wait', null, { S: n(2.5) }), b('bw_countdown'), b('bw_cheer', null, { S: n(3) }), ...others.map(([v, s]) => b('bw_autodrive', { VEH: v }, { S: n(s) }))) }), 20, 20),
+    at(b('bw_lap', { VEH: '*me' }, { DO: seq(b('controls_if', null, { IF0: ge(m('lap'), laps), DO0: seq(b('bw_win', null, { T: join(laps + '바퀴 완주! ', m('rank'), '등 🏆') })), ELSE: seq(b('bw_banner', null, { T: join(m('lap'), '바퀴 · 지금 ', m('rank'), '등'), S: n(1.5) })) }, { hasElse: true })) }), 20, 560),
+    at(b('bw_touch', { OBJ: '*coin' }, { DO: seq(b('bw_vset', { VEH: '*me', P: 'max' }, { V: n(fast) }), b('bw_say', null, { T: t('부스터! 🚀'), S: n(1) }), b('bw_wait', null, { S: n(2) }), b('bw_vset', { VEH: '*me', P: 'max' }, { V: n(norm) })) }), 20, 940), ...(extra || []));
+}
+function skyBlocks() { const { n, t, b, seq, at } = EX; return raceLike('빨간 비행기', [['파란 비행기', 20], ['노란 비행기', 17], ['초록 비행기', 14]], '↑로 달리다 스페이스로 이륙! 노란 고리를 통과해요', 2, 46, 36, [at(b('bw_click', { OBJ: '정비사' }, { DO: seq(b('bw_npc_say', { NPC: '정비사' }, { T: t('스페이스 = 위로, Z = 아래로!'), S: n(3) })) }), 700, 20)]); }
+function boatBlocks() { const { n, t, b, seq, at } = EX; return raceLike('빨간 보트', [['파란 보트', 19], ['노란 보트', 16], ['초록 보트', 13]], '방향키로 운전! 화살표를 따라 2바퀴 🚤', 2, 42, 30, [at(b('bw_key', { K: 'h' }, { DO: seq(b('bw_horn')) }), 700, 20), at(b('bw_click', { OBJ: '펭귄 선장' }, { DO: seq(b('bw_npc_do', { NPC: '펭귄 선장', D: 'dance' }), b('bw_npc_say', { NPC: '펭귄 선장' }, { T: t('신난다! 펭펭~'), S: n(3) })) }), 700, 170)]); }
+function rescueBlocks() {
+  const { n, t, b, seq, join, ge, score, at, all } = EX;
+  return all(at(b('bw_start', null, { DO: seq(b('bw_score_set', null, { N: n(0) }), b('bw_ride', { VEH: '구조 헬기' }), b('bw_banner', null, { T: t('스페이스로 떠올라 손 흔드는 친구 4명을 구해요! 🚁'), S: n(4) }), b('bw_alt', { VEH: '방송 헬기' }, { N: n(28) }), b('bw_wait', null, { S: n(3) }), b('bw_drive', { VEH: '방송 헬기' }, { S: n(12), H: n(1) })) }), 20, 20),
+    ...[['친구1', '고마워요!'], ['친구2', '토끼도 태워 줘서 고마워!'], ['친구3', '곰은 조금 무거워요~'], ['친구4', '펭귄은 수영을 못해요!']].map(([f, s], i) => at(b('bw_touch', { OBJ: f }, { DO: seq(b('bw_show', { OBJ: f, V: '0' }), b('bw_score', null, { N: n(1) }), b('bw_sound', { S: 'bell' }), b('bw_say', null, { T: t(s), S: n(2) })) }), i % 2 ? 460 : 20, 440 + (i >> 1) * 250)),
+    at(b('bw_touch', { OBJ: '병원 착륙장' }, { DO: seq(b('controls_if', null, { IF0: ge(score(), 4), DO0: seq(b('bw_cheer', null, { S: n(6) }), b('bw_npc_do', { NPC: '의사 선생님', D: 'cheer' }), b('bw_win', null, { T: join('모두 구했어요! ', { block: { type: 'bw_timer' } }, '초 🏥') })), ELSE: seq(b('bw_npc_say', { NPC: '의사 선생님' }, { T: join('지금 ', score(), '명! 4명을 모두 구해 줘'), S: n(3) })) }, { hasElse: true })) }), 20, 960));
+}
+function villageBlocks() {
+  const { n, t, b, seq, join, ge, score, at, all } = EX, Do = (N, D) => b('bw_npc_do', { NPC: N, D }), cats = ['고양이1', '고양이2', '고양이3'];
+  return all(at(b('bw_start', null, { DO: seq(b('bw_score_set', null, { N: n(0) }), b('bw_banner', null, { T: t('🎪 분수 앞 촌장님에게 가 보세요!'), S: n(3) }), Do('토끼 가수', 'dance'), Do('로봇 드러머', 'dance'), b('bw_spin', { OBJ: '무대 별' }, { N: n(90) })) }), 20, 20),
+    at(b('bw_touch', { OBJ: '촌장님' }, { DO: seq(b('controls_if', null, { IF0: ge(score(), 3), DO0: seq(b('bw_npc_say', { NPC: '촌장님' }, { T: t('고양이를 다 찾았구나! 축제 시작!'), S: n(2) }), ...cats.map(c => b('bw_show', { OBJ: c, V: '1' })), ...cats.map(c => Do(c, 'cheer')), Do('촌장님', 'dance'), b('bw_cheer', null, { S: n(8) }), b('bw_win', null, { T: t('마을 축제 성공! 🎆') })), ELSE: seq(b('bw_npc_say', { NPC: '촌장님' }, { T: join('숨은 고양이 3마리를 찾아 줘! (지금 ', score(), '마리)'), S: n(3) })) }, { hasElse: true })) }), 20, 360),
+    ...cats.map((c, i) => at(b('bw_touch', { OBJ: c }, { DO: seq(b('bw_show', { OBJ: c, V: '0' }), b('bw_score', null, { N: n(1) }), b('bw_sound', { S: 'magic' }), b('bw_say', null, { T: t('고양이 찾았다! 🐱'), S: n(2) })) }), 760, 20 + i * 250)),
+    at(b('bw_touch', { OBJ: '꼬마 공룡' }, { DO: seq(b('bw_npc_say', { NPC: '꼬마 공룡' }, { T: t('나도 같이 갈래! 크앙~'), S: n(2) }), Do('꼬마 공룡', 'follow')) }), 20, 960),
+    at(b('bw_click', { OBJ: '토끼 가수' }, { DO: seq(b('bw_npc_say', { NPC: '토끼 가수' }, { T: t('랄랄라~ 🎵'), S: n(2) }), b('bw_cheer', null, { S: n(3) })) }), 760, 780));
 }
 
 /* 예제 */
@@ -975,12 +1253,12 @@ function exampleBlocks2() {
 
 /* ───────────── 장면 탭 ───────────── */
 function storeCurrent() { if (PROJ && PROJ.scenes[curScene]) PROJ.scenes[curScene].blocks = Blockly.serialization.workspaces.save(ws); }
-function noteNames(state) { const s = JSON.stringify(state || {}); for (const m of s.matchAll(/"OBJ":"([^"]*)"/g)) if (m[1] && m[1][0] !== '*') EXTRA_NAMES.add(m[1]); for (const m of s.matchAll(/"VEH":"([^"]*)"/g)) if (m[1] && m[1][0] !== '*') { EXTRA_VEH.add(m[1]); EXTRA_NAMES.add(m[1]); } for (const m of s.matchAll(/"SCN":"([^"]*)"/g)) EXTRA_SCENES.add(m[1]); }
+function noteNames(state) { const s = JSON.stringify(state || {}); for (const m of s.matchAll(/"OBJ":"([^"]*)"/g)) if (m[1] && m[1][0] !== '*') EXTRA_NAMES.add(m[1]); for (const m of s.matchAll(/"VEH":"([^"]*)"/g)) if (m[1] && m[1][0] !== '*') { EXTRA_VEH.add(m[1]); EXTRA_NAMES.add(m[1]); } for (const m of s.matchAll(/"NPC":"([^"]*)"/g)) if (m[1]) { EXTRA_NPC.add(m[1]); EXTRA_NAMES.add(m[1]); } for (const m of s.matchAll(/"SCN":"([^"]*)"/g)) EXTRA_SCENES.add(m[1]); }
 let loading = false, loadedAt = 0;
 function openScene(i, keep) {
   if (!keep) storeCurrent(); curScene = clamp(i, 0, PROJ.scenes.length - 1); const S = PROJ.scenes[curScene];
-  loading = true; EXTRA_NAMES.clear(); EXTRA_VEH.clear(); noteNames(S.blocks); ws.clear();
-  try { if (S.blocks) Blockly.serialization.workspaces.load(S.blocks, ws); } catch (e) { console.warn(e); }
+  loading = true; EXTRA_NAMES.clear(); EXTRA_VEH.clear(); EXTRA_NPC.clear(); noteNames(S.blocks); ws.clear();
+  ws._ld = !!S.blocks; try { if (S.blocks) Blockly.serialization.workspaces.load(S.blocks, ws); } catch (e) { ws._ld = false; console.warn(e); }
   loading = false; loadedAt = performance.now(); drawTabs(); if (!RUN.on) buildScene(S); showBlocksTopLeft();
 }
 function showBlocksTopLeft() { setTimeout(() => { Blockly.svgResize(ws); const bb = ws.getBlocksBoundingBox(); if (!isFinite(bb.left)) return; ws.scroll(-bb.left * ws.scale + 20, -bb.top * ws.scale + 20); }, 60); }
@@ -993,9 +1271,10 @@ $('#tabs').addEventListener('click', e => {
   const t = e.target.closest('.tab[data-i]'); if (t && +t.dataset.i !== curScene && !RUN.on) openScene(+t.dataset.i);
 });
 $('#tabs').addEventListener('dblclick', e => { const t = e.target.closest('.tab[data-i]'); if (!t) return; const s = PROJ.scenes[+t.dataset.i], n = prompt('장면 이름', s.name); if (n && n.trim()) { s.name = n.trim().slice(0, 20); drawTabs(); saveLocal(); } });
-$('#tpls').innerHTML = Object.entries(TPL).map(([k, t]) => `<button data-t="${k}"><b>${t.n}</b><span>${t.d}</span></button>`).join('');
+{ const E = Object.entries(TPL), B = g => E.filter(([, t]) => !!t.game === g).map(([k, t]) => `<button data-t="${k}" class="${g ? 'gm' : ''}"><b>${t.n}</b><span>${t.d}</span></button>`).join(''); $('#tpls').innerHTML = '<div class="th">🎮 완성된 예제 게임 · 고르고 ▶ 플레이!</div>' + B(true) + '<div class="th">🗺️ 바탕 장면</div>' + B(false); }
+$('#exBtn').onclick = () => { if (RUN.on) stop(); openDr('tpDr'); };
 $('#tpls').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; storeCurrent(); PROJ.example = false; const n = PROJ.scenes.length + 1; const T = TPL[b.dataset.t]; PROJ.scenes.push({ id: uid(), name: `${n}. ${T.n.split(' ').slice(1).join(' ')}`, tpl: b.dataset.t, blocks: T.starter ? T.starter() : null, placed: tplPlaced(b.dataset.t) }); closeDr(); openScene(PROJ.scenes.length - 1, true); saveLocal(); };
-ws.addChangeListener(e => { if (loading || e.isUiEvent || performance.now() - loadedAt < 500) return; if (PROJ && PROJ.example && e.type !== Blockly.Events.FINISHED_LOADING) PROJ.example = false; clearTimeout(ws._t); ws._t = setTimeout(saveLocal, 600); });
+ws.addChangeListener(e => { if (ws._ld) { if (e.type === Blockly.Events.FINISHED_LOADING) ws._ld = false; return; } if (loading || e.isUiEvent || performance.now() - loadedAt < 500) return; if (PROJ && PROJ.example && e.type !== Blockly.Events.FINISHED_LOADING) PROJ.example = false; clearTimeout(ws._t); ws._t = setTimeout(saveLocal, 600); });
 
 function buildScene(S) {
   const keep = SEL; if (PL.car) exitCar(true); engine(false); RUN.lock = false;
@@ -1035,7 +1314,7 @@ function fire(list, key) { if (!list || !RUN.on) return; list.forEach((f, i) => 
 function fireKey(k) { if (RUN.H) { fire(RUN.H.keys[k], 'k' + k); STATS.key = true; } }
 function fireTouch(p) { if (!RUN.H) return; const T = RUN.H.touch; if (p.name && T[p.name]) { fire(T[p.name], 't' + p.name); STATS.touch = true; } if (p.kind === 'coin' && T['*coin']) { fire(T['*coin'], 't*coin'); STATS.touch = true; } if (p.kind === 'lava' && T['*lava']) { fire(T['*lava'], 't*lava'); STATS.touch = true; } }
 function fireMsg(m) { if (RUN.H) fire(RUN.H.msg[m], 'm' + m); }
-function fireClick(p) { if (RUN.H && p.name && RUN.H.click[p.name]) { fire(RUN.H.click[p.name], 'c' + p.name); STATS.click = true; } }
+function fireClick(p) { if (p.npc) { STATS.npc = true; if (!(RUN.H && RUN.H.click[p.name])) sayAt(p.mesh, p.npc.say && p.npc.say.length ? p.npc.say[(Math.random() * p.npc.say.length) | 0] : `안녕! 나는 ${p.name || '친구'}!`, 2.2); } if (RUN.H && p.name && RUN.H.click[p.name]) { fire(RUN.H.click[p.name], 'c' + p.name); STATS.click = true; } }
 function fireLap(p) { if (!RUN.H) return; const L = RUN.H.lap; if (L[p.name]) fire(L[p.name], 'l' + p.name); if (L['*any']) fire(L['*any'], 'l*any'); if (PL.car === p && L['*me']) fire(L['*me'], 'l*me'); }
 const STATS = {};
 function api(g) {
@@ -1068,7 +1347,7 @@ function api(g) {
     color: (n, c) => { live(); get(n).forEach(p => p.mat.color.set(colorOf(c))); return sleep(0); },
     show: (n, v) => { live(); get(n).forEach(p => { p.visible = !!v; p.mesh.visible = !!v; }); return sleep(0); },
     scale: (n, k) => { live(); k = clamp(num(k), .05, 50); get(n).forEach(p => p.mesh.scale.set(p.base[0] * k, p.base[1] * k, p.base[2] * k)); return sleep(0); },
-    kind: (n, k) => { live(); get(n).forEach(p => { p.kind = k; p.solid = k !== 'ghost' && k !== 'coin'; if (!p.model) { p.mat.transparent = k === 'ghost'; p.mat.opacity = k === 'ghost' ? .55 : 1; } p.mat.emissive.set(k === 'lava' ? '#ff3d00' : '#000'); }); return sleep(0); },
+    kind: (n, k) => { live(); get(n).forEach(p => { p.kind = k; p.solid = k !== 'ghost' && k !== 'coin' && !p.npc; if (!p.model) { p.mat.transparent = k === 'ghost'; p.mat.opacity = k === 'ghost' ? .55 : 1; } p.mat.emissive.set(k === 'lava' ? '#ff3d00' : '#000'); }); return sleep(0); },
     del: n => { live(); get(n).slice().forEach(p => { if (PL.car === p) exitCar(true); removePart(p); }); return sleep(0); },
     oinfo: (n, k) => { const p = get(n)[0]; if (!p) return 0; if (k === 'dist') return Math.round(p.mesh.position.distanceTo(PL.pos) * 10) / 10; return Math.round(p.mesh.position[k] * 10) / 10; },
     scene: id => { live(); STATS.scene = true; setTimeout(() => goScene(id), 0); throw STOP; },
@@ -1077,7 +1356,7 @@ function api(g) {
     scoreGet: () => PROJ.score, timer: () => Math.round((performance.now() - RUN.t0) / 100) / 10,
     banner: (t, s) => { live(); banner(String(t), num(s) || 2); return sleep(0); }, sound: k => { live(); sfx(k); return sleep(0); },
     send: (m, to) => { live(); STATS.send = true; if (to === 'all') { net.msg(m); STATS.sendAll = true; } setTimeout(() => fireMsg(m), 0); return sleep(0); },
-    win: t => { live(); STATS.win = true; sfx('win'); confetti(); banner('🏆 ' + (t || '게임 성공!'), 4); RUN.goal = true; throw STOP; },
+    win: t => { live(); STATS.win = true; sfx('win'); confetti(); cheer(6); banner('🏆 ' + (t || '게임 성공!'), 4); RUN.goal = true; throw STOP; },
     friends: () => net.count(),
     ride: n => { live(); const p = vget(n); if (p) { if (BUILD) setBuild(false); enterCar(p); } return sleep(.05); },
     unride: () => { live(); if (PL.car) exitCar(); return sleep(.05); },
@@ -1085,8 +1364,14 @@ function api(g) {
     autodrive: (n, sp) => { live(); const p = vget(n); if (p && p !== PL.car) { STATS.auto = true; p.veh.auto = { mode: 'track', spd: clamp(num(sp), 0, 80) }; p.veh.wp = -1; p.veh.lane = laneOf(p.name); } return sleep(0); },
     vstop: n => { live(); const p = vget(n); if (p) { p.veh.auto = null; p.veh.spd = 0; } return sleep(0); },
     vset: (n, k, v) => { live(); const p = vget(n); if (p) { v = num(v); if (k === 'max') p.veh.max = clamp(v, 1, 80); else if (k === 'acc') p.veh.acc = clamp(v, 1, 60); else p.veh.turn = clamp(v, .2, 6); } return sleep(0); },
-    vinfo: (n, k) => { const p = vget(n); if (!p) return 0; const v = p.veh; return k === 'spd' ? Math.round(Math.abs(v.spd)) : k === 'lap' ? v.lap : v.rank; },
+    vinfo: (n, k) => { const p = vget(n); if (!p) return 0; const v = p.veh; return k === 'spd' ? Math.round(Math.abs(v.spd)) : k === 'lap' ? v.lap : k === 'alt' ? Math.round(p.mesh.position.y - p.mesh.scale.y / 2) : v.rank; },
     riding: () => !!PL.car,
+    alt: (n, h) => { live(); const p = vget(n); if (p && p.veh.fly) p.veh.alt = clamp(num(h), 0, 80); return sleep(0); },
+    cheer: s => { live(); cheer(clamp(num(s), .5, 60)); return sleep(0); },
+    npcMake: (t, name, x, y, z) => { live(); STATS.npc = true; if (parts.filter(p => p.npc).length < 40) addPart({ name: String(name || ''), model: 'npc_' + t, pos: [num(x), num(y) + 1.25, num(z)] }); sfx('pop'); return sleep(0); },
+    npcSay: (n, t, s) => { live(); STATS.npc = true; s = num(s) > 0 ? num(s) : 2; get(n).filter(p => p.npc).forEach(p => { sayAt(p.mesh, String(t), s); p.npc.next = performance.now() + s * 1000 + 6000; }); return sleep(s); },
+    npcDo: (n, d) => { live(); STATS.npc = true; get(n).filter(p => p.npc).forEach(p => { p.npc.mode = d; p.npc.to = null; if (d === 'wander' && p.npc.home) p.npc.home.copy(p.mesh.position); }); return sleep(0); },
+    npcWalk: (n, x, z) => { live(); STATS.npc = true; const ps = get(n).filter(p => p.npc && p.visible); if (!ps.length) return sleep(0); return Promise.all(ps.map(p => new Promise(ok => { if (p.npc.goal) p.npc.goal.done(); p.npc.goal = { x: num(x), z: num(z), t: 20, done: ok }; }))).then(() => live()); },
     countdown: async () => { live(); RUN.lock = true; try { for (const t of ['3', '2', '1']) { banner('🚦 ' + t, .9); tone(440, .25, 'square', .1); await sleep(1); } banner('🏁 출발!', 1.2); tone(880, .5, 'square', .12); } finally { if (g === RUN.gen) RUN.lock = false; } },
   };
 }
@@ -1099,9 +1384,9 @@ function runScene(S) {
   RUN.H = H; RUN.everyT = H.every.map(([s]) => s);
   fire(H.start, 'start'); STATS.ran = true;
 }
-function goScene(id) { const i = PROJ.scenes.findIndex(s => s.id === id); if (i < 0) { banner('그 장면이 없어요', 2); return; } storeCurrent(); curScene = i; loading = true; ws.clear(); EXTRA_NAMES.clear(); EXTRA_VEH.clear(); noteNames(PROJ.scenes[i].blocks); try { Blockly.serialization.workspaces.load(PROJ.scenes[i].blocks || {}, ws); } catch (e) { } loading = false; loadedAt = performance.now(); drawTabs(); runScene(PROJ.scenes[i]); sfx('magic'); }
-function play() { setBuild(false); select(SELP, 'keep'); $('#buildBtn').disabled = true; storeCurrent(); SAVEDLOOK = JSON.parse(JSON.stringify(MYLOOK)); RUN.on = true; PROJ.score = 0; paintScore(); STATS.walk = STATS.jump = false; runScene(PROJ.scenes[curScene]); $('#playBtn').textContent = '⏹ 멈춤'; $('#playBtn').classList.add('on'); cv.focus(); $('#emobar').classList.toggle('on', net.on); }
-function stop() { RUN.on = false; $('#buildBtn').disabled = false; if (PL.car) exitCar(true); setLook(SAVEDLOOK || MYLOOK, false); RUN.gen++; RUN.H = null; PL.auto = null; $('#playBtn').textContent = '▶ 플레이'; $('#playBtn').classList.remove('on'); buildScene(PROJ.scenes[curScene]); bubbles.forEach(b => b.el.remove()); bubbles.clear(); checkMissions(); }
+function goScene(id) { const i = PROJ.scenes.findIndex(s => s.id === id); if (i < 0) { banner('그 장면이 없어요', 2); return; } storeCurrent(); curScene = i; loading = true; ws.clear(); EXTRA_NAMES.clear(); EXTRA_VEH.clear(); EXTRA_NPC.clear(); noteNames(PROJ.scenes[i].blocks); try { Blockly.serialization.workspaces.load(PROJ.scenes[i].blocks || {}, ws); } catch (e) { } loading = false; loadedAt = performance.now(); drawTabs(); runScene(PROJ.scenes[i]); sfx('magic'); }
+function play() { setBuild(false); select(SELP, 'keep'); $('#buildBtn').disabled = true; storeCurrent(); SAVEDLOOK = JSON.parse(JSON.stringify(MYLOOK)); RUN.on = true; PROJ.score = 0; paintScore(); STATS.walk = STATS.jump = false; runScene(PROJ.scenes[curScene]); $('#playBtn').textContent = '⏹ 멈춤'; $('#playBtn').classList.add('on'); document.body.classList.add('playing'); cv.focus(); $('#emobar').classList.toggle('on', net.on); }
+function stop() { RUN.on = false; $('#buildBtn').disabled = false; if (PL.car) exitCar(true); setLook(SAVEDLOOK || MYLOOK, false); RUN.gen++; RUN.H = null; PL.auto = null; $('#playBtn').textContent = '▶ 플레이'; $('#playBtn').classList.remove('on'); document.body.classList.remove('playing'); buildScene(PROJ.scenes[curScene]); bubbles.forEach(b => b.el.remove()); bubbles.clear(); checkMissions(); }
 $('#playBtn').onclick = () => RUN.on ? stop() : play();
 
 /* ───────────── 미션 ───────────── */
@@ -1121,6 +1406,8 @@ const MISSIONS = [
   ['🚗 운전하기', '자동차나 오토바이에 타서 운전해요.', '차 가까이에서 F 키(태블릿은 🚗 버튼), 또는 🚗「타기」 블록을 써요.', () => STATS.ride],
   ['🏁 한 바퀴 경주', '자동차 경주장에서 한 바퀴를 돌아요.', '🏎️ 자동차 경주장 장면에서 통과문1·2·3을 차례로 지나 결승선을 넘어요.', () => STATS.lap],
   ['🤖 컴퓨터 차 만들기', '「자동 운전」이나 「달리게 하기」 블록으로 차가 스스로 달리게 해요.', '🚗 탈것 → 「경주로 따라 자동 운전」 블록에 차 이름과 속도를 넣어요.', () => STATS.auto],
+  ['✈️ 하늘 날기', '비행기나 헬리콥터를 타고 하늘 높이 날아요.', '🎮 예제 게임 → ✈️ 비행기 하늘 경주. 방향키로 달리다가 스페이스(위로)·Z(아래로)를 눌러요.', () => STATS.fly],
+  ['🧑 NPC 친구', 'NPC를 놓고 말하게 하거나 나를 따라오게 해요.', '🧰 꾸미기에서 🐻🤖 친구를 놓고 → 🧑 NPC·관중의 「말하기」「나를 따라오기」 블록을 넣어요.', () => STATS.npc && ['bw_npc_say', 'bw_npc_do', 'bw_npc_walk', 'bw_npc_make'].some(has)],
 ];
 function placedUsed() { const S = PROJ.scenes[curScene]; if (!S.placed || !S.placed.length) return false; const names = new Set(S.placed.map(r => r.name)); return ws.getAllBlocks(false).some(b => names.has(refOf(b))); }
 let msDone = new Set(JSON.parse(localStorage.getItem('kkbw.ms') || '[]')), msOpen = -1;
@@ -1198,7 +1485,7 @@ $('#loadBtn').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = async () => { const f = $('#fileIn').files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!p.scenes || !p.scenes.length) throw 0; if (RUN.on) stop(); PROJ = p; PROJ.score = 0; curScene = 0; openScene(0, true); saveLocal(); banner('📂 게임을 불러왔어요', 1.5); } catch (e) { alert('블록월드 게임 파일이 아니에요.'); } $('#fileIn').value = ''; };
 $('#newBtn').onclick = () => { if (!confirm('지금 게임을 지우고 예제 게임으로 새로 시작할까요? (먼저 💾 저장해 두면 좋아요)')) return; if (RUN.on) stop(); PROJ = defaultProject(); curScene = 0; openScene(0, true); saveLocal(); };
 function setBig(on) {
-  $('#wrap').classList.toggle('big', on); $('#bigBtn').classList.toggle('on', on); $('#bigBtn').innerHTML = on ? '↩️<span class="t"> 블록 보기</span>' : '🖥️<span class="t"> 크게</span>';
+  $('#wrap').classList.toggle('big', on); document.body.classList.toggle('bigm', on); $('#bigBtn').classList.toggle('on', on); $('#bigBtn').innerHTML = on ? '↩️<span class="t"> 블록 보기</span>' : '🖥️<span class="t"> 크게</span>';
   setTimeout(() => { resize(); Blockly.svgResize(ws); if (on) cv.focus(); }, 60);
 }
 $('#bigBtn').onclick = () => {
@@ -1291,7 +1578,7 @@ function openSelCat() { if ($('#wrap').classList.contains('big')) return; const 
 function refreshSelCat() { const [tb, it] = selCatItem(); if (it && tb.getSelectedItem() === it) tb.refreshSelection(); }
 function refBlocks(n) { return n ? ws.getAllBlocks(false).filter(b => refOf(b) === n) : []; }
 function highlightRefs() { try { ws.highlightBlock(null); refBlocks(SEL).forEach(b => ws.highlightBlock(b.id, true)); } catch (e) { } }
-function quickList(p) { const a = []; if (p.veh) a.push(['ride', '🚗 내가 타기'], ['auto', '🤖 자동 운전'], ['drive', '🔄 빙글빙글'], ['lap', '🏁 한 바퀴 돌면']); return a.concat([['click', '🖱️ 클릭하면'], ['touch', '🤝 닿으면'], ['spin', '🌀 계속 돌기'], ['move', '↕️ 왔다갔다'], ['hide', '👻 H키로 숨기기']]); }
+function quickList(p) { const a = []; if (p.veh) a.push(['ride', '🚗 내가 타기'], ['auto', '🤖 자동 운전'], ['drive', '🔄 빙글빙글'], ['lap', '🏁 한 바퀴 돌면']); if (p.npc) a.push(['npcsay', '💬 만나면 말하기'], ['npcfollow', '🏃 따라오기'], ['npcdance', '💃 춤추기']); if (p.crowd) a.push(['cheer', '📣 누르면 환호']); return a.concat([['click', '🖱️ 클릭하면'], ['touch', '🤝 닿으면'], ['spin', '🌀 계속 돌기'], ['move', '↕️ 왔다갔다'], ['hide', '👻 H키로 숨기기']]); }
 function drawSel() {
   const el = $('#selp'), p = SELP; if (!p || RUN.on) { el.classList.remove('on'); return; }
   const T = p.rec && PALM[p.rec.t], icon = T ? T[1] : p.model ? MODELS[p.model].e : '📦', nref = refBlocks(p.name).length;
@@ -1310,6 +1597,10 @@ function quickJSON(k, n) {
     spin: () => st({ type: 'bw_spin', fields: O, inputs: { N: nb(90) } }),
     move: () => st({ type: 'bw_forever', inputs: { DO: { block: { type: 'bw_move', fields: O, inputs: { X: nb(0), Y: nb(3), Z: nb(0), S: nb(1) }, next: { block: { type: 'bw_move', fields: O, inputs: { X: nb(0), Y: nb(-3), Z: nb(0), S: nb(1) } } } } } } }),
     hide: () => ({ type: 'bw_key', fields: { K: 'h' }, inputs: { DO: { block: { type: 'bw_show', fields: { OBJ: n, V: '0' }, next: { block: { type: 'bw_wait', inputs: { S: nb(2) }, next: { block: { type: 'bw_show', fields: { OBJ: n, V: '1' } } } } } } } } }),
+    npcsay: () => ({ type: 'bw_touch', fields: O, inputs: { DO: { block: { type: 'bw_npc_say', fields: { NPC: n }, inputs: { T: tb_(`안녕! 나는 ${n}!`), S: nb(2) } } } } }),
+    npcfollow: () => ({ type: 'bw_click', fields: O, inputs: { DO: { block: { type: 'bw_npc_do', fields: { NPC: n, D: 'follow' } } } } }),
+    npcdance: () => st({ type: 'bw_npc_do', fields: { NPC: n, D: 'dance' } }),
+    cheer: () => ({ type: 'bw_click', fields: O, inputs: { DO: { block: { type: 'bw_cheer', inputs: { S: nb(3) } } } } }),
     ride: () => st({ type: 'bw_ride', fields: Vh }),
     auto: () => st({ type: 'bw_countdown', next: { block: { type: 'bw_autodrive', fields: Vh, inputs: { S: nb(18) } } } }),
     drive: () => st({ type: 'bw_drive', fields: Vh, inputs: { S: nb(12), H: nb(2) } }),
@@ -1342,12 +1633,12 @@ $('#selp').addEventListener('change', e => {
   if (e.target.id !== 'selName' || !SELP || !SELP.rec) return; const nn = e.target.value.trim().slice(0, 12), old = SELP.name;
   if (!nn || nn === old) { e.target.value = old; return; } if (nameUsed(nn)) { banner('같은 이름이 벌써 있어요', 1.4); e.target.value = old; return; }
   SELP.rec.name = nn; const n = rebuildPlaced(SELP); n.prev.copy(n.mesh.position);
-  ws.getAllBlocks(false).forEach(b => ['OBJ', 'VEH'].forEach(f => { if (b.getField(f) && b.getFieldValue(f) === old) try { b.getField(f).getOptions(false); b.setFieldValue(nn, f); } catch (er) { } }));
+  ws.getAllBlocks(false).forEach(b => ['OBJ', 'VEH', 'NPC'].forEach(f => { if (b.getField(f) && b.getFieldValue(f) === old) try { b.getField(f).getOptions(false); b.setFieldValue(nn, f); } catch (er) { } }));
   saveLocal(); select(n, 'keep'); banner(`✏️ 이름을 「${nn}」(으)로 바꿨어요 · 블록 속 이름도 같이!`, 1.8);
 });
 function uiTick() {
-  const rb = $('#rideb'), nv = !PL.car && !BUILD ? nearVeh() : null; rb.style.display = PL.car || nv ? 'block' : 'none'; rb.textContent = PL.car ? '🚶 내리기 (F)' : nv ? `🚗 ${nv.name || '차'} 타기 (F)` : '';
-  const hc = $('#hCar'); if (PL.car) { const v = PL.car.veh; hc.style.display = ''; hc.textContent = `🏎️ 속도 ${Math.round(Math.abs(v.spd))} · 🏁 ${v.lap}바퀴` + (raceFinish() ? ` · ${v.rank}등` : ''); } else hc.style.display = 'none';
+  const rb = $('#rideb'), nv = !PL.car && !BUILD ? nearVeh() : null; rb.style.display = PL.car || nv ? 'block' : 'none'; rb.textContent = PL.car ? '🚶 내리기 (F)' : nv ? `${MODELS[nv.model].e} ${nv.name || '차'} 타기 (F)` : ''; $('#hint').style.visibility = PL.car ? 'hidden' : ''; $('#right').classList.toggle('fly', !!(PL.car && PL.car.veh.fly));
+  const hc = $('#hCar'); if (PL.car) { const v = PL.car.veh; hc.style.display = ''; hc.textContent = `${MODELS[PL.car.model].e} 속도 ${Math.round(Math.abs(v.spd))}${v.fly ? ` · 높이 ${Math.max(0, Math.round(PL.car.mesh.position.y - PL.car.mesh.scale.y / 2))}` : ''} ` + (raceFinish() ? ` · 🏁 ${v.lap}바퀴 · ${v.rank}등` : '') + (v.fly && RACE.next && RUN.on && !v.onG ? (h => h > 5 ? ' · ⬆ 더 높이' : h < -5 ? ' · ⬇ 더 낮게' : ' · 👍 높이 딱!')(RACE.next.mesh.position.y - PL.car.mesh.position.y) : ''); } else hc.style.display = 'none';
 }
 /* 블록 ↔ 게임 화면 크기 조절 */
 { const sp = $('#split'), W = $('#wrap'); const set = px => { const w = W.getBoundingClientRect().width; px = clamp(px, 280, Math.max(300, w - 320)); W.style.setProperty('--lw', px + 'px'); return px; };
@@ -1364,14 +1655,15 @@ new ResizeObserver(() => { resize(); Blockly.svgResize(ws); }).observe($('#right
 let last = performance.now(), FRN = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  physics(dt); updateCam(dt);
+  physics(dt); npcTick(dt, now); crowdTick(now); updateCam(dt); guideTick();
+  for (const p of parts) if (p.kind === 'water' && p.mat.map) { p.mat.map.offset.x = now / 26000 % 1; p.mat.map.offset.y = Math.sin(now / 5000) * .06; }
   if (RUN.on && RUN.H) { RUN.H.every.forEach(([s, f], i) => { RUN.everyT[i] -= dt; if (RUN.everyT[i] <= 0) { RUN.everyT[i] = s; fire([f], 'e' + i); } }); }
   for (const p of parts) if (p.kind === 'coin' && p.visible && !p.spin) p.mesh.rotation.y += dt * 2;
   for (let i = FX.length - 1; i >= 0; i--) { const m = FX[i]; m.userData.v.y -= 20 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 8; if (m.position.y < PL.pos.y - 10) { scene.remove(m); FX.splice(i, 1); } }
   // 친구 아바타
-  net.peers.forEach(p => { const show = p.tpl === curTpl() && now - p.seen < 6000; p.av.visible = show; if (p.carM && !show) p.carM.visible = false; p.tag.style.display = show ? '' : 'none'; if (!show) return; p.pos.lerp(p.tgt, Math.min(1, dt * 10)); p.av.position.copy(p.pos); p.av.rotation.y = lerpAngle(p.av.rotation.y, p.yaw, Math.min(1, dt * 10)); if (p.carM) { const MD = MODELS[p.carT], k = p.carK, y = p.av.rotation.y - Math.PI; p.carM.visible = true; p.carM.rotation.set(0, y, 0); p.carM.position.copy(p.pos).add(new THREE.Vector3(Math.sin(y) * MD.seat[1] * k, MD.size[1] * k / 2 - MD.seat[0] * k, Math.cos(y) * MD.seat[1] * k)); for (const w of p.carM.userData.wheels) w.rotation.x -= (p.mv || 0) * dt / .4; p.av.visible = !MD.seat[3]; sitPose(p.av); } else animAvatar(p.av, p.mv || 0, p.air, dt); projectTo(p.tag, p.pos.clone().add(new THREE.Vector3(0, 2.9 * p.av.scale.y, 0))); });
+  net.peers.forEach(p => { const show = p.tpl === curTpl() && now - p.seen < 6000; p.av.visible = show; if (p.carM && !show) p.carM.visible = false; p.tag.style.display = show ? '' : 'none'; if (!show) return; p.pos.lerp(p.tgt, Math.min(1, dt * 10)); p.av.position.copy(p.pos); p.av.rotation.y = lerpAngle(p.av.rotation.y, p.yaw, Math.min(1, dt * 10)); if (p.carM) { const MD = MODELS[p.carT], k = p.carK, y = p.av.rotation.y - Math.PI; p.carM.visible = true; p.carM.rotation.set(0, y, 0); p.carM.position.copy(p.pos).add(new THREE.Vector3(Math.sin(y) * MD.seat[1] * k, MD.size[1] * k / 2 - MD.seat[0] * k, Math.cos(y) * MD.seat[1] * k)); for (const w of p.carM.userData.wheels) w.rotation.x -= (p.mv || 0) * dt / .4; for (const r of p.carM.userData.rotors) r.o.rotation[r.axis] += r.k * dt; p.av.visible = !MD.seat[3]; sitPose(p.av); } else animAvatar(p.av, p.mv || 0, p.air, dt); projectTo(p.tag, p.pos.clone().add(new THREE.Vector3(0, 2.9 * p.av.scale.y, 0))); });
   if (RUN.on && RUN.H && RUN.H.touch['*friend']) { let t = false; net.peers.forEach(p => { if (p.av.visible && Math.hypot(p.pos.x - PL.pos.x, p.pos.z - PL.pos.z) < 1.3 && Math.abs(p.pos.y - PL.pos.y) < 2) t = true; }); if (t && !RUN.friendT) { fire(RUN.H.touch['*friend'], 't*friend'); STATS.touch = true; } RUN.friendT = t; }
-  bubbles.forEach((b, o) => { if (now > b.until) { b.el.remove(); bubbles.delete(o); return; } projectTo(b.el, o.position.clone().add(new THREE.Vector3(0, 3.1 * o.scale.y, 0))); });
+  bubbles.forEach((b, o) => { const op = o.userData && o.userData.part; if (now > b.until || (op && !op.visible)) { b.el.remove(); bubbles.delete(o); return; } projectTo(b.el, op ? new THREE.Vector3(o.position.x, o.position.y + o.scale.y / 2 + .45, o.position.z) : o.position.clone().add(new THREE.Vector3(0, 3.1 * o.scale.y, 0))); });
   if (selBox) { selBox.visible = !RUN.on; if (SELP && parts.includes(SELP)) selBox.update(); }
   { const tg = $('#seltag'); if (SELP && !RUN.on && parts.includes(SELP)) { tg.style.display = ''; tg.textContent = '🎯 ' + SELP.name; projectTo(tg, new THREE.Vector3((SELP.box.min.x + SELP.box.max.x) / 2, SELP.box.max.y + .4, (SELP.box.min.z + SELP.box.max.z) / 2)); } else tg.style.display = 'none'; }
   if ((++FRN & 7) === 0) uiTick();
@@ -1383,7 +1675,7 @@ function loop(now) {
 /* 시작 */
 PROJ = loadLocal() || defaultProject(); PROJ.score = 0;
 drawMissions(); openScene(0, true); resize(); paintHint(); requestAnimationFrame(loop);
-try { if (!localStorage.getItem('kkbw.new2') && !PROJ.example) { localStorage.setItem('kkbw.new2', '1'); setTimeout(() => banner('🆕 🧰 꾸미기로 자동차·나무를 끌어다 놓고, ＋ 장면 추가 → 🏎️ 자동차 경주장!', 4), 800); } } catch (e) { }
+try { if (!localStorage.getItem('kkbw.new3')) { localStorage.setItem('kkbw.new3', '1'); setTimeout(() => banner('🆕 🎮 예제 게임에서 비행기·헬리콥터·보트·마을 축제를 골라 보세요!', 4.5), 800); } } catch (e) { }
 window.addEventListener('beforeunload', () => { saveLocal(); if (net.on) net.pub('p/' + ME.id, '', true); });
 </script>
 <script src="../portal-bar.js" defer data-mode="float"></script>
