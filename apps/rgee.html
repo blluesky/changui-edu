@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알쥐 코딩 스튜디오 · R-GEE 블루투스 조종·블록코딩</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="창의미래교육 교육포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://blluesky.github.io/changui-edu/apps/rgee.html">
+<meta property="og:title" content="알쥐 코딩 스튜디오 · R-GEE 블루투스 조종·블록코딩">
+<meta property="og:description" content="알쥐(R-GEE) 로봇을 PC·태블릿에서 블루투스로 연결해 조종하고, 표정·소리·동작을 블록코딩으로! 로봇이 없어도 가상 알쥐로 연습해요.">
+<meta property="og:image" content="https://blluesky.github.io/changui-edu/img/og/portal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="알쥐(R-GEE) 로봇을 PC·태블릿에서 블루투스로 연결해 조종하고, 표정·소리·동작을 블록코딩으로! 로봇이 없어도 가상 알쥐로 연습해요.">
+<link rel="icon" href="../img/favicon.png">
+<style id="cmp-brand-css">.cmp-brand{display:inline-flex!important;align-items:center;flex:none!important;width:max-content!important;max-width:none!important;align-self:flex-start;justify-self:start;background:#fff!important;border:0!important;border-radius:10px!important;padding:5px 10px!important;margin:0;box-shadow:0 1px 4px rgba(0,0,0,.14)!important;text-decoration:none!important;line-height:0!important;vertical-align:middle}.cmp-brand img{height:22px!important;width:auto!important;max-width:none!important;max-height:none!important;display:block!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.cmp-brand.blk{margin-bottom:12px!important}@media print{.cmp-brand{display:none}}</style>
+<style>
+:root{--ink:#1d2433;--mute:#64748b;--line:#e2e8f0;--acc:#00a2ff;--mint:#7fd3c4;--sky:#bfe3f0;--org:#ff7a00;--bg:#f2f8fb;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:9px 14px;font-weight:800;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.13);touch-action:manipulation;white-space:nowrap}
+button:hover{filter:brightness(.97)}
+button:disabled{opacity:.45;cursor:default}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:10px max(2vw,12px);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap}
+header h1 small{font-size:12px;color:var(--mute);font-weight:700}
+.tabs{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.tabs button{background:#f1f5f9;box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:7px;max-width:300px;overflow:hidden;white-space:nowrap;font-weight:800;font-size:13px;padding:7px 12px;border-radius:99px;background:#fef3c7;color:#92400e}
+.pill span{overflow:hidden;text-overflow:ellipsis}
+.pill i{flex:none;width:9px;height:9px;border-radius:50%;background:#f59e0b}
+.pill.on{background:#dcfce7;color:#166534}.pill.on i{background:#22c55e}
+#btnConn{background:var(--acc);color:#fff}
+#btnConn.on{background:#16a34a}
+main{max-width:1500px;margin:auto;padding:14px max(2vw,12px) 30px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.panel h3{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.panel h3 small{font-weight:700;color:var(--mute);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{font-size:13px;color:var(--mute);line-height:1.5}
+/* 처음 화면 */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.hero .intro{background:linear-gradient(135deg,#d9f1f8,#e9fbf5);border-radius:24px;padding:22px}
+.hero .intro h2{font-size:30px;margin:0 0 8px}
+.hero .intro p{margin:0 0 14px;line-height:1.6}
+.big{font-size:18px;padding:14px 22px;border-radius:16px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.cards button{display:block;text-align:left;padding:18px;border-radius:20px;white-space:normal;border:2px solid var(--line);box-shadow:none}
+.cards button b{display:block;font-size:19px;margin:6px 0}
+.cards button span{font-size:13px;color:var(--mute);font-weight:600;line-height:1.5}
+.cards .em{font-size:34px}
+.howto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.howto div{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+ol.steps{margin:6px 0 0;padding-left:20px;line-height:1.7;font-size:14px}
+/* 조종 */
+.ctl{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
+.joy{position:relative;width:min(100%,280px);aspect-ratio:1;margin:4px auto 8px;border-radius:50%;background:radial-gradient(circle,#e0f2fe 0 55%,#bae6fd 56% 100%);touch-action:none;box-shadow:inset 0 0 0 3px #7dd3fc}
+.joy .knob{position:absolute;left:50%;top:50%;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;background:var(--acc);box-shadow:0 6px 14px rgba(0,120,200,.4);pointer-events:none;display:grid;place-items:center;font-size:30px}
+.joy .ar{position:absolute;font-size:20px;color:#0284c7;font-weight:900;pointer-events:none}
+.sl{display:grid;grid-template-columns:4.6em 1fr 3em;gap:8px;align-items:center;margin:8px 0}
+.sl output{text-align:right;font-weight:900}
+input[type=range]{width:100%;accent-color:var(--acc);height:30px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:8px auto}
+.pad button{aspect-ratio:1.4;font-size:22px;background:#fff7ed;box-shadow:0 4px 0 #fdba74}
+.pad button:active,.pad button.on{transform:translateY(3px);box-shadow:0 1px 0 #fdba74;background:#ffedd5}
+.pad .stop{background:#1d2433;color:#fff;box-shadow:0 4px 0 #000;font-size:15px}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.acts button{padding:12px 8px;font-size:15px;background:#ecfdf5;border:2px solid #a7f3d0;box-shadow:none}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:300px;overflow:auto;padding-right:2px}
+.faces button{display:flex;flex-direction:column;align-items:center;padding:6px 4px;font-size:11.5px;box-shadow:none;border:2px solid var(--line);white-space:normal;line-height:1.15}
+.faces button span{font-size:24px}
+.faces button.on{border-color:var(--acc);background:#e0f2fe}
+.sndcat{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.sndcat button{padding:6px 10px;font-size:13px;box-shadow:none;background:#f1f5f9}
+.sndcat button.on{background:#8e44ad;color:#fff}
+.snds{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:190px;overflow:auto}
+.snds button{font-size:12.5px;padding:8px 4px;box-shadow:none;border:2px solid #e9d5ff;background:#faf5ff;white-space:normal}
+.piano{display:flex;gap:2px;margin-top:10px;height:120px;user-select:none;touch-action:none;position:relative}
+.piano .w{flex:1;background:#fff;border:2px solid #cbd5e1;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:800;padding-bottom:5px;color:#64748b}
+.piano .w.on{background:#fde68a}
+.piano .b{position:absolute;top:0;width:5%;height:62%;background:#1d2433;border-radius:0 0 6px 6px;z-index:2}
+.piano .b.on{background:#f59e0b}
+.oct{display:flex;gap:5px;margin-top:8px}
+.oct button{padding:5px 10px;font-size:13px;box-shadow:none;background:#f1f5f9}
+.oct button.on{background:#1d2433;color:#fff}
+.leds{display:flex;gap:6px;flex-wrap:wrap}
+.leds button{font-size:13px;padding:7px 10px;box-shadow:none;border:2px solid #fde68a;background:#fffbeb}
+.kbd{font-size:12.5px;color:var(--mute);margin-top:8px;line-height:1.7}
+.kbd kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:0 6px;font:700 12px sans-serif;background:#fff}
+/* 가상 알쥐 */
+.simbox{position:relative;border-radius:16px;overflow:hidden;background:#fbfdff;border:2px solid var(--line)}
+.simbox canvas{display:block;width:100%;height:auto;touch-action:none}
+.simbox .tag{position:absolute;left:8px;top:8px;background:rgba(29,36,51,.75);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px}
+.simbox .rs{position:absolute;right:8px;top:8px;font-size:12px;padding:5px 10px}
+.toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#8e44ad;color:#fff;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+/* 코딩 */
+.code{display:grid;grid-template-columns:minmax(0,1fr) min(420px,36%);gap:14px;height:calc(100vh - 150px);min-height:520px}
+#blockly{height:100%;border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#fff}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+#runBtn{background:#16a34a;color:#fff;font-size:17px;padding:12px 20px}
+#runBtn.on{background:#dc2626}
+.ex button{font-size:13px;padding:7px 10px;box-shadow:none;background:#f1f5f9}
+/* 센서 */
+.sens{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.sv{background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:10px}
+.sv b{display:block;font-size:13px;color:var(--mute)}
+.sv .v{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+#log{height:220px;overflow:auto;background:#0f172a;color:#a5f3fc;font:12px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px;white-space:pre-wrap;word-break:break-all}
+/* 연결 창 */
+.dlg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:14px}
+.dlg .box{background:#fff;border-radius:22px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dlg h3{margin:0 0 8px;font-size:20px}
+#dlgSt{min-height:1.4em;font-weight:800;color:#b45309;margin-top:8px;font-size:14px}
+@media (max-width:1100px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .c3{grid-column:1/-1}.code{grid-template-columns:1fr;height:auto}#blockly{height:62vh}}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.howto{grid-template-columns:1fr}.ctl{grid-template-columns:1fr}header h1 small{display:none}.tabs{margin-left:0;order:9;width:100%}.tabs button{flex:1;padding:8px 6px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
+  <h1>🐭 알쥐 코딩 스튜디오 <small>R-GEE · RB-100</small></h1>
+  <nav class="tabs" role="tablist">
+    <button data-v="home" aria-selected="true">🏠 처음</button>
+    <button data-v="control">🎮 조종</button>
+    <button data-v="coding">🧩 블록 코딩</button>
+    <button data-v="sensor">📡 센서·점검</button>
+  </nav>
+  <span class="sp"></span>
+  <span class="pill" id="pill"><i></i><span id="pillTxt">연결 안 됨 · 가상 알쥐</span></span>
+  <button id="btnConn">🔵 블루투스 연결</button>
+</header>
+
+<main>
+<!-- 처음 -->
+<section id="vHome">
+  <div class="hero">
+    <div class="intro">
+      <h2>알쥐와 블루투스로 놀아요!</h2>
+      <p>PC나 태블릿에서 알쥐(R-GEE)를 <b>블루투스로 연결</b>해 바퀴·표정·소리·동작을 조종하고, <b>블록 코딩</b>으로 나만의 프로그램을 만들어요. 로봇이 없어도 화면 속 <b>가상 알쥐</b>로 먼저 연습할 수 있어요.</p>
+      <button class="big" id="heroConn" style="background:var(--acc);color:#fff">🔵 알쥐 연결하기</button>
+      <ol class="steps">
+        <li>알쥐 뒤쪽 전원을 켜고 화면이 나올 때까지 기다려요.</li>
+        <li><b>크롬</b> 또는 <b>엣지</b> 브라우저에서 「알쥐 연결하기」를 눌러요.</li>
+        <li>목록에서 알쥐(RB-100)를 골라 「페어링/연결」을 눌러요. 이름 끝 숫자는 알쥐 화면(QR 아래)에 적혀 있어요.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>🧪 가상 알쥐 <small>연결 전에도 움직여요</small></h3>
+      <div class="simbox" data-sim></div>
+    </div>
+  </div>
+  <div class="cards">
+    <button data-go="control"><span class="em">🎮</span><b>조종하기</b><span>조이스틱으로 운전하고, 표정 28가지·소리·피아노·불빛·동작(일어서기·앉기·발버둥·발들기)을 눌러 봐요.</span></button>
+    <button data-go="coding"><span class="em">🧩</span><b>블록 코딩</b><span>「시작하면」 블록 아래에 움직이기·표정·소리 블록을 쌓아 ▶ 실행! 예제로 바로 시작해요.</span></button>
+    <button data-go="sensor"><span class="em">📡</span><b>센서·점검</b><span>적외선 센서 6개와 소리 크기를 실시간으로 보고, 통신 기록으로 연결 상태를 확인해요.</span></button>
+  </div>
+  <div class="howto">
+    <div><b>💻 PC · 노트북 · 크롬북 · 안드로이드 태블릿</b><br>크롬 또는 엣지 브라우저에서 이 페이지를 열면 바로 연결돼요. (윈도우 10 이상, 블루투스 4.0 이상)</div>
+    <div><b>📱 아이패드 · 아이폰</b><br>사파리는 웹 블루투스를 지원하지 않아요. 무료 앱 <b>Bluefy</b>에서 이 페이지 주소를 열어 연결해요.</div>
+  </div>
+</section>
+
+<!-- 조종 -->
+<section id="vControl" class="hide">
+  <div class="ctl">
+    <div class="panel">
+      <h3>🕹️ 운전 <small>끌거나 방향키·WASD</small></h3>
+      <div class="joy" id="joy"><span class="ar" style="left:46%;top:4%">▲</span><span class="ar" style="left:46%;bottom:4%">▼</span><span class="ar" style="left:5%;top:44%">◀</span><span class="ar" style="right:5%;top:44%">▶</span><div class="knob">🐭</div></div>
+      <div class="sl"><span>⚡ 속도</span><input type="range" id="spd" min="10" max="100" step="5" value="50"><output id="spdO">50</output></div>
+      <div class="pad" id="pad">
+        <button data-d="ul">↖</button><button data-d="u">▲</button><button data-d="ur">↗</button>
+        <button data-d="l">◀</button><button data-d="s" class="stop">멈춤</button><button data-d="r">▶</button>
+        <button data-d="dl">↙</button><button data-d="d">▼</button><button data-d="dr">↘</button>
+      </div>
+      <h3 style="margin-top:12px">🤸 동작</h3>
+      <div class="acts" id="acts"></div>
+      <div class="kbd"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 또는 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 운전 · <kbd>스페이스</kbd> 멈춤 · <kbd>1</kbd>~<kbd>4</kbd> 동작</div>
+    </div>
+    <div class="panel">
+      <h3>😊 표정 <small>알쥐 화면이 바뀌어요</small></h3>
+      <div class="faces" id="faces"></div>
+      <h3 style="margin-top:12px">💡 눈 불빛</h3>
+      <div class="leds" id="leds"></div>
+      <h3 style="margin-top:12px">🧪 가상 알쥐</h3>
+      <div class="simbox" data-sim></div>
+    </div>
+    <div class="panel c3">
+      <h3>🔊 소리</h3>
+      <div class="sndcat" id="sndcat"></div>
+      <div class="snds" id="snds"></div>
+      <h3 style="margin-top:12px">🎹 피아노 <small>건반을 눌러 연주 · 키보드 Z X C V B N M</small></h3>
+      <div class="oct" id="oct"></div>
+      <div class="piano" id="piano"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 블록 코딩 -->
+<section id="vCoding" class="hide">
+  <div class="code">
+    <div id="blockly"></div>
+    <div class="side">
+      <div class="panel">
+        <div class="row"><button id="runBtn">▶ 실행</button><span class="note" id="runSt">「▶ 시작하면」 블록부터 실행돼요</span></div>
+        <div class="row ex" style="margin-top:10px"><b style="font-size:13px">예제</b><button data-ex="dance">💃 춤추기</button><button data-ex="music">🎵 음악회</button><button data-ex="avoid">🧱 장애물 피하기</button><button data-ex="square">⬜ 네모 그리기</button></div>
+        <div class="row ex" style="margin-top:8px"><button id="saveF">💾 파일로 저장</button><button id="loadF">📂 불러오기</button><button id="newP">✨ 새로</button><input type="file" id="fileIn" accept=".json,.rgee" class="hide"></div>
+      </div>
+      <div class="panel">
+        <h3>🧪 가상 알쥐 <small>블록이 실행되면 함께 움직여요</small></h3>
+        <div class="simbox" data-sim></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 센서 -->
+<section id="vSensor" class="hide">
+  <div class="panel">
+    <div class="row"><h3 style="margin:0">📡 센서 값</h3><button id="monBtn">▶ 센서 보기 시작</button><span class="note" id="monSt">알쥐를 연결한 뒤 눌러요. 가상 알쥐는 앞 벽까지 거리를 보여 줘요.</span></div>
+    <div class="sens" id="sens" style="margin-top:12px"></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <div class="row"><h3 style="margin:0">🧾 통신 기록</h3><button id="pingBtn">🔎 모델 번호 읽기</button><button id="clrLog">지우기</button><label class="note"><input type="checkbox" id="logTx" checked> 보낸 패킷도 보기</label></div>
+    <p class="note">알쥐와 주고받은 프로토콜 2.0 패킷이에요. 연결이 잘 안 될 때 이 화면을 캡처해 알려 주세요.</p>
+    <div id="log"></div>
+  </div>
+</section>
+</main>
+
+<div class="dlg hide" id="dlg"><div class="box">
+  <h3>🔵 알쥐 블루투스 연결</h3>
+  <div id="dlgBody"></div>
+  <div id="dlgSt"></div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button id="dlgAll" class="hide">모든 기기에서 찾기</button><button id="dlgX">닫기</button><button id="dlgGo" style="background:var(--acc);color:#fff">기기 찾기</button></div>
+</div></div>
+
+<script src="vendor/blockly/blockly_compressed.js"></script>
+<script src="vendor/blockly/blocks_compressed.js"></script>
+<script src="vendor/blockly/javascript_compressed.js"></script>
+<script src="vendor/blockly/msg/ko.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleepRaw = ms => new Promise(r => setTimeout(r, ms));
+
+/* ───────────── 알쥐 데이터 (알블록과 같은 번호) ───────────── */
+const FACES = [['와하하', 2817, '😆'], ['싱글벙글', 2818, '😊'], ['큭큭큭', 2819, '🤭'], ['냠냠', 2820, '😋'], ['겁먹음', 2821, '😨'], ['답답', 2822, '😤'], ['갸우뚱', 2823, '🤔'], ['어벙벙', 2824, '😵‍💫'], ['고함', 2825, '😫'], ['화남', 2826, '😠'], ['킁킁(왼쪽)', 2827, '👃'], ['킁킁(오른쪽)', 2828, '👃'], ['킁킁(아래)', 2829, '👃'], ['안심', 2830, '😌'], ['기절', 2831, '😵'], ['헤롱헤롱', 2832, '🥴'], ['하품', 2833, '🥱'], ['졸림', 2834, '😪'], ['잠듦', 2835, '😴'], ['마음앓이', 2836, '🥺'], ['폭풍눈물', 2837, '😭'], ['목욕', 2838, '🛁'], ['하트뿅뿅', 2839, '😍'], ['깜짝', 2840, '😲'], ['기본', 2841, '🐭'], ['설렘', 2842, '🥰'], ['힘듦', 2843, '😩'], ['배변', 2844, '💩']];
+const ACTIONS = [['일어서기', 50007, '🧍'], ['앉기', 50008, '🪑'], ['발버둥', 50071, '🤸'], ['발들기', 50072, '🦶']];
+const SOUNDS = { '동물': [['강아지', 0], ['개구리', 1], ['고양이', 2], ['곰', 3], ['귀뚜라미', 4], ['까마귀', 5], ['늑대', 6], ['닭', 7], ['돼지', 8], ['말', 9], ['말발굽소리', 10], ['매미', 11], ['벌', 12], ['병아리', 13], ['사자', 14], ['송아지', 15], ['염소', 16], ['쥐', 17], ['코끼리', 18], ['호랑이', 19]],
+  '사람': [['놀라는 소리', 257], ['먹는 소리1', 258], ['먹는 소리2', 259], ['박수1', 260], ['박수2', 261], ['방귀1', 262], ['방귀2', 263], ['비명(남자)', 264], ['비명(여자)', 265], ['아기울음', 266], ['아기웃음1', 267], ['아기웃음2', 268], ['웃음1', 269], ['웃음2', 270], ['코고는소리', 271], ['트림1', 272], ['트림2', 273], ['호루라기1', 274], ['호루라기2', 275], ['휘파람', 276]],
+  '물건': [['노크1', 512], ['노크2', 513], ['물소리', 514], ['바람1', 515], ['바람2', 516], ['방울', 517], ['변기물내림', 518], ['병뚜껑', 519], ['빗소리', 520], ['유리깨짐1', 521], ['유리깨짐2', 522], ['종소리', 523], ['천둥1', 524], ['천둥2', 525], ['캔따는소리1', 526], ['캔따는소리2', 527]],
+  '게임': [['비행기1', 768], ['비행기2', 769], ['제트엔진', 770], ['뱃고동1', 771], ['뱃고동2', 772], ['사이렌1', 773], ['사이렌2', 774], ['총소리1', 775], ['총소리2', 776], ['총소리3', 777], ['폭발1', 778], ['폭발2', 779], ['폭발3', 780], ['자동차 경적1', 781], ['자동차 경적2', 782], ['자동차 경적3', 783], ['자동차 급정지', 784], ['자동차 충돌', 785], ['멜로디1', 786], ['멜로디2', 787], ['멜로디3', 788], ['멜로디4', 789]],
+  '전자음': [['비프음1', 1024], ['비프음2', 1025], ['비프음3', 1026], ['비프음4', 1027], ['비프음5', 1028], ['비프음6', 1029], ['비프음7', 1030], ['비프음8', 1031], ['알림1', 1032], ['알림2', 1033], ['알림3', 1034], ['알림4', 1035], ['알림5', 1036], ['알림6', 1037], ['알림7', 1038], ['알림8', 1039], ['알림9', 1040], ['알림10', 1041], ['알림11', 1042], ['탭1', 1051]] };
+const SOUND_NAME = {}; for (const c in SOUNDS) for (const [n, v] of SOUNDS[c]) SOUND_NAME[v] = n;
+const NOTE_KO = ['도', '도#', '레', '레#', '미', '파', '파#', '솔', '솔#', '라', '라#', '시'];
+const noteName = n => `${Math.floor(n / 12) + 1}옥타브 ${NOTE_KO[n % 12]}`; // 24 = 3옥타브 도
+const LEDS = [['👀 양쪽 켜기', 42, 1], ['👈 왼쪽 켜기', 40, 1], ['👉 오른쪽 켜기', 41, 1], ['⚫ 끄기', 42, 0], ['✨ 깜빡 1', 52, 1], ['✨ 깜빡 2', 62, 1], ['✨ 깜빡 3', 72, 1]];
+// 센서: 알블록 센서 모니터와 같은 자리 (정보 패킷 안 위치, 길이)
+const SENS = [['ir1', 'IR 1', 52, 2, 255], ['ir2', 'IR 2', 54, 2, 255], ['ir3', 'IR 3', 56, 2, 255], ['ir4', 'IR 4', 58, 2, 255], ['ir5', 'IR 5', 60, 2, 255], ['ir6', 'IR 6', 62, 2, 255], ['noise', '🎤 소리 크기', 45, 1, 255], ['joy', '🕹️ 조이스틱 방향', 17, 1, 8], ['enter', '⏺ 실행 버튼', 15, 1, 1], ['back', '↩ 뒤로 버튼', 13, 1, 1], ['shake', '🫨 흔들림', 37, 1, 1], ['roll', '↔ 좌우 기울기', 21, 2, 180], ['pitch', '↕ 앞뒤 기울기', 39, 2, 180]];
+const SV = {}; SENS.forEach(s => SV[s[0]] = 0);
+
+/* ───────────── 통신 기록 ───────────── */
+const hex = a => [...a].map(b => b.toString(16).padStart(2, '0')).join(' ');
+let logN = 0;
+function log(t, cls) { const L = $('log'); if (!L) return; if (cls === 'tx' && !$('logTx').checked) return; const d = document.createElement('div'); d.textContent = t; if (cls === 'tx') d.style.color = '#fde68a'; if (cls === 'err') d.style.color = '#fca5a5'; L.appendChild(d); if (++logN > 400) { L.firstChild.remove(); logN--; } L.scrollTop = L.scrollHeight; }
+
+/* ───────────── 다이나믹셀 프로토콜 2.0 ───────────── */
+const ID = 200;
+const CRC_T = (() => { const t = new Uint16Array(256); for (let i = 0; i < 256; i++) { let c = i << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? (c << 1) ^ 0x8005 : c << 1; t[i] = c & 0xffff; } return t; })();
+function crc16(a) { let c = 0; for (const b of a) c = ((c << 8) ^ CRC_T[((c >> 8) ^ b) & 0xff]) & 0xffff; return c; }
+function packet(inst, params) {
+  const body = [inst];
+  for (const b of params) { body.push(b); const L = body.length; if (b === 0xfd && L >= 3 && body[L - 2] === 0xff && body[L - 3] === 0xff) body.push(0xfd); } // 바이트 스터핑
+  const len = body.length + 2, a = [0xff, 0xff, 0xfd, 0x00, ID, len & 255, len >> 8, ...body], c = crc16(a); a.push(c & 255, c >> 8); return new Uint8Array(a);
+}
+const le = (v, n) => { const o = []; for (let i = 0; i < n; i++) o.push((v >> (8 * i)) & 255); return o; };
+const pWrite = (addr, size, val) => packet(0x03, [addr & 255, addr >> 8, ...le(val, size)]);
+const pRead = (addr, size) => packet(0x02, [addr & 255, addr >> 8, size & 255, size >> 8]);
+
+/* ───────────── 블루투스 (Nordic UART, 알블록과 같은 UUID) ───────────── */
+const NUS = '6e400001-b5a3-f393-e0a9-e50e24dcca9e', RXC = '6e400002-b5a3-f393-e0a9-e50e24dcca9e', TXC = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const ble = { dev: null, w: null, n: null, live: false, q: Promise.resolve(), buf: [], wait: null, model: 0, info: 0, lastInfo: 0, motor: null, motorBusy: false };
+function sendRaw(p, quiet) {
+  if (!ble.live) return Promise.resolve();
+  ble.q = ble.q.then(async () => { try { if (!quiet) log('▶ ' + hex(p), 'tx'); await (ble.w.writeValueWithoutResponse && ble.wnr ? ble.w.writeValueWithoutResponse(p) : ble.w.writeValue(p)); } catch (e) { log('보내기 실패: ' + e.message, 'err'); } });
+  return ble.q;
+}
+function write(addr, size, val) { return sendRaw(pWrite(addr, size, val)); }
+function readReg(addr, size, ms = 500) {
+  if (!ble.live) return Promise.resolve(null);
+  return new Promise(res => { const t = setTimeout(() => { ble.wait = null; res(null); }, ms); ble.wait = { size, done: v => { clearTimeout(t); ble.wait = null; res(v); } }; sendRaw(pRead(addr, size)); });
+}
+function onNotify(e) {
+  const v = new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset, e.target.value.byteOffset + e.target.value.byteLength));
+  for (const b of v) ble.buf.push(b);
+  for (let guard = 0; guard < 20; guard++) {
+    let i = 0; while (i + 3 < ble.buf.length && !(ble.buf[i] === 0xff && ble.buf[i + 1] === 0xff && ble.buf[i + 2] === 0xfd && ble.buf[i + 3] === 0)) i++;
+    if (i) ble.buf.splice(0, i); if (ble.buf.length < 7) return;
+    const len = ble.buf[5] | (ble.buf[6] << 8), tot = 7 + len; if (len > 1200) { ble.buf.splice(0, 4); continue; } if (ble.buf.length < tot) return;
+    const raw = ble.buf.splice(0, tot); onPacket(destuff(raw));
+  }
+}
+function destuff(a) { const o = []; for (let i = 0; i < a.length; i++) { o.push(a[i]); if (i >= 7 && a[i] === 0xfd && a[i - 1] === 0xff && a[i - 2] === 0xff && i + 1 < a.length && a[i + 1] === 0xfd) i++; } return o; }
+function onPacket(p) {
+  const len = p[5] | (p[6] << 8);
+  if (len > 40) { // 정보(센서) 패킷
+    ble.lastInfo = performance.now(); ble.info++;
+    for (const [k, , off, n] of SENS) { let v = 0; for (let i = 0; i < n; i++) v += (p[off + i] || 0) * 256 ** i; if (n === 2 && v > 32767 && (k === 'roll' || k === 'pitch')) v -= 65536; SV[k] = v; }
+    if (ble.info % 20 === 1) log('◀ 센서 패킷 ' + p.length + '바이트');
+    return;
+  }
+  log('◀ ' + hex(p) + (p[8] ? `  (오류 ${p[8]})` : ''));
+  if (p[7] === 0x55 && ble.wait) { const n = ble.wait.size; let v = 0; for (let i = 0; i < n; i++) v += (p[9 + i] || 0) * 256 ** i; ble.wait.done({ v, id: p[4], err: p[8], raw: p }); }
+}
+async function connect(all) {
+  if (!navigator.bluetooth) return openDlg();
+  dlgSt('');
+  try {
+    if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability())) { dlgSt('블루투스가 꺼져 있거나 이 기기에 블루투스가 없어요. 켜고 다시 눌러 주세요.'); return; }
+    const d = await navigator.bluetooth.requestDevice(all ? { acceptAllDevices: true, optionalServices: [NUS] } : { filters: [{ services: [NUS] }], optionalServices: [NUS] });
+    dlgSt('연결하는 중… 알쥐를 가까이 두세요.');
+    ble.dev = d; d.addEventListener('gattserverdisconnected', onLost);
+    const srv = await d.gatt.connect(), sv = await srv.getPrimaryService(NUS);
+    ble.w = await sv.getCharacteristic(RXC); ble.n = await sv.getCharacteristic(TXC);
+    ble.wnr = !!(ble.w.properties && ble.w.properties.writeWithoutResponse) && !(ble.w.properties.write);
+    await ble.n.startNotifications(); ble.n.addEventListener('characteristicvaluechanged', onNotify);
+    ble.live = true; ble.buf = []; log('✅ 연결됨: ' + (d.name || '이름 없음'));
+    let r = await readReg(0, 2, 700);
+    if (r && r.id === 100) { log('모드 초기화 (주소 21 ← 0)'); await write(21, 2, 0); await sleepRaw(1000); r = await readReg(0, 2, 700); }
+    ble.model = r ? r.v : 0;
+    const nm = (d.name || '알쥐') + (ble.model ? ` · 모델 ${ble.model}${ble.model === 470 ? ' (RB-100)' : ''}` : '');
+    setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
+    sound(1032); face(2818);
+  } catch (e) {
+    if (e && e.name === 'NotFoundError') dlgSt('기기를 고르지 않았어요. 알쥐 전원을 켜고 다시 「기기 찾기」를 눌러요. 목록에 없으면 「모든 기기에서 찾기」를 눌러요.');
+    else dlgSt('연결하지 못했어요: ' + (e && e.message || e));
+    $('dlgAll').classList.remove('hide'); log('연결 실패: ' + (e && e.message || e), 'err');
+    try { ble.dev && ble.dev.gatt.disconnect(); } catch (er) { }
+  }
+}
+function onLost() { const was = ble.live; ble.live = false; ble.w = ble.n = null; monOn = false; paintMon(); connUi(); setPill('연결 끊김 · 가상 알쥐', false); if (was) { toast('연결이 끊겼어요'); log('⚠ 연결 끊김', 'err'); } }
+function disconnect() { wheels(0, 0); setTimeout(() => { try { ble.dev.gatt.disconnect(); } catch (e) { } }, 250); }
+function connUi() { const b = $('btnConn'); b.textContent = ble.live ? '✅ 연결됨 (끊기)' : '🔵 블루투스 연결'; b.classList.toggle('on', ble.live); $('heroConn').textContent = ble.live ? '✅ 알쥐 연결됨' : '🔵 알쥐 연결하기'; }
+function setPill(t, on) { $('pillTxt').textContent = t; $('pill').classList.toggle('on', on); }
+
+/* 연결 창 */
+function openDlg() {
+  const ok = !!navigator.bluetooth, ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('dlgBody').innerHTML = ok ? `<ol class="steps"><li>알쥐 전원을 켜요. (다른 앱·탭에 연결돼 있으면 먼저 끊어요)</li><li>「기기 찾기」를 누르면 뜨는 목록에서 알쥐(RB-100)를 골라요.</li><li>여러 대라면 알쥐 화면 QR 아래 이름의 끝 숫자로 내 알쥐를 찾아요.</li></ol>`
+    : `<p class="note" style="font-size:15px">이 브라우저는 웹 블루투스를 지원하지 않아요.</p><ul class="steps">${ios ? '<li><b>아이패드·아이폰</b>: App Store의 무료 앱 <b>Bluefy</b>를 설치하고 이 페이지 주소를 Bluefy에서 열어요.</li>' : ''}<li><b>PC·안드로이드</b>: <b>크롬</b> 또는 <b>엣지</b>로 열어요.</li><li>그동안 화면 속 <b>가상 알쥐</b>로 연습할 수 있어요.</li></ul>`;
+  $('dlgGo').classList.toggle('hide', !ok); $('dlgAll').classList.add('hide'); $('dlg').classList.remove('hide');
+}
+function closeDlg() { $('dlg').classList.add('hide'); }
+function dlgSt(t) { $('dlgSt').textContent = t || ''; }
+$('dlgGo').onclick = () => connect(false); $('dlgAll').onclick = () => connect(true); $('dlgX').onclick = closeDlg;
+$('btnConn').onclick = () => ble.live ? disconnect() : openDlg(); $('heroConn').onclick = () => ble.live ? toast('이미 연결됐어요') : openDlg();
+
+/* ───────────── 알쥐 명령 (로봇 + 가상 알쥐 함께) ───────────── */
+const S = { l: 0, r: 0, face: 2841, led: [0, 0], action: '', actT: 0, note: '' };
+let lastMotor = '';
+function wheels(left, right) { // 왼쪽·오른쪽 바퀴 -100 ~ 100
+  left = Math.round(clamp(left, -100, 100)); right = Math.round(clamp(right, -100, 100)); S.l = left; S.r = right;
+  const key = left + ',' + right; if (key === lastMotor) return Promise.resolve(); lastMotor = key;
+  return write(710, 2, (left & 255) | ((right & 255) << 8)); // 알블록 조종기와 같은 방식 (아래 바이트 왼쪽, 위 바이트 오른쪽)
+}
+function drive(dir, sp) { sp = clamp(Math.abs(sp), 0, 100); const k = sp * .3; return ({ f: () => wheels(sp, sp), b: () => wheels(-sp, -sp), l: () => wheels(-sp, sp), r: () => wheels(sp, -sp), fl: () => wheels(sp - k * 1.6, sp), fr: () => wheels(sp, sp - k * 1.6), bl: () => wheels(-sp + k * 1.6, -sp), br: () => wheels(-sp, -sp + k * 1.6), s: () => wheels(0, 0) }[dir] || (() => wheels(0, 0)))(); }
+function face(code) { S.face = code; document.querySelectorAll('#faces button').forEach(b => b.classList.toggle('on', +b.dataset.f === code)); return write(163, 2, code).then(() => write(162, 1, 1)); }
+function sound(idx) { simSound(idx); return write(110, 2, idx); }
+function note(n) { simNote(n); S.note = noteName(n); toast('🎵 ' + S.note); return write(2000, 1, n); }
+function action(code) { const a = ACTIONS.find(x => x[1] === code); S.action = a ? a[2] + ' ' + a[0] : ''; S.actT = performance.now(); lastMotor = '0,0'; S.l = S.r = 0; return write(720, 2, 0).then(() => write(66, 2, code)); }
+function led(side, on) { S.led = side === 42 || side > 42 ? [on, on] : side === 40 ? [on, S.led[1]] : [S.led[0], on]; S.ledBlink = side > 42 && on ? side : 0;
+  if (side === 42 || (side > 42 && !on)) return write(40, 1, on).then(() => write(41, 1, on)); if (side > 42) return write(40, 1, side - 41); return write(side, 1, on); }
+
+/* ───────────── 가상 알쥐 ───────────── */
+const SIM = { x: 260, y: 170, a: -Math.PI / 2, trail: [], W: 520, H: 340 };
+const sims = [];
+function mkSim(host) {
+  const c = document.createElement('canvas'); c.width = SIM.W * 2; c.height = SIM.H * 2; host.appendChild(c);
+  const tg = document.createElement('span'); tg.className = 'tag'; host.appendChild(tg);
+  const rs = document.createElement('button'); rs.className = 'rs'; rs.textContent = '↺ 제자리'; rs.onclick = () => { SIM.x = 260; SIM.y = 170; SIM.a = -Math.PI / 2; SIM.trail = []; }; host.appendChild(rs);
+  const to = document.createElement('div'); to.className = 'toast'; host.appendChild(to);
+  sims.push({ c, g: c.getContext('2d'), tg, to });
+}
+document.querySelectorAll('[data-sim]').forEach(mkSim);
+let toastT = 0, toastMsg = '';
+function toast(t) { toastMsg = t; toastT = performance.now(); }
+let AC = null; const ac = () => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { } return AC; };
+function beep(f, d = .18, type = 'triangle', v = .12) { const a = ac(); if (!a || ble.live) return; const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + d); }
+function simNote(n) { beep(440 * 2 ** ((n - 45) / 12), .35, 'triangle', .16); }
+function simSound(idx) { toast('🔊 ' + (SOUND_NAME[idx] || idx)); const f = 300 + (idx % 37) * 23; beep(f, .12); setTimeout(() => beep(f * 1.26, .14), 110); }
+function simIR() { // 가상 알쥐: 앞쪽 벽까지 가까울수록 큰 값
+  const d = k => { let s = 0; const ang = SIM.a + k; for (; s < 120; s += 2) { const x = SIM.x + Math.cos(ang) * (26 + s), y = SIM.y + Math.sin(ang) * (26 + s); if (x < 8 || y < 8 || x > SIM.W - 8 || y > SIM.H - 8 || OB.some(o => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h)) break; } return Math.round(clamp(255 - s * 2.2, 0, 255)); };
+  return { ir5: d(-.45), ir6: d(.45), ir3: d(-1.4), ir4: d(1.4), ir1: 0, ir2: 0 };
+}
+const OB = [{ x: 400, y: 60, w: 70, h: 60 }, { x: 70, y: 230, w: 90, h: 46 }];
+let lastT = performance.now();
+function simTick(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const k = 1.5, vl = S.l * k, vr = S.r * k, v = (vl + vr) / 2, w = (vr - vl) / 44;
+  const nx = SIM.x + Math.cos(SIM.a) * v * dt, ny = SIM.y + Math.sin(SIM.a) * v * dt;
+  const hit = nx < 24 || ny < 24 || nx > SIM.W - 24 || ny > SIM.H - 24 || OB.some(o => nx > o.x - 20 && nx < o.x + o.w + 20 && ny > o.y - 20 && ny < o.y + o.h + 20);
+  if (!hit) { SIM.x = nx; SIM.y = ny; } SIM.a -= w * dt;
+  if (v && (!SIM.trail.length || Math.hypot(SIM.trail[SIM.trail.length - 1][0] - SIM.x, SIM.trail[SIM.trail.length - 1][1] - SIM.y) > 4)) { SIM.trail.push([SIM.x, SIM.y]); if (SIM.trail.length > 600) SIM.trail.shift(); }
+  if (!ble.live || performance.now() - ble.lastInfo > 1500) Object.assign(SV, simIR());
+  for (const s of sims) if (s.c.offsetParent) drawSim(s, now);
+  if (monOn || $('vSensor').offsetParent) paintSens();
+  requestAnimationFrame(simTick);
+}
+function drawSim(s, now) {
+  const g = s.g; g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, SIM.W, SIM.H);
+  g.fillStyle = '#fbfdff'; g.fillRect(0, 0, SIM.W, SIM.H);
+  g.strokeStyle = '#eef2f7'; g.lineWidth = 1; for (let x = 0; x < SIM.W; x += 26) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, SIM.H); g.stroke(); } for (let y = 0; y < SIM.H; y += 26) { g.beginPath(); g.moveTo(0, y); g.lineTo(SIM.W, y); g.stroke(); }
+  g.fillStyle = '#c7d2fe'; OB.forEach(o => { g.beginPath(); g.roundRect(o.x, o.y, o.w, o.h, 8); g.fill(); });
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 6; g.strokeRect(3, 3, SIM.W - 6, SIM.H - 6);
+  if (SIM.trail.length > 1) { g.strokeStyle = 'rgba(255,122,0,.55)'; g.lineWidth = 3; g.beginPath(); SIM.trail.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }
+  g.save(); g.translate(SIM.x, SIM.y); g.rotate(SIM.a + Math.PI / 2);
+  const act = now - S.actT < 2200 ? S.action : '', bob = act ? Math.sin(now / 90) * 3 : 0;
+  g.fillStyle = '#1f2937'; g.fillRect(-25, -6, 6, 20); g.fillRect(19, -6, 6, 20);
+  g.fillStyle = '#a7e3ef'; g.beginPath(); g.ellipse(0, 6 + bob, 19, 16, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#9fe0d2'; for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * 17, -18, 9, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#bfe9f5'; g.beginPath(); g.roundRect(-18, -24, 36, 32, 8); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-13, -19, 26, 21, 5); g.fill();
+  g.rotate(-(SIM.a + Math.PI / 2)); g.font = '18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const F = FACES.find(f => f[1] === S.face); g.fillText(F ? F[2] : '🐭', 0, 0);
+  const blink = S.ledBlink ? (Math.floor(now / 250) % 2) : 1;
+  [[-24, -26, S.led[0]], [24, -26, S.led[1]]].forEach(([x, y, on]) => { g.fillStyle = on && blink ? '#ffd60a' : '#cbd5e1'; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill(); });
+  g.restore();
+  s.tg.textContent = (ble.live ? '🔵 진짜 알쥐와 함께 움직여요' : '🧪 가상 알쥐') + (act ? ' · ' + act : '') + (S.l || S.r ? ` · 바퀴 ${S.l}/${S.r}` : '');
+  const on = now - toastT < 1600; s.to.classList.toggle('on', on); if (on) s.to.textContent = toastMsg;
+}
+requestAnimationFrame(simTick);
+
+/* ───────────── 조종 화면 ───────────── */
+$('acts').innerHTML = ACTIONS.map(([n, v, e], i) => `<button data-a="${v}">${e} ${n} <small style="color:#64748b">${i + 1}</small></button>`).join('');
+$('acts').onclick = e => { const b = e.target.closest('button'); if (b) action(+b.dataset.a); };
+$('faces').innerHTML = FACES.map(([n, v, e]) => `<button data-f="${v}"><span>${e}</span>${n}</button>`).join('');
+$('faces').onclick = e => { const b = e.target.closest('button'); if (b) face(+b.dataset.f); };
+$('leds').innerHTML = LEDS.map(([n, s, o]) => `<button data-s="${s}" data-o="${o}">${n}</button>`).join('');
+$('leds').onclick = e => { const b = e.target.closest('button'); if (b) led(+b.dataset.s, +b.dataset.o); };
+let sndCat = '동물';
+function paintSnd() { $('sndcat').innerHTML = Object.keys(SOUNDS).map(c => `<button data-c="${c}" class="${c === sndCat ? 'on' : ''}">${c}</button>`).join(''); $('snds').innerHTML = SOUNDS[sndCat].map(([n, v]) => `<button data-v="${v}">${n}</button>`).join(''); }
+$('sndcat').onclick = e => { const b = e.target.closest('button'); if (b) { sndCat = b.dataset.c; paintSnd(); } };
+$('snds').onclick = e => { const b = e.target.closest('button'); if (b) sound(+b.dataset.v); };
+paintSnd();
+let oct = 1; // 0:3옥타브 1:4옥타브 2:5옥타브
+function paintPiano() {
+  $('oct').innerHTML = [3, 4, 5].map((o, i) => `<button data-o="${i}" class="${i === oct ? 'on' : ''}">${o}옥타브</button>`).join('');
+  const P = $('piano'), wn = [0, 2, 4, 5, 7, 9, 11], bn = [[1, 0], [3, 1], [6, 3], [8, 4], [10, 5]];
+  P.innerHTML = wn.map(n => `<div class="w" data-n="${24 + oct * 12 + n}">${NOTE_KO[n]}</div>`).join('') + bn.map(([n, after]) => `<div class="b" data-n="${24 + oct * 12 + n}" style="left:calc(${(after + 1) / 7 * 100}% - 2.5%)"></div>`).join('');
+}
+$('oct').onclick = e => { const b = e.target.closest('button'); if (b) { oct = +b.dataset.o; paintPiano(); } };
+$('piano').addEventListener('pointerdown', e => { const k = e.target.closest('[data-n]'); if (!k) return; k.classList.add('on'); setTimeout(() => k.classList.remove('on'), 220); note(+k.dataset.n); });
+paintPiano();
+$('spd').oninput = () => $('spdO').textContent = $('spd').value;
+// 조이스틱
+{ const J = $('joy'), K = J.querySelector('.knob'); let id = null, lastSend = 0, trail = 0;
+  const upd = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+    K.style.transform = `translate(${x * 95}%,${y * 95}%)`; const sp = +$('spd').value, f = -y, t = x * .7; if (Math.hypot(x, y) < .15) return wheels(0, 0);
+    const go = () => { lastSend = performance.now(); wheels(sp * (f + t), sp * (f - t)); }; clearTimeout(trail); if (performance.now() - lastSend < 70) { trail = setTimeout(() => { if (id !== null) go(); }, 75); return; } go(); };
+  J.addEventListener('pointerdown', e => { id = e.pointerId; J.setPointerCapture(id); ac(); upd(e); });
+  J.addEventListener('pointermove', e => { if (e.pointerId === id) upd(e); });
+  const end = e => { if (e.pointerId !== id) return; id = null; clearTimeout(trail); K.style.transform = ''; wheels(0, 0); };
+  J.addEventListener('pointerup', end); J.addEventListener('pointercancel', end); }
+// 방향 버튼
+const PADMAP = { u: 'f', d: 'b', l: 'l', r: 'r', ul: 'fl', ur: 'fr', dl: 'bl', dr: 'br', s: 's' };
+$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; ac(); b.classList.add('on'); drive(PADMAP[b.dataset.d], +$('spd').value); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('pad').addEventListener(t, e => { const b = e.target.closest && e.target.closest('button'); if (b && b.classList.contains('on')) { b.classList.remove('on'); wheels(0, 0); } }));
+// 키보드
+const held = new Set(); const PKEYS = { z: 0, x: 2, c: 4, v: 5, b: 7, n: 9, m: 11 };
+function keyDrive() { const u = held.has('arrowup') || held.has('w'), dn = held.has('arrowdown') || held.has('s'), l = held.has('arrowleft') || held.has('a'), r = held.has('arrowright') || held.has('d'); const sp = +$('spd').value;
+  if (u && l) drive('fl', sp); else if (u && r) drive('fr', sp); else if (dn && l) drive('bl', sp); else if (dn && r) drive('br', sp); else if (u) drive('f', sp); else if (dn) drive('b', sp); else if (l) drive('l', sp); else if (r) drive('r', sp); else wheels(0, 0); }
+addEventListener('keydown', e => {
+  if (view !== 'control' || e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey) return; const k = e.key.toLowerCase();
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { e.preventDefault(); if (!held.has(k)) { held.add(k); keyDrive(); } return; }
+  if (k === ' ') { e.preventDefault(); held.clear(); wheels(0, 0); return; }
+  if (e.repeat) return; if ('1234'.includes(k)) { action(ACTIONS[+k - 1][1]); return; }
+  if (k in PKEYS) note(24 + oct * 12 + PKEYS[k]);
+});
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (held.delete(k)) keyDrive(); });
+addEventListener('blur', () => { if (held.size) { held.clear(); wheels(0, 0); } });
+
+/* ───────────── 센서 화면 ───────────── */
+let monOn = false;
+$('sens').innerHTML = SENS.map(([k, n, , , mx]) => `<div class="sv"><b>${n}</b><span class="v" id="sv_${k}">0</span><div class="bar"><i id="sb_${k}"></i></div></div>`).join('');
+function paintSens() { for (const [k, , , , mx] of SENS) { const v = SV[k], el = $('sv_' + k); if (!el) continue; el.textContent = k === 'joy' ? (['−', '←', '→', '↑', '↓', '↖', '↗', '↙', '↘'][v] || v) : (k === 'enter' || k === 'back' || k === 'shake') ? (v ? '눌림/있음' : '−') : v; $('sb_' + k).style.width = clamp(Math.abs(v) / mx * 100, 0, 100) + '%'; } }
+function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈춤' : '▶ 센서 보기 시작'; $('monSt').textContent = monOn ? '알쥐가 보내는 센서 값을 보여 줘요' : ble.live ? '눌러서 센서 값을 받아요' : '연결 전에는 가상 알쥐의 센서 값(앞 벽까지 거리)을 보여 줘요'; }
+async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) { await write(21, 2, 20); await write(23, 1, 1); } else await write(21, 2, 17); }
+$('monBtn').onclick = () => setMon(!monOn);
+$('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
+$('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
+paintMon();
+
+/* ───────────── 화면 전환 ───────────── */
+let view = 'home';
+function show(v) { view = v; ['home', 'control', 'coding', 'sensor'].forEach(k => $('v' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hide', k !== v)); document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v)); if (v === 'coding') initBlockly(); if (v !== 'control') { held.clear(); } try { history.replaceState(null, '', '#' + v); } catch (e) { } }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+/* ───────────── 블록 코딩 ───────────── */
+const C_MV = '#ff7a00', C_FX = '#e91e63', C_SD = '#8e44ad', C_SN = '#00a2ff', C_EV = '#ffab19';
+const num = n => ({ type: 'input_value', name: n, check: 'Number' });
+const faceOpts = FACES.map(f => [f[2] + ' ' + f[0], String(f[1])]), sndOpts = Object.entries(SOUNDS).flatMap(([c, a]) => a.map(([n, v]) => [`${c} · ${n}`, String(v)]));
+const noteOpts = []; for (let n = 24; n <= 59; n++) noteOpts.push([noteName(n), String(n)]);
+let ws = null;
+function defineBlocks() {
+  Blockly.defineBlocksWithJsonArray([
+    { type: 'rg_start', message0: '▶ 시작하면 %1 %2', args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], colour: C_EV, tooltip: '▶ 실행을 누르면 이 아래 블록이 차례로 실행돼요' },
+    { type: 'rg_move', message0: '🐭 알쥐 %1 속도 %2 (으)로 %3 초 움직이기', args0: [{ type: 'field_dropdown', name: 'D', options: [['⬆ 앞으로', 'f'], ['⬇ 뒤로', 'b'], ['↺ 왼쪽으로 돌기', 'l'], ['↻ 오른쪽으로 돌기', 'r']] }, num('S'), num('T')], inputsInline: true, previousStatement: null, nextStatement: null, colour: C_MV },
+    { type: 'rg_go', message0: '🐭 알쥐 %1 속도 %2 (으)로 계속 움직이기', args0: [{ type: 'field_dropdown', name: 'D', options: [['⬆ 앞으로', 'f'], ['⬇ 뒤로', 'b'], ['↺ 왼쪽으로 돌기', 'l'], ['↻ 오른쪽으로 돌기', 'r']] }, num('S')], inputsInline: true, previousStatement: null, nextStatement: null, colour: C_MV },
+    { type: 'rg_wheels', message0: '🛞 왼쪽 바퀴 %1 오른쪽 바퀴 %2 (−100~100)', args0: [num('L'), num('R')], inputsInline: true, previousStatement: null, nextStatement: null, colour: C_MV },
+    { type: 'rg_stop', message0: '🛑 멈추기', previousStatement: null, nextStatement: null, colour: C_MV },
+    { type: 'rg_action', message0: '🤸 알쥐 %1 하기', args0: [{ type: 'field_dropdown', name: 'A', options: ACTIONS.map(a => [a[2] + ' ' + a[0], String(a[1])]) }], previousStatement: null, nextStatement: null, colour: C_MV, tooltip: '동작이 끝날 때까지 기다려요' },
+    { type: 'rg_face', message0: '😊 표정을 %1 (으)로 바꾸기', args0: [{ type: 'field_dropdown', name: 'F', options: faceOpts }], previousStatement: null, nextStatement: null, colour: C_FX },
+    { type: 'rg_led', message0: '💡 %1 눈 불빛 %2', args0: [{ type: 'field_dropdown', name: 'S', options: [['양쪽', '42'], ['왼쪽', '40'], ['오른쪽', '41'], ['깜빡 1', '52'], ['깜빡 2', '62'], ['깜빡 3', '72']] }, { type: 'field_dropdown', name: 'O', options: [['켜기', '1'], ['끄기', '0']] }], previousStatement: null, nextStatement: null, colour: C_FX },
+    { type: 'rg_sound', message0: '🔊 %1 소리 내기', args0: [{ type: 'field_dropdown', name: 'V', options: sndOpts }], previousStatement: null, nextStatement: null, colour: C_SD },
+    { type: 'rg_note', message0: '🎵 %1 음을 %2 박자 연주하기', args0: [{ type: 'field_dropdown', name: 'N', options: noteOpts }, num('B')], inputsInline: true, previousStatement: null, nextStatement: null, colour: C_SD, tooltip: '1박자 = 0.5초' },
+    { type: 'rg_ir', message0: '📡 적외선 센서 %1 값', args0: [{ type: 'field_dropdown', name: 'N', options: [['IR 5 (앞 왼쪽)', 'ir5'], ['IR 6 (앞 오른쪽)', 'ir6'], ['IR 3', 'ir3'], ['IR 4', 'ir4'], ['IR 1', 'ir1'], ['IR 2', 'ir2']] }], output: 'Number', colour: C_SN, tooltip: '물체가 가까울수록 값이 커져요 (0~255)' },
+    { type: 'rg_noise', message0: '🎤 소리 크기', output: 'Number', colour: C_SN },
+    { type: 'rg_wait', message0: '⏱ %1 초 기다리기', args0: [num('T')], previousStatement: null, nextStatement: null, colour: C_EV },
+    { type: 'rg_forever', message0: '🔁 계속 반복하기 %1 %2', args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }], previousStatement: null, colour: C_EV },
+  ]);
+  const JS = javascript.javascriptGenerator, O = javascript.Order, V = (b, n, d = '0') => JS.valueToCode(b, n, O.NONE) || d;
+  JS.INFINITE_LOOP_TRAP = 'await w.tick();\n';
+  Object.assign(JS.forBlock, {
+    rg_start: () => '',
+    rg_move: b => `await w.move('${b.getFieldValue('D')}', ${V(b, 'S', '50')}, ${V(b, 'T', '1')});\n`,
+    rg_go: b => `await w.go('${b.getFieldValue('D')}', ${V(b, 'S', '50')});\n`,
+    rg_wheels: b => `await w.wheels(${V(b, 'L')}, ${V(b, 'R')});\n`,
+    rg_stop: () => 'await w.stop();\n',
+    rg_action: b => `await w.action(${b.getFieldValue('A')});\n`,
+    rg_face: b => `await w.face(${b.getFieldValue('F')});\n`,
+    rg_led: b => `await w.led(${b.getFieldValue('S')}, ${b.getFieldValue('O')});\n`,
+    rg_sound: b => `await w.sound(${b.getFieldValue('V')});\n`,
+    rg_note: b => `await w.note(${b.getFieldValue('N')}, ${V(b, 'B', '1')});\n`,
+    rg_ir: b => [`w.sense('${b.getFieldValue('N')}')`, O.FUNCTION_CALL],
+    rg_noise: () => ["w.sense('noise')", O.FUNCTION_CALL],
+    rg_wait: b => `await w.wait(${V(b, 'T', '1')});\n`,
+    rg_forever: b => `while (true) {\n${JS.statementToCode(b, 'DO')}  await w.tick();\n}\n`,
+  });
+}
+const sh = v => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
+const TOOLBOX = { kind: 'categoryToolbox', contents: [
+  { kind: 'category', name: '🐭 움직이기', colour: C_MV, contents: [{ kind: 'block', type: 'rg_move', inputs: { S: sh(50), T: sh(1) } }, { kind: 'block', type: 'rg_go', inputs: { S: sh(50) } }, { kind: 'block', type: 'rg_wheels', inputs: { L: sh(50), R: sh(30) } }, { kind: 'block', type: 'rg_stop' }, { kind: 'block', type: 'rg_action' }] },
+  { kind: 'category', name: '😊 표정·불빛', colour: C_FX, contents: [{ kind: 'block', type: 'rg_face' }, { kind: 'block', type: 'rg_led' }] },
+  { kind: 'category', name: '🎵 소리', colour: C_SD, contents: [{ kind: 'block', type: 'rg_sound' }, { kind: 'block', type: 'rg_note', fields: { N: '36' }, inputs: { B: sh(1) } }] },
+  { kind: 'category', name: '📡 센서', colour: C_SN, contents: [{ kind: 'block', type: 'rg_ir' }, { kind: 'block', type: 'rg_noise' }, { kind: 'block', type: 'logic_compare', inputs: { A: { block: { type: 'rg_ir' } }, B: sh(100) }, fields: { OP: 'GT' } }] },
+  { kind: 'category', name: '⏱ 시작·제어', colour: C_EV, contents: [{ kind: 'block', type: 'rg_start' }, { kind: 'block', type: 'rg_wait', inputs: { T: sh(1) } }, { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: sh(4) } }, { kind: 'block', type: 'rg_forever' }, { kind: 'block', type: 'controls_if' }, { kind: 'block', type: 'controls_if', extraState: { hasElse: true } }, { kind: 'block', type: 'controls_whileUntil' }] },
+  { kind: 'category', name: '🧮 계산', colour: '#59c059', contents: [{ kind: 'block', type: 'math_number' }, { kind: 'block', type: 'math_arithmetic', inputs: { A: sh(1), B: sh(1) } }, { kind: 'block', type: 'math_random_int', inputs: { FROM: sh(1), TO: sh(10) } }, { kind: 'block', type: 'logic_compare' }, { kind: 'block', type: 'logic_operation' }, { kind: 'block', type: 'logic_negate' }, { kind: 'block', type: 'logic_boolean' }] },
+  { kind: 'category', name: '📦 변수', colour: '#ff8c1a', custom: 'VARIABLE' },
+] };
+const t = v => ({ shadow: { type: 'math_number', fields: { NUM: v } } });
+const chain = arr => { let head = null; for (let i = arr.length - 1; i >= 0; i--) { const b = Object.assign({}, arr[i]); if (head) b.next = { block: head }; head = b; } return head; };
+const EX = {
+  dance: () => ({ type: 'rg_start', x: 20, y: 20, inputs: { DO: { block: chain([{ type: 'rg_face', fields: { F: '2817' } }, { type: 'rg_sound', fields: { V: '786' } }, { type: 'controls_repeat_ext', inputs: { TIMES: t(2), DO: { block: chain([{ type: 'rg_move', fields: { D: 'l' }, inputs: { S: t(60), T: t(.6) } }, { type: 'rg_move', fields: { D: 'r' }, inputs: { S: t(60), T: t(.6) } }, { type: 'rg_led', fields: { S: '52', O: '1' } }]) } } }, { type: 'rg_action', fields: { A: '50071' } }, { type: 'rg_face', fields: { F: '2839' } }, { type: 'rg_sound', fields: { V: '260' } }]) } } }),
+  music: () => ({ type: 'rg_start', x: 20, y: 20, inputs: { DO: { block: chain([{ type: 'rg_face', fields: { F: '2842' } }, ...[[36, 1], [36, 1], [43, 1], [43, 1], [45, 1], [45, 1], [43, 2], [41, 1], [41, 1], [40, 1], [40, 1], [38, 1], [38, 1], [36, 2]].map(([n, b]) => ({ type: 'rg_note', fields: { N: String(n) }, inputs: { B: t(b) } })), { type: 'rg_sound', fields: { V: '260' } }, { type: 'rg_face', fields: { F: '2817' } }]) } } }),
+  avoid: () => ({ type: 'rg_start', x: 20, y: 20, inputs: { DO: { block: chain([{ type: 'rg_face', fields: { F: '2841' } }, { type: 'rg_forever', inputs: { DO: { block: { type: 'controls_if', extraState: { hasElse: true }, inputs: { IF0: { block: { type: 'logic_operation', fields: { OP: 'OR' }, inputs: { A: { block: { type: 'logic_compare', fields: { OP: 'GT' }, inputs: { A: { block: { type: 'rg_ir', fields: { N: 'ir5' } } }, B: t(120) } } }, B: { block: { type: 'logic_compare', fields: { OP: 'GT' }, inputs: { A: { block: { type: 'rg_ir', fields: { N: 'ir6' } } }, B: t(120) } } } } } }, DO0: { block: chain([{ type: 'rg_face', fields: { F: '2840' } }, { type: 'rg_sound', fields: { V: '1024' } }, { type: 'rg_move', fields: { D: 'b' }, inputs: { S: t(40), T: t(.5) } }, { type: 'rg_move', fields: { D: 'r' }, inputs: { S: t(50), T: t(.7) } }, { type: 'rg_face', fields: { F: '2841' } }]) }, ELSE: { block: { type: 'rg_go', fields: { D: 'f' }, inputs: { S: t(40) } } } } } } } }]) } } }),
+  square: () => ({ type: 'rg_start', x: 20, y: 20, inputs: { DO: { block: chain([{ type: 'rg_face', fields: { F: '2818' } }, { type: 'controls_repeat_ext', inputs: { TIMES: t(4), DO: { block: chain([{ type: 'rg_move', fields: { D: 'f' }, inputs: { S: t(50), T: t(1.2) } }, { type: 'rg_move', fields: { D: 'r' }, inputs: { S: t(50), T: t(.62) } }, { type: 'rg_note', fields: { N: '48' }, inputs: { B: t(.5) } }]) } } }, { type: 'rg_action', fields: { A: '50072' } }]) } } }),
+};
+function loadEx(k) { ws.clear(); Blockly.serialization.blocks.append(EX[k](), ws); ws.scrollCenter(); }
+function initBlockly() {
+  if (ws) { setTimeout(() => Blockly.svgResize(ws), 30); return; }
+  defineBlocks();
+  ws = Blockly.inject('blockly', { toolbox: TOOLBOX, renderer: 'zelos', media: 'vendor/blockly/media/', trashcan: true, zoom: { controls: true, wheel: true, startScale: .78 }, grid: { spacing: 24, length: 2, colour: '#eceff4', snap: true }, move: { scrollbars: true, drag: true, wheel: false } });
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('rgee.prog') || 'null'); } catch (e) { }
+  if (saved) try { Blockly.serialization.workspaces.load(saved, ws); } catch (e) { loadEx('dance'); } else loadEx('dance');
+  ws.addChangeListener(e => { if (e.isUiEvent) return; try { localStorage.setItem('rgee.prog', JSON.stringify(Blockly.serialization.workspaces.save(ws))); } catch (er) { } });
+  new ResizeObserver(() => Blockly.svgResize(ws)).observe($('blockly'));
+}
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { if (running) stopProg(); loadEx(b.dataset.ex); });
+$('newP').onclick = () => { if (running) stopProg(); ws.clear(); Blockly.serialization.blocks.append({ type: 'rg_start', x: 20, y: 20 }, ws); };
+$('saveF').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Blockly.serialization.workspaces.save(ws), null, 1)], { type: 'application/json' })); a.download = '알쥐코딩.rgee.json'; a.click(); };
+$('loadF').onclick = () => $('fileIn').click();
+$('fileIn').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { Blockly.serialization.workspaces.load(JSON.parse(await f.text()), ws); } catch (er) { alert('불러오지 못했어요: ' + er.message); } e.target.value = ''; };
+
+/* 실행 */
+const STOP = { stop: true };
+let running = false, gen = 0;
+function api(g) {
+  const live = () => { if (g !== gen) throw STOP; };
+  const sleep = s => new Promise((res, rej) => { const end = performance.now() + Math.max(0, s) * 1000; const step = () => { if (g !== gen) return rej(STOP); const left = end - performance.now(); if (left <= 0) return res(); setTimeout(step, Math.min(left, 50)); }; step(); });
+  const n = v => (isFinite(+v) ? +v : 0);
+  return {
+    tick: () => sleep(.02),
+    move: async (d, s, t) => { live(); await drive(d, n(s)); await sleep(n(t)); await wheels(0, 0); },
+    go: async (d, s) => { live(); await drive(d, n(s)); await sleep(.02); },
+    wheels: async (l, r) => { live(); await wheels(n(l), n(r)); await sleep(.02); },
+    stop: async () => { live(); await wheels(0, 0); await sleep(.02); },
+    action: async a => { live(); await action(a); await sleep(.4); if (ble.live) { for (let i = 0; i < 40; i++) { const r = await readReg(68, 1, 300); live(); if (r && r.v !== 1) break; await sleep(.15); } } else await sleep(1.8); },
+    face: async f => { live(); await face(f); await sleep(.05); },
+    led: async (s, o) => { live(); await led(s, o); await sleep(.03); },
+    sound: async v => { live(); await sound(v); await sleep(.1); },
+    note: async (nn, b) => { live(); await note(nn); await sleep(n(b) * .5); },
+    wait: async t => { live(); await sleep(n(t)); },
+    sense: k => SV[k] || 0,
+  };
+}
+async function runProg() {
+  if (running) return stopProg();
+  const tops = ws.getTopBlocks(true).filter(b => b.type === 'rg_start' && b.isEnabled());
+  if (!tops.length) { $('runSt').textContent = '「▶ 시작하면」 블록이 없어요. 시작·제어에서 꺼내요'; return; }
+  const JS = javascript.javascriptGenerator; JS.init(ws);
+  const fns = tops.map(b => { const body = JS.statementToCode(b, 'DO'); return new Function('w', `"use strict";\nreturn (async () => {\n${body}})();`); });
+  const vars = Blockly.Variables.allUsedVarModels(ws).map(v => JS.getVariableName ? JS.getVariableName(v.getId()) : JS.nameDB_.getName(v.getId(), 'VARIABLE'));
+  const g = ++gen, w = api(g); running = true; paintRun();
+  const usesSensor = ws.getAllBlocks(false).some(b => b.type === 'rg_ir' || b.type === 'rg_noise');
+  if (usesSensor && ble.live && !monOn) await setMon(true);
+  ac(); $('runSt').textContent = '실행 중… ⏹ 멈추기로 끝내요';
+  const varDecl = vars.length ? new Function(vars.map(v => `globalThis.${v} = 0;`).join('')) : null; if (varDecl) varDecl();
+  try { await Promise.all(fns.map(f => f(w))); if (g === gen) $('runSt').textContent = '✅ 실행을 마쳤어요'; }
+  catch (e) { if (e !== STOP) { $('runSt').textContent = '⚠ 오류: ' + (e && e.message || e); console.error(e); } }
+  if (g === gen) { running = false; paintRun(); await wheels(0, 0); }
+}
+function stopProg() { gen++; running = false; paintRun(); wheels(0, 0); $('runSt').textContent = '⏹ 멈췄어요'; }
+function paintRun() { $('runBtn').textContent = running ? '⏹ 멈추기' : '▶ 실행'; $('runBtn').classList.toggle('on', running); }
+$('runBtn').onclick = runProg;
+
+show(['control', 'coding', 'sensor'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
+</script>
+<script src="../portal-bar.js" defer data-mode="float"></script>
+</body>
+</html>
