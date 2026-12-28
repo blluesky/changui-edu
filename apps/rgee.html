@@ -375,9 +375,9 @@ function wheels(left, right) { // 왼쪽·오른쪽 바퀴 -100 ~ 100
 }
 function drive(dir, sp) { sp = clamp(Math.abs(sp), 0, 100); const k = sp * .3; return ({ f: () => wheels(sp, sp), b: () => wheels(-sp, -sp), l: () => wheels(-sp, sp), r: () => wheels(sp, -sp), fl: () => wheels(sp - k * 1.6, sp), fr: () => wheels(sp, sp - k * 1.6), bl: () => wheels(-sp + k * 1.6, -sp), br: () => wheels(-sp, -sp + k * 1.6), s: () => wheels(0, 0) }[dir] || (() => wheels(0, 0)))(); }
 async function lcdMode() { if (!ble.live || ble.lcd) return; ble.lcd = true; log('화면 코딩 모드 (주소 21 ← 20)'); await write(21, 2, 20); await sleepRaw(350); }
-async function face(code) { // 알쥐 화면은 「패킷 코딩 모드」에서만 바꿀 수 있어요 → 배경(163)·그리기(210)·화면 갱신(162)
+async function face(code) { // 알쥐 화면은 「패킷 코딩 모드」에서만 바꿀 수 있어요
   S.face = code; document.querySelectorAll('#faces button').forEach(b => b.classList.toggle('on', +b.dataset.f === code));
-  if (!ble.live) return; await lcdMode(); await write(163, 2, code); await write(210, 2, code); await write(162, 1, 1);
+  if (!ble.live) return; await lcdMode(); await write(163, 2, code); await write(162, 1, 1); await write(210, 2, code); // 알블록과 같은 순서: 배경 지정 → 화면 갱신 → 배경 그림 그리기
 }
 async function lcdReset() { if (!ble.live) return; ble.lcd = false; monOn = false; paintMon(); await write(21, 2, 17); toast('알쥐 화면을 원래대로 돌렸어요'); }
 function sound(idx) { simSound(idx); return write(110, 2, idx); }
