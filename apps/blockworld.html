@@ -79,6 +79,15 @@ body.touch #hint{display:none}
 .ms .hintx{display:none;margin-top:6px;font-size:13px;background:#fffbeb;border-radius:10px;padding:6px 10px;color:#92400e}
 .ms.on .hintx{display:block}
 .prog{height:8px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:#22c55e;width:0;transition:.4s}
+.lkh{font-weight:900;font-size:14px;margin:10px 0 6px;color:#334155}
+.lkg{display:flex;flex-wrap:wrap;gap:6px}
+.lkg button{display:flex;flex-direction:column;align-items:center;padding:6px 8px;min-width:62px;font-size:12px;background:#f8fafc}
+.lkg button span{font-size:24px;line-height:1.2}
+.lkg button.on{background:#e0f2fe;box-shadow:0 0 0 2px var(--acc) inset}
+.lkc{display:flex;align-items:center;gap:5px;margin-bottom:6px;flex-wrap:wrap}
+.lkc b{width:58px;font-size:13px}
+.lkc i{width:26px;height:26px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3px #cbd5e1}
+.lkc i.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
 .tpls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .tpls button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;text-align:left;white-space:normal;background:#f8fafc}
 .tpls button b{font-size:15px}.tpls button span{font-size:12px;color:var(--mute);font-weight:600}
@@ -108,6 +117,7 @@ body.touch #hint{display:none}
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="msBtn">🎯<span class="t"> 미션</span></button>
+  <button class="hb" id="lkBtn">🧑<span class="t"> 캐릭터</span></button>
   <button class="hb" id="mpBtn">👥<span class="t"> 함께 하기</span></button>
   <button class="hb" id="bigBtn" title="게임 화면 크게">🖥️<span class="t"> 크게</span></button>
   <button class="hb" id="saveBtn" title="파일로 저장">💾<span class="t"> 저장</span></button>
@@ -144,6 +154,13 @@ body.touch #hint{display:none}
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="tcCode">🎲 방 코드 만들기</button><button id="tcCopy">📋 학생용 주소 복사</button></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="tcPlay">▶ 모두 플레이</button><button id="tcStop">⏹ 모두 멈춤</button></div></div>
   <div class="plist" id="plist"></div>
 </div>
+<div class="drawer" id="lkDr"><h3>🧑 내 캐릭터 꾸미기 <button class="cl" data-cl>✕</button></h3>
+  <div class="lkh">종류</div><div class="lkg" id="lkType"></div>
+  <div class="lkh">모자</div><div class="lkg" id="lkHat"></div>
+  <div class="lkh">얼굴</div><div class="lkg" id="lkFace"></div>
+  <div class="lkh">색</div><div id="lkCols"></div>
+  <div style="display:flex;gap:6px;margin-top:10px"><button id="lkRnd">🎲 아무거나</button><button id="lkReset">↺ 기본 색</button></div>
+  <p class="note">고른 캐릭터는 저장되고, 함께 하기에서 친구 화면에도 똑같이 보여요. 블록(💬 모양·소리)으로도 바꿀 수 있어요.</p></div>
 <div class="drawer" id="tpDr"><h3>🎬 장면 추가 <button class="cl" data-cl>✕</button></h3><div class="tpls" id="tpls"></div><p class="note">장면마다 블록 코드가 따로 있어요. 「장면 바꾸기」 블록으로 다음 장면으로 넘어가요. 점수는 이어져요.</p></div>
 
 <script src="vendor/three/three.min.js"></script>
@@ -201,7 +218,7 @@ const TPL = {
     a.push(P('나무다리', 'box', [10, .6, 2], [3, .4, 14], '#a1887f'), P('보트', 'box', [8, -.2, -22], [4, 1, 7], '#6d4c41'), P('보물', 'box', [-6, 1.6, -30], [3, 2, 2], '#ffc107', 'goal'));
     for (let i = 0; i < 4; i++) a.push(P('조개' + (i + 1), 'cyl', [-6 + i * 4, 1.2, 10 + (i % 2) * 4], [1.2, .3, 1.2], '#f8bbd0', 'coin'));
     return a; } },
-  city: { n: '🏙️ 블록 도시', d: '빌딩 사이 도로를 달리고 옥상에 올라가요', sky: 'sunset', g: 1, spawn: [0, 0, 0], build() {
+  city: { n: '🏙️ 블록 도시', d: '빌딩 사이 도로를 달리고 옥상에 올라가요', sky: 'sunset', g: 1, spawn: [0, 0, 8], build() {
     const a = [P('', 'box', [0, -.5, 0], [140, 1, 140], '#78909c'), P('도로', 'box', [0, -.45, 0], [12, .2, 140], '#37474f'), P('도로2', 'box', [0, -.44, 0], [140, .2, 12], '#37474f')];
     let k = 0; for (const x of [-30, -16, 16, 30]) for (const z of [-30, -16, 16, 30]) { k++; const h = 6 + ((k * 37) % 22); a.push(P('빌딩' + k, 'box', [x, h / 2, z], [9, h, 9], ['#b0bec5', '#90caf9', '#ffcc80', '#a5d6a7', '#ce93d8'][k % 5])); }
     a.push(P('분수', 'cyl', [0, .5, 0], [5, 1, 5], '#4fc3f7'), P('옥상 깃발', 'box', [16, 30, 16], [2, 2, .3], '#e53935', 'goal'), P('엘리베이터', 'box', [10, .5, 10], [3, 1, 3], '#ffd54f'));
@@ -241,47 +258,150 @@ function addPart(d) {
 }
 function clearWorld() { for (const p of parts) { world.remove(p.mesh); p.mesh.material.map && p.mesh.material.map.dispose(); p.mesh.material.dispose(); } parts = []; byName.clear(); }
 
-/* 아바타 (네모난 캐릭터) */
-function makeAvatar(col = { head: '#ffd54f', body: '#1e88e5', legs: '#43a047' }) {
-  const g = new THREE.Group(), M = c => new THREE.MeshStandardMaterial({ color: c, roughness: .6 });
-  const mk = (w, h, d, c, x, y, z, pivotTop) => { const geo = new THREE.BoxGeometry(w, h, d); if (pivotTop) geo.translate(0, -h / 2, 0); const m = new THREE.Mesh(geo, M(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  const legL = mk(.42, .9, .42, col.legs, -.23, .9, 0, true), legR = mk(.42, .9, .42, col.legs, .23, .9, 0, true);
-  const body = mk(.9, .9, .46, col.body, 0, 1.35, 0), armL = mk(.36, .86, .36, col.head, -.65, 1.78, 0, true), armR = mk(.36, .86, .36, col.head, .65, 1.78, 0, true);
-  const head = mk(.6, .6, .6, col.head, 0, 2.12, 0);
-  // 얼굴
-  const fc = document.createElement('canvas'); fc.width = fc.height = 64; const f = fc.getContext('2d'); f.fillStyle = '#222'; f.beginPath(); f.arc(22, 26, 4, 0, 7); f.arc(42, 26, 4, 0, 7); f.fill(); f.strokeStyle = '#222'; f.lineWidth = 3.5; f.beginPath(); f.arc(32, 34, 13, .25, Math.PI - .25); f.stroke();
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(.58, .58), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true })); face.position.set(0, 2.12, .305); g.add(face);
-  g.userData = { legL, legR, armL, armR, head, body, phase: 0 };
+/* 아바타 (캐릭터 종류·모자·얼굴을 고를 수 있어요) */
+const LOOK_TYPES = [['human', '🧍', '블록 사람'], ['robot', '🤖', '로봇'], ['cat', '🐱', '고양이'], ['bear', '🐻', '곰'], ['bunny', '🐰', '토끼'], ['penguin', '🐧', '펭귄'], ['dino', '🦖', '공룡'], ['alien', '👽', '외계인']];
+const LOOK_DEF = { human: { head: '#ffd54f', body: '#1e88e5', legs: '#43a047' }, robot: { head: '#b0bec5', body: '#607d8b', legs: '#455a64' }, cat: { head: '#ffb74d', body: '#ff9800', legs: '#ef6c00' }, bear: { head: '#a1887f', body: '#8d6e63', legs: '#6d4c41' }, bunny: { head: '#f5f5f5', body: '#f8bbd0', legs: '#eeeeee' }, penguin: { head: '#263238', body: '#263238', legs: '#ff9800' }, dino: { head: '#66bb6a', body: '#43a047', legs: '#2e7d32' }, alien: { head: '#9ccc65', body: '#7e57c2', legs: '#5e35b1' } };
+const HATS = [['none', '🚫', '없음'], ['crown', '👑', '왕관'], ['cap', '🧢', '모자'], ['santa', '🎅', '산타 모자'], ['top', '🎩', '신사 모자'], ['flower', '🌸', '꽃'], ['horn', '🦄', '유니콘 뿔'], ['halo', '😇', '천사 링']];
+const FACES = [['smile', '🙂', '웃음'], ['happy', '😄', '활짝'], ['cool', '😎', '선글라스'], ['wink', '😉', '윙크'], ['wow', '😮', '놀람'], ['angry', '😠', '화남']];
+const faceTex = {};
+function faceTexture(kind, type) {
+  const key = kind + type; if (faceTex[key]) return faceTex[key];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const f = c.getContext('2d'), ink = type === 'penguin' || type === 'robot' ? '#fff' : '#222';
+  f.fillStyle = ink; f.strokeStyle = ink; f.lineWidth = 7; f.lineCap = 'round';
+  const eye = (x, y) => { f.beginPath(); f.arc(x, y, 8, 0, 7); f.fill(); };
+  if (type === 'robot') { f.fillStyle = '#26c6da'; f.fillRect(26, 38, 28, 18); f.fillRect(74, 38, 28, 18); f.fillStyle = ink; f.fillRect(40, 82, 48, 6); f.fillRect(40, 82, 6, -10); f.fillRect(82, 82, 6, -10); }
+  else if (kind === 'cool') { f.fillStyle = '#111'; f.beginPath(); f.roundRect(18, 38, 40, 24, 8); f.roundRect(70, 38, 40, 24, 8); f.fill(); f.fillRect(56, 44, 16, 6); f.beginPath(); f.arc(64, 74, 22, .3, Math.PI - .3); f.stroke(); }
+  else if (kind === 'wink') { eye(42, 50); f.beginPath(); f.moveTo(74, 50); f.lineTo(94, 50); f.stroke(); f.beginPath(); f.arc(64, 70, 24, .3, Math.PI - .3); f.stroke(); }
+  else if (kind === 'wow') { eye(42, 48); eye(86, 48); f.beginPath(); f.arc(64, 88, 11, 0, 7); f.stroke(); }
+  else if (kind === 'angry') { eye(44, 54); eye(84, 54); f.beginPath(); f.moveTo(30, 34); f.lineTo(56, 44); f.moveTo(98, 34); f.lineTo(72, 44); f.stroke(); f.beginPath(); f.arc(64, 98, 20, Math.PI + .5, -.5); f.stroke(); }
+  else if (kind === 'happy') { f.beginPath(); f.arc(42, 52, 10, Math.PI, 0); f.arc(86, 52, 10, Math.PI, 0); f.stroke(); f.fillStyle = '#c62828'; f.beginPath(); f.arc(64, 70, 26, 0, Math.PI); f.fill(); }
+  else { eye(44, 50); eye(84, 50); f.beginPath(); f.arc(64, 68, 26, .3, Math.PI - .3); f.stroke(); }
+  if (type === 'cat') { f.lineWidth = 3; f.beginPath(); f.moveTo(10, 72); f.lineTo(36, 76); f.moveTo(10, 84); f.lineTo(36, 82); f.moveTo(118, 72); f.lineTo(92, 76); f.moveTo(118, 84); f.lineTo(92, 82); f.stroke(); }
+  if (type !== 'robot' && kind !== 'cool') { f.fillStyle = 'rgba(255,120,120,.35)'; f.beginPath(); f.arc(22, 74, 10, 0, 7); f.arc(106, 74, 10, 0, 7); f.fill(); }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return faceTex[key] = t;
+}
+function makeAvatar(look) {
+  look = Object.assign({ type: 'human', hat: 'none', face: 'smile' }, look || {}); const col = Object.assign({}, LOOK_DEF[look.type] || LOOK_DEF.human, look.col || {});
+  const T = look.type, g = new THREE.Group(), roles = [];
+  const M = (c, role, opt) => { const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: T === 'robot' ? .35 : .6, metalness: T === 'robot' ? .55 : 0 }, opt || {})); if (role) roles.push([m, role]); return m; };
+  const mk = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m; };
+  const box = (w, h, d, pivotTop) => { const b = new THREE.BoxGeometry(w, h, d); if (pivotTop) b.translate(0, -h / 2, 0); return b; };
+  const short = T === 'penguin', legH = short ? .5 : .9, top = short ? .5 : .9;
+  const legL = mk(box(.42, legH, .42, true), M(col.legs, 'legs'), -.23, top, 0), legR = mk(box(.42, legH, .42, true), M(col.legs, 'legs'), .23, top, 0);
+  const bodyH = short ? 1.2 : .9, by = top + bodyH / 2;
+  const body = mk(box(T === 'bear' || T === 'penguin' ? 1.05 : .9, bodyH, T === 'penguin' ? .7 : .46), M(col.body, 'body'), 0, by, 0);
+  const armY = top + bodyH - .02, armMat = M(T === 'penguin' ? col.body : col.head, T === 'penguin' ? 'body' : 'head');
+  const armL = mk(box(T === 'penguin' ? .16 : .36, .86, T === 'penguin' ? .5 : .36, true), armMat, T === 'penguin' ? -.6 : -.65, armY, 0), armR = mk(box(T === 'penguin' ? .16 : .36, .86, T === 'penguin' ? .5 : .36, true), armMat, T === 'penguin' ? .6 : .65, armY, 0);
+  const headG = new THREE.Group(); headG.position.set(0, top + bodyH + .32, 0); g.add(headG);
+  const hs = T === 'alien' ? [.7, .62, .6] : T === 'bear' ? [.7, .6, .6] : [.6, .6, .6];
+  const head = mk(T === 'robot' ? box(.66, .56, .6) : box(...hs), M(col.head, 'head'), 0, 0, 0, headG);
+  const face = mk(new THREE.PlaneGeometry(hs[0] * .96, .58), new THREE.MeshBasicMaterial({ map: faceTexture(look.face, T), transparent: true }), 0, 0, hs[2] / 2 + .006, headG);
+  const ex = M(col.head, 'head'), dark = M('#3e2723'), white = M('#ffffff');
+  if (T === 'penguin') { mk(new THREE.PlaneGeometry(.7, .9), white, 0, by - .05, .356); mk(new THREE.ConeGeometry(.09, .25, 8), M('#ff9800'), 0, -.12, .4, headG).rotation.x = Math.PI / 2; }
+  if (T === 'cat') { for (const s of [-1, 1]) mk(new THREE.ConeGeometry(.13, .28, 4), ex, s * .2, .42, 0, headG); const tail = mk(box(.12, .12, .8), M(col.body, 'body'), 0, by - .2, -.55); tail.rotation.x = -.6; }
+  if (T === 'bear') { for (const s of [-1, 1]) mk(new THREE.SphereGeometry(.14, 12, 10), ex, s * .28, .34, 0, headG); mk(box(.3, .2, .12), M('#d7ccc8'), 0, -.12, .33, headG); }
+  if (T === 'bunny') { for (const s of [-1, 1]) { const e = mk(box(.14, .6, .08), ex, s * .15, .58, 0, headG); e.rotation.z = s * -.12; mk(box(.07, .44, .02), M('#f48fb1'), 0, 0, .05, e); } mk(new THREE.SphereGeometry(.16, 12, 10), white, 0, by - .3, -.28); }
+  if (T === 'robot') { mk(new THREE.CylinderGeometry(.03, .03, .3, 6), dark, 0, .43, 0, headG); mk(new THREE.SphereGeometry(.07, 10, 8), M('#ef5350', null, { emissive: '#b71c1c', emissiveIntensity: .6 }), 0, .6, 0, headG); mk(box(.5, .3, .03), M('#263238'), 0, by + .1, .245); }
+  if (T === 'dino') { const tail = mk(new THREE.ConeGeometry(.25, 1, 8), M(col.body, 'body'), 0, by - .25, -.65); tail.rotation.x = -Math.PI / 2.4; for (let i = 0; i < 4; i++) mk(new THREE.ConeGeometry(.08, .2, 4), M('#fdd835'), 0, by + .45 - i * .25, -.24 - i * .04).rotation.x = -.5; mk(box(.4, .22, .2), ex, 0, -.14, .38, headG); }
+  if (T === 'alien') { for (const s of [-1, 1]) { mk(new THREE.CylinderGeometry(.02, .02, .35, 6), ex, s * .2, .45, 0, headG).rotation.z = -s * .4; mk(new THREE.SphereGeometry(.07, 10, 8), M('#e1f5fe', null, { emissive: '#4fc3f7', emissiveIntensity: .7 }), s * .28, .62, 0, headG); } }
+  // 모자
+  const H = look.hat, ht = (T === 'robot' ? .28 : .3);
+  if (H === 'crown') { const c = mk(new THREE.CylinderGeometry(.28, .28, .2, 8, 1, true), M('#ffc107', null, { metalness: .7, roughness: .3, side: THREE.DoubleSide }), 0, ht + .1, 0, headG); for (let i = 0; i < 8; i++) mk(new THREE.ConeGeometry(.05, .14, 4), M('#ffc107', null, { metalness: .7 }), Math.cos(i * .785) * .27, ht + .27, Math.sin(i * .785) * .27, headG); }
+  if (H === 'cap') { mk(new THREE.SphereGeometry(.33, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#e53935'), 0, ht - .02, 0, headG); mk(box(.4, .04, .3), M('#c62828'), 0, ht, .38, headG); }
+  if (H === 'santa') { mk(new THREE.ConeGeometry(.33, .6, 16), M('#e53935'), 0, ht + .3, 0, headG).rotation.x = -.25; mk(new THREE.TorusGeometry(.31, .07, 8, 20), white, 0, ht + .02, 0, headG).rotation.x = Math.PI / 2; mk(new THREE.SphereGeometry(.09, 10, 8), white, 0, ht + .55, -.18, headG); }
+  if (H === 'top') { mk(new THREE.CylinderGeometry(.27, .27, .45, 20), M('#212121'), 0, ht + .24, 0, headG); mk(new THREE.CylinderGeometry(.42, .42, .04, 20), M('#212121'), 0, ht + .02, 0, headG); mk(new THREE.CylinderGeometry(.275, .275, .08, 20), M('#c62828'), 0, ht + .08, 0, headG); }
+  if (H === 'flower') { for (let i = 0; i < 5; i++) mk(new THREE.SphereGeometry(.09, 8, 6), M('#f06292'), .18 + Math.cos(i * 1.256) * .1, ht + .05, .1 + Math.sin(i * 1.256) * .1, headG); mk(new THREE.SphereGeometry(.07, 8, 6), M('#ffeb3b'), .18, ht + .08, .1, headG); }
+  if (H === 'horn') mk(new THREE.ConeGeometry(.08, .45, 10), M('#fff59d', null, { metalness: .4 }), 0, ht + .15, .2, headG).rotation.x = .5;
+  if (H === 'halo') mk(new THREE.TorusGeometry(.24, .035, 8, 24), M('#fff59d', null, { emissive: '#ffee58', emissiveIntensity: .9 }), 0, ht + .3, 0, headG).rotation.x = Math.PI / 2;
+  g.userData = { legL, legR, armL, armR, head, body, phase: 0, roles, look: Object.assign({}, look, { col }) };
   return g;
 }
 function animAvatar(a, speed, air, dt) {
   const u = a.userData; u.phase += dt * speed * 1.4; const s = air ? .5 : Math.sin(u.phase) * Math.min(1, speed / 6) * .8;
   u.legL.rotation.x = air ? -.4 : s; u.legR.rotation.x = air ? .3 : -s; u.armL.rotation.x = air ? -2.6 : -s; u.armR.rotation.x = air ? -2.6 : s;
 }
-function paintAvatar(a, col) { const u = a.userData; u.head.material.color.set(col.head); u.armL.material.color.set(col.head); u.armR.material.color.set(col.head); u.body.material.color.set(col.body); u.legL.material.color.set(col.legs); u.legR.material.color.set(col.legs); }
+function paintAvatar(a, col) { for (const [m, role] of a.userData.roles) if (col[role]) m.color.set(col[role]); Object.assign(a.userData.look.col, col); }
 
 /* ───────────── 플레이어 · 물리 ───────────── */
-const PL = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, ground: null, spawn: new THREE.Vector3(), speed: 10, jumpPow: 13, ctrl: true, col: { head: '#ffd54f', body: '#1e88e5', legs: '#43a047' }, auto: null, onIce: false };
-const avatar = makeAvatar(); scene.add(avatar);
+let MYLOOK = { type: 'human', hat: 'none', face: 'smile', col: { ...LOOK_DEF.human } };
+try { const l = JSON.parse(localStorage.getItem('kkbw.look')); if (l && l.type) MYLOOK = l; } catch (e) { }
+const PL = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, ground: null, spawn: new THREE.Vector3(), speed: 10, jumpPow: 13, ctrl: true, col: MYLOOK.col, auto: null };
+let avatar = makeAvatar(MYLOOK), SAVEDLOOK = null; scene.add(avatar);
+function setLook(l, save) {
+  MYLOOK = Object.assign({}, MYLOOK, l); MYLOOK.col = Object.assign({}, l.col || MYLOOK.col); PL.col = MYLOOK.col;
+  const n = makeAvatar(MYLOOK); n.position.copy(avatar.position); n.rotation.copy(avatar.rotation); n.scale.copy(avatar.scale);
+  const b = bubbles.get(avatar); if (b) { bubbles.delete(avatar); bubbles.set(n, b); }
+  scene.remove(avatar); avatar = n; scene.add(avatar);
+  if (save) { SAVEDLOOK = JSON.parse(JSON.stringify(MYLOOK)); try { localStorage.setItem('kkbw.look', JSON.stringify(MYLOOK)); } catch (e) { } }
+}
 let GRAV = 38, gMul = 1;
-const R = .45, HGT = 2.4; let stepGround = false;
+const R = .45, HGT = 2.4, SPH = [R, 1.2, HGT - R];
 const keys = {}; let joy = { x: 0, y: 0 }, jumpReq = false;
 function plBox(p = PL.pos) { return new THREE.Box3(new THREE.Vector3(p.x - R, p.y, p.z - R), new THREE.Vector3(p.x + R, p.y + HGT, p.z + R)); }
-const E = 1e-3, ov = (a, b) => a.min.x < b.max.x - E && a.max.x > b.min.x + E && a.min.y < b.max.y - E && a.max.y > b.min.y + E && a.min.z < b.max.z - E && a.max.z > b.min.z + E;
-function solids() { return parts.filter(p => p.solid && p.visible); }
-function moveAxis(axis, d) {
-  if (!d) return false; PL.pos[axis] += d; let hit = false; const b = plBox();
-  for (const p of solids()) {
-    if (!ov(b, p.box)) continue;
-    // 낮은 턱은 올라서요
-    if (axis !== 'y' && stepGround && p.box.max.y - PL.pos.y < .65 && p.box.max.y - PL.pos.y > 0) { PL.pos.y = p.box.max.y + .002; b.copy(plBox()); if (!ov(b, p.box)) continue; }
-    if (axis === 'y') { if (d < 0) { PL.pos.y = p.box.max.y; PL.ground = p; } else PL.pos.y = p.box.min.y - HGT - .001; PL.vel.y = 0; }
-    else PL.pos[axis] = d > 0 ? p.box.min[axis] - R - .001 : p.box.max[axis] + R + .001;
-    hit = true; b.copy(plBox());
+// 모양을 그대로 따라 닿았는지 계산해요 (돌아간 상자, 공, 원기둥도 정확하게)
+const _v = new THREE.Vector3(), _l = new THREE.Vector3(), _q = new THREE.Quaternion();
+function surf(p, c) {
+  const m = p.mesh; if (p._f !== FRAME) { m.updateMatrixWorld(); p.inv = (p.inv || new THREE.Matrix4()).copy(m.matrixWorld).invert(); p._f = FRAME; }
+  const s = m.scale; if (s.x < 1e-3 || s.y < 1e-3 || s.z < 1e-3) return { d: Infinity, n: new THREE.Vector3(0, 1, 0) };
+  _l.copy(c).applyMatrix4(p.inv); // 단위 모양 좌표
+  let d, n = new THREE.Vector3();
+  if (p.shape === 'ball') {
+    const len = _l.length();
+    if (Math.abs(s.x - s.y) < .01 * s.x && Math.abs(s.x - s.z) < .01 * s.x) { _v.copy(c).sub(m.position); const r = s.x / 2, L = _v.length() || 1e-6; return { d: L - r, n: _v.divideScalar(L).clone() }; }
+    const dir = len > 1e-6 ? _l.clone().divideScalar(len) : new THREE.Vector3(0, 1, 0), sp = dir.clone().multiplyScalar(.5).applyMatrix4(m.matrixWorld);
+    n.set(dir.x / s.x, dir.y / s.y, dir.z / s.z).normalize().applyQuaternion(m.quaternion);
+    d = c.distanceTo(sp) * (len > .5 ? 1 : -1); return { d, n };
   }
-  return hit;
+  const lm = new THREE.Vector3(_l.x * s.x, _l.y * s.y, _l.z * s.z), hx = s.x / 2, hy = s.y / 2, hz = s.z / 2;
+  if (p.shape === 'cyl') {
+    const r = (hx + hz) / 2, rho = Math.hypot(lm.x, lm.z);
+    if (rho <= r && Math.abs(lm.y) <= hy) { const ds = rho - r, dt2 = Math.abs(lm.y) - hy; if (dt2 > ds) { d = dt2; n.set(0, Math.sign(lm.y) || 1, 0); } else { d = ds; n.set(rho ? lm.x / rho : 1, 0, rho ? lm.z / rho : 0); } }
+    else { const k = rho > r ? r / rho : 1, cp = new THREE.Vector3(lm.x * k, clamp(lm.y, -hy, hy), lm.z * k), df = lm.clone().sub(cp); d = df.length(); n.copy(df.divideScalar(d || 1)); }
+    return { d, n: n.applyQuaternion(m.quaternion) };
+  }
+  const qx = Math.abs(lm.x) - hx, qy = Math.abs(lm.y) - hy, qz = Math.abs(lm.z) - hz;
+  if (qx <= 0 && qy <= 0 && qz <= 0) { if (qx >= qy && qx >= qz) { d = qx; n.set(Math.sign(lm.x) || 1, 0, 0); } else if (qy >= qz) { d = qy; n.set(0, Math.sign(lm.y) || 1, 0); } else { d = qz; n.set(0, 0, Math.sign(lm.z) || 1); } }
+  else { const cp = new THREE.Vector3(clamp(lm.x, -hx, hx), clamp(lm.y, -hy, hy), clamp(lm.z, -hz, hz)), df = lm.clone().sub(cp); d = df.length(); n.copy(df.divideScalar(d || 1)); }
+  return { d, n: n.applyQuaternion(m.quaternion) };
 }
-function respawn(why) { PL.pos.copy(PL.spawn); PL.vel.set(0, 0, 0); PL.auto = null; if (why) { banner(why, 1.2); sfx('boom'); } }
+let FRAME = 0;
+function near(margin) { const b = plBox(); b.expandByScalar(margin); return parts.filter(p => p.visible && b.intersectsBox(p.box)); }
+function collide(wasGround) {
+  const c = new THREE.Vector3(); let hitWall = null;
+  for (let it = 0; it < 3; it++) {
+    let moved = false;
+    for (const p of near(.6)) {
+      if (!p.solid) continue;
+      // 공(섬·행성) 위는 겉면 높이를 바로 계산해서 미끄러지지 않게 서요
+      let skip0 = false;
+      if (p.shape === 'ball' && Math.abs(p.mesh.rotation.x) < .01 && Math.abs(p.mesh.rotation.z) < .01) {
+        const ce = p.mesh.position, rx = p.mesh.scale.x / 2, ry = p.mesh.scale.y / 2, rz = p.mesh.scale.z / 2, dx = PL.pos.x - ce.x, dz = PL.pos.z - ce.z, u = dx * dx / (rx * rx) + dz * dz / (rz * rz);
+        if (u < 1) { const ys = ce.y + ry * Math.sqrt(1 - u), nn = new THREE.Vector3(dx / (rx * rx), (ys - ce.y) / (ry * ry), dz / (rz * rz)).normalize();
+          if (nn.y > .55) { skip0 = true; if (PL.pos.y < ys + .02 && PL.pos.y > ys - 1.4) { PL.pos.y = ys; PL.ground = p; if (PL.vel.y < 0) PL.vel.y = 0; moved = true; } } }
+      }
+      for (let i = 0; i < SPH.length; i++) {
+        if (i === 0 && skip0) continue;
+        c.set(PL.pos.x, PL.pos.y + SPH[i], PL.pos.z); const r = surf(p, c); if (r.d >= R) continue;
+        // 몸이 물체 속에 묻혔으면(새로 만든 블록 등) 위로 올려 세워요
+        if (r.d < 0 && p.box.max.y - PL.pos.y < HGT + .6 && p.box.max.y > PL.pos.y) { PL.pos.y = p.box.max.y + .01; PL.ground = p; if (PL.vel.y < 0) PL.vel.y = 0; moved = true; break; }
+        const push = r.n.clone().multiplyScalar(R - r.d + 1e-4);
+        if (i === 0 && r.n.y > .55) { push.set(0, push.y / r.n.y * 1, 0); push.y = (R - r.d) / r.n.y; PL.ground = p; if (PL.vel.y < 0) PL.vel.y = 0; }
+        else { if (r.n.y < -.55 && PL.vel.y > 0) PL.vel.y = 0; const vn = PL.vel.dot(r.n); if (vn < 0 && Math.abs(r.n.y) < .55) { PL.vel.addScaledVector(r.n, -vn); hitWall = p; } }
+        PL.pos.add(push); moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  // 낮은 턱은 올라서요
+  if (hitWall && wasGround && hitWall.box.max.y - PL.pos.y > .02 && hitWall.box.max.y - PL.pos.y < .65 && hitWall.shape === 'box' && Math.abs(hitWall.mesh.rotation.x) < .01 && Math.abs(hitWall.mesh.rotation.z) < .01) { PL.pos.y = hitWall.box.max.y + .02; PL.ground = hitWall; }
+  return hitWall;
+}
+function touchingNow() {
+  const out = new Set(), c = new THREE.Vector3();
+  for (const p of near(.3)) for (const h of SPH) { c.set(PL.pos.x, PL.pos.y + h, PL.pos.z); if (surf(p, c).d < R + .12) { out.add(p); break; } }
+  return out;
+}
+function respawn(why) { PL.pos.copy(PL.spawn); PL.vel.set(0, 0, 0); PL.auto = null; PL.ground = null; if (why) { banner(why, 1.2); sfx('boom'); } }
 let camYaw = 0, camPitch = .35, camDist = 14;
 function physics(dt) {
   // 움직이는 물체 갱신
@@ -308,13 +428,13 @@ function physics(dt) {
   if ((keys[' '] || jumpReq) && PL.ground && PL.ctrl) { PL.vel.y = PL.jumpPow; PL.ground = null; sfx('jump'); }
   jumpReq = false;
   PL.vel.y -= GRAV * gMul * dt; if (PL.vel.y < -60) PL.vel.y = -60;
-  const wasGround = PL.ground; stepGround = !!wasGround; PL.ground = null;
-  const blockedX = moveAxis('x', PL.vel.x * dt), blockedZ = moveAxis('z', PL.vel.z * dt); moveAxis('y', PL.vel.y * dt);
-  if (blockedX && PL.auto) PL.vel.x = 0; if (blockedZ && PL.auto) PL.vel.z = 0;
-  if (PL.pos.y < -40) respawn('😵 떨어졌어요!');
+  const wasGround = PL.ground; PL.ground = null; FRAME++;
+  // 빠르게 움직일 때는 잘게 나눠서 벽을 뚫지 않게
+  const steps = Math.min(8, Math.max(1, Math.ceil(PL.vel.length() * dt / .3)));
+  for (let i = 0; i < steps; i++) { PL.pos.addScaledVector(PL.vel, dt / steps); collide(wasGround || PL.ground); }
+  if (!isFinite(PL.pos.x + PL.pos.y + PL.pos.z)) respawn(); else if (PL.pos.y < -40) respawn('😵 떨어졌어요!');
   // 닿은 물체
-  const tb = plBox(); tb.expandByScalar(.08); const now = new Set();
-  for (const p of parts) if (p.visible && tb.intersectsBox(p.box)) now.add(p);
+  const now = touchingNow();
   for (const p of now) if (!touching.has(p)) onTouch(p);
   touching = now;
   // 아바타 그리기
@@ -428,6 +548,9 @@ Blockly.common.defineBlocksWithJsonArray([
   { type: 'bw_ctrl', message0: '🎮 키보드 조종 %1', args0: [{ type: 'field_dropdown', name: 'V', options: [['켜기', '1'], ['끄기', '0']] }], previousStatement: null, nextStatement: null, colour: C_PL },
   { type: 'bw_say', message0: '💬 %1 말하기 %2 초', args0: [{ type: 'input_value', name: 'T' }, NUM('S')], previousStatement: null, nextStatement: null, colour: C_LOOK, inputsInline: true },
   { type: 'bw_pcolor', message0: '🎨 플레이어 %1 색을 %2 (으)로', args0: [{ type: 'field_dropdown', name: 'P', options: [['몸', 'body'], ['머리·팔', 'head'], ['다리', 'legs']] }, { type: 'field_dropdown', name: 'C', options: COLORS }], previousStatement: null, nextStatement: null, colour: C_LOOK },
+  { type: 'bw_look', message0: '🧑 캐릭터를 %1 (으)로 바꾸기', args0: [{ type: 'field_dropdown', name: 'T', options: LOOK_TYPES.map(t => [t[1] + ' ' + t[2], t[0]]) }], previousStatement: null, nextStatement: null, colour: C_LOOK },
+  { type: 'bw_hat', message0: '🎩 모자를 %1 (으)로', args0: [{ type: 'field_dropdown', name: 'H', options: HATS.map(t => [t[1] + ' ' + t[2], t[0]]) }], previousStatement: null, nextStatement: null, colour: C_LOOK },
+  { type: 'bw_face', message0: '😀 얼굴을 %1 (으)로', args0: [{ type: 'field_dropdown', name: 'F', options: FACES.map(t => [t[1] + ' ' + t[2], t[0]]) }], previousStatement: null, nextStatement: null, colour: C_LOOK },
   { type: 'bw_pinfo', message0: '👤 플레이어 %1', args0: [{ type: 'field_dropdown', name: 'P', options: [['x 위치', 'x'], ['y 위치(높이)', 'y'], ['z 위치', 'z'], ['바닥에 서 있나? (1/0)', 'ground']] }], output: 'Number', colour: C_PL },
   { type: 'bw_keydown', message0: '⌨️ %1 키를 누르고 있나?', args0: [{ type: 'field_dropdown', name: 'K', options: KEY_OPT }], output: 'Boolean', colour: C_EV },
   { type: 'bw_touching', message0: '🤝 플레이어가 %1 에 닿아 있나?', args0: [obj(false)], output: 'Boolean', colour: C_EV },
@@ -468,6 +591,7 @@ Object.assign(JS.forBlock, {
   bw_tp: b => `await w.tp(${V(b, 'X')}, ${V(b, 'Y')}, ${V(b, 'Z')});\n`, bw_tp_obj: b => `await w.tpObj(${q(b.getFieldValue('OBJ'))});\n`,
   bw_pset: b => `await w.pset(${q(b.getFieldValue('P'))}, ${V(b, 'V')});\n`, bw_ctrl: b => `await w.ctrl(${b.getFieldValue('V')});\n`,
   bw_say: b => `await w.say(${V(b, 'T', "''")}, ${V(b, 'S', '2')});\n`, bw_pcolor: b => `await w.pcolor(${q(b.getFieldValue('P'))}, ${q(b.getFieldValue('C'))});\n`,
+  bw_look: b => `await w.look({ type: ${q(b.getFieldValue('T'))} });\n`, bw_hat: b => `await w.look({ hat: ${q(b.getFieldValue('H'))} });\n`, bw_face: b => `await w.look({ face: ${q(b.getFieldValue('F'))} });\n`,
   bw_pinfo: b => [`w.pinfo(${q(b.getFieldValue('P'))})`, O.FUNCTION_CALL], bw_keydown: b => [`w.keydown(${q(b.getFieldValue('K'))})`, O.FUNCTION_CALL], bw_touching: b => [`w.touching(${q(b.getFieldValue('OBJ'))})`, O.FUNCTION_CALL],
   bw_create: b => `await w.create(${q(b.getFieldValue('SH'))}, ${q(b.getFieldValue('NAME'))}, ${q(b.getFieldValue('C'))}, ${q(b.getFieldValue('K'))}, ${V(b, 'X')}, ${V(b, 'Y')}, ${V(b, 'Z')}, ${V(b, 'W', '2')}, ${V(b, 'H', '2')}, ${V(b, 'D', '2')});\n`,
   bw_move: b => `await w.move(${q(b.getFieldValue('OBJ'))}, ${V(b, 'X')}, ${V(b, 'Y')}, ${V(b, 'Z')}, ${V(b, 'S', '1')});\n`,
@@ -490,7 +614,7 @@ const sh = v => ({ shadow: { type: 'math_number', fields: { NUM: v } } }), tx = 
 const TOOLBOX = { kind: 'categoryToolbox', contents: [
   { kind: 'category', name: '⚡ 이벤트', colour: C_EV, contents: [{ kind: 'block', type: 'bw_start' }, { kind: 'block', type: 'bw_key', fields: { K: 'e' } }, { kind: 'block', type: 'bw_touch' }, { kind: 'block', type: 'bw_every', fields: { S: 1 } }, { kind: 'block', type: 'bw_msg' }, { kind: 'block', type: 'bw_send' }, { kind: 'block', type: 'bw_keydown', fields: { K: 'e' } }, { kind: 'block', type: 'bw_touching' }] },
   { kind: 'category', name: '🧍 플레이어', colour: C_PL, contents: [{ kind: 'block', type: 'bw_walk', inputs: { N: sh(5) } }, { kind: 'block', type: 'bw_turn', inputs: { N: sh(90) } }, { kind: 'block', type: 'bw_jump' }, { kind: 'block', type: 'bw_tp', inputs: { X: sh(0), Y: sh(10), Z: sh(0) } }, { kind: 'block', type: 'bw_tp_obj' }, { kind: 'block', type: 'bw_pset', inputs: { V: sh(16) } }, { kind: 'block', type: 'bw_ctrl' }, { kind: 'block', type: 'bw_pinfo' }] },
-  { kind: 'category', name: '💬 모양·소리', colour: C_LOOK, contents: [{ kind: 'block', type: 'bw_say', inputs: { T: tx('안녕!'), S: sh(2) } }, { kind: 'block', type: 'bw_banner', inputs: { T: tx('시작!'), S: sh(2) } }, { kind: 'block', type: 'bw_sound' }, { kind: 'block', type: 'bw_pcolor' }] },
+  { kind: 'category', name: '💬 모양·소리', colour: C_LOOK, contents: [{ kind: 'block', type: 'bw_say', inputs: { T: tx('안녕!'), S: sh(2) } }, { kind: 'block', type: 'bw_banner', inputs: { T: tx('시작!'), S: sh(2) } }, { kind: 'block', type: 'bw_sound' }, { kind: 'block', type: 'bw_look', fields: { T: 'robot' } }, { kind: 'block', type: 'bw_hat', fields: { H: 'crown' } }, { kind: 'block', type: 'bw_face', fields: { F: 'cool' } }, { kind: 'block', type: 'bw_pcolor' }] },
   { kind: 'category', name: '🧱 물체', colour: C_OBJ, contents: [{ kind: 'block', type: 'bw_create', inputs: { X: sh(0), Y: sh(1), Z: sh(-6), W: sh(4), H: sh(1), D: sh(4) } }, { kind: 'block', type: 'bw_move', inputs: { X: sh(0), Y: sh(4), Z: sh(0), S: sh(1) } }, { kind: 'block', type: 'bw_goto', inputs: { X: sh(0), Y: sh(1), Z: sh(0) } }, { kind: 'block', type: 'bw_rotate', inputs: { N: sh(90), S: sh(1) } }, { kind: 'block', type: 'bw_spin', inputs: { N: sh(90) } }, { kind: 'block', type: 'bw_color' }, { kind: 'block', type: 'bw_show' }, { kind: 'block', type: 'bw_scale', inputs: { N: sh(2) } }, { kind: 'block', type: 'bw_kind' }, { kind: 'block', type: 'bw_delete' }, { kind: 'block', type: 'bw_oinfo' }] },
   { kind: 'category', name: '🌍 세상', colour: C_WD, contents: [{ kind: 'block', type: 'bw_scene' }, { kind: 'block', type: 'bw_sky' }, { kind: 'block', type: 'bw_gravity' }, { kind: 'block', type: 'bw_score', inputs: { N: sh(1) } }, { kind: 'block', type: 'bw_score_set', inputs: { N: sh(0) } }, { kind: 'block', type: 'bw_score_get' }, { kind: 'block', type: 'bw_timer' }, { kind: 'block', type: 'bw_win', inputs: { T: tx('보물을 찾았어요!') } }, { kind: 'block', type: 'bw_friends' }] },
   { kind: 'category', name: '🔁 제어', colour: C_CT, contents: [{ kind: 'block', type: 'bw_wait', inputs: { S: sh(1) } }, { kind: 'block', type: 'bw_forever' }, { kind: 'block', type: 'controls_repeat_ext', inputs: { TIMES: sh(10) } }, { kind: 'block', type: 'controls_whileUntil' }, { kind: 'block', type: 'controls_for', inputs: { FROM: sh(1), TO: sh(10), BY: sh(1) } }, { kind: 'block', type: 'controls_if' }, { kind: 'block', type: 'controls_if', extraState: { hasElse: true } }] },
@@ -591,10 +715,11 @@ function api(g) {
     ctrl: v => { live(); PL.ctrl = !!v; return sleep(0); },
     say: (t, s) => { live(); STATS.say = true; sayAt(avatar, String(t), num(s)); net.say(String(t), num(s)); return sleep(num(s) > 0 ? num(s) : 0); },
     pcolor: (p, c) => { live(); PL.col[p] = colorOf(c); paintAvatar(avatar, PL.col); return sleep(0); },
+    look: l => { live(); if (l.type) l.col = { ...LOOK_DEF[l.type] }; setLook(l, false); sfx('magic'); return sleep(0); },
     pinfo: k => k === 'ground' ? (PL.ground ? 1 : 0) : Math.round(PL.pos[k] * 10) / 10,
     keydown: k => !!keys[k] || (k === ' ' && jumpReq),
     touching: n => [...touching].some(p => p.name === n),
-    create: (shp, name, c, k, x, y, z, w, h, d) => { live(); STATS.create = (STATS.create || 0) + 1; const p = addPart(P(String(name || ''), shp, [num(x), num(y), num(z)], [clamp(num(w), .1, 400), clamp(num(h), .1, 400), clamp(num(d), .1, 400)], c, k)); p.mesh.scale.multiplyScalar(.01); const tgt = p.base; const t0 = performance.now(); (function grow() { const e = Math.min(1, (performance.now() - t0) / 220); p.mesh.scale.set(tgt[0] * e, tgt[1] * e, tgt[2] * e); if (e < 1) requestAnimationFrame(grow); })(); sfx('pop'); return sleep(0); },
+    create: (shp, name, c, k, x, y, z, w, h, d) => { live(); STATS.create = (STATS.create || 0) + 1; const p = addPart(P(String(name || ''), shp, [num(x), num(y), num(z)], [clamp(num(w), .1, 400), clamp(num(h), .1, 400), clamp(num(d), .1, 400)], c, k)); p.mesh.scale.multiplyScalar(.01); const tgt = p.base; const t0 = performance.now(); (function grow() { const e = Math.max(.05, Math.min(1, (performance.now() - t0) / 220)); p.mesh.scale.set(tgt[0] * e, tgt[1] * e, tgt[2] * e); if (e < 1) requestAnimationFrame(grow); })(); sfx('pop'); return sleep(0); },
     move: (n, x, y, z, s) => { live(); STATS.move = true; const ps = get(n); if (!ps.length) return sleep(0); return Promise.all(ps.map(p => new Promise(ok => { const from = p.mesh.position.clone(); p.tw = { from, pos: from.clone().add(new THREE.Vector3(num(x), num(y), num(z))), t: 0, dur: Math.max(.01, num(s)), done: ok }; }))).then(() => live()); },
     goto: (n, x, y, z) => { live(); get(n).forEach(p => { p.tw = null; p.mesh.position.set(num(x), num(y), num(z)); }); return sleep(0); },
     rotate: (n, a, deg, s) => { live(); STATS.spin = true; const ps = get(n); if (!ps.length) return sleep(0); return Promise.all(ps.map(p => new Promise(ok => { p.tw = { axis: a, r0: p.mesh.rotation[a], rot: num(deg) * Math.PI / 180, t: 0, dur: Math.max(.01, num(s)), done: ok }; }))).then(() => live()); },
@@ -625,8 +750,8 @@ function runScene(S) {
   fire(H.start, 'start'); STATS.ran = true;
 }
 function goScene(id) { const i = PROJ.scenes.findIndex(s => s.id === id); if (i < 0) { banner('그 장면이 없어요', 2); return; } storeCurrent(); curScene = i; loading = true; ws.clear(); EXTRA_NAMES.clear(); noteNames(PROJ.scenes[i].blocks); try { Blockly.serialization.workspaces.load(PROJ.scenes[i].blocks || {}, ws); } catch (e) { } loading = false; loadedAt = performance.now(); drawTabs(); runScene(PROJ.scenes[i]); sfx('magic'); }
-function play() { storeCurrent(); RUN.on = true; PROJ.score = 0; paintScore(); STATS.walk = STATS.jump = false; runScene(PROJ.scenes[curScene]); $('#playBtn').textContent = '⏹ 멈춤'; $('#playBtn').classList.add('on'); cv.focus(); $('#emobar').classList.toggle('on', net.on); }
-function stop() { RUN.on = false; RUN.gen++; RUN.H = null; PL.auto = null; $('#playBtn').textContent = '▶ 플레이'; $('#playBtn').classList.remove('on'); buildScene(PROJ.scenes[curScene]); bubbles.forEach(b => b.el.remove()); bubbles.clear(); checkMissions(); }
+function play() { storeCurrent(); SAVEDLOOK = JSON.parse(JSON.stringify(MYLOOK)); RUN.on = true; PROJ.score = 0; paintScore(); STATS.walk = STATS.jump = false; runScene(PROJ.scenes[curScene]); $('#playBtn').textContent = '⏹ 멈춤'; $('#playBtn').classList.add('on'); cv.focus(); $('#emobar').classList.toggle('on', net.on); }
+function stop() { RUN.on = false; setLook(SAVEDLOOK || MYLOOK, false); RUN.gen++; RUN.H = null; PL.auto = null; $('#playBtn').textContent = '▶ 플레이'; $('#playBtn').classList.remove('on'); buildScene(PROJ.scenes[curScene]); bubbles.forEach(b => b.el.remove()); bubbles.clear(); checkMissions(); }
 $('#playBtn').onclick = () => RUN.on ? stop() : play();
 
 /* ───────────── 미션 ───────────── */
@@ -685,8 +810,8 @@ $('#mpJoin').onclick = () => {
     if (kind === 'p') { const id = parts2[4]; if (id === ME.id) return; if (!s) { const p = net.peers.get(id); if (p) { scene.remove(p.av); p.tag && p.tag.remove(); net.peers.delete(id); paintNet(); } return; }
       let o; try { o = JSON.parse(s); } catch (e) { return; }
       let p = net.peers.get(id);
-      if (!p) { if (net.peers.size >= MAXP - 1) return; p = { av: makeAvatar(o.c), tag: document.createElement('div'), pos: new THREE.Vector3(o.x, o.y, o.z), tgt: new THREE.Vector3(), yaw: 0 }; p.tag.className = 'tag'; $('#right').appendChild(p.tag); scene.add(p.av); net.peers.set(id, p); paintNet(); }
-      p.tgt.set(o.x, o.y, o.z); p.yaw = o.r; p.tpl = o.tpl; p.name = o.n; p.scene = o.sn; p.score = o.sc; p.mv = o.m; p.air = o.a; p.seen = performance.now(); p.tag.textContent = o.n; if (o.c && JSON.stringify(o.c) !== p.cs) { p.cs = JSON.stringify(o.c); paintAvatar(p.av, o.c); } if (o.k) p.av.scale.setScalar(o.k);
+      if (!p) { if (net.peers.size >= MAXP - 1) return; p = { av: makeAvatar(o.lk), cs: JSON.stringify(o.lk || {}), tag: document.createElement('div'), pos: new THREE.Vector3(o.x, o.y, o.z), tgt: new THREE.Vector3(), yaw: 0 }; p.tag.className = 'tag'; $('#right').appendChild(p.tag); scene.add(p.av); net.peers.set(id, p); paintNet(); }
+      p.tgt.set(o.x, o.y, o.z); p.yaw = o.r; p.tpl = o.tpl; p.name = o.n; p.scene = o.sn; p.score = o.sc; p.mv = o.m; p.air = o.a; p.seen = performance.now(); p.tag.textContent = o.n; if (o.lk && JSON.stringify(o.lk) !== p.cs) { p.cs = JSON.stringify(o.lk); const nv = makeAvatar(o.lk); nv.position.copy(p.av.position); const bb = bubbles.get(p.av); if (bb) { bubbles.delete(p.av); bubbles.set(nv, bb); } scene.remove(p.av); p.av = nv; scene.add(nv); } if (o.k) p.av.scale.setScalar(o.k);
       if (Math.random() < .05) paintNet(); return; }
     if (kind === 'ev') { let o; try { o = JSON.parse(s); } catch (e) { return; } if (o.id === ME.id) return; const p = net.peers.get(o.id);
       if (o.t === 'say' && p) sayAt(p.av, o.x, o.s || 2);
@@ -708,7 +833,7 @@ $('#tcStop').onclick = () => { net.pub('ev', { t: 'cmd', c: 'stop', teacher: 1, 
 function netTick(now) {
   if (!net.on) return;
   const iv = net.peers.size > 25 ? 200 : 120;
-  if (now - net.last > iv) { net.last = now; net.pub('p/' + ME.id, { n: ME.name, x: +PL.pos.x.toFixed(2), y: +PL.pos.y.toFixed(2), z: +PL.pos.z.toFixed(2), r: +avatar.rotation.y.toFixed(2), m: +Math.hypot(PL.vel.x, PL.vel.z).toFixed(1), a: PL.ground ? 0 : 1, tpl: curTpl(), sn: PROJ.scenes[curScene].name, sc: PROJ.score, c: PL.col, k: avatar.scale.x }, true); }
+  if (now - net.last > iv) { net.last = now; net.pub('p/' + ME.id, { n: ME.name, x: +PL.pos.x.toFixed(2), y: +PL.pos.y.toFixed(2), z: +PL.pos.z.toFixed(2), r: +avatar.rotation.y.toFixed(2), m: +Math.hypot(PL.vel.x, PL.vel.z).toFixed(1), a: PL.ground ? 0 : 1, tpl: curTpl(), sn: PROJ.scenes[curScene].name, sc: PROJ.score, lk: MYLOOK, k: avatar.scale.x }, true); }
 }
 
 /* ───────────── 저장 · 불러오기 ───────────── */
@@ -728,7 +853,20 @@ $('#bigBtn').onclick = () => {
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#wrap').classList.contains('big')) setBig(false); setTimeout(resize, 80); });
 function openDr(id) { document.querySelectorAll('.drawer').forEach(d => d.classList.toggle('on', d.id === id && !d.classList.contains('on'))); if (id === 'msDr') drawMissions(); if (id === 'mpDr') paintNet(); }
 function closeDr() { document.querySelectorAll('.drawer').forEach(d => d.classList.remove('on')); }
-$('#msBtn').onclick = () => openDr('msDr'); $('#mpBtn').onclick = () => openDr('mpDr');
+$('#msBtn').onclick = () => openDr('msDr'); $('#lkBtn').onclick = () => { openDr('lkDr'); drawLook(); };
+const SW = ['#ffd54f', '#ffe0b2', '#a1887f', '#5d4037', '#f5f5f5', '#263238', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#26c6da', '#1e88e5', '#8e24aa', '#ec407a', '#90a4ae', '#9ccc65'];
+function drawLook() {
+  const L = MYLOOK, row = (id, list, key) => $(id).innerHTML = list.map(t => `<button data-k="${key}" data-v="${t[0]}" class="${L[key] === t[0] ? 'on' : ''}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  row('#lkType', LOOK_TYPES, 'type'); row('#lkHat', HATS, 'hat'); row('#lkFace', FACES, 'face');
+  $('#lkCols').innerHTML = [['head', '머리·팔'], ['body', '몸'], ['legs', '다리']].map(([k, n]) => `<div class="lkc"><b>${n}</b>${SW.map(c => `<i data-c="${k}" data-v="${c}" style="background:${c}" class="${L.col[k] === c ? 'on' : ''}"></i>`).join('')}</div>`).join('');
+}
+$('#lkDr').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'), c = e.target.closest('[data-c]');
+  if (b) { const l = { [b.dataset.k]: b.dataset.v }; if (b.dataset.k === 'type') l.col = { ...LOOK_DEF[b.dataset.v] }; setLook(l, true); sfx('pop'); drawLook(); }
+  if (c) { setLook({ col: Object.assign({}, MYLOOK.col, { [c.dataset.c]: c.dataset.v }) }, true); drawLook(); }
+});
+$('#lkRnd').onclick = () => { const r = a => a[Math.random() * a.length | 0]; setLook({ type: r(LOOK_TYPES)[0], hat: r(HATS)[0], face: r(FACES)[0], col: { head: r(SW), body: r(SW), legs: r(SW) } }, true); drawLook(); sfx('magic'); };
+$('#lkReset').onclick = () => { setLook({ col: { ...LOOK_DEF[MYLOOK.type] } }, true); drawLook(); }; $('#mpBtn').onclick = () => openDr('mpDr');
 document.querySelectorAll('[data-cl]').forEach(b => b.onclick = closeDr);
 
 /* ───────────── 반복 그리기 ───────────── */
@@ -743,6 +881,7 @@ function loop(now) {
   for (let i = FX.length - 1; i >= 0; i--) { const m = FX[i]; m.userData.v.y -= 20 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 8; if (m.position.y < PL.pos.y - 10) { scene.remove(m); FX.splice(i, 1); } }
   // 친구 아바타
   net.peers.forEach(p => { const show = p.tpl === curTpl() && now - p.seen < 6000; p.av.visible = show; p.tag.style.display = show ? '' : 'none'; if (!show) return; p.pos.lerp(p.tgt, Math.min(1, dt * 10)); p.av.position.copy(p.pos); p.av.rotation.y = lerpAngle(p.av.rotation.y, p.yaw, Math.min(1, dt * 10)); animAvatar(p.av, p.mv || 0, p.air, dt); projectTo(p.tag, p.pos.clone().add(new THREE.Vector3(0, 2.9 * p.av.scale.y, 0))); });
+  if (RUN.on && RUN.H && RUN.H.touch['*friend']) { let t = false; net.peers.forEach(p => { if (p.av.visible && Math.hypot(p.pos.x - PL.pos.x, p.pos.z - PL.pos.z) < 1.3 && Math.abs(p.pos.y - PL.pos.y) < 2) t = true; }); if (t && !RUN.friendT) { fire(RUN.H.touch['*friend'], 't*friend'); STATS.touch = true; } RUN.friendT = t; }
   bubbles.forEach((b, o) => { if (now > b.until) { b.el.remove(); bubbles.delete(o); return; } projectTo(b.el, o.position.clone().add(new THREE.Vector3(0, 3.1 * o.scale.y, 0))); });
   netTick(now);
   renderer.render(scene, camera);
