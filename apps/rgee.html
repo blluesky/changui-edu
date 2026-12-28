@@ -329,7 +329,7 @@ function onPacket(p) {
     return;
   }
   log('◀ ' + hex(p) + (p[8] ? `  (오류 ${p[8]})` : ''));
-  if (p[7] === 0x55 && ble.wait && len - 4 === ble.wait.size) { // 쓰기 응답이 아니라 읽기 응답만 const n = ble.wait.size; let v = 0; for (let i = 0; i < n; i++) v += (p[9 + i] || 0) * 256 ** i; ble.wait.done({ v, id: p[4], err: p[8], raw: p }); }
+  if (p[7] === 0x55 && ble.wait && len - 4 === ble.wait.size) { /* 읽기 응답만 */ const n = ble.wait.size; let v = 0; for (let i = 0; i < n; i++) v += (p[9 + i] || 0) * 256 ** i; ble.wait.done({ v, id: p[4], err: p[8], raw: p }); }
 }
 async function connect(all) {
   if (!navigator.bluetooth) return openDlg();
