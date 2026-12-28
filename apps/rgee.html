@@ -352,7 +352,7 @@ async function connect(all) {
     setPill('연결됨 · ' + nm, true); connUi(); closeDlg(); toast('🔵 알쥐와 연결됐어요!');
     let nopair = false; try { nopair = localStorage.getItem('rgee.nopair') === '1'; } catch (e) { }
     if ((!ble.model || ble.model === 470) && !nopair) { ble.pairT = performance.now(); await pairing(); }
-    await lcdMode(); sound(1032);
+    sound(1032); // 알블록처럼 바퀴·소리·동작은 모드를 바꾸지 않고 바로 보내요
   } catch (e) {
     if (e && e.name === 'NotFoundError') dlgSt('기기를 고르지 않았어요. 알쥐 전원을 켜고 다시 「기기 찾기」를 눌러요. 목록에 없으면 「모든 기기에서 찾기」를 눌러요.');
     else dlgSt('연결하지 못했어요: ' + (e && e.message || e));
@@ -414,10 +414,9 @@ async function pairing() { // 알블록이 연결할 때 하는 인증: 시간 �
   await sendRaw(packet(0xf9, [0x07, 0x00, 0x02, ...tok, ...le(info, 4)])); await sleepRaw(250);
   log(`🔐 알쥐 인증 (MAC ${macStr}${ble.rname ? ' · 이름 ' + ble.rname : ''})`);
 }
-async function lcdMode() { // 엔트리(로보티즈 알쥐)와 같은 시작 순서: 앱 코딩 모드 → 바이패스 → BLE 포트 → 센서 자동 보고
-  if (!ble.live || ble.lcd) return; ble.lcd = true; log('앱 코딩 모드로 바꿔요');
-  await write(21, 2, 7); await write(66, 2, 0); await write(710, 2, 0); lastMotor = '0,0';
-  await write(21, 2, 20); await write(19, 1, 1); await write(20, 1, 0); await sleepRaw(300); // 센서 자동 보고(23)는 센서 화면에서만 켜요 (블루투스가 넘치면 끊겨요)
+async function lcdMode() { // 화면(표정)·센서를 쓸 때만 패킷 코딩 모드로 (알블록 센서 모니터와 같은 방식)
+  if (!ble.live || ble.lcd) return; ble.lcd = true; log('패킷 코딩 모드 (주소 21 ← 20)');
+  await write(21, 2, 20); await sleepRaw(300);
 }
 async function face(code) { // 알쥐 화면은 「패킷 코딩 모드」에서만 바꿀 수 있어요
   S.face = code; document.querySelectorAll('#faces button').forEach(b => b.classList.toggle('on', +b.dataset.f === code));
@@ -546,7 +545,7 @@ function paintMon() { $('monBtn').textContent = monOn ? '⏹ 센서 보기 멈�
 async function setMon(on) { if (on === monOn) return; monOn = on; paintMon(); if (!ble.live) return; if (on) { await lcdMode(); await write(23, 1, 1); } else await write(23, 1, 0); }
 $('monBtn').onclick = () => setMon(!monOn);
 $('lcdBack').onclick = lcdReset;
-$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 0); await sleepRaw(500); await lcdMode(); lastMotor = ''; await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
+$('fixDrive').onclick = async () => { if (!ble.live) { openDlg(); return; } toast('🔧 알쥐 모드를 다시 맞춰요'); ble.lcd = false; await write(21, 2, 17); await sleepRaw(500); lastMotor = ''; await wheels(40, 40); await sleepRaw(500); await wheels(0, 0); toast('앞으로 조금 움직였나요?'); };
 $('pingBtn').onclick = async () => { if (!ble.live) { log('먼저 알쥐를 연결해요', 'err'); return; } const r = await readReg(0, 2, 800); log(r ? `모델 번호: ${r.v}${r.v === 470 ? ' (RB-100 알쥐 뇌)' : ''} · 응답 ID ${r.id}` : '응답이 없어요 (다른 앱이 연결돼 있는지 확인해요)', r ? '' : 'err'); };
 $('clrLog').onclick = () => { $('log').innerHTML = ''; logN = 0; };
 paintMon();
