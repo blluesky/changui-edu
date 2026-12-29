@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>꿈틀 블록월드 · 블록코딩 3D 게임 만들기</title>
 <meta property="og:type" content="website">
@@ -169,7 +171,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요</small></h1>
+  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-2</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
@@ -246,6 +248,9 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <script src="vendor/mqtt.min.js"></script>
 <script>
 'use strict';
+// 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
+const APP_V = '2026.12.29-2';
+fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('kkbw.v' + m[1])) { sessionStorage.setItem('kkbw.v' + m[1], '1'); const q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); } }).catch(() => { });
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
