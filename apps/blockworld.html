@@ -171,7 +171,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-4</small></h1>
+  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-5</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
@@ -249,7 +249,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <script>
 'use strict';
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-4';
+const APP_V = '2026.12.29-5';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('kkbw.v' + m[1])) { sessionStorage.setItem('kkbw.v' + m[1], '1'); const q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); } }).catch(() => { });
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
@@ -963,13 +963,15 @@ function pick(e, skip) {
   for (const h of RC.intersectObjects(parts.filter(p => p.visible && p !== skip).map(p => p.mesh), true)) { const p = partOf(h.object); if (p && p !== skip) return { p, pt: h.point }; }
   const pt = new THREE.Vector3(); return RC.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pt) ? { p: null, pt } : null;
 }
+cv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // 휠 누르기로 자동 스크롤이 켜지지 않게
 cv.addEventListener('pointerdown', e => {
-  cv.focus(); if (e.pointerType === 'mouse' && e.button !== 2 && e.button !== 0) return;
+  cv.focus(); if (e.pointerType === 'mouse' && e.button > 2) return; if (e.button === 1) e.preventDefault();
   TOUCH.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (TOUCH.size === 2 && !RUN.on && SELP && SELP.rec) { const [a, b] = [...TOUCH.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), sc: SELP.rec.sc || 1, part: SELP }; drag = null; cv.setPointerCapture(e.pointerId); return; }
+  if (TOUCH.size === 2 && !RUN.on && editable(SELP)) { const [a, b] = [...TOUCH.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), sc: curSc(SELP), part: SELP }; drag = null; cv.setPointerCapture(e.pointerId); return; }
   drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId, mode: 'cam', moved: false };
-  const h = !RUN.on && e.button === 0 ? pick(e) : null, obj = h && h.p && h.p.rec ? h.p : null;
-  if (obj && e.shiftKey) { drag.mode = 'scale'; drag.part = obj; drag.sc = obj.rec.sc || 1; }   // Shift + 위아래로 끌기 = 크기
+  if (e.button === 1) { drag.mode = 'pan'; cv.setPointerCapture(e.pointerId); return; }   // 휠 누르고 끌기 = 화면 이동
+  const h = !RUN.on && e.button === 0 ? pick(e) : null, obj = h && editable(h.p) ? h.p : null;
+  if (obj && e.shiftKey) { drag.mode = 'scale'; drag.part = obj; drag.sc = curSc(obj); }   // Shift + 위아래로 끌기 = 크기
   else if (obj) { drag.mode = 'obj'; drag.part = obj; drag.off = new THREE.Vector3().subVectors(obj.mesh.position, h.pt).setY(0); }   // 끌기 = 옮기기
   else if (BUILD && (e.button === 2 || e.shiftKey)) drag.mode = 'pan';
   cv.setPointerCapture(e.pointerId);
@@ -980,8 +982,8 @@ cv.addEventListener('pointermove', e => {
   if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
   if (drag.mode === 'scale') { if (SELP !== drag.part) select(drag.part, '3d'); drag.moved = true; drag.sc *= Math.exp(-dy * .012); scaleLive(drag.part, drag.sc); return; }
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-  if (drag.mode === 'obj') { if (!drag.moved) return; if (SELP !== drag.part) select(drag.part, '3d'); const h = pick(e, drag.part); if (h) movePlaced(drag.part, h.pt.x + drag.off.x, h.pt.z + drag.off.z); return; }
-  if (drag.mode === 'pan') { const k = camDist * .0024, c = Math.cos(camYaw), sn = Math.sin(camYaw); BT.x += (-dx * c - dy * sn) * k; BT.z += (dx * sn - dy * c) * k; return; }
+  if (drag.mode === 'obj') { if (!drag.moved) return; if (SELP !== drag.part) select(drag.part, '3d'); const h = pick(e, drag.part); if (h) moveAny(drag.part, h.pt.x + drag.off.x, h.pt.z + drag.off.z); return; }
+  if (drag.mode === 'pan') { const k = camDist * .0024, c = Math.cos(camYaw), sn = Math.sin(camYaw), V = BUILD ? BT : CAMOFF; V.x += (-dx * c - dy * sn) * k; V.z += (dx * sn - dy * c) * k; return; }
   camYaw -= dx * .006; camPitch = clamp(camPitch + dy * .005, -.2, 1.45);
 });
 ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, e => {
@@ -989,7 +991,7 @@ cv.addEventListener('pointermove', e => {
   if (pinch) { if (TOUCH.size < 2) { const p = pinch.part; pinch = null; if (parts.includes(p)) commitScale(p); } return; }
   if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null;
   if (d.mode === 'scale') { if (parts.includes(d.part)) commitScale(d.part); return; }
-  if (d.mode === 'obj' && d.moved) { commitPlaced(d.part); return; }
+  if (d.mode === 'obj' && d.moved) { if (d.part.rec) commitPlaced(d.part); else saveOvr(d.part); return; }
   if (!d.moved && e.type === 'pointerup') clickAt(e);
 }));
 function clickAt(e) {
@@ -999,25 +1001,32 @@ function clickAt(e) {
 }
 cv.addEventListener('wheel', e => {
   e.preventDefault();
-  if (!RUN.on) { const h = pick(e), p = h && h.p && h.p.rec ? h.p : null; // 물체 위에서 휠 = 크기 바꾸기
-    if (p) { if (SELP !== p) select(p, '3d'); scaleLive(p, (p.rec.sc || 1) * (e.deltaY > 0 ? .92 : 1.087)); clearTimeout(wheelT); wheelT = setTimeout(() => { if (parts.includes(p)) commitScale(p); }, 400); return; } }
+  if (!RUN.on) { const h = pick(e), p = h && editable(h.p) ? h.p : null; // 물체 위에서 휠 = 크기 바꾸기
+    if (p) { if (SELP !== p) select(p, '3d'); scaleLive(p, curSc(p) * (e.deltaY > 0 ? .92 : 1.087)); clearTimeout(wheelT); wheelT = setTimeout(() => { if (parts.includes(p)) commitScale(p); }, 400); return; } }
   camDist = clamp(camDist * (e.deltaY > 0 ? 1.1 : .9), 4, BUILD ? 150 : 60);
 }, { passive: false });
 const TOUCH = new Map(); let pinch = null, wheelT = 0;
 // 물체 크기를 바로 바꿔요 (바닥에 붙인 채로) — 저장은 commitScale
+const CAMOFF = new THREE.Vector3();
+// 놓은 물건뿐 아니라 이름 있는 바탕 물체도 옮기고 크기를 바꿀 수 있어요 (큰 땅·지금 탄 차는 빼고)
+function editable(p) { return !!p && !p.big && PL.car !== p && (!!p.rec || !!p.name); }
+function curSc(p) { return p.rec ? p.rec.sc || 1 : p._sc || 1; }
+function moveAny(p, x, z) { if (p.rec) return movePlaced(p, x, z); p.mesh.position.x = snap(x); p.mesh.position.z = snap(z); p.mesh.updateMatrixWorld(true); p.box.setFromObject(p.mesh); p.prev.copy(p.mesh.position); }
+function saveOvr(p) { const S = curS(); S.ovr ||= {}; const m = p.mesh.position; S.ovr[p.name] = { x: +m.x.toFixed(2), y: +m.y.toFixed(3), z: +m.z.toFixed(2), sc: +(p._sc || 1).toFixed(3) }; PROJ.example = false; saveLocal(); select(p, 'keep'); }
 function scaleLive(p, sc) {
-  if (!p || !p.rec) return; sc = clamp(sc, .3, 6); const f = sc / (p.rec.sc || 1); if (Math.abs(f - 1) < 1e-4) return;
-  p.rec.sc = +sc.toFixed(3); p.mesh.scale.multiplyScalar(f); p.base = p.base.map(v => v * f); dropOnGround(p);
+  if (!editable(p)) return; sc = clamp(sc, .3, 6); const f = sc / curSc(p); if (Math.abs(f - 1) < 1e-4) return;
+  if (p.rec) { p.rec.sc = +sc.toFixed(3); p.mesh.scale.multiplyScalar(f); p.base = p.base.map(v => v * f); dropOnGround(p); }
+  else { const y0 = p.box.min.y; p._sc = sc; p.mesh.scale.multiplyScalar(f); p.base = p.base.map(v => v * f); p.mesh.updateMatrixWorld(true); p.box.setFromObject(p.mesh); p.mesh.position.y += y0 - p.box.min.y; p.mesh.updateMatrixWorld(true); p.box.setFromObject(p.mesh); p.prev.copy(p.mesh.position); }
   const sl = document.getElementById('selSc'); if (sl) { sl.value = Math.round(sc * 100); document.getElementById('selScO').textContent = Math.round(sc * 100) + '%'; }
 }
-function commitScale(p) { if (!p || !p.rec) return; const n = rebuildPlaced(p); dropOnGround(n); saveLocal(); select(n, 'keep'); }
+function commitScale(p) { if (!p) return; if (!p.rec) { if (editable(p)) saveOvr(p); return; } const n = rebuildPlaced(p); dropOnGround(n); saveLocal(); select(n, 'keep'); }
 const camLook = new THREE.Vector3();
 function updateCam(dt) {
   let t;
   if (BUILD) t = BT.clone();
   else if (PL.car) { const m = PL.car.mesh; t = m.position.clone().add(new THREE.Vector3(0, 1, 0)); if (!drag && (Math.abs(PL.car.veh.spd) > 2 || PL.car.veh.fly)) camYaw = lerpAngle(camYaw, m.rotation.y + (PL.car.veh.spd < 0 ? Math.PI : 0), Math.min(1, dt * 2.2)); }
   else if (WATCH && net.peers.get(WATCH) && net.peers.get(WATCH).tpl === curTpl()) t = net.peers.get(WATCH).pos.clone().add(new THREE.Vector3(0, 1.8, 0));
-  else t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0));
+  else { if (Math.hypot(PL.vel.x, PL.vel.z) > 1) CAMOFF.multiplyScalar(Math.max(0, 1 - dt * 3)); t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0)).add(CAMOFF); }
   camLook.lerp(t, Math.min(1, dt * (BUILD ? 14 : 10)));
   const c = camLook.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist));
   camera.position.lerp(c, Math.min(1, dt * 12)); camera.lookAt(camLook);
@@ -1348,7 +1357,8 @@ ws.addChangeListener(e => { if (ws._ld) { if (e.type === Blockly.Events.FINISHED
 
 function buildScene(S) {
   const keep = SEL; if (PL.car) exitCar(true); engine(false); RUN.lock = false;
-  const T = TPL[S.tpl] || TPL.blank; clearWorld(); T.build().forEach(addPart); setSky(T.sky); gMul = T.g;
+  const T = TPL[S.tpl] || TPL.blank; clearWorld(); T.build().forEach(addPart); setSky(T.sky); gMul = T.g; CAMOFF.set(0, 0, 0);
+  for (const [n, o] of Object.entries(S.ovr || {})) { const p = (byName.get(n) || [])[0]; if (!p || p.rec) continue; const f = o.sc || 1; p.mesh.scale.multiplyScalar(f); p.base = p.base.map(v => v * f); p._sc = f; p.mesh.position.set(o.x, o.y, o.z); p.mesh.updateMatrixWorld(true); p.box.setFromObject(p.mesh); p.prev.copy(p.mesh.position); }
   (S.placed || []).forEach(r => { const d = recDesc(r); if (!d) return; const p = addPart(d); if (r.y == null) dropOnGround(p); });
   PL.spawn.set(...T.spawn); PL.speed = 10; PL.jumpPow = 13; PL.ctrl = true; avatar.scale.setScalar(1); avatar.visible = true; PL.yaw = 0; respawn(); camYaw = 0; touching = new Set();
   $('#hScene').textContent = '🎬 ' + S.name;
@@ -1672,7 +1682,7 @@ function setBuild(on) {
   if (on) { BT.copy(PL.pos); camDist = Math.max(camDist, 24); camPitch = Math.max(camPitch, .62); cv.focus(); } else { camDist = Math.min(camDist, 16); camPitch = Math.min(camPitch, .5); }
   paintHint();
 }
-function paintHint() { $('#hint').innerHTML = BUILD ? '아래 물건을 화면으로 끌어다 놓아요 (눌러도 돼요)<br>물체를 끌면 옮기기 · 물체 위에서 휠(두 손가락) = 크기<br>빈 곳 끌기 = 시점 회전 · 오른쪽 끌기/Shift = 이동 · WASD 카메라' : 'WASD·방향키 이동 · 스페이스 점프 · 차 옆에서 F 타기<br>놓은 물건: 끌면 옮기기 · 휠 = 크기<br>빈 곳 끌면 시점 회전 · 휠 확대 · 물체를 누르면 코딩 연결'; }
+function paintHint() { $('#hint').innerHTML = BUILD ? '아래 물건을 화면으로 끌어다 놓아요 (눌러도 돼요)<br>물체를 끌면 옮기기 · 물체 위에서 휠(두 손가락) = 크기 · 휠 누르고 끌기 = 화면 이동<br>빈 곳 끌기 = 시점 회전 · 오른쪽 끌기/Shift = 이동 · WASD 카메라' : 'WASD·방향키 이동 · 스페이스 점프 · 차 옆에서 F 타기<br>물체: 끌면 옮기기 · 휠 = 크기 · 휠 누르고 끌기 = 화면 이동<br>빈 곳 끌면 시점 회전 · 휠 확대 · 물체를 누르면 코딩 연결'; }
 $('#buildBtn').onclick = () => setBuild(!BUILD);
 $('#rideb').onclick = () => { toggleRide(); cv.focus(); };
 $('#pal').innerHTML = '<div class="ph">끌어서<br>놓아요 👉</div>' + PAL.map(([t, e, n]) => `<button data-t="${t}" title="${n} — 화면으로 끌어다 놓아요"><span>${e}</span>${n}</button>`).join('');
@@ -1723,6 +1733,7 @@ function drawSel() {
   const el = $('#selp'), p = SELP; if (!p || RUN.on) { el.classList.remove('on'); return; }
   const T = p.rec && PALM[p.rec.t], icon = T ? T[1] : p.model ? MODELS[p.model].e : '📦', nref = refBlocks(p.name).length;
   el.innerHTML = `<div class="sh"><span>${icon}</span>${p.rec ? `<input id="selName" value="${esc(p.name)}" maxlength="12" title="이름을 바꾸면 블록 속 이름도 같이 바뀌어요">` : `<b>${esc(p.name)}</b><small>바탕 물체</small>`}<button data-a="close" title="고르기 끝 (Esc)">✕</button></div>`
+    + (!p.rec && editable(p) ? `<div class="sr"><span style="font-size:12.5px;font-weight:800">끌어서 옮기기 · 휠로 크기</span><label style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800">📏<input type="range" id="selSc" min="30" max="600" step="5" value="${Math.round(curSc(p) * 100)}" style="width:110px"><output id="selScO">${Math.round(curSc(p) * 100)}%</output></label><button data-a="reset">↺ 원래대로</button></div>` : '')
     + (p.rec ? `<div class="sr"><button data-a="rot">↻ 돌리기</button><button data-a="up" title="위로">⬆</button><button data-a="down" title="아래로">⬇</button><button data-a="big" title="크게">➕</button><button data-a="small" title="작게">➖</button><label style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800">📏<input type="range" id="selSc" min="30" max="600" step="5" value="${Math.round((p.rec.sc || 1) * 100)}" style="width:110px"><output id="selScO">${Math.round((p.rec.sc || 1) * 100)}%</output></label><button data-a="color">🎨 색</button><button data-a="dup">📋 복사</button><button data-a="del">🗑️ 지우기</button></div>` : '')
     + `<div class="sr code"><b>🧩 코딩 연결</b>${quickList(p).map(([k, t]) => `<button data-q="${k}">${t}</button>`).join('')}</div>`
     + `<div class="sr"><button data-a="refs">🔍 이 물체를 쓰는 블록 ${nref}개${nref ? ' 보기' : ''}</button><small style="color:var(--mute);font-weight:700">도구 상자 「🎯 고른 물체」에 이 물체 블록이 모여요</small></div>`;
@@ -1758,6 +1769,7 @@ function selAction(a) {
   const p = SELP; if (!p || RUN.on) return; const r = p.rec;
   if (a === 'close') { select(null); return; }
   if (a === 'refs') { const bs = refBlocks(p.name); if (!bs.length) { banner('아직 이 물체를 쓰는 블록이 없어요 · 🧩 버튼을 눌러 봐요', 2); return; } if ($('#wrap').classList.contains('big')) setBig(false); const i = (selAction.i = ((selAction.i || 0) + 1) % bs.length); ws.centerOnBlock(bs[i].getRootBlock().id); highlightRefs(); return; }
+  if (a === 'reset') { const S = curS(); if (S.ovr) delete S.ovr[p.name]; saveLocal(); const n = p.name; buildScene(S); const q = byName.get(n); if (q) select(q[0], 'keep'); return; }
   if (!r) return;
   if (a === 'del') { removePlaced(p); select(null); saveLocal(); sfx('pop'); return; }
   if (a === 'dup') { const c = Object.assign({}, r, { id: uid(), name: nextName(PALM[r.t][2]), x: r.x + 3, y: null }); curS().placed.push(c); const n = addPart(recDesc(c)); dropOnGround(n); saveLocal(); select(n, '3d'); return; }
@@ -1768,8 +1780,8 @@ function selAction(a) {
   if (a === 'color') { const cs = COLORS.filter(c => c[1] !== 'rainbow').map(c => c[1]), cur = r.c || recDesc(r).color; r.c = cs[(cs.indexOf(cur) + 1) % cs.length]; }
   const n = rebuildPlaced(p); if (a === 'rot' || a === 'big' || a === 'small') dropOnGround(n); else n.prev.copy(n.mesh.position); saveLocal(); select(n, 'keep');
 }
-$('#selp').addEventListener('input', e => { if (e.target.id === 'selSc' && SELP && SELP.rec) scaleLive(SELP, e.target.value / 100); });
-$('#selp').addEventListener('change', e => { if (e.target.id === 'selSc' && SELP && SELP.rec) commitScale(SELP); });
+$('#selp').addEventListener('input', e => { if (e.target.id === 'selSc' && editable(SELP)) scaleLive(SELP, e.target.value / 100); });
+$('#selp').addEventListener('change', e => { if (e.target.id === 'selSc' && editable(SELP)) commitScale(SELP); });
 $('#selp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) addQuick(b.dataset.q); else if (b.dataset.a) selAction(b.dataset.a); });
 $('#selp').addEventListener('change', e => {
   if (e.target.id !== 'selName' || !SELP || !SELP.rec) return; const nn = e.target.value.trim().slice(0, 12), old = SELP.name;
