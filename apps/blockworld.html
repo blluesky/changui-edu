@@ -71,6 +71,28 @@ body.touch .downb{display:none;right:116px}body.touch .right.fly .downb{display:
 .tpls .th{grid-column:1/-1;font-weight:900;font-size:15px;margin:6px 0 0}.tpls button.gm{background:#fff7e0;border:2px solid #ffc400}
 body.touch #hint{display:none}
 /* 서랍(미션·함께하기·장면 추가) */
+.tcp{position:fixed;inset:64px 12px 12px auto;width:min(760px,calc(100vw - 24px));background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(15,23,42,.35);z-index:60;display:none;flex-direction:column;overflow:hidden}
+.tcp.on{display:flex}
+.tcp .tch{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(90deg,#0ea5e9,#6366f1);color:#fff;flex-wrap:wrap}
+.tcp .tch b{font-size:18px}.tcp .tch .code{background:rgba(255,255,255,.2);border-radius:10px;padding:4px 10px;font-weight:900;font-size:18px;letter-spacing:1px}
+.tcp .tch button{background:rgba(255,255,255,.95);color:#1e293b;padding:6px 10px;font-size:13px}
+.tcp .tcb{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #e2e8f0;align-items:center}
+.tcp .tcb button{padding:8px 11px;font-size:14px}
+.tcp .tcb .g{background:#16a34a;color:#fff}.tcp .tcb .r{background:#dc2626;color:#fff}.tcp .tcb .y{background:#f59e0b;color:#fff}
+.tcp .tcb input,.tcp .tcb select{border:2px solid #e2e8f0;border-radius:10px;padding:7px 9px;font:inherit;min-width:0}
+.tcp .tcg{flex:1;overflow:auto;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;align-content:start;background:#f8fafc}
+.tcc{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:9px 10px}
+.tcc.off{opacity:.45}.tcc.pl{border-color:#86efac}.tcc.lk{border-color:#fca5a5}
+.tcc .n{font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
+.tcc .n i{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none}
+.tcc small{display:block;color:#64748b;font-weight:700;font-size:12px;margin:3px 0 6px}
+.tcc .bb{display:flex;gap:4px;flex-wrap:wrap}.tcc .bb button{padding:4px 7px;font-size:12px;box-shadow:none;border:1.5px solid #e2e8f0}
+.lockov{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.86);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.lockov.on{display:flex}.lockov b{font-size:clamp(28px,5vw,56px)}.lockov span{font-size:clamp(16px,2.4vw,24px);opacity:.85}
+.timerh{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1e293b;color:#fff;font-weight:900;font-size:22px;padding:6px 16px;border-radius:14px;z-index:6;display:none;font-variant-numeric:tabular-nums}
+.timerh.on{display:block}.timerh.end{background:#dc2626}
+.bigcode{position:fixed;inset:0;z-index:95;background:#0f172a;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.bigcode.on{display:flex}.bigcode b{font-size:clamp(60px,14vw,180px);letter-spacing:6px}.bigcode span{font-size:clamp(16px,2.6vw,30px);opacity:.9;word-break:break-all;padding:0 20px}
 .drawer{position:fixed;right:12px;top:62px;width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(15,23,42,.28);padding:16px;z-index:50;display:none}
 .drawer.on{display:block;animation:dr .2s}
 @keyframes dr{from{opacity:0;transform:translateY(-8px)}}
@@ -154,6 +176,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   <button class="hb" id="msBtn">🎯<span class="t"> 미션</span></button>
   <button class="hb" id="lkBtn">🧑<span class="t"> 캐릭터</span></button>
   <button class="hb" id="mpBtn">👥<span class="t"> 함께 하기</span></button>
+  <button class="hb" id="tcBtn" style="display:none;background:#6366f1;color:#fff">🧑‍🏫<span class="t"> 선생님 관제</span></button>
   <button class="hb" id="bigBtn" title="게임 화면 크게">🖥️<span class="t"> 크게</span></button>
   <button class="hb" id="saveBtn" title="파일로 저장">💾<span class="t"> 저장</span></button>
   <button class="hb" id="loadBtn" title="파일 불러오기">📂<span class="t"> 열기</span></button>
@@ -171,6 +194,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
     <div class="hud"><span id="hScene"></span><span id="hScore">⭐ 0</span><span id="hCar" style="display:none"></span><span id="hTime" style="display:none"></span><span id="hNet" style="display:none"></span></div>
     <div id="hint">WASD·방향키 이동 · 스페이스 점프<br>오른쪽 마우스로 끌면 시점 회전 · 휠 확대</div>
     <div id="banner"></div>
+    <div class="timerh" id="timerH"></div>
     <div id="err"></div>
     <div class="emobar" id="emobar"><button data-e="👋">👋</button><button data-e="😀">😀</button><button data-e="👍">👍</button><button data-e="🎉">🎉</button><button data-e="❤️">❤️</button><button data-e="🙌">🙌</button></div>
     <div class="joy" id="joy"><i></i></div>
@@ -185,6 +209,15 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 </div>
 
 <div class="drawer" id="msDr"><h3>🎯 단계별 미션 <button class="cl" data-cl>✕</button></h3><div class="prog"><i id="msProg"></i></div><div id="msList"></div><p class="note">미션을 누르면 힌트가 보여요. 블록을 만들고 ▶ 플레이하면 저절로 확인돼요.</p></div>
+<div class="tcp" id="tcPanel">
+  <div class="tch"><b>🧑‍🏫 선생님 관제</b><span class="code" id="tcCodeV">방 없음</span><button id="tcBig">📺 코드 크게</button><button id="tcCopy2">📋 학생 주소</button><span style="flex:1"></span><span id="tcCount" style="font-weight:800"></span><button id="tcX">✕</button></div>
+  <div class="tcb"><button class="g" id="tcAllPlay">▶ 모두 시작</button><button class="r" id="tcAllStop">⏹ 모두 멈춤</button><button class="y" id="tcLock">🔒 화면 잠그기 (주목!)</button><button id="tcUnlock">🔓 잠금 풀기</button><button id="tcGather">📍 모두 내 곁으로</button></div>
+  <div class="tcb"><select id="tcScene"></select><button id="tcSceneGo">🎬 모두 이 장면으로</button><span style="width:8px"></span><select id="tcTime"><option value="60">1분</option><option value="180">3분</option><option value="300" selected>5분</option><option value="600">10분</option><option value="900">15분</option></select><button id="tcTimer">⏱ 타이머 시작</button><button id="tcTimerX">타이머 끄기</button></div>
+  <div class="tcb"><input id="tcMsg" maxlength="40" placeholder="모두에게 보낼 말 (예: 5분 뒤 발표해요!)" style="flex:1"><button id="tcSend">📣 보내기</button><button id="tcPraise">🎉 모두 칭찬</button></div>
+  <div class="tcg" id="tcGrid"></div>
+</div>
+<div class="lockov" id="lockOv"><b>🧑‍🏫 선생님을 봐 주세요!</b><span id="lockMsg">잠시 손을 멈추고 앞을 봐요</span></div>
+<div class="bigcode" id="bigCode"><span>방 코드</span><b id="bigCodeV"></b><span id="bigUrl"></span><span style="font-size:16px;opacity:.6">화면을 누르면 닫혀요</span></div>
 <div class="drawer" id="mpDr"><h3>👥 친구와 함께 하기 <button class="cl" data-cl>✕</button></h3>
   <div class="field">내 이름<input id="mpName" maxlength="10" placeholder="예: 3번 지우"></div>
   <div class="field">방 코드 (선생님이 알려 준 코드)<input id="mpRoom" maxlength="12" placeholder="예: 5반"></div>
@@ -978,6 +1011,7 @@ function updateCam(dt) {
   let t;
   if (BUILD) t = BT.clone();
   else if (PL.car) { const m = PL.car.mesh; t = m.position.clone().add(new THREE.Vector3(0, 1, 0)); if (!drag && (Math.abs(PL.car.veh.spd) > 2 || PL.car.veh.fly)) camYaw = lerpAngle(camYaw, m.rotation.y + (PL.car.veh.spd < 0 ? Math.PI : 0), Math.min(1, dt * 2.2)); }
+  else if (WATCH && net.peers.get(WATCH) && net.peers.get(WATCH).tpl === curTpl()) t = net.peers.get(WATCH).pos.clone().add(new THREE.Vector3(0, 1.8, 0));
   else t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0));
   camLook.lerp(t, Math.min(1, dt * (BUILD ? 14 : 10)));
   const c = camLook.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist));
@@ -991,6 +1025,7 @@ const KEYNAME = e => { const c = e.code; if (c === 'Space') return ' '; if (/^Ke
 addEventListener('keydown', e => {
   if (typing() || e.ctrlKey || e.metaKey) return;
   if (document.activeElement === cv && !RUN.on && SELP) { if (e.key === 'Escape') { select(null); return; } if ((e.key === 'Delete' || e.key === 'Backspace') && SELP.rec) { e.preventDefault(); e.stopPropagation(); selAction('del'); return; } }
+  if (WATCH) { WATCH = ''; banner('보기 끝', 1); }
   const k = KEYNAME(e); if (!k) return;
   if (document.activeElement !== cv && !RUN.on) return;
   if ((RUN.on || BUILD || PL.car) && (k === ' ' || k.startsWith('arrow'))) e.preventDefault();
@@ -1461,7 +1496,7 @@ const net = { on: false, cli: null, room: '', peers: new Map(), last: 0,
 const curTpl = () => PROJ ? PROJ.scenes[curScene].tpl : '';
 function netScene() { net.peers.forEach(p => { if (p.av) p.av.visible = false; }); }
 $('#mpName').value = localStorage.getItem('kkbw.name') || ''; $('#mpRoom').value = new URLSearchParams(location.search).get('room') || localStorage.getItem('kkbw.room') || '';
-if (TEACHER) { $('#tcBox').style.display = 'block'; $('#tcLink').style.display = 'none'; if (!$('#mpName').value) $('#mpName').value = '선생님'; document.title = '🧑‍🏫 선생님 · ' + document.title; setTimeout(() => openDr('mpDr'), 400); }
+if (TEACHER) { $('#tcBtn').style.display = ''; $('#tcBox').style.display = 'block'; $('#tcLink').style.display = 'none'; if (!$('#mpName').value) $('#mpName').value = '선생님'; document.title = '🧑‍🏫 선생님 · ' + document.title; setTimeout(() => openDr('mpDr'), 400); }
 if (!TEACHER && new URLSearchParams(location.search).get('room')) setTimeout(() => { openDr('mpDr'); $('#mpName').focus(); }, 400);
 $('#tcCode').onclick = () => { $('#mpRoom').value = '반' + (1000 + Math.floor(Math.random() * 9000)); $('#mpRoom').focus(); };
 $('#tcCopy').onclick = async () => { const r = $('#mpRoom').value.trim(); if (!r) { $('#mpRoom').focus(); return; } const u = location.origin + location.pathname + '?room=' + encodeURIComponent(r); try { await navigator.clipboard.writeText(u); banner('📋 학생용 주소를 복사했어요', 1.6); } catch (e) { prompt('학생들에게 이 주소를 알려 주세요', u); } };
@@ -1482,14 +1517,14 @@ $('#mpJoin').onclick = () => {
       let o; try { o = JSON.parse(s); } catch (e) { return; }
       let p = net.peers.get(id);
       if (!p) { if (net.peers.size >= MAXP - 1) return; p = { av: makeAvatar(o.lk), cs: JSON.stringify(o.lk || {}), tag: document.createElement('div'), pos: new THREE.Vector3(o.x, o.y, o.z), tgt: new THREE.Vector3(), yaw: 0 }; p.tag.className = 'tag'; $('#right').appendChild(p.tag); scene.add(p.av); net.peers.set(id, p); paintNet(); }
-      p.tgt.set(o.x, o.y, o.z); p.yaw = o.r; p.tpl = o.tpl; p.name = o.n; p.scene = o.sn; p.score = o.sc; p.mv = o.m; p.air = o.a; p.seen = performance.now(); p.tag.textContent = o.n; if (o.lk && JSON.stringify(o.lk) !== p.cs) { p.cs = JSON.stringify(o.lk); const nv = makeAvatar(o.lk); nv.position.copy(p.av.position); const bb = bubbles.get(p.av); if (bb) { bubbles.delete(p.av); bubbles.set(nv, bb); } scene.remove(p.av); p.av = nv; scene.add(nv); } if (o.k) p.av.scale.setScalar(o.k);
+      p.tgt.set(o.x, o.y, o.z); p.yaw = o.r; p.tpl = o.tpl; p.name = o.n; p.scene = o.sn; p.score = o.sc; p.pl = o.pl; p.ms = o.ms; p.lkd = o.lkd; p.isT = o.t; p.mv = o.m; p.air = o.a; p.seen = performance.now(); p.tag.textContent = o.n; if (o.lk && JSON.stringify(o.lk) !== p.cs) { p.cs = JSON.stringify(o.lk); const nv = makeAvatar(o.lk); nv.position.copy(p.av.position); const bb = bubbles.get(p.av); if (bb) { bubbles.delete(p.av); bubbles.set(nv, bb); } scene.remove(p.av); p.av = nv; scene.add(nv); } if (o.k) p.av.scale.setScalar(o.k);
       const ck = o.cv ? o.cv.join() : ''; if (ck !== (p.cvk || '')) { if (p.carM) scene.remove(p.carM); p.carM = null; p.cvk = ck; if (o.cv && MODELS[o.cv[0]]) { const b = buildModel(o.cv[0], o.cv[1]); b.g.scale.set(...MODELS[o.cv[0]].size.map(v => v * (o.cv[2] || 1))); p.carM = b.g; p.carT = o.cv[0]; p.carK = o.cv[2] || 1; scene.add(b.g); } }
       if (Math.random() < .05) paintNet(); return; }
     if (kind === 'ev') { let o; try { o = JSON.parse(s); } catch (e) { return; } if (o.id === ME.id) return; const p = net.peers.get(o.id);
       if (o.t === 'say' && p) sayAt(p.av, o.x, o.s || 2);
       else if (o.t === 'emo' && p) emote(p.av, o.e);
       else if (o.t === 'msg') { fireMsg(o.m); STATS.gotMsg = true; }
-      else if (o.t === 'cmd' && o.teacher) { if (o.c === 'play' && !RUN.on) play(); if (o.c === 'stop' && RUN.on) stop(); banner(o.c === 'play' ? '🧑‍🏫 선생님: 시작!' : '🧑‍🏫 선생님: 잠깐 멈춰요', 2); } }
+      else if (o.t === 'cmd' && o.teacher && !TEACHER && (!o.to || o.to === ME.id)) teacherCmd(o); }
   });
 };
 function paintNet() {
@@ -1502,10 +1537,70 @@ function emote(obj, e) { const el = document.createElement('div'); el.className 
 $('#emobar').onclick = e => { const b = e.target.closest('[data-e]'); if (!b) return; emote(avatar, b.dataset.e); net.pub('ev', { t: 'emo', id: ME.id, e: b.dataset.e }); };
 $('#tcPlay').onclick = () => { net.pub('ev', { t: 'cmd', c: 'play', teacher: 1, id: ME.id }); if (!RUN.on) play(); };
 $('#tcStop').onclick = () => { net.pub('ev', { t: 'cmd', c: 'stop', teacher: 1, id: ME.id }); if (RUN.on) stop(); };
+/* ───────────── 🧑‍🏫 선생님 관제 ───────────── */
+let LOCKED = false, TIMER_END = 0, WATCH = '';
+function teacherCmd(o) { // 학생 화면에서 실행돼요
+  const c = o.c;
+  if (c === 'play') { if (LOCKED) setLock(false); if (!RUN.on) play(); banner('🧑‍🏫 선생님: 시작!', 2); }
+  else if (c === 'stop') { if (RUN.on) stop(); banner('🧑‍🏫 선생님: 잠깐 멈춰요', 2); }
+  else if (c === 'lock') setLock(!!o.on, o.m);
+  else if (c === 'say') { banner('🧑‍🏫 ' + String(o.m || '').slice(0, 40), 4); sfx('bell'); }
+  else if (c === 'praise') { banner('🎉 ' + (o.m || '잘했어요!'), 2.5); sfx('win'); emote(avatar, '🎉'); }
+  else if (c === 'ping') { banner('🔔 선생님이 불러요!', 2.5); sfx('bell'); }
+  else if (c === 'timer') { TIMER_END = o.sec ? Date.now() + o.sec * 1000 : 0; if (o.sec) banner(`⏱ ${Math.round(o.sec / 60)}분 타이머 시작!`, 2); }
+  else if (c === 'scene') { let i = PROJ.scenes.findIndex(sc => sc.tpl === o.tpl); if (RUN.on) stop();
+    if (i < 0) { const T = TPL[o.tpl]; if (!T) return; PROJ.scenes.push({ id: uid(), name: `${PROJ.scenes.length + 1}. ${T.n.split(' ').slice(1).join(' ')}`, tpl: o.tpl, blocks: T.starter ? T.starter() : null, placed: tplPlaced(o.tpl) }); i = PROJ.scenes.length - 1; }
+    openScene(i); banner('🎬 선생님이 장면을 바꿨어요', 2); }
+  else if (c === 'tp') { if (curTpl() !== o.tpl) return; if (PL.car) exitCar(true); PL.pos.set(o.x + (Math.random() - .5) * 6, o.y + 1, o.z + (Math.random() - .5) * 6); PL.vel.set(0, 0, 0); banner('📍 선생님 곁으로 왔어요', 1.6); }
+}
+function setLock(on, m) { LOCKED = on; $('#lockOv').classList.toggle('on', on); if (m) $('#lockMsg').textContent = m; if (on) { for (const k in keys) keys[k] = false; joy.x = joy.y = 0; } }
+addEventListener('keydown', e => { if (LOCKED) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+function tcSend(o, to) { if (!net.on) { banner('먼저 방 코드로 방에 들어가 주세요', 2); openDr('mpDr'); return false; } net.pub('ev', Object.assign({ t: 'cmd', teacher: 1, id: ME.id }, o, to ? { to } : {})); return true; }
+function tcOpen(on) { $('#tcPanel').classList.toggle('on', on); if (on) { document.querySelectorAll('.drawer').forEach(d => d.classList.remove('on')); paintTc(); } }
+$('#tcBtn').onclick = () => tcOpen(!$('#tcPanel').classList.contains('on'));
+$('#tcX').onclick = () => tcOpen(false);
+$('#tcScene').innerHTML = Object.entries(TPL).map(([k, T]) => `<option value="${k}">${T.n}</option>`).join('');
+$('#tcAllPlay').onclick = () => { if (tcSend({ c: 'play' })) banner('▶ 모두 시작!', 1.5); };
+$('#tcAllStop').onclick = () => { if (tcSend({ c: 'stop' })) banner('⏹ 모두 멈춤', 1.5); };
+$('#tcLock').onclick = () => { if (tcSend({ c: 'lock', on: 1, m: $('#tcMsg').value.trim() || '잠시 손을 멈추고 앞을 봐요' })) banner('🔒 학생 화면을 잠갔어요', 1.5); };
+$('#tcUnlock').onclick = () => { if (tcSend({ c: 'lock', on: 0 })) banner('🔓 잠금을 풀었어요', 1.5); };
+$('#tcGather').onclick = () => { if (tcSend({ c: 'tp', tpl: curTpl(), x: +PL.pos.x.toFixed(1), y: +PL.pos.y.toFixed(1), z: +PL.pos.z.toFixed(1) })) banner('📍 같은 장면 학생을 불러왔어요', 1.8); };
+$('#tcSceneGo').onclick = () => { const k = $('#tcScene').value; if (tcSend({ c: 'scene', tpl: k })) { banner('🎬 모두 「' + TPL[k].n + '」(으)로', 1.8); const i = PROJ.scenes.findIndex(sc => sc.tpl === k); if (i >= 0 && i !== curScene) openScene(i); } };
+$('#tcTimer').onclick = () => { const sec = +$('#tcTime').value; if (tcSend({ c: 'timer', sec })) TIMER_END = Date.now() + sec * 1000; };
+$('#tcTimerX').onclick = () => { if (tcSend({ c: 'timer', sec: 0 })) TIMER_END = 0; };
+$('#tcSend').onclick = () => { const m = $('#tcMsg').value.trim(); if (!m) { $('#tcMsg').focus(); return; } if (tcSend({ c: 'say', m })) { banner('📣 보냈어요', 1.2); $('#tcMsg').value = ''; } };
+$('#tcMsg').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tcSend').click(); });
+$('#tcPraise').onclick = () => { if (tcSend({ c: 'praise', m: '모두 정말 잘했어요!' })) banner('🎉 칭찬을 보냈어요', 1.2); };
+$('#tcBig').onclick = () => { if (!net.room) { banner('먼저 방 코드를 정하고 들어가요', 2); return; } $('#bigCodeV').textContent = net.room; $('#bigUrl').textContent = location.origin + location.pathname + '?room=' + encodeURIComponent(net.room); $('#bigCode').classList.add('on'); };
+$('#bigCode').onclick = () => $('#bigCode').classList.remove('on');
+$('#tcCopy2').onclick = () => $('#tcCopy').click();
+$('#tcGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return; const id = b.closest('[data-id]').dataset.id, p = net.peers.get(id), k = b.dataset.k;
+  if (k === 'watch') { if (!p || p.tpl !== curTpl()) { banner('같은 바탕 장면에 있어야 볼 수 있어요', 2); return; } WATCH = WATCH === id ? '' : id; banner(WATCH ? `👀 ${p.name} 따라 보는 중 (아무 키나 누르면 끝)` : '보기 끝', 1.8); paintTc(); return; }
+  if (k === 'ping') tcSend({ c: 'ping' }, id);
+  if (k === 'play') tcSend({ c: 'play' }, id);
+  if (k === 'stop') tcSend({ c: 'stop' }, id);
+  if (k === 'praise') tcSend({ c: 'praise', m: '최고예요!' }, id);
+  if (k === 'tp') tcSend({ c: 'tp', tpl: curTpl(), x: +PL.pos.x.toFixed(1), y: +PL.pos.y.toFixed(1), z: +PL.pos.z.toFixed(1) }, id);
+  banner('✅ ' + (p ? p.name : '학생') + '에게 보냈어요', 1);
+});
+function paintTc() {
+  if (!$('#tcPanel').classList.contains('on')) return;
+  $('#tcCodeV').textContent = net.on ? net.room : '방 없음 · 함께 하기에서 들어가요';
+  const now = performance.now(), list = [...net.peers.entries()].filter(([, p]) => !p.isT).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || '', 'ko'));
+  const on = list.filter(([, p]) => now - p.seen < 6000).length; $('#tcCount').textContent = `학생 ${on}명 접속 · 플레이 ${list.filter(([, p]) => p.pl && now - p.seen < 6000).length}명`;
+  const html = list.length ? list.map(([id, p]) => { const off = now - p.seen > 6000; return `<div class="tcc ${off ? 'off' : ''} ${p.pl ? 'pl' : ''} ${p.lkd ? 'lk' : ''}" data-id="${id}"><div class="n"><i style="background:${off ? '#94a3b8' : p.pl ? '#22c55e' : '#f59e0b'}"></i>${esc(p.name || '학생')}${WATCH === id ? ' 👀' : ''}</div><small>${esc(p.scene || '')} · ⭐${p.score ?? 0} · 🎯${p.ms ?? 0} · ${off ? '연결 끊김' : p.pl ? '▶ 플레이 중' : '✏️ 코딩 중'}${p.lkd ? ' · 🔒' : ''}</small><div class="bb"><button data-k="watch" title="이 학생을 따라 보기">👀 보기</button><button data-k="ping" title="부르기">🔔</button><button data-k="play" title="이 학생만 시작">▶</button><button data-k="stop" title="이 학생만 멈춤">⏹</button><button data-k="tp" title="내 곁으로 데려오기">📍</button><button data-k="praise" title="칭찬하기">🎉</button></div></div>`; }).join('')
+    : '<p class="note" style="grid-column:1/-1">아직 들어온 학생이 없어요. 「📺 코드 크게」로 방 코드를 보여 주거나 「📋 학생 주소」를 복사해 나눠 주세요.</p>';
+  if (html !== paintTc.last) { paintTc.last = html; $('#tcGrid').innerHTML = html; } // 바뀐 것이 있을 때만 다시 그려요 (버튼 누르기가 끊기지 않게)
+}
+setInterval(() => {
+  paintTc();
+  const th = $('#timerH'); if (TIMER_END) { const left = Math.max(0, Math.ceil((TIMER_END - Date.now()) / 1000)); th.classList.add('on'); th.classList.toggle('end', left === 0); th.textContent = left ? `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '⏰ 시간 끝!'; if (!left && !th._rang) { th._rang = 1; sfx('win'); } if (left) th._rang = 0; if (Date.now() - TIMER_END > 8000) TIMER_END = 0; } else th.classList.remove('on');
+}, 1000);
 function netTick(now) {
   if (!net.on) return;
   const iv = net.peers.size > 25 ? 200 : 120;
-  if (now - net.last > iv) { net.last = now; net.pub('p/' + ME.id, { n: ME.name, x: +PL.pos.x.toFixed(2), y: +PL.pos.y.toFixed(2), z: +PL.pos.z.toFixed(2), r: +avatar.rotation.y.toFixed(2), m: +Math.hypot(PL.vel.x, PL.vel.z).toFixed(1), a: PL.ground ? 0 : 1, tpl: curTpl(), sn: PROJ.scenes[curScene].name, sc: PROJ.score, lk: MYLOOK, k: avatar.scale.x, cv: PL.car ? [PL.car.model, '#' + PL.car.mat.color.getHexString(), +(PL.car.mesh.scale.y / MODELS[PL.car.model].size[1]).toFixed(2)] : 0 }, true); }
+  if (now - net.last > iv) { net.last = now; net.pub('p/' + ME.id, { n: ME.name, x: +PL.pos.x.toFixed(2), y: +PL.pos.y.toFixed(2), z: +PL.pos.z.toFixed(2), r: +avatar.rotation.y.toFixed(2), m: +Math.hypot(PL.vel.x, PL.vel.z).toFixed(1), a: PL.ground ? 0 : 1, tpl: curTpl(), sn: PROJ.scenes[curScene].name, sc: PROJ.score, pl: RUN.on ? 1 : 0, ms: msDone.size, lkd: LOCKED ? 1 : 0, t: TEACHER ? 1 : 0, lk: MYLOOK, k: avatar.scale.x, cv: PL.car ? [PL.car.model, '#' + PL.car.mat.color.getHexString(), +(PL.car.mesh.scale.y / MODELS[PL.car.model].size[1]).toFixed(2)] : 0 }, true); }
 }
 
 /* ───────────── 저장 · 불러오기 ───────────── */
