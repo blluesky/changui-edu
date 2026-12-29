@@ -171,7 +171,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-7</small></h1>
+  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-8</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
@@ -249,7 +249,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <script>
 'use strict';
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-7';
+const APP_V = '2026.12.29-8';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('kkbw.v' + m[1])) { sessionStorage.setItem('kkbw.v' + m[1], '1'); const q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); } }).catch(() => { });
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
@@ -1000,13 +1000,13 @@ cv.addEventListener('pointermove', e => {
 function clickAt(e) {
   const h = pick(e), p = h && h.p && !h.p.big ? h.p : null;
   if (RUN.on) { if (p) { fireClick(p); if (p.name) select(p, '3d'); } return; }
-  if (p && p.name) select(p, '3d'); else select(null);
+  if (p && p.name) { select(p, '3d'); focusOn(p); } else { select(null); unfocus(true); }
 }
 cv.addEventListener('wheel', e => {
   e.preventDefault();
   if (!RUN.on) { const h = pick(e), p = h && editable(h.p) ? h.p : null; // 물체 위에서 휠 = 크기 바꾸기
     if (p) { if (SELP !== p) select(p, '3d'); scaleLive(p, curSc(p) * (e.deltaY > 0 ? .92 : 1.087)); clearTimeout(wheelT); wheelT = setTimeout(() => { if (parts.includes(p)) commitScale(p); }, 400); return; } }
-  camDist = clamp(camDist * (e.deltaY > 0 ? 1.1 : .9), 4, BUILD ? 150 : 60);
+  camDist = clamp(camDist * (e.deltaY > 0 ? 1.1 : .9), 4, BUILD ? 150 : 60); if (FOCUS) FOCUS.dist = camDist;
 }, { passive: false });
 const TOUCH = new Map(); let pinch = null, wheelT = 0;
 // 물체 크기를 바로 바꿔요 (바닥에 붙인 채로) — 저장은 commitScale
@@ -1028,12 +1028,21 @@ function scaleLive(p, sc) {
 }
 function commitScale(p) { if (!p) return; if (!p.rec) { if (editable(p)) saveOvr(p); return; } const n = rebuildPlaced(p); dropOnGround(n); saveLocal(); select(n, 'keep'); }
 const camLook = new THREE.Vector3();
+// 🎯 포커스: 고른 물체로 카메라가 다가가 크게 보여요
+let FOCUS = null;
+function focusOn(p) {
+  if (!p || !p.mesh || RUN.on) return; p.mesh.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(p.mesh), c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3());
+  FOCUS = { p, c, dist: clamp(Math.max(sz.x, sz.y, sz.z) * 1.7 + 2.5, 4.5, BUILD ? 60 : 40), back: FOCUS ? FOCUS.back : camDist };
+  if (BUILD) BT.copy(c); else CAMOFF.copy(c).sub(PL.pos).sub(new THREE.Vector3(0, 1.8, 0));
+}
+function unfocus(restore) { if (!FOCUS) return; if (restore) { camDist = FOCUS.back; CAMOFF.set(0, 0, 0); } FOCUS = null; }
 function updateCam(dt) {
   let t;
+  if (FOCUS) { if (!parts.includes(FOCUS.p) || RUN.on || drag && drag.mode === 'pan') FOCUS = null; else { camDist += (FOCUS.dist - camDist) * Math.min(1, dt * 6); if (Math.abs(FOCUS.dist - camDist) < .05) FOCUS.done = true; } }
   if (BUILD) t = BT.clone();
   else if (PL.car) { const m = PL.car.mesh; t = m.position.clone().add(new THREE.Vector3(0, 1, 0)); if (!drag && (Math.abs(PL.car.veh.spd) > 2 || PL.car.veh.fly)) camYaw = lerpAngle(camYaw, m.rotation.y + (PL.car.veh.spd < 0 ? Math.PI : 0), Math.min(1, dt * 2.2)); }
   else if (WATCH && net.peers.get(WATCH) && net.peers.get(WATCH).tpl === curTpl()) t = net.peers.get(WATCH).pos.clone().add(new THREE.Vector3(0, 1.8, 0));
-  else { if (Math.hypot(PL.vel.x, PL.vel.z) > 1) CAMOFF.multiplyScalar(Math.max(0, 1 - dt * 3)); t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0)).add(CAMOFF); }
+  else { if (Math.hypot(PL.vel.x, PL.vel.z) > 1) FOCUS = null; if (Math.hypot(PL.vel.x, PL.vel.z) > 1) CAMOFF.multiplyScalar(Math.max(0, 1 - dt * 3)); t = PL.pos.clone().add(new THREE.Vector3(0, 1.8, 0)).add(CAMOFF); }
   camLook.lerp(t, Math.min(1, dt * (BUILD ? 14 : 10)));
   const c = camLook.clone().add(new THREE.Vector3(Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw) * Math.cos(camPitch)).multiplyScalar(camDist));
   camera.position.lerp(c, Math.min(1, dt * 12)); camera.lookAt(camLook);
@@ -1045,7 +1054,7 @@ const typing = () => { const a = document.activeElement; return a && (a.tagName 
 const KEYNAME = e => { const c = e.code; if (c === 'Space') return ' '; if (/^Key[A-Z]$/.test(c)) return c.slice(3).toLowerCase(); if (/^Digit\d$/.test(c)) return c.slice(5); if (c.startsWith('Arrow')) return c.toLowerCase(); if (c === 'Enter') return 'enter'; return null; };
 addEventListener('keydown', e => {
   if (typing() || e.ctrlKey || e.metaKey) return;
-  if (document.activeElement === cv && !RUN.on && SELP) { if (e.key === 'Escape') { select(null); return; } if ((e.key === 'Delete' || e.key === 'Backspace') && SELP.rec) { e.preventDefault(); e.stopPropagation(); selAction('del'); return; } }
+  if (document.activeElement === cv && !RUN.on && SELP) { if (e.key === 'Escape') { select(null); unfocus(true); return; } if ((e.key === 'Delete' || e.key === 'Backspace') && SELP.rec) { e.preventDefault(); e.stopPropagation(); selAction('del'); return; } }
   if (WATCH) { WATCH = ''; banner('보기 끝', 1); }
   const k = KEYNAME(e); if (!k) return;
   if (document.activeElement !== cv && !RUN.on) return;
@@ -1276,7 +1285,7 @@ ws.addChangeListener(e => {
   let n = '';
   if (e.type === Blockly.Events.SELECTED && e.newElementId) { const b = ws.getBlockById(e.newElementId); n = b ? refOf(b) : ''; }
   else if (e.type === Blockly.Events.BLOCK_CHANGE && ['OBJ', 'VEH', 'NPC'].includes(e.name)) n = e.newValue;
-  const p = n && byName.get(n) && byName.get(n)[0]; if (p && p !== SELP) select(p, 'block');
+  const p = n && byName.get(n) && byName.get(n)[0]; if (p && p !== SELP) { select(p, 'block'); focusOn(p); }
 });
 
 /* 경주장 예제 */
@@ -1743,7 +1752,7 @@ function drawSel() {
     + (!p.rec && editable(p) ? `<div class="sr"><span style="font-size:12.5px;font-weight:800">끌어서 옮기기 · 휠로 크기 · Ctrl+끌기 높이</span><button data-a="up" title="위로">⬆</button><button data-a="down" title="아래로">⬇</button><label style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800">📏<input type="range" id="selSc" min="30" max="600" step="5" value="${Math.round(curSc(p) * 100)}" style="width:110px"><output id="selScO">${Math.round(curSc(p) * 100)}%</output></label><button data-a="reset">↺ 원래대로</button></div>` : '')
     + (p.rec ? `<div class="sr"><button data-a="rot">↻ 돌리기</button><button data-a="up" title="위로">⬆</button><button data-a="down" title="아래로">⬇</button><button data-a="big" title="크게">➕</button><button data-a="small" title="작게">➖</button><label style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800">📏<input type="range" id="selSc" min="30" max="600" step="5" value="${Math.round((p.rec.sc || 1) * 100)}" style="width:110px"><output id="selScO">${Math.round((p.rec.sc || 1) * 100)}%</output></label><button data-a="color">🎨 색</button><button data-a="dup">📋 복사</button><button data-a="del">🗑️ 지우기</button></div>` : '')
     + `<div class="sr code"><b>🧩 코딩 연결</b>${quickList(p).map(([k, t]) => `<button data-q="${k}">${t}</button>`).join('')}</div>`
-    + `<div class="sr"><button data-a="refs">🔍 이 물체를 쓰는 블록 ${nref}개${nref ? ' 보기' : ''}</button><small style="color:var(--mute);font-weight:700">도구 상자 「🎯 고른 물체」에 이 물체 블록이 모여요</small></div>`;
+    + `<div class="sr"><button data-a="focus" title="이 물체로 카메라 다가가기">🎯 포커스</button><button data-a="refs">🔍 이 물체를 쓰는 블록 ${nref}개${nref ? ' 보기' : ''}</button><small style="color:var(--mute);font-weight:700">도구 상자 「🎯 고른 물체」에 이 물체 블록이 모여요</small></div>`;
   el.classList.add('on');
 }
 const nb = v => ({ shadow: { type: 'math_number', fields: { NUM: v } } }), tb_ = v => ({ shadow: { type: 'text', fields: { TEXT: v } } });
@@ -1774,7 +1783,8 @@ function addQuick(k) {
 }
 function selAction(a) {
   const p = SELP; if (!p || RUN.on) return; const r = p.rec;
-  if (a === 'close') { select(null); return; }
+  if (a === 'close') { select(null); unfocus(true); return; }
+  if (a === 'focus') { focusOn(p); return; }
   if (a === 'refs') { const bs = refBlocks(p.name); if (!bs.length) { banner('아직 이 물체를 쓰는 블록이 없어요 · 🧩 버튼을 눌러 봐요', 2); return; } if ($('#wrap').classList.contains('big')) setBig(false); const i = (selAction.i = ((selAction.i || 0) + 1) % bs.length); ws.centerOnBlock(bs[i].getRootBlock().id); highlightRefs(); return; }
   if (a === 'reset') { const S = curS(); if (S.ovr) delete S.ovr[p.name]; saveLocal(); const n = p.name; buildScene(S); const q = byName.get(n); if (q) select(q[0], 'keep'); return; }
   if (!r && (a === 'up' || a === 'down')) { liftAny(p, a === 'up' ? 1 : -1); saveOvr(p); return; }
