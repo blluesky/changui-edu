@@ -171,7 +171,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-8</small></h1>
+  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-9</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
@@ -182,6 +182,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
   <button class="hb" id="bigBtn" title="게임 화면 크게">🖥️<span class="t"> 크게</span></button>
   <button class="hb" id="saveBtn" title="파일로 저장">💾<span class="t"> 저장</span></button>
   <button class="hb" id="loadBtn" title="파일 불러오기">📂<span class="t"> 열기</span></button>
+  <button class="hb" id="resetBtn" title="지금 장면을 처음 예제 상태로 되돌리기">🔄<span class="t"> 예제 초기화</span></button>
   <button class="hb" id="newBtn" title="예제 게임으로 새로 시작">✨<span class="t"> 새로</span></button>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
 </header>
@@ -249,7 +250,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <script>
 'use strict';
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-8';
+const APP_V = '2026.12.29-9';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('kkbw.v' + m[1])) { sessionStorage.setItem('kkbw.v' + m[1], '1'); const q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); } }).catch(() => { });
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
@@ -1639,6 +1640,20 @@ function netTick(now) {
 $('#saveBtn').onclick = () => { storeCurrent(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(PROJ, null, 1)], { type: 'application/json' })); a.download = '내 블록월드 게임.json'; a.click(); };
 $('#loadBtn').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = async () => { const f = $('#fileIn').files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!p.scenes || !p.scenes.length) throw 0; if (RUN.on) stop(); PROJ = p; PROJ.score = 0; curScene = 0; openScene(0, true); saveLocal(); banner('📂 게임을 불러왔어요', 1.5); } catch (e) { alert('블록월드 게임 파일이 아니에요.'); } $('#fileIn').value = ''; };
+// 🔄 예제 초기화: 지금 장면만 처음 예제(코드·물건·위치) 그대로 되돌려요. 다른 장면은 그대로예요.
+function originalScene(S) {
+  const D = defaultProject(), o = D.scenes.find(x => x.tpl === S.tpl); let src;
+  if (o) { let j = JSON.stringify({ blocks: o.blocks || null, placed: o.placed || null }); D.scenes.forEach(d => { const m = PROJ.scenes.find(x => x.tpl === d.tpl); if (m) j = j.split(d.id).join(m.id); }); src = JSON.parse(j); }
+  else { const T = TPL[S.tpl] || TPL.blank; src = { blocks: T.starter ? T.starter() : null, placed: tplPlaced(S.tpl) }; }
+  return src;
+}
+$('#resetBtn').onclick = () => {
+  const S = PROJ.scenes[curScene]; if (!S) return;
+  if (!confirm(`「${S.name}」 장면을 처음 예제 상태로 되돌릴까요?\n이 장면에서 바꾼 코드·놓은 물건·옮긴 위치가 모두 처음으로 돌아가요. (다른 장면은 그대로예요)`)) return;
+  if (RUN.on) stop(); select(null); if (typeof unfocus === 'function') unfocus(true);
+  const o = originalScene(S); S.blocks = o.blocks; S.placed = o.placed || []; delete S.ovr;
+  openScene(curScene, true); saveLocal(); banner('🔄 예제를 처음 상태로 되돌렸어요', 2);
+};
 $('#newBtn').onclick = () => { if (!confirm('지금 게임을 지우고 예제 게임으로 새로 시작할까요? (먼저 💾 저장해 두면 좋아요)')) return; if (RUN.on) stop(); PROJ = defaultProject(); curScene = 0; openScene(0, true); saveLocal(); };
 function setBig(on) {
   $('#wrap').classList.toggle('big', on); document.body.classList.toggle('bigm', on); $('#bigBtn').classList.toggle('on', on); $('#bigBtn').innerHTML = on ? '↩️<span class="t"> 블록 보기</span>' : '🖥️<span class="t"> 크게</span>';
