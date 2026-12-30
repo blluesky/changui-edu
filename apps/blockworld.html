@@ -194,7 +194,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <body>
 <header class="app-head">
   <a class="cmp-brand" href="../" title="창의미래교육 교육포털"><img src="../img/logo.png" alt="창의미래교육"></a>
-  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.29-11</small></h1>
+  <h1>🧱 꿈틀 블록월드<small>블록코딩으로 3D 게임을 만들고 함께 놀아요 · 버전 2026.12.30-1</small></h1>
   <button id="playBtn">▶ 플레이</button>
   <span class="sp"></span>
   <button class="hb" id="exBtn" title="완성된 예제 게임 고르기">🎮<span class="t"> 예제 게임</span></button>
@@ -261,7 +261,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <div class="bigcode" id="bigCode"><span>방 코드</span><b id="bigCodeV"></b><span id="bigUrl"></span><span style="font-size:16px;opacity:.6">화면을 누르면 닫혀요</span></div>
 <div class="drawer" id="mpDr"><h3>👥 친구와 함께 하기 <button class="cl" data-cl>✕</button></h3>
   <div class="field">내 이름<input id="mpName" maxlength="10" placeholder="예: 3번 지우"></div>
-  <div class="field">방 코드 (선생님이 알려 준 코드)<input id="mpRoom" maxlength="12" placeholder="예: 5반"></div>
+  <div class="field">방 코드 (선생님이 알려 준 코드)<input id="mpRoom" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="숫자만 (예: 1234)"></div>
   <button id="mpJoin" style="background:var(--acc);color:#fff;width:100%">🚪 방에 들어가기</button>
   <p class="note" id="mpStat">같은 방 코드로 들어오면, 같은 바탕 장면에 있는 친구가 내 세상에 보여요. 「모두에게 신호 보내기」 블록으로 친구 게임에도 신호를 보낼 수 있어요. 채팅 대신 이모티콘 인사만 할 수 있어요. 한 방에 50명까지.</p>
   <p class="note" id="tcLink">🧑‍🏫 선생님이신가요? <a href="?teacher=1" style="font-weight:800;color:var(--acc)">선생님 화면으로 열기 ›</a></p>
@@ -288,7 +288,7 @@ body.touch .rideb{bottom:126px;right:18px;font-size:16px}
 <script>
 'use strict';
 // 브라우저가 예전 버전을 기억하고 있으면 새 버전으로 바꿔요
-const APP_V = '2026.12.29-11';
+const APP_V = '2026.12.30-1';
 fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const APP_V = '([^']+)'/.exec(t); if (m && m[1] !== APP_V && !sessionStorage.getItem('kkbw.v' + m[1])) { sessionStorage.setItem('kkbw.v' + m[1], '1'); const q = new URLSearchParams(location.search); q.set('v', m[1]); location.replace(location.pathname + '?' + q + location.hash); } }).catch(() => { });
 const $ = s => document.querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
@@ -1567,14 +1567,15 @@ const net = { on: false, cli: null, room: '', peers: new Map(), last: 0,
 };
 const curTpl = () => PROJ ? PROJ.scenes[curScene].tpl : '';
 function netScene() { net.peers.forEach(p => { if (p.av) p.av.visible = false; }); }
-$('#mpName').value = localStorage.getItem('kkbw.name') || ''; $('#mpRoom').value = new URLSearchParams(location.search).get('room') || localStorage.getItem('kkbw.room') || '';
+$('#mpName').value = localStorage.getItem('kkbw.name') || ''; $('#mpRoom').value = (new URLSearchParams(location.search).get('room') || localStorage.getItem('kkbw.room') || '').replace(/\D/g, '').slice(0, 6);
+$('#mpRoom').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); if (v !== e.target.value) e.target.value = v; });
 if (TEACHER) { $('#tcBtn').style.display = ''; $('#tcBox').style.display = 'block'; $('#tcLink').style.display = 'none'; if (!$('#mpName').value) $('#mpName').value = '선생님'; document.title = '🧑‍🏫 선생님 · ' + document.title; setTimeout(() => tmSet(true), 500); }
 if (!TEACHER && new URLSearchParams(location.search).get('room')) setTimeout(() => { openDr('mpDr'); $('#mpName').focus(); }, 400);
-$('#tcCode').onclick = () => { $('#mpRoom').value = '반' + (1000 + Math.floor(Math.random() * 9000)); $('#mpRoom').focus(); };
+$('#tcCode').onclick = () => { $('#mpRoom').value = String(1000 + Math.floor(Math.random() * 9000)); $('#mpRoom').focus(); };
 $('#tcCopy').onclick = async () => { const r = $('#mpRoom').value.trim(); if (!r) { $('#mpRoom').focus(); return; } const u = location.origin + location.pathname + '?room=' + encodeURIComponent(r); try { await navigator.clipboard.writeText(u); banner('📋 학생용 주소를 복사했어요', 1.6); } catch (e) { prompt('학생들에게 이 주소를 알려 주세요', u); } };
 $('#mpJoin').onclick = () => {
   if (net.on) { try { net.pub('p/' + ME.id, '', true); net.cli.end(true); } catch (e) { } net.on = false; net.peers.forEach(p => { scene.remove(p.av); p.tag && p.tag.remove(); }); net.peers.clear(); paintNet(); return; }
-  const name = $('#mpName').value.trim() || '친구', room = $('#mpRoom').value.trim().replace(/[^0-9a-zA-Z가-힣_-]/g, '');
+  const name = $('#mpName').value.trim() || '친구', room = $('#mpRoom').value.replace(/\D/g, '').slice(0, 6);
   if (!room) { $('#mpRoom').focus(); return; }
   localStorage.setItem('kkbw.name', name); localStorage.setItem('kkbw.room', room); ME.name = name.slice(0, 10); net.room = room;
   $('#mpStat').textContent = '연결 중…';
@@ -1636,7 +1637,7 @@ function tmSet(on) {
   else setBig(false);
   setTimeout(() => { resize(); try { Blockly.svgResize(ws); } catch (e) { } }, 80);
 }
-function tmEnsureRoom() { if (net.on) return; if (!$('#mpRoom').value.trim()) $('#mpRoom').value = localStorage.getItem('kkbw.room') || ('반' + (1000 + Math.floor(Math.random() * 9000))); if (!$('#mpName').value.trim()) $('#mpName').value = '선생님'; $('#mpJoin').click(); }
+function tmEnsureRoom() { if (net.on) return; if (!$('#mpRoom').value.trim()) $('#mpRoom').value = (localStorage.getItem('kkbw.room') || '').replace(/\D/g, '').slice(0, 6) || String(1000 + Math.floor(Math.random() * 9000)); if (!$('#mpName').value.trim()) $('#mpName').value = '선생님'; $('#mpJoin').click(); }
 const tmUrl = () => location.origin + location.pathname + '?room=' + encodeURIComponent(net.room || $('#mpRoom').value.trim());
 function paintTm() {
   if (!TM.on) return;
